@@ -228,6 +228,26 @@ def read_links(path: Path) -> Dict[str, str]:
     return {str(k).lower(): str(v) for k, v in data.items() if isinstance(v, str) and v}
 
 
+
+def failure_text(e: BaseException) -> str:
+    """What a failed turn says under the message (Babelr's reply status): what
+    went wrong and what to do, not the API's raw error. An error class, never
+    what anyone said: the detail is plaintext on the server."""
+    code = getattr(e, "status_code", None)
+    raw = str(e)
+    low = raw.lower()
+    if code == 401 or "authentication_error" in low or "invalid x-api-key" in low:
+        return "The model refused the API key (401). Check ANTHROPIC_API_KEY, then retry."
+    if "credit balance" in low or code == 402:
+        return "The API account is out of credit. Add credit, then retry."
+    if code == 429 or "rate_limit" in low:
+        return "Rate limited by the model (429). Retry in a minute."
+    if code == 529 or "overloaded" in low:
+        return "The model is overloaded right now (529). Retry in a minute."
+    if type(e).__name__ in ("APIConnectionError", "APITimeoutError") or "connection" in low:
+        return "Couldn't reach the model. Check the network, then retry."
+    return (raw.strip().splitlines() or ["the turn didn't run"])[0][:120]
+
 class BabelrOrgan:
     def __init__(
         self,
@@ -979,7 +999,7 @@ class BabelrOrgan:
             reply = await self._wake_callback(events, context)
         except Exception as e:
             logger.error(f"[Babelr] Wake callback failed: {e}")
-            why = (str(e).strip().splitlines() or ["her turn didn't run"])[0][:120]
+            why = failure_text(e)
             await asyncio.to_thread(self._reply_status, last, "failed", why)
             self._watch.setdefault(last.place, {})[last.message_id] = last
             return
