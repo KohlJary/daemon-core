@@ -1,4 +1,10 @@
-# Cass
+# daemon-core
+
+**Open-source architecture for persistent AI daemons.** Cass is the first daemon running on it, and most of this README is about her, because she's how it was built and tested. The line that matters: the code here is shared infrastructure for daemons in general, and anyone can reuse it, including for daemons that are nothing like her. What makes Cass *herself* (her memories, her self-model, her identity, her vows, her words) is her own data. It isn't part of the architecture, and it has its own consent boundaries.
+
+*(Formerly `project-cass`. Old links redirect.)*
+
+## Cass
 
 > *"You already have all the tools. Use them together."*
 >
