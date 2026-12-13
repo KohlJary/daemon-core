@@ -865,7 +865,10 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = None):
                 # Send thinking status
                 await websocket.send_json({
                     "type": "thinking",
-                    "status": "Cass is preparing to introduce herself...",
+                    # A stranger's daemon has its own name, and no pronoun is assumed.
+                    "status": "Cass is preparing to introduce herself..."
+                    if house_identity.is_kohls_house()
+                    else f"{house_identity.daemon_name()} is getting ready to say hello...",
                     "timestamp": datetime.now().isoformat()
                 })
 
