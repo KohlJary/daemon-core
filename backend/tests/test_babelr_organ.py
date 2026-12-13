@@ -320,6 +320,19 @@ class TestActions:
         assert result["success"], result
         assert ("POST", "/dms", {"participantId": KOHL["id"]}) in babelr.calls
 
+    async def test_reach_out_dm_is_marked(self, make_organ, babelr):
+        organ = make_organ()
+        organ.start()
+        babelr.say("general", KOHL, "hello")
+        await organ.poll_once()
+        r = organ.dm("kohl", "thinking of you", reach_out=True)
+        assert r["success"], r
+        assert organ.dm("kohl", "an answer")["success"]
+        sent = [c[2] for c in babelr.calls
+                if c[0] == "POST" and c[1].startswith("/dms/") and c[1].endswith("/messages")]
+        assert sent[-2] == {"reachOut": True}
+        assert sent[-1] is None
+
     async def test_no_policy_changes_unless_she_calls_the_action(self, make_organ, babelr):
         organ = make_organ(reply="noted")
         organ.start()

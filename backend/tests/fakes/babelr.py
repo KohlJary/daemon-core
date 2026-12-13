@@ -158,8 +158,10 @@ class FakeAgent:
         ctype = content_type or mimetypes.guess_type(name)[0] or "application/octet-stream"
         return {"url": f"/uploads/u-{name}", "filename": name, "contentType": ctype}
 
-    def send(self, dm_id: str, text: str, partner_id: Optional[str] = None, attachments=None) -> dict:
-        self.server.calls.append(("POST", f"/dms/{dm_id}/messages", {"attachments": attachments} if attachments else None))
+    def send(self, dm_id: str, text: str, partner_id: Optional[str] = None, attachments=None,
+             reach_out: bool = False) -> dict:
+        body = {**({"attachments": attachments} if attachments else {}), **({"reachOut": True} if reach_out else {})}
+        self.server.calls.append(("POST", f"/dms/{dm_id}/messages", body or None))
         entry = {"id": self.server._id("dmmsg"), "author": CASS, "published": self.server._stamp(), "text": text}
         self.server.dm_messages[dm_id].append(entry)
         self.server.dm_list[dm_id]["lastMessage"] = {"id": entry["id"], "published": entry["published"]}

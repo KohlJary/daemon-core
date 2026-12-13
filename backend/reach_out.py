@@ -372,7 +372,7 @@ async def _deliver_babelr(user_id: str, body: str) -> Dict[str, Any]:
         return {"channel": "babelr", "ok": False, "reason": why_not or "not linked"}
     try:
         from babelr_organ.organ import get_babelr_organ
-        result = get_babelr_organ().dm(username, body, record=False)
+        result = get_babelr_organ().dm(username, body, record=False, reach_out=True)
     except Exception as e:
         return {"channel": "babelr", "ok": False, "error": str(e)}
     entry = {"channel": "babelr", "ok": bool(result.get("success")), "message_id": result.get("message_id")}
