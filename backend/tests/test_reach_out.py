@@ -807,12 +807,12 @@ class TestChannels:
         fake = SimpleNamespace(
             enabled=True,
             _links=lambda: {"partnerhandle": PARTNER},
-            dm=lambda person, content, record=True: calls.append((person, content, record)) or
+            dm=lambda person, content, record=True, reach_out=False: calls.append((person, content, record, reach_out)) or
             {"success": True, "message_id": "b1"},
         )
         monkeypatch.setattr(organ_module, "_organ", fake)
         item = _run(ReachOutManager(daemon_id).deliver(PARTNER, KIND_SHARE, "hello there", channel="babelr"))
-        assert calls == [("partnerhandle", "hello there", False)]
+        assert calls == [("partnerhandle", "hello there", False, True)]
         by = {c["channel"]: c for c in item.delivered_via}
         assert by["babelr"]["ok"] and by["conversation"]["push"] is False
 
@@ -822,7 +822,7 @@ class TestChannels:
         fake = SimpleNamespace(
             enabled=True,
             _links=lambda: {"partnerhandle": PARTNER},
-            dm=lambda person, content, record=True: calls.append((person, content, record)) or
+            dm=lambda person, content, record=True, reach_out=False: calls.append((person, content, record, reach_out)) or
             {"success": True, "message_id": "b1"},
         )
         monkeypatch.setattr(organ_module, "_organ", fake)
@@ -834,7 +834,7 @@ class TestChannels:
         from conversations import ConversationManager
         cm = ConversationManager()
         item = _run(ReachOutManager(daemon_id).deliver(PARTNER, KIND_SHARE, "said in a session", cm))
-        assert calls == [("partnerhandle", "said in a session", False)]
+        assert calls == [("partnerhandle", "said in a session", False, True)]
         mirror = [c for c in item.delivered_via if c.get("mirror")]
         assert mirror and mirror[0]["channel"] == "babelr" and mirror[0]["ok"]
         assert reach_out.preferred_channel() == "app"   # her choice untouched

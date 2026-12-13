@@ -1454,7 +1454,8 @@ class BabelrOrgan:
         return out, None
 
     def _send_to_place(self, place: str, text: str, partner_id: Optional[str] = None,
-                       record: bool = True, files: Optional[List[str]] = None) -> Dict[str, Any]:
+                       record: bool = True, files: Optional[List[str]] = None,
+                       reach_out: bool = False) -> Dict[str, Any]:
         if not self.enabled:
             return {"success": False, "error": f"Babelr organ not running ({self.disabled_reason})"}
         if (not text or not text.strip()) and not files:
@@ -1492,8 +1493,11 @@ class BabelrOrgan:
             att = attached if n == 0 and attached else None
             try:
                 if kind == "dm":
-                    sent = (self.client.send(pid, part, partner_id=partner_id, attachments=att) if att
-                            else self.client.send(pid, part, partner_id=partner_id))
+                    # A reach-out is marked (reachOut on the message) so clients
+                    # like the house car app can tell it from an answer.
+                    extra: Dict[str, Any] = {"reach_out": True} if reach_out else {}
+                    sent = (self.client.send(pid, part, partner_id=partner_id, attachments=att, **extra) if att
+                            else self.client.send(pid, part, partner_id=partner_id, **extra))
                 else:
                     body: Dict[str, Any] = {"content": part}
                     if att:
@@ -1535,8 +1539,9 @@ class BabelrOrgan:
         return self._send_to_place(f"channel:{cid}", content, files=files)
 
     def dm(self, person: str, content: str, record: bool = True,
-           files: Optional[List[str]] = None) -> Dict[str, Any]:
-        """She DMs someone, opening the DM if there isn't one. Their DM settings still decide."""
+           files: Optional[List[str]] = None, reach_out: bool = False) -> Dict[str, Any]:
+        """She DMs someone, opening the DM if there isn't one. Their DM settings still decide.
+        `reach_out` marks the message as written unprompted (reach_out.py's deliveries)."""
         if not self.enabled:
             return {"success": False, "error": f"Babelr organ not running ({self.disabled_reason})"}
         partner_id = self.state.person_id(person)
@@ -1555,7 +1560,8 @@ class BabelrOrgan:
             return {"success": False, "error": str(e)}
         place = f"dm:{dm_id}"
         self.state.baseline(place)
-        return self._send_to_place(place, content, partner_id=partner_id, record=record, files=files)
+        return self._send_to_place(place, content, partner_id=partner_id, record=record, files=files,
+                                   reach_out=reach_out)
 
     def read(self, place: str, limit: int = 20) -> Dict[str, Any]:
         """Recent messages she has perceived in a channel or DM (from the buffer)."""
