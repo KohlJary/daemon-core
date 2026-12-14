@@ -43,7 +43,13 @@ def new_shape(model_id: str | None) -> bool:
 
 
 def fit_kwargs(model_id: str | None, kwargs: dict) -> dict:
-    """Return kwargs that `model_id` accepts. The input dict is not modified."""
+    """Return kwargs that `model_id` accepts. The input dict is not modified.
+
+    Tool descriptions are also said for this house here (house_identity), since every
+    Anthropic call passes through: a no-op in Kohl's house."""
+    if kwargs.get("tools"):
+        from house_identity import tools_for_this_house
+        kwargs = {**kwargs, "tools": tools_for_this_house(kwargs["tools"])}
     if not new_shape(model_id):
         return kwargs
     kw = dict(kwargs)
