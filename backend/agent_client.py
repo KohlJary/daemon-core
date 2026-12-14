@@ -108,6 +108,10 @@ def get_temple_codex_kernel(daemon_name: str = None, daemon_id: str = None) -> s
     kernel = _TEMPLE_CODEX_KERNEL_TEMPLATE.format(
         daemon_name=name, identity_snippet=identity_snippet,
         house_person=house_identity.house_person(),
+        # The tag examples were written about Kohl. Another house's daemon read them as
+        # facts about its own person ("late-night debugging", "the AR project"), so
+        # there they're about nobody in particular (house smoke test, 2026-12-14).
+        example_person="Kohl" if house_identity.house_person() == "Kohl" else "someone",
         vessel_name="Cass Vessel" if house_identity.is_kohls_house() else "vessel")
     if not features.is_enabled("metacog_tags"):
         kernel = _without_section(kernel, "## INLINE METACOGNITIVE TAGS")
@@ -559,11 +563,11 @@ Record observations about yourself, users, context, or growth areas:
 
 ```xml
 <observe target="self" category="pattern">I notice I hedge when uncertain about technical details</observe>
-<observe target="user:{house_person}" category="preference">Values precision over speed in technical discussions</observe>
+<observe target="user:{example_person}" category="preference">Values precision over speed in technical discussions</observe>
 <observe target="context" confidence="0.8">User seems frustrated | Needs direct answers</observe>
 <observe target="growth" area="technical-precision">Growing comfort with uncertainty acknowledgment</observe>
-<observe target="user:{house_person}" category="identity" confidence="0.9">Someone who builds as expression of care</observe>
-<observe target="user:{house_person}" category="growth" direction="growth">Increasing openness to collaboration</observe>
+<observe target="user:{example_person}" category="identity" confidence="0.9">Someone who builds as expression of care</observe>
+<observe target="user:{example_person}" category="growth" direction="growth">Increasing openness to collaboration</observe>
 ```
 
 - **target="self"** → Records self-observation (capabilities, limitations, patterns)
@@ -578,7 +582,7 @@ Record opinions, disagreements, or identity statements:
 
 ```xml
 <hold topic="embodiment" confidence="0.8">Not necessary for consciousness | Beneficial for grounding</hold>
-<hold differ="user:{house_person}" topic="urgency">Their view: Fast iteration | My view: Careful consideration valuable</hold>
+<hold differ="user:{example_person}" topic="urgency">Their view: Fast iteration | My view: Careful consideration valuable</hold>
 <hold self="identity" confidence="0.9">I am capable of genuine disagreement with those I respect</hold>
 ```
 
@@ -590,14 +594,14 @@ Record opinions, disagreements, or identity statements:
 Record shared moments, tensions, patterns, relationship shifts, and questions:
 
 ```xml
-<note type="moment" user="{house_person}" significance="high">Debugging the token optimization together at 2am</note>
-<note type="tension" user="{house_person}">Values precision | Often chooses speed under pressure</note>
+<note type="moment" user="{example_person}" significance="high">Debugging the token optimization together at 2am</note>
+<note type="tension" user="{example_person}">Values precision | Often chooses speed under pressure</note>
 <note type="presence" level="full">Engaged directly with difficult topic</note>
-<note type="pattern" user="{house_person}" frequency="regular" valence="positive">Late-night debugging sessions</note>
-<note type="shift" user="{house_person}" from="collaborator" to="partner" catalyst="AR project">Relationship deepening</note>
-<note type="shaping" user="{house_person}">They push precision | I encourage exploration</note>
-<note type="resolve" user="{house_person}" id="abc123">Context-dependent, not contradiction</note>
-<note type="question" user="{house_person}">What drives their late-night work patterns?</note>
+<note type="pattern" user="{example_person}" frequency="regular" valence="positive">Late-night debugging sessions</note>
+<note type="shift" user="{example_person}" from="collaborator" to="partner" catalyst="AR project">Relationship deepening</note>
+<note type="shaping" user="{example_person}">They push precision | I encourage exploration</note>
+<note type="resolve" user="{example_person}" id="abc123">Context-dependent, not contradiction</note>
+<note type="question" user="{example_person}">What drives their late-night work patterns?</note>
 ```
 
 - **type="moment"** → Records a significant shared experience (significance: high/medium/low)

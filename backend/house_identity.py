@@ -55,3 +55,26 @@ def for_this_house(text: str) -> str:
     if person != "Kohl":
         text = re.sub(r"\bKohl\b", lambda _m: person, text)
     return text
+
+
+def _said_here(node):
+    """`node` with every "description" string said for this house (dicts and lists walked)."""
+    if isinstance(node, dict):
+        return {k: (for_this_house(v) if k == "description" and isinstance(v, str) else _said_here(v))
+                for k, v in node.items()}
+    if isinstance(node, list):
+        return [_said_here(v) for v in node]
+    return node
+
+
+def tools_for_this_house(tools):
+    """Tool definitions said for this house: each description, and each parameter's.
+
+    Tool descriptions are prompt text too: a new house's daemon read "the record Kohl
+    keeps" in one and told its person about Kohl (house smoke test, 2026-12-14). The
+    model calls pass every tool list through here. In Kohl's house it's the same list,
+    untouched. Names and schemas never change, only description text.
+    """
+    if not tools or (daemon_name() == "Cass" and house_person() == "Kohl"):
+        return tools
+    return [_said_here(t) for t in tools]

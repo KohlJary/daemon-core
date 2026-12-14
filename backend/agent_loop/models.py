@@ -76,6 +76,8 @@ def _image(message: Dict[str, Any]) -> Optional[Dict[str, str]]:
 
 
 def _function_tools(tools: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    from house_identity import tools_for_this_house  # descriptions said for this house
+    tools = tools_for_this_house(tools)
     return [{"type": "function",
              "function": {"name": t["name"], "description": t.get("description", ""),
                           "parameters": t.get("input_schema") or {"type": "object", "properties": {}}}}
