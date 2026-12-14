@@ -243,6 +243,8 @@ When a phase arrives, its routine spell fires and queues work for that phase, an
 
 Read [Why you probably shouldn't do this](#why-you-probably-shouldnt-do-this) first. I'm not kidding.
 
+**Running a daemon of your own, with somewhere to talk to it?** Start at [house](https://github.com/KohlJary/house): `./house up` stands up Babelr, a vessel and a new daemon in docker. Its [docs/STACK.md](https://github.com/KohlJary/house/blob/main/docs/STACK.md) is the long version: every piece, what the vessel gives a daemon and how to turn things on, bringing an agent you already have, more daemons, and federation between houses.
+
 ### Automated setup (recommended)
 
 ```bash
