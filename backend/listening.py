@@ -18,6 +18,9 @@ always gives the same record. What it means is hers.
 - album: every track's at-a-glance lines side by side, for an album as a whole.
 - look: a picture from a record (spectrogram, stereo field, a section, a score page),
   as an image she sees.
+- closer: listen again to a few bars, finer (acousmatic zoom): notes on a 32nd grid with
+  their timing and tuning, each drum hit against the beat, a chord per beat, the
+  passage's spectrum to about 1 Hz; look with part "closer 20-24" shows its picture.
 What she makes of a song she writes in her own workspace (listening/), not here.
 
 Lever `listening` (off by default).
@@ -57,7 +60,10 @@ TOOL = {
         "in the bars where they're sung, the lead and bass lines, the drums, how each part sounds and where "
         "it sits. Whole, or one part: part = glance, words, a section label (A, B...), or bars like 20-40. "
         "album lays an album's songs side by side. look shows me a picture: overview (spectrogram with "
-        "sections), stereo, a section label, or score. The record is measured, not interpreted, and its "
+        "sections), stereo, a section label, or score. closer listens again to a few bars (part: bars like 20-24), "
+        "finer than the record: notes on a 32nd grid with how far each lands off it and how in tune it is, each "
+        "drum hit against the beat, the chord on every beat, the spectrum to about 1 Hz; look with part "
+        "'closer 20-24' shows that passage's picture. The record is measured, not interpreted, and its "
         "notes and chords are transcriptions that can be wrong. The words are there for listening, not for "
         "reciting: when I talk or write about a song I point to a line by its bar or say it in my own words, "
         "and quote at most a few words (whole lines of lyrics are someone else's writing, and reciting them "
@@ -69,13 +75,15 @@ TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
-            "action": {"type": "string", "enum": ["shelf", "listen", "status", "read", "album", "look", "note", "my_notes",
-                                                  "along", "heard"]},
+            "action": {"type": "string", "enum": ["shelf", "listen", "status", "read", "album", "look", "closer", "note",
+                                                  "my_notes", "along", "heard"]},
             "text": {"type": "string", "description": "note: what the song (or album) is to me, in my words"},
             "add": {"type": "boolean", "description": "note: add to what I wrote before instead of rewriting it"},
             "query": {"type": "string", "description": "shelf/listen/read/album/look/note: a slug from the shelf (bring-me-the-horizon/sempiternal, or .../song-title for one song: exact, no mix-ups), or artist, album or song in words"},
             "part": {"type": "string", "description": "read: glance, words, a section label, or bars like 20-40; "
-                                                      "look: overview, stereo, a section label, or score (score 2 for page 2)"},
+                                                      "look: overview, stereo, a section label, or score (score 2 for page 2), "
+                                                      "or closer 20-24 for a passage I've listened to closer; "
+                                                      "closer: bars like 20-24"},
         },
         "required": ["action"],
     },
@@ -450,6 +458,9 @@ def _image_path(d: Path, part: Optional[str]) -> Optional[Path]:
         return d / "images" / "overview.png"
     if p in ("stereo", "stereo field", "stereo-field"):
         return d / "images" / "stereo-field.png"
+    m = re.match(r"closer\s*(?:bars\s*)?(\d+)\s*-\s*(\d+)", p)
+    if m:
+        return d / "zoom" / f"bars-{int(m.group(1))}-{int(m.group(2))}" / "passage.png"
     m = re.match(r"score\s*(\d*)", p)
     if m:
         n = int(m.group(1) or 1)
@@ -651,6 +662,25 @@ def handle(a: Dict[str, Any]) -> Dict[str, Any]:
             text = (text[:READ_CHARS] + "\n[the record goes on; read a part: glance, words, a section label, "
                     "or bars like 40-80]")
         return {"song": t["title"], "artist": t["artist"], "album": t["album"], "slug": track_slug(t), "record": text}
+    if action == "closer":
+        m = re.match(r"(?:bars\s*)?(\d+)\s*(?:-\s*(\d+))?$", (a.get("part") or "").strip().lower())
+        if not m:
+            return {"error": "closer needs part: the bars, like 20-24"}
+        b0, b1 = int(m.group(1)), int(m.group(2) or m.group(1))
+        if b1 < b0 or b1 - b0 > 15:
+            return {"error": "closer takes up to 16 bars at a time, like 20-24"}
+        z = d / "zoom" / f"bars-{b0}-{b1}" / "zoom.md"
+        if not z.exists():
+            r = subprocess.run(["nice", "-n", "10", ACOUSMATIC, "zoom", str(d), "--bars", f"{b0}-{b1}",
+                                "--file", str(MUSIC_DIR / t["id"])],
+                               capture_output=True, text=True, timeout=600, env=_env())
+            if r.returncode != 0 or not z.exists():
+                return {"error": "couldn't listen closer: " + ((r.stderr or "").strip()[-300:] or f"exit {r.returncode}")}
+        text = z.read_text()
+        if len(text) > READ_CHARS:
+            text = text[:READ_CHARS] + "\n[cut short; fewer bars at a time]"
+        return {"song": t["title"], "slug": track_slug(t), "bars": f"{b0}-{b1}", "closer": text,
+                "picture": f"look with part 'closer {b0}-{b1}'"}
     if action == "look":
         img = _image_path(d, a.get("part"))
         if not img or not img.exists():
@@ -660,7 +690,7 @@ def handle(a: Dict[str, Any]) -> Dict[str, Any]:
             return {"error": "that picture is too big to show"}
         return {"song": t["title"], "picture": img.name,
                 "_images": [{"media_type": "image/png", "data": base64.b64encode(data).decode()}]}
-    return {"error": "action is one of shelf, listen, status, read, album, look"}
+    return {"error": "action is one of shelf, listen, status, read, album, look, closer"}
 
 
 async def execute_listening_tool(tool_name: str, tool_input: Dict[str, Any], **_: Any) -> Dict[str, Any]:

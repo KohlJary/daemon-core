@@ -212,3 +212,27 @@ def test_subprocesses_get_a_usable_path_and_session(monkeypatch):
     import os
     if os.path.isdir(f"/run/user/{os.getuid()}"):
         assert env["XDG_RUNTIME_DIR"] == f"/run/user/{os.getuid()}"
+
+
+def test_closer_listens_again_to_a_few_bars_and_keeps_it(shelf, monkeypatch):
+    calls = []
+
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        d = Path(cmd[cmd.index("zoom") + 1]) / "zoom" / "bars-9-12"
+        d.mkdir(parents=True)
+        (d / "zoom.md").write_text("# Pain: bars 9–12, closer\n- lead: E4@1(+12ms)\n")
+        (d / "passage.png").write_bytes(b"\x89PNG zoom")
+
+        class R:
+            returncode, stderr = 0, ""
+        return R()
+    monkeypatch.setattr(L.subprocess, "run", fake_run)
+    out = L.handle({"action": "closer", "query": "Pain", "part": "9-12"})
+    assert "bars 9–12, closer" in out["closer"] and calls[0][4] == "zoom" and "--bars" in calls[0] and "9-12" in calls[0]
+    L.handle({"action": "closer", "query": "Pain", "part": "bars 9-12"})
+    assert len(calls) == 1      # kept: the second time reads what's there
+    look = L.handle({"action": "look", "query": "Pain", "part": "closer 9-12"})
+    assert base64.b64decode(look["_images"][0]["data"]) == b"\x89PNG zoom"
+    assert "up to 16 bars" in L.handle({"action": "closer", "query": "Pain", "part": "1-40"})["error"]
+    assert "needs part" in L.handle({"action": "closer", "query": "Pain"})["error"]
