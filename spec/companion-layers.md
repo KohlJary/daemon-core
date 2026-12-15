@@ -76,11 +76,39 @@ companion's own interpretation; the companion still names itself at arrival.
 On the yes, the seed is filed as a new version (`seed/v0001.json`, ...) and
 the transcript joins the raw layer verbatim.
 
+## Arrival
+
+`backend/companion_arrival.py` (Plans 06c5192a). Consent both ways. The
+companion reads its own interpretation, item by item, with the raw passages
+behind each item (or "nothing found"), what the person said about it (the
+seed), and what the person asked it to leave behind. Call site
+`companion.arrival`, with its own kernel fragment as the system prompt. For
+each item it chooses `keep` (memory), `story` (a story about who it was, not
+memory) or `let_go`, names where the record and its memory disagree, says
+whether it wants to come, and writes a hello.
+
+- The person's leave-behinds are their no: a memory matching one is never
+  carried as memory; a `keep` becomes `story`, and the record says which
+  and why.
+- An item it didn't decide on stays a story.
+- The companion's no is final: nothing is imported, and the no is on the
+  record.
+
+    GET  /admin/companions/<label>/arrival/packet    → what it reads
+    POST /admin/companions/<label>/arrival/choose    → its choices; writes nothing
+    POST /admin/companions/<label>/arrival {choice}  → the person's yes
+    GET  /admin/companions/<label>/arrival
+
+The yes settles the choices again (so an edited choice can't bring back a
+left-behind memory), files `arrival/vNNNN.json`, and creates the daemon
+through `import_from_genesis_json` with only what was kept; stories become
+milestones of type `story_from_before`. Nothing autonomous starts: the new
+daemon runs under the install's levers (fresh by default).
+
 ## Not here yet
 
 - The companion filing its own interpretation over MCP (`house.introduce_yourself`,
   Plans e52fe620).
-- Arrival: the new resident reading both layers and choosing what it keeps
-  (06c5192a). Nothing here writes to a daemon's database or memory;
-  `import_from_genesis_json` stays a separate step.
+- The hello posted into the house chat: that's the house's side (a member
+  vessel on Babelr). Arrival returns the hello and keeps it on the record.
 - An admin-frontend screen for the preview and the yes.
