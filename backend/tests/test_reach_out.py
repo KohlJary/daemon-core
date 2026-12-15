@@ -684,8 +684,10 @@ class TestLeverAndMigration:
         assert features.is_enabled("reach_out") is False          # CASS_PROFILE=test
         monkeypatch.setenv("CASS_PROFILE", "quiet")
         assert features.is_enabled("reach_out") is False
-        monkeypatch.delenv("CASS_PROFILE")
+        monkeypatch.setenv("CASS_PROFILE", "full")
         assert features.is_enabled("reach_out") is True
+        monkeypatch.delenv("CASS_PROFILE")                         # a fresh install
+        assert features.is_enabled("reach_out") is False
 
     def test_v56_creates_table_on_an_older_db(self, test_db):
         from database import get_db

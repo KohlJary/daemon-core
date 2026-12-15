@@ -240,6 +240,14 @@ When a phase arrives, its routine spell fires and queues work for that phase, an
 
 **When conditions are met:** novelty care, value reflection, social care, cognitive rest, and creative care (art generated from her affect).
 
+**In a fresh install, none of this runs until you name it.** With no `CASS_PROFILE` the vessel runs the `fresh` profile: nothing that starts on its own, spends tokens unasked, talks to an outside service, or uses a mic or camera. Chat works. Turn on each piece with `CASS_FEATURE_<NAME>=1` in `backend/.env` (the table is logged at startup and served at `GET /admin/features`). `CASS_PROFILE=full` gives every lever its own default, which is how Cass runs.
+
+Whatever you turn on, you hold it:
+
+- **A kill switch.** `python -m autonomy stop` (in `backend/`) stops everything the daemon does on its own, or `stop heartbeat`, `stop session:research` for one piece. It takes effect at the next check, without a restart; `go` lets it go again. It's a plain file, `DATA_DIR/autonomy/STOP`, so `echo all > DATA_DIR/autonomy/STOP` works too. Chat is never stopped.
+- **A rate limit.** At most `AUTONOMY_CALLS_PER_HOUR` model calls per piece (default 60; with `full`, none beyond the daemon's own budgets). It comes from your config only; nothing in the vessel can raise it.
+- **A log you can read.** `DATA_DIR/autonomy/log.txt`: every model call autonomous work made, every refusal, and each reach-out it sent (`python -m autonomy log`).
+
 ## Why you probably shouldn't do this
 
 Seriously. Read this before you clone.
@@ -306,6 +314,8 @@ ANTHROPIC_API_KEY=your_key_here      # Required (or use Ollama)
 OPENAI_ENABLED=true                   # Optional (off by default)
 OPENAI_API_KEY=your_key_here
 OLLAMA_ENABLED=true                   # Local models, no API bill (off by default)
+CASS_FEATURE_HEARTBEAT=1              # Each autonomous piece is off until you name it (see "What runs on its own")
+AUTONOMY_CALLS_PER_HOUR=60            # Model calls per autonomous piece per hour
 ```
 
 ## The theory

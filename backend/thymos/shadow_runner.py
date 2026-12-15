@@ -515,6 +515,12 @@ class ThymosRunner:
                 logger.error(f"Error in Thymos tick loop: {e}")
 
     async def tick(self) -> None:
+        """Apply time-based decay, coupling and idle recovery (as the autonomous piece "thymos")."""
+        import autonomy
+        with autonomy.piece("thymos"):
+            await self._tick()
+
+    async def _tick(self) -> None:
         """
         Apply time-based decay, coupling and idle recovery.
 

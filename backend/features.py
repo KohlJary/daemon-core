@@ -6,17 +6,24 @@ loops, integrations). To test her, or to run her quietly, you need to switch
 those off without editing code. Every lever here is checked once, at the point
 where its subsystem STARTS (not deep inside it).
 
-Defaults match current behavior, so production is unchanged unless you set
-something.
+A fresh install starts nothing on its own: with no CASS_PROFILE the profile is
+"fresh". A daemon that has lived with the levers' defaults (Cass, Eris) sets
+CASS_PROFILE=full and keeps them. Plan "A stranger can run a daemon", phase 2.
 
 How a lever's value is decided (first match wins):
   1. an in-process override (tests: features.override(...) / `levers` fixture)
   2. CASS_FEATURE_<NAME>=1/0          (e.g. CASS_FEATURE_THYMOS=0)
-  3. CASS_PROFILE=test|quiet           (see PROFILES below)
+  3. CASS_PROFILE=fresh|full|quiet|test (see PROFILES below; unset means fresh)
   4. the legacy env var, if the lever has one (e.g. AUTONOMOUS_SCHEDULING_ENABLED)
   5. the lever's default
 
 Profiles:
+  fresh  - the default when CASS_PROFILE is unset, empty or unknown. Everything
+           that starts on its own, spends LLM tokens unasked, talks to an outside
+           service, or uses local hardware (mic, camera, speech) is off; prompt
+           sections keep their defaults. Turn each piece on by name with
+           CASS_FEATURE_<NAME>=1.
+  full   - every lever at its own default: how Cass has run.
   test   - every lever off. Core chat (websocket, memory, SQLite) has no lever
            and always runs.
   quiet  - levers tagged "llm" (autonomous LLM spend) or "integration"
@@ -369,7 +376,8 @@ ACTION_PREFIX_LEVERS = {
     "wonderland.": "wonderland_actions",
 }
 
-PROFILES = ("test", "quiet")
+PROFILES = ("fresh", "full", "quiet", "test")
+DEFAULT_PROFILE = "fresh"
 
 _overrides: Dict[str, bool] = {}
 _warned: set = set()
@@ -394,13 +402,16 @@ def _parse_bool(raw: str, var: str) -> Optional[bool]:
     return None
 
 
-def active_profile() -> Optional[str]:
+def active_profile() -> str:
+    """The profile in force. Unset or empty is fresh; so is a name we don't know, so a typo
+    never turns everything on."""
     raw = os.environ.get(PROFILE_ENV, "").strip().lower()
     if not raw:
-        return None
+        return DEFAULT_PROFILE
     if raw not in PROFILES:
-        _warn_once(f"Unknown {PROFILE_ENV}={raw!r} (known: {', '.join(PROFILES)}); ignoring")
-        return None
+        _warn_once(f"Unknown {PROFILE_ENV}={raw!r} (known: {', '.join(PROFILES)}); "
+                   f"using {DEFAULT_PROFILE}")
+        return DEFAULT_PROFILE
     return raw
 
 
@@ -410,7 +421,11 @@ def _profile_value(lever: Lever, profile: str) -> Optional[bool]:
     # turns one off by name.
     if PROMPT in lever.tags:
         return None
+    if profile == "full":
+        return None
     if profile == "test":
+        return False
+    if profile == "fresh" and lever.tags & {BACKGROUND, LLM, INTEGRATION, LOCAL}:
         return False
     if profile == "quiet" and lever.tags & {LLM, INTEGRATION}:
         return False
@@ -436,10 +451,15 @@ def resolve(name: str) -> Tuple[bool, str]:
         if value is not None:
             return value, f"env:{lever.env_var}"
     profile = active_profile()
-    if profile:
-        value = _profile_value(lever, profile)
-        if value is not None:
-            return value, f"profile:{profile}"
+    if profile == DEFAULT_PROFILE:
+        # In a fresh install a legacy variable someone set (DISCORD_ENABLED=true, from older
+        # docs) is them naming the lever, so it counts. Other profiles keep beating them.
+        for alias in lever.aliases:
+            if os.environ.get(alias) is not None:
+                return _base_default(lever)
+    value = _profile_value(lever, profile)
+    if value is not None:
+        return value, f"profile:{profile}"
     return _base_default(lever)
 
 
@@ -491,7 +511,7 @@ def lever_table() -> List[dict]:
 def log_lever_table(log: Optional[logging.Logger] = None) -> None:
     """Log the effective lever table once (called at startup)."""
     log = log or logger
-    profile = active_profile() or "none"
+    profile = active_profile()
     lines = [f"Feature levers (CASS_PROFILE={profile}):"]
     for row in lever_table():
         state = "on " if row["enabled"] else "OFF"

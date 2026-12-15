@@ -17,7 +17,10 @@ observation loop, RSS/research/art study/outreach/Wonderland actions, Discord,
 Home Assistant, relay, GeoCass, push, TTS, face/voice ID, ...) has one on/off
 lever in `features.py`, checked at the point where it starts.
 
-- Defaults are current behavior. `CASS_FEATURE_<NAME>=0/1` overrides one lever.
+- No `CASS_PROFILE` (or an unknown one) is `fresh`: nothing that starts on its
+  own, spends tokens unasked, reaches outside, or uses local hardware. Cass and
+  Eris run `CASS_PROFILE=full` (every lever's own default).
+  `CASS_FEATURE_<NAME>=0/1` overrides one lever.
 - `CASS_PROFILE=test`: everything off (core chat still works).
   `CASS_PROFILE=quiet`: no autonomous LLM spend, no external integrations.
 - Explicit `CASS_FEATURE_*` beats the profile. Old env vars
@@ -25,6 +28,10 @@ lever in `features.py`, checked at the point where it starts.
   `COHERENCE_MONITOR_ENABLED`) still work and feed their lever.
 - The effective table is logged at startup and served (admin only) at
   `GET /admin/features`.
+- Autonomous work runs inside `autonomy.piece(name)`: the human's kill switch
+  (`DATA_DIR/autonomy/STOP`, `python -m autonomy stop|go|status|log`), a rate
+  limit (`AUTONOMY_CALLS_PER_HOUR`) and a plain-text log. New autonomous entry
+  points get a piece.
 
 **Rule: new subsystem = new lever + smoke test.** If you add anything that
 starts a loop, timer, subscription, scheduled job, autonomous LLM call or

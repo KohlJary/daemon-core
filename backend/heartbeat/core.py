@@ -233,7 +233,9 @@ class Heartbeat:
                 )
                 token = spend_mod.begin(run_spend)
             try:
-                result = await self._invoke(work)
+                import autonomy
+                with autonomy.piece(f"heartbeat:{work.name}"):
+                    result = await self._invoke(work)
                 outcome["result"] = result
                 if _result_field(result, "success", True) is False:
                     status = "failed"

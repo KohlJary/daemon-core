@@ -258,6 +258,17 @@ def _check_site(call_site: str):
         logger.warning(f"llm_caller: call site {call_site!r} is not registered in llm_config.CALL_SITES")
 
 
+def _autonomy_refusal(call_site: str) -> Optional[str]:
+    """Inside autonomous work: why the human's STOP file or rate limit refuses this call (None:
+    go ahead; the call is logged). Never refuses a turn someone started (autonomy.py)."""
+    import autonomy
+    return autonomy.refuse(call_site)
+
+
+def _refused(call_site: str, why: str) -> LLMResponse:
+    return LLMResponse("", "none", "", error=why, call_site=call_site)
+
+
 # ---------------------------------------------------------------------------
 # Provider plumbing (one place; tests/fakes/llm.py patches the SDKs and the
 # two _ollama_request functions)
@@ -625,6 +636,9 @@ async def call_llm(
     """
     req_kw, ledger, default, accept = _split(kwargs)
     _check_site(call_site)
+    why = _autonomy_refusal(call_site)
+    if why:
+        return _refused(call_site, why)
     assignment = resolve_model(call_site, default)
     attempts = _attempts(assignment)
     if not attempts:
@@ -675,6 +689,9 @@ def call_llm_sync(
     """Synchronous call_llm (same arguments), with blocking clients."""
     req_kw, ledger, default, accept = _split(kwargs)
     _check_site(call_site)
+    why = _autonomy_refusal(call_site)
+    if why:
+        return _refused(call_site, why)
     assignment = resolve_model(call_site, default)
     attempts = _attempts(assignment)
     if not attempts:
@@ -746,6 +763,9 @@ def plan_message(call_site: str, model: Optional[str] = None,
                  default: Optional[ModelAssignment] = None, request: Optional[dict] = None) -> ModelAssignment:
     """The assignment a Messages-API request for `call_site` will run on."""
     _check_site(call_site)
+    why = _autonomy_refusal(call_site)
+    if why:
+        raise RuntimeError(why)
     if default is None and model:
         default = ModelAssignment("anthropic", model)
     manager = LLMConfigManager()
@@ -902,6 +922,9 @@ async def ollama_raw(
     default Ollama model runs (logged). Raises on HTTP errors.
     """
     _check_site(call_site)
+    why = _autonomy_refusal(call_site)
+    if why:
+        raise RuntimeError(why)
     default = ModelAssignment("ollama", default_model or payload.get("model"))
     assignment = resolve_model(call_site, default) or default
     if assignment.provider != "ollama":
@@ -954,6 +977,9 @@ async def openai_raw(
     speaks the API. Raises like the SDK.
     """
     _check_site(call_site)
+    why = _autonomy_refusal(call_site)
+    if why:
+        raise RuntimeError(why)
     default = ModelAssignment("openai", default_model or payload.get("model"))
     assignment = resolve_model(call_site, default) or default
     if assignment.provider != "openai":

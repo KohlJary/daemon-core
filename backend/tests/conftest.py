@@ -54,6 +54,9 @@ _dotenv.load_dotenv = lambda *a, **k: False
 # Feature levers: every background/autonomous/external subsystem is OFF in
 # tests unless a test turns it on with the `levers` fixture (see features.py).
 os.environ.setdefault("CASS_PROFILE", "test")
+# The autonomy rate limit counts real time; simulated days run hours of work in seconds.
+# tests/test_autonomy.py sets its own limits.
+os.environ.setdefault("AUTONOMY_CALLS_PER_HOUR", "0")
 
 # Strict mode: strict.report_swallowed() re-raises instead of only logging.
 os.environ.setdefault("CASS_STRICT", "1")

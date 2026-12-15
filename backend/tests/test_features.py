@@ -19,8 +19,9 @@ def clean_env(monkeypatch):
 
 
 class TestResolution:
-    def test_defaults_match_current_production_behavior(self, clean_env):
-        # Production must be unchanged when nothing is set.
+    def test_full_profile_keeps_every_default(self, clean_env):
+        # Cass and Eris run CASS_PROFILE=full: what they had before "fresh" became the default.
+        clean_env.setenv("CASS_PROFILE", "full")
         assert features.resolve("scheduler") == (True, "default")
         assert features.resolve("thymos") == (True, "default")
         assert features.resolve("autonomous_scheduling") == (True, "default")
@@ -76,8 +77,35 @@ class TestResolution:
                 pass
 
     def test_garbage_env_value_is_ignored(self, clean_env):
+        clean_env.setenv("CASS_PROFILE", "full")
         clean_env.setenv("CASS_FEATURE_THYMOS", "maybe")
         assert features.resolve("thymos") == (True, "default")
+
+    @pytest.mark.parametrize("raw", [None, "", "  ", "Ful", "everything"])
+    def test_a_fresh_install_starts_nothing_on_its_own(self, clean_env, raw):
+        """Unset, empty or unknown: fresh. Heartbeat, self-scheduling and write-first
+        reach-outs are off, and so is everything else that starts, spends or reaches out."""
+        if raw is not None:
+            clean_env.setenv("CASS_PROFILE", raw)
+        assert features.active_profile() == "fresh"
+        for name in ("heartbeat", "scheduler", "autonomous_scheduling", "day_phases",
+                     "reach_out", "start_sessions", "thymos", "goal_orchestrator", "tts"):
+            assert features.is_enabled(name) is False, name
+        autonomous = {features.BACKGROUND, features.LLM, features.INTEGRATION, features.LOCAL}
+        assert not any(features.is_enabled(n) for n, lv in features.LEVERS.items() if lv.tags & autonomous)
+
+    def test_fresh_leaves_the_prompt_alone(self, clean_env):
+        assert features.resolve("prompt_self_model") == (True, "default")
+        assert features.resolve("prompt_thymos") == (True, "default")
+
+    def test_in_a_fresh_install_a_legacy_variable_names_its_lever(self, clean_env):
+        clean_env.setenv("DISCORD_ENABLED", "true")
+        assert features.resolve("discord") == (True, "env:DISCORD_ENABLED")
+
+    def test_a_stranger_turns_each_piece_on_by_name(self, clean_env):
+        clean_env.setenv("CASS_FEATURE_REACH_OUT", "1")
+        assert features.resolve("reach_out") == (True, "env:CASS_FEATURE_REACH_OUT")
+        assert features.is_enabled("heartbeat") is False
 
     def test_conftest_default_profile_is_test(self):
         assert features.active_profile() == "test"

@@ -483,6 +483,10 @@ class ReachOutManager:
         """
         if kind not in KINDS:
             return False, f"unknown kind {kind!r}"
+        import autonomy
+        stop = autonomy.stopped_here()
+        if stop:
+            return False, f"stopped by the human (autonomy STOP has {stop!r})"
         now = now or datetime.now()
         last_reply = last_message_from(user_id)
         since_reply = self.delivered_since(user_id, last_reply)
@@ -624,6 +628,9 @@ class ReachOutManager:
             f"{c['channel']}: {c.get('error') or c.get('reason') or 'failed'}" for c in via
         ) or "no channel"
         item = self.record(user_id, kind, body, attachment_kind, attachment_ref, via, error, now=now)
+        import autonomy
+        autonomy.note(autonomy.current() or "reach_out (from a conversation)", f"reach_out {kind}",
+                      f"to {user_id} via {channel or 'her preferred'}: {'delivered' if item.delivered else 'failed'}")
         logger.info(f"[ReachOut] {kind} to {user_id} via {channel}: "
                     f"{'delivered' if item.delivered else item.error}")
         return item
@@ -843,7 +850,14 @@ async def write_dream_share(name: str, dream: str) -> Optional[str]:
 # Nightly: called from daily_journal_handler after the dream and the snippet
 # ---------------------------------------------------------------------------
 
-async def nightly_reach_out(
+async def nightly_reach_out(*args, **kwargs) -> Dict[str, Any]:
+    """The nightly reach-out, as the autonomous piece "reach_out" (autonomy.py)."""
+    import autonomy
+    with autonomy.piece("reach_out"):
+        return await _nightly_reach_out(*args, **kwargs)
+
+
+async def _nightly_reach_out(
     daemon_id: Optional[str] = None,
     conversation_manager=None,
     dream_id: Optional[str] = None,

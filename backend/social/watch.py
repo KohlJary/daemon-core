@@ -69,5 +69,6 @@ def start_social_watch(data_dir: Optional[Path] = None) -> Optional[asyncio.Task
         return None
     if _task and not _task.done():
         return _task
-    _task = asyncio.create_task(run(data_dir))
+    import autonomy
+    _task = autonomy.start("social_watch", run(data_dir))
     return _task

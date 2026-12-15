@@ -125,4 +125,9 @@ def check_path(path: str, roots: Optional[List[Path]] = None) -> Path:
     # under e.g. ~/keys/ is not rejected wholesale.
     if is_denied_name(resolved.relative_to(root)):
         raise PathNotAllowed(f"Access to this file is not allowed: {resolved.name}")
+    # The human's kill switch and log (autonomy.py): the daemon's file tools can't clear a
+    # STOP or edit the record of what it did. The human holds them from the shell.
+    held = (Path(DATA_DIR) / "autonomy").resolve()
+    if resolved == held or resolved.is_relative_to(held):
+        raise PathNotAllowed("The autonomy kill switch and log belong to the human")
     return resolved
