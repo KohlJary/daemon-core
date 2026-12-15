@@ -681,8 +681,9 @@ class PhaseQueueManager:
                 total_cost = 0.0
 
                 # The session it runs records what started it (agent_loop.session.SESSION_TRIGGER).
-                from agent_loop.session import SESSION_TRIGGER
+                from agent_loop.session import SESSION_PLAN_ITEM, SESSION_TRIGGER
                 trigger_token = SESSION_TRIGGER.set(work_unit.trigger)
+                plan_item_token = SESSION_PLAN_ITEM.set(work_unit.plan_item)
 
                 if work_unit.action_sequence and action_registry:
                     for action_id in work_unit.action_sequence:
@@ -714,6 +715,7 @@ class PhaseQueueManager:
                 elif not work_unit.action_sequence:
                     logger.warning(f"Work unit {work_unit.name} has no action_sequence")
                 SESSION_TRIGGER.reset(trigger_token)
+                SESSION_PLAN_ITEM.reset(plan_item_token)
 
                 if success:
                     work_unit.complete({"dispatched_from_phase_queue": True, "cost_usd": total_cost})

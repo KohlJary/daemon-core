@@ -56,7 +56,9 @@ def _sessions(data_dir: Path, since: datetime) -> List[Dict[str, Any]]:
                         "cost": float(rec.get("estimated_cost_usd") or 0),
                         "seconds": float(rec.get("duration_seconds") or 0),
                         "summary": (rec.get("summary") or "").strip(), "status": rec.get("status"),
-                        "pick_up_next": rec.get("pick_up_next"), "at_cap": bool(rec.get("summarized_at_cap"))})
+                        "pick_up_next": rec.get("pick_up_next"), "at_cap": bool(rec.get("summarized_at_cap")),
+                        "trigger": rec.get("trigger"), "model": rec.get("model"),
+                        "plan_item": rec.get("plan_item") if isinstance(rec.get("plan_item"), dict) else None})
     return sorted(out, key=lambda s: s["at"])
 
 

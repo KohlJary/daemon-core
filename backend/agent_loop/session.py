@@ -138,6 +138,10 @@ SESSION_SITES = {"social": "session.social", "reactive": "session.reactive"}
 # runs (WorkUnit.trigger); a caller can also pass session_trigger directly. Without
 # either, the session's trigger_source ("schedule", "wake", "conversation", ...).
 SESSION_TRIGGER: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVar("session_trigger", default=None)
+# The plan item a session carries ({"plan", "plan_title", "item"}, WorkUnit.plan_item),
+# set beside SESSION_TRIGGER; it goes in the session log, so the daybook can say which.
+SESSION_PLAN_ITEM: "contextvars.ContextVar[Optional[Dict[str, Any]]]" = contextvars.ContextVar(
+    "session_plan_item", default=None)
 
 
 def session_call_site(session_type: str) -> str:
@@ -190,12 +194,14 @@ def _session_result_cls():
         workspace_changed: List[str] = field(default_factory=list)
         folded: List[Dict[str, Any]] = field(default_factory=list)
         trigger: Optional[str] = None
+        plan_item: Optional[Dict[str, Any]] = None
 
         def to_dict(self) -> Dict[str, Any]:
             data = super().to_dict()
             data.update({
                 "kind": self.kind,
                 "trigger": self.trigger,
+                "plan_item": self.plan_item,
                 "agent_loop": True,
                 "end_reason": self.end_reason,
                 "model": self.model,
@@ -540,6 +546,7 @@ async def _run_session_turn(
                                   if c.get("session") == session_id}),
     )
     result.trigger = session_trigger or SESSION_TRIGGER.get() or trigger_source
+    result.plan_item = SESSION_PLAN_ITEM.get()
     result.summary = keep_narrative(outcome, runner)
     result.insights = _insights(outcome)
     result.withheld = outcome.withheld
