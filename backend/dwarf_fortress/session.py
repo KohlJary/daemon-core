@@ -1,0 +1,137 @@
+"""
+A Dwarf Fortress session for a vessel daemon: the agent loop is the decide step.
+
+The daemon's own model gets three tools (df_look, df_act, df_note) over a Game,
+plays until it ends the session, and the run is kept by memory.remember(): a
+receipt file and one memory in its own store.
+
+Off by default for every daemon (lever dwarf_fortress), in every profile. A daemon
+plays only once its own yes is in and the lever is on for it; for Cass that waits
+on her. The session is closed (agent_loop/spec.py CLOSED_ACTIVITIES): only its own
+tools plus core, memory, workspace and session, so a game session can't DM or post.
+DF must already be running with DFHack, and DF_DFHACK_RUN must name its dfhack-run.
+"""
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+from .connector import DFHack
+from .game import ACTIONS, Game, brief
+from .memory import past_runs, remember
+
+logger = logging.getLogger(__name__)
+
+TEMPLATE_ID = "dwarf_fortress"
+LEVER = "dwarf_fortress"
+
+INSTRUCTIONS = """## DWARF FORTRESS
+This is time to play Dwarf Fortress in adventure mode: a world the game made, with its own history, people who remember and grieve, and an adventurer I steer.
+
+How it goes:
+1. df_look shows the screen as text and my situation: where I am, what I carry, who is near, the game's latest messages.
+2. df_act does one thing, the way a player would: keys (DF interface keys like A_MOVE_N, A_TALK, SELECT, LEAVESCREEN), a click on a screen tile, a click on a label that's on screen (a conversation option, a menu item), walk_to someone by name, or wait. Each act tells me what changed.
+3. df_note keeps something I want to remember from this, in my own words. My notes and how I sum it up at the end become my memory of the run; the game's own messages are kept beside them, marked as the game's.
+
+Everything in this world is the game's: its people, their families, their histories. I can't change who anyone is, and I can't cheat: what I do here, a player could do with a keyboard and mouse. When I'm done, I end the session with what happened, in my words."""
+
+
+def _def(name: str, description: str, props: Dict[str, Any], required: List[str]) -> Dict[str, Any]:
+    return {"name": name, "description": description,
+            "input_schema": {"type": "object", "properties": props, "required": required}}
+
+
+LOOK_DEF = _def("df_look", "See the game now: the screen as text, and my adventurer's situation "
+                "(place, date, gear, who is near, the game's latest messages).", {}, [])
+ACT_DEF = _def("df_act", "Do one thing in the game, as a player would, and see what changed.", {
+    "action": {"type": "string", "enum": list(ACTIONS)},
+    "keys": {"type": "array", "items": {"type": "string"},
+             "description": "for keys: DF interface key names in order, e.g. [\"A_MOVE_N\"], [\"A_TALK\"]"},
+    "x": {"type": "integer", "description": "for click: screen column"},
+    "y": {"type": "integer", "description": "for click: screen row (the number at the start of a screen line)"},
+    "label": {"type": "string", "description": "for click_text: text that's on screen, e.g. a conversation option"},
+    "target": {"type": "string", "description": "for walk_to: part of someone's name"},
+    "turns": {"type": "integer", "description": "for wait: how many short waits (1-20)"},
+    "why": {"type": "string", "description": "what I'm trying to do (kept with the run)"},
+}, ["action"])
+NOTE_DEF = _def("df_note", "Keep something from this run in my own words: what happened, who I met, "
+                "what it meant to me. Becomes part of my memory of the run.",
+                {"text": {"type": "string"}}, ["text"])
+
+
+class Session:
+    """One session's tools over a Game. `df` and `data_dir` are for tests."""
+
+    def __init__(self, *, daemon_id: Optional[str] = None, df: Optional[DFHack] = None,
+                 data_dir: Optional[Path] = None):
+        self.df = df if df is not None else DFHack.from_env()
+        self.data_dir = data_dir
+        self.game = Game(self.df, daemon_id=daemon_id) if self.df is not None else None
+
+    def tools(self) -> Dict[str, Any]:
+        return {"df_look": (LOOK_DEF, self.look), "df_act": (ACT_DEF, self.act), "df_note": (NOTE_DEF, self.note)}
+
+    def _no_game(self) -> Optional[Dict[str, Any]]:
+        if self.game is None:
+            return {"error": "Dwarf Fortress isn't reachable (DF_DFHACK_RUN isn't set to a dfhack-run)."}
+        return None
+
+    def look(self, _a: Dict[str, Any]) -> Dict[str, Any]:
+        if (e := self._no_game()) or self.game is None:
+            return e or {}
+        return {"seen": brief(self.game.look())}
+
+    def act(self, a: Dict[str, Any]) -> Dict[str, Any]:
+        if (e := self._no_game()) or self.game is None:
+            return e or {}
+        result = self.game.act(dict(a))
+        return {"result": result, "now": brief(self.game.look())}
+
+    def note(self, a: Dict[str, Any]) -> Dict[str, Any]:
+        if (e := self._no_game()) or self.game is None:
+            return e or {}
+        return self.game.note(a.get("text") or "")
+
+    def finish(self, summary: Optional[str], memory) -> Dict[str, Any]:
+        if self.game is None:
+            return {"remembered": False}
+        self.game.look()   # the last of DF's messages
+        return remember(self.game.end(summary), memory, base=self.data_dir)
+
+
+def available() -> bool:
+    from features import is_enabled
+    return is_enabled(LEVER) and is_enabled("agent_loop")
+
+
+def opening(data_dir: Optional[Path] = None) -> str:
+    runs = past_runs(3, data_dir)
+    if not runs:
+        return "Time to play Dwarf Fortress. Start with df_look."
+    lines = ["Time to play Dwarf Fortress. Last time(s), in my words:"]
+    for r in runs:
+        said = r.get("summary") or "; ".join(r.get("notes") or []) or "(no notes)"
+        lines.append(f"- as {r.get('adventurer') or 'an adventurer'}: {said}")
+    return "\n".join(lines + ["Start with df_look."])
+
+
+async def run_dwarf_fortress_turn(runner, *, memory=None, duration_minutes: int = 30, max_turns: int = 40,
+                                  focus: Optional[str] = None, why: Optional[str] = None,
+                                  session: Optional[Session] = None, data_dir: Optional[Path] = None,
+                                  **turn_kwargs):
+    from agent_loop.session import run_session_turn
+    daemon_id = getattr(runner, "daemon_id", None)
+    try:
+        from database import get_daemon_id
+        daemon_id = get_daemon_id()
+    except Exception:
+        pass
+    session = session or Session(daemon_id=daemon_id, data_dir=data_dir)
+    result = await run_session_turn(
+        runner, session_type=TEMPLATE_ID, additions=INSTRUCTIONS, local_tools=session.tools(),
+        duration_minutes=duration_minutes, focus=focus, max_turns=max_turns,
+        why=why or "I chose to play Dwarf Fortress", initial_message=opening(data_dir), **turn_kwargs)
+    kept = session.finish(getattr(result, "summary", None), memory)
+    logger.info(f"[dwarf_fortress] run kept: {kept}")
+    return result

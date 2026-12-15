@@ -253,6 +253,18 @@
       "requires_idle": false,
       "runner_key": "mixtape"
     },
+    "session.dwarf_fortress": {
+      "id": "session.dwarf_fortress",
+      "name": "Dwarf Fortress",
+      "description": "Her session playing Dwarf Fortress adventure mode through DFHack, by keys and clicks; the run becomes her memory; closed to other ways out; on the agent loop, behind lever dwarf_fortress",
+      "category": "curiosity",
+      "handler": "session_handlers.dwarf_fortress_action",
+      "estimated_cost_usd": 0.3,
+      "default_duration_minutes": 30,
+      "priority": "normal",
+      "requires_idle": false,
+      "runner_key": "dwarf_fortress"
+    },
     "session.wonderland": {
       "id": "session.wonderland",
       "name": "Wonderland",

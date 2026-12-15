@@ -35,7 +35,7 @@ KINDS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
                ("creative_output", "writing_session", "painting", "art_study", "music", "homepage",
                 "workshop", "mixtape")),
     "out": ("out in the world: Bluesky, Wonderland",
-            ("social", "wonderland_exploration")),
+            ("social", "wonderland_exploration", "dwarf_fortress")),
 }
 # Not hers to shape: planning itself and what runs on its own.
 UNSHAPED = frozenset({"day_planning", "phase_replan", "memory_maintenance", "consolidation",
@@ -53,6 +53,7 @@ SESSION_KINDS = {
     "world_state": "learning",
     "creative": "making", "writing": "making", "homepage": "making",
     "social": "out", "wonderland": "out", "workshop": "making", "mixtape": "making",
+    "dwarf_fortress": "out",
 }
 
 

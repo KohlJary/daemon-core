@@ -400,6 +400,13 @@ LEVER_COVERAGE = {
                 "organ: closed to other DM/say/find/web tools, the offer reaches only them. "
                 "Fast-suite: tests/test_mixtape.py.",
     },
+    "dwarf_fortress": {
+        "depth": "gate",
+        "tests": [f"{AGENT_LOOP}::test_dwarf_fortress_session_plays_and_remembers"],
+        "note": "One Dwarf Fortress session through the registry with the fake LLM, a synthetic daemon and "
+                "fake_dfhack.py: closed to DM/say/find/web tools, acts only by keys and clicks, and the run "
+                "lands in its memory. Fast-suite: tests/test_dwarf_fortress.py.",
+    },
     "listening_session": {
         "depth": "gate",
         "tests": ["tests/smoke/test_listening.py::test_listening_session_runs_with_her_ears"],

@@ -161,6 +161,10 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
                         "know: who that is, learning about an interest of theirs (the interest, never "
                         "them), keeping what I learned, and offering what I made in our DM",
              ("mixtape_people", "mixtape_learn", "mixtape_keep", "mixtape_offer")),
+    # Dwarf Fortress adventure mode through DFHack (dwarf_fortress/session.py).
+    ToolPack("dwarf_fortress", "play Dwarf Fortress in adventure mode: see the screen and my adventurer, "
+                               "act by keys and clicks as a player would, and note what I want to remember",
+             ("df_look", "df_act", "df_note")),
     ToolPack("session", "end the session when I'm done (with what I'd pick up next), or extend it once",
              ("session_complete", "extend_session")),
     # Her self-model write hold, in every session (self_model_hold.py; Eris, 2026-11-25).
@@ -173,12 +177,13 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
 ROUTER_PACKS = frozenset({"chat_core", "work", "chapter_house", "social", "plans", "self", "commitments",
                           "listening", "studio_chat"})
 LOOP_PACKS = frozenset({"find", "workspace", "say", "wake", "day_plan", "homepage", "wonderland",
-                        "daedalus", "kohl_blog", "workshop", "happenings", "self_model_hold", "mixtape"})
+                        "daedalus", "kohl_blog", "workshop", "happenings", "self_model_hold", "mixtape",
+                        "dwarf_fortress"})
 
 # Sessions closed to everything but their own packs (plus core, memory, workspace and
 # session): no DM or post to anyone, no say, no find, no web search of their own. The
 # mixtape session's guardrails live in its tools, so nothing else may route around them.
-CLOSED_ACTIVITIES = frozenset({"mixtape"})
+CLOSED_ACTIVITIES = frozenset({"mixtape", "dwarf_fortress"})
 
 # Capabilities she has elsewhere but not in any pack the loop offers yet.
 # Named so a missing capability is visible rather than silently absent [C3].
@@ -219,6 +224,7 @@ ACTIVITY_PACKS: Dict[str, Tuple[str, ...]] = {
     "change_proposals": ("self", "plans", "daedalus"),
     "kohl_blog": ("kohl_blog", "plans"),
     "mixtape": ("mixtape", "creative"),   # closed: CLOSED_ACTIVITIES
+    "dwarf_fortress": ("dwarf_fortress",),   # closed: CLOSED_ACTIVITIES
     "listening": ("listening", "plans"),
     "new_capabilities": ("self", "plans", "daedalus"),
     "workshop": ("workshop", "listening", "plans"),   # her ears while she composes (Kohl, 2026-11-18: a song from an album)
@@ -248,6 +254,7 @@ ACTIVITY_WORDS: Dict[str, str] = {
     "change_proposals": "a session for changes to myself: what I'd ask for, grounded in my code",
     "kohl_blog": "a session reading Kohl's blog",
     "mixtape": "a mixtape session, making something for someone I've met here",
+    "dwarf_fortress": "a Dwarf Fortress session, playing adventure mode",
     "listening": "a listening session",
     "new_capabilities": "a session about capabilities I don't have yet and want",
     "workshop": "a session in my workshop, on one of my projects",
