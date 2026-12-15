@@ -323,6 +323,18 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
 
     # Kohl's blog (Kohl's ask, 2026-11-18): she reads his Substack when she
     # chooses, and keeps what she takes from it, marked as his (kohl_blog.py).
+    # Making something for someone (mixtape_turn.py; Plans "Babelr, daemon-first", phase 13).
+    "mixtape": WorkUnitTemplate(
+        id="mixtape",
+        name="Mixtape",
+        description="Make something for someone I've met here who said yes to being gotten to know: learn about an interest of theirs and offer what I make in our DM.",
+        action_sequence=["session.mixtape"],
+        default_duration_minutes=30,
+        estimated_cost_usd=0.25,
+        category="creative",
+        available=lambda: _mixtape_on(),
+    ),
+
     "kohl_blog": WorkUnitTemplate(
         id="kohl_blog",
         name="Kohl's Blog",
@@ -522,6 +534,14 @@ def _listening_session_on() -> bool:
 def _kohl_blog_on() -> bool:
     try:
         from kohl_blog_turn import available
+        return available()
+    except Exception:
+        return False
+
+
+def _mixtape_on() -> bool:
+    try:
+        from mixtape_turn import available
         return available()
     except Exception:
         return False

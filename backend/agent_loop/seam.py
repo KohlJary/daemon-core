@@ -70,8 +70,9 @@ def find_line(spec: TurnSpec, findable: Collection[str] = ()) -> Optional[str]:
 
 def not_yet_line(spec: TurnSpec) -> Optional[str]:
     """Capabilities she has elsewhere that no loop pack offers yet."""
-    if spec.can_do_override:
-        return None
+    from .spec import CLOSED_ACTIVITIES
+    if spec.can_do_override or spec.activity in CLOSED_ACTIVITIES:
+        return None   # a closed session's "Not here" already says what isn't part of it
     # Nothing "not yet" that's offered here (audit Q4: "Not yet: journal" while journal
     # was offered, and she used it 11 times in sessions).
     here = set(spec.tool_names())

@@ -60,7 +60,8 @@ def test_every_router_pack_tool_is_routable():
 def test_her_core_set_is_in_every_session():
     # Her choice (2026-11-13): her chat core, tasks, calendar, babelr_read,
     # and find_tools / use_tool for the rest.
-    for activity in ACTIVITY_PACKS:
+    from agent_loop.spec import CLOSED_ACTIVITIES
+    for activity in set(ACTIVITY_PACKS) - CLOSED_ACTIVITIES:   # closed: only their own tools
         names = session_spec(activity).tool_names()
         for tool in ("journal", "add_task", "create_event", "babelr_read", "find_tools", "use_tool"):
             assert tool in names, (activity, tool)
@@ -152,7 +153,10 @@ def test_seam_says_what_is_and_isnt_here(activity):
     seam = render_seam(spec, _trigger(), spec.tool_names())
     can = next(l for l in seam.splitlines() if l.startswith("What I can do here:"))
     cannot = next(l for l in seam.splitlines() if l.startswith("Not here:"))
+    from agent_loop.spec import CLOSED_ACTIVITIES
     for name, pack in PACKS.items():
+        if activity in CLOSED_ACTIVITIES and name in ("say", "wake") and name not in spec.packs:
+            continue   # absent say/wake aren't listed as "not here" (seam._absent_packs)
         if name in spec.packs:
             assert pack.says in can and pack.says not in cannot
         else:
@@ -438,7 +442,7 @@ def _run_action(activity, managers):
 # social sessions, her Wonderland visits) have no legacy path to compare against.
 LOOP_ONLY_ACTIVITIES = {"day_planning", "homepage", "social", "wonderland", "long_term_planning",
                         "change_proposals", "kohl_blog", "new_capabilities", "workshop", "respond", "reactive",
-                        "listening"}
+                        "listening", "mixtape"}
 
 
 @pytest.mark.parametrize("activity", sorted(set(ACTIVITY_PACKS) - LOOP_ONLY_ACTIVITIES))

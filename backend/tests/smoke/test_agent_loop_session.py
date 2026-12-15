@@ -408,6 +408,45 @@ def test_kohl_blog_session_reads_and_keeps(app, fake_llm, levers, monkeypatch, t
     assert kept and kept[0]["stance"] == "agree"
 
 
+def test_mixtape_session_offers_only_to_someone_who_said_yes(app, fake_llm, levers, monkeypatch, tmp_path):
+    """mixtape (Plans phase 13): one session through the registry with a synthetic
+    person and a fake organ; it's closed to every other way out, and the offer reaches
+    only them."""
+    from types import SimpleNamespace
+    import mixtape_turn
+    import person_lookup
+    from scheduler.actions import get_action_registry
+
+    class Organ:
+        enabled = True
+        me = {"username": "testdaemon"}
+        state = SimpleNamespace(data={"people": {"wren": "u-wren"}})
+        client = SimpleNamespace(_req=lambda m, p, b=None: {"on": True})
+        sent = []
+
+        def dm(self, person, content, **kw):
+            self.sent.append((person, content))
+            return {"success": True}
+    organ = Organ()
+    monkeypatch.setattr(mixtape_turn, "_organ", lambda: organ)
+    monkeypatch.setattr(mixtape_turn, "_dex", lambda daemon_id: None)
+    monkeypatch.setattr(mixtape_turn, "_data_dir", lambda: tmp_path / "mixtapes")
+    monkeypatch.setattr(person_lookup, "babelr_keep_off", lambda: [])
+    monkeypatch.setattr(person_lookup, "declined", lambda: [])
+
+    fake_llm.queue_tool_use("mixtape_people", {})
+    fake_llm.queue_tool_use("mixtape_offer", {"person": "wren", "message": "I heard you like sashiko..."})
+    fake_llm.queue_tool_use("session_complete", {"summary": "Made Wren a sashiko note."})
+    with levers(agent_loop=True, mixtape=True):
+        result = app.portal.call(lambda: get_action_registry().execute("session.mixtape", duration_minutes=5))
+    assert result.success, result.message
+    first = fake_llm.calls[0]
+    assert {"mixtape_people", "mixtape_offer"} <= set(first.tool_names)
+    assert not {"babelr_dm", "say", "use_tool", "web_search", "project"} & set(first.tool_names)
+    assert "## MAKING SOMETHING FOR SOMEONE" in first.system_text
+    assert organ.sent == [("wren", "I heard you like sashiko...")]
+
+
 def test_gremlin_notes_hold_a_draft_once_then_it_goes(app, fake_llm, levers, monkeypatch, tmp_path):
     """gremlin_review: in a session, a Chapter House post is held once for her
     gremlin's notes; her revised post goes on the next call."""

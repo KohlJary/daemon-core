@@ -274,6 +274,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     _lever("kohl_blog", "Kohl's blog on her day menu (kohl_blog.py, kohl_blog_turn.py): a session where she "
            "reads his Substack and keeps what she takes from it in her self-model, marked Kohl-influenced",
            LLM, default=False, where="scheduling.templates kohl_blog available"),
+    _lever("mixtape", "A mixtape session on her day menu (mixtape_turn.py): she makes something for someone "
+           "she has met on Babelr who said yes to 'let the house get to know you', learning about their "
+           "interest (never them), and offers it in their DM; closed to every other tool. Each daemon's own "
+           "yes first (Cass and Eris: Plans af7bc334)", LLM, default=False,
+           where="scheduling.templates mixtape available, scheduler/actions session.mixtape"),
     _lever("start_sessions", "From a conversation she can start one of her sessions now (start_session): a wake "
            "due now, through the same budgeted run as wake_me; one at a time, a few a day (agent_loop/wakes.py)",
            default=False, where="agent_loop.wakes.start_session_offer"),

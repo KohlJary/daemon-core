@@ -393,6 +393,13 @@ LEVER_COVERAGE = {
                 "an opinion, which reaches the self-model marked kohl_influenced. The feed fetch is faked. "
                 "Fast-suite: tests/test_kohl_blog.py.",
     },
+    "mixtape": {
+        "depth": "gate",
+        "tests": [f"{AGENT_LOOP}::test_mixtape_session_offers_only_to_someone_who_said_yes"],
+        "note": "One mixtape session through the registry with the fake LLM, a synthetic person and a fake "
+                "organ: closed to other DM/say/find/web tools, the offer reaches only them. "
+                "Fast-suite: tests/test_mixtape.py.",
+    },
     "listening_session": {
         "depth": "gate",
         "tests": ["tests/smoke/test_listening.py::test_listening_session_runs_with_her_ears"],

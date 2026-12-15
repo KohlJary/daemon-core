@@ -333,6 +333,36 @@ async def listening_action(context: Dict[str, Any]) -> ActionResult:
                               "summary": result.summary})
 
 
+async def mixtape_action(context: Dict[str, Any]) -> ActionResult:
+    """Making something for someone (mixtape_turn.py). On the agent loop, behind lever mixtape."""
+    if not is_enabled("agent_loop"):
+        return ActionResult(success=False, message="Mixtapes run on the agent loop, which is off")
+    if not is_enabled("mixtape"):
+        return ActionResult(success=False, message="Mixtapes (lever mixtape) are off")
+    managers = context.get("managers", {})
+    runner = managers.get("session_runner")
+    if not runner:
+        return ActionResult(success=False, message="GenericSessionRunner not available in managers")
+    runner.set_managers(managers)
+    runner.register_tool_handlers(get_default_handlers())
+    try:
+        from mixtape_turn import run_mixtape_turn
+        result = await run_mixtape_turn(
+            runner, duration_minutes=context.get("duration_minutes", 30),
+            max_turns=context.get("max_turns", 16), focus=context.get("focus"),
+            why=context.get("why"), trigger_source=context.get("trigger_source") or "schedule",
+            reply_to=context.get("reply_to"))
+    except Exception as e:
+        logger.error(f"Mixtape session error: {e}", exc_info=True)
+        return ActionResult(success=False, message=f"Session error: {e}")
+    if result.status == "error":
+        return ActionResult(success=False, message=f"Mixtape session failed: {result.error}",
+                            data={"status": result.status, "error": result.error})
+    return ActionResult(success=True, message="Mixtape session complete", cost_usd=result.estimated_cost_usd,
+                        data={"session_id": result.session_id, "status": result.status,
+                              "summary": result.summary})
+
+
 async def kohl_blog_action(context: Dict[str, Any]) -> ActionResult:
     """Her session reading Kohl's blog (kohl_blog_turn.py). On the agent loop only."""
     if not is_enabled("agent_loop"):

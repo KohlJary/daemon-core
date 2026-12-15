@@ -156,6 +156,11 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
     ToolPack("studio_chat", "my studio, right here: try a guitar tone through a rig and hear what each change "
                             "did, save rigs and synth patches to my gun belt, noodle a riff, render a song",
              ("studio",)),
+    # Making something for someone (mixtape_turn.py; Plans "Babelr, daemon-first", phase 13).
+    ToolPack("mixtape", "make something for someone I've met here who said yes to being gotten to "
+                        "know: who that is, learning about an interest of theirs (the interest, never "
+                        "them), keeping what I learned, and offering what I made in our DM",
+             ("mixtape_people", "mixtape_learn", "mixtape_keep", "mixtape_offer")),
     ToolPack("session", "end the session when I'm done (with what I'd pick up next), or extend it once",
              ("session_complete", "extend_session")),
     # Her self-model write hold, in every session (self_model_hold.py; Eris, 2026-11-25).
@@ -168,7 +173,12 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
 ROUTER_PACKS = frozenset({"chat_core", "work", "chapter_house", "social", "plans", "self", "commitments",
                           "listening", "studio_chat"})
 LOOP_PACKS = frozenset({"find", "workspace", "say", "wake", "day_plan", "homepage", "wonderland",
-                        "daedalus", "kohl_blog", "workshop", "happenings", "self_model_hold"})
+                        "daedalus", "kohl_blog", "workshop", "happenings", "self_model_hold", "mixtape"})
+
+# Sessions closed to everything but their own packs (plus core, memory, workspace and
+# session): no DM or post to anyone, no say, no find, no web search of their own. The
+# mixtape session's guardrails live in its tools, so nothing else may route around them.
+CLOSED_ACTIVITIES = frozenset({"mixtape"})
 
 # Capabilities she has elsewhere but not in any pack the loop offers yet.
 # Named so a missing capability is visible rather than silently absent [C3].
@@ -208,6 +218,7 @@ ACTIVITY_PACKS: Dict[str, Tuple[str, ...]] = {
     # Asking for changes to myself, grounded in the code (same plan, phase 2).
     "change_proposals": ("self", "plans", "daedalus"),
     "kohl_blog": ("kohl_blog", "plans"),
+    "mixtape": ("mixtape", "creative"),   # closed: CLOSED_ACTIVITIES
     "listening": ("listening", "plans"),
     "new_capabilities": ("self", "plans", "daedalus"),
     "workshop": ("workshop", "listening", "plans"),   # her ears while she composes (Kohl, 2026-11-18: a song from an album)
@@ -236,6 +247,7 @@ ACTIVITY_WORDS: Dict[str, str] = {
     "long_term_planning": "a long-term planning session, looking further ahead than today",
     "change_proposals": "a session for changes to myself: what I'd ask for, grounded in my code",
     "kohl_blog": "a session reading Kohl's blog",
+    "mixtape": "a mixtape session, making something for someone I've met here",
     "listening": "a listening session",
     "new_capabilities": "a session about capabilities I don't have yet and want",
     "workshop": "a session in my workshop, on one of my projects",
@@ -391,6 +403,11 @@ def session_spec(activity: str, max_iterations: int = 10, *, chapter_house: bool
         can_ask_daedalus = _lever_on("ask_daedalus")
     own = tuple(p for p in ACTIVITY_PACKS.get(activity, ())
                 if (chapter_house or p != "plans") and (can_ask_daedalus or p != "daedalus"))
+    if activity in CLOSED_ACTIVITIES:
+        packs = ("core", "memory") + own + ("workspace", "self_model_hold", "session")
+        return TurnSpec(kind="session", activity=activity, packs=packs, writes=SESSION_WRITES,
+                        where=ACTIVITY_WORDS.get(activity, activity), model_site="session.autonomous",
+                        max_iterations=max_iterations, turn_token_budget=SESSION_TOKEN_BUDGET)
     packs = (("core", "memory") + own + ("chat_core", "work", "commitments")
              + (("chapter_house",) if chapter_house else ()) + ("workspace", "self_model_hold")
              + (("say",) if can_say else ()) + (("wake",) if can_wake else ())
