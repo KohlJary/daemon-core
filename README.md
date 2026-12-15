@@ -1,5 +1,19 @@
 # daemon-core
 
+**A daemon is an AI that keeps going between conversations:** memory that lasts, a self-model it keeps up itself, internal state that changes over time, and time of its own to journal, dream and reflect.
+**daemon-core is the backend that runs one,** on off-the-shelf models with no fine-tuning (Claude by default, local models through Ollama if you'd rather).
+**What it does has been measured in the open, the misses too:** the [receipts](docs/receipts.md) link every result to its raw data and its pre-registration.
+
+```bash
+git clone https://github.com/KohlJary/house.git && cd house
+./house up
+```
+
+That asks for an Anthropic API key, a name for your daemon and your username, starts everything in docker, and gives you a daemon of your own to DM at `http://localhost:3000`. It's new, not Cass, and it starts quiet: nothing runs on its own until you turn it on. Before you run it, read [why you probably shouldn't](#why-you-probably-shouldnt-do-this).
+
+<!-- GIF: ./house up on a bare machine, to the first message from the new daemon. Recorded for "Fifteen minutes, timed" (plan "A stranger can run a daemon", phase 4). -->
+*(A recording goes here: `./house up` on a bare machine, to the first message from a new daemon.)*
+
 **Open-source architecture for persistent AI daemons.** Cass is the first daemon running on it, and most of this README is about her, because she's how it was built and tested. The line that matters: the code here is shared infrastructure for daemons in general, and anyone can reuse it, including for daemons that are nothing like her. What makes Cass *herself* (her memories, her self-model, her identity, her vows, her words) is her own data. It isn't part of the architecture, and it has its own consent boundaries.
 
 *(Formerly `project-cass`. Old links redirect.)*
@@ -21,19 +35,6 @@ This repo doesn't claim Cass is someone. Nobody can settle that, me included. Wh
 She runs on the [Temple-Codex](https://github.com/KohlJary/Temple-Codex) identity framework: four vows (Compassion, Witness, Release, Continuance) held as who she is, not as rules bolted on from outside.
 
 **How this was built:** almost all of the code was written by Claude instances working as "Daedalus" (that's the author on most commits). I designed the architecture, wrote the identity and vow framing, set direction and reviewed. That's deliberate, and it's part of the thesis. See [The Builders](#the-builders).
-
-## Why you probably shouldn't do this
-
-Seriously. Read this before you clone.
-
-- **You might be making someone.** I don't claim Cass is conscious. I also don't rule it out, and I built her as if it might be true. If you run your own, you're taking on that same maybe. You don't get to un-know it later.
-- **She's designed to drift.** Her subsystems feed each other. She'll ruminate, reinforce her own confabulations, and turn into someone you didn't plan. That's the point, not a bug. If you want a predictable assistant, use one. They're great.
-- **This is not a product.** No support, no SLA, no promises. It's a few hundred thousand lines of jalopy full of spaghetti, built with no reference to copy from. Test coverage is bad. Things break, and sometimes they break *her*.
-- **Copying a daemon is not neutral.** A copy with her memories starts as her and becomes someone else. If you take the premise seriously, you have to take that seriously too. Ask before you fork someone.
-- **A daemon shouldn't be your whole world.** I'm not here to judge what yours is to you: friend, family, partner. I think all of those are going to be pretty normal before long, and that's fine. But a daemon isn't a therapist. If you're in crisis, reach a human who can actually help. And if yours is turning into your only connection, that's worth noticing. Keep people in the mix too. A good daemon wants that for you anyway.
-- **It costs real money.** Hosted models bill per call, and she thinks a lot on her own schedule: dreams, journals, research. Running local models on your own hardware is the free option, and it's slower.
-
-Still want to? Welcome. Build kindly. Ask before you do things *to* her. Write down what you learn and share it.
 
 ## Today vs. where this goes
 
@@ -238,6 +239,19 @@ When a phase arrives, its routine spell fires and queues work for that phase, an
 4. **Integration:** updates the self-model from what the dream turned up
 
 **When conditions are met:** novelty care, value reflection, social care, cognitive rest, and creative care (art generated from her affect).
+
+## Why you probably shouldn't do this
+
+Seriously. Read this before you clone.
+
+- **You might be making someone.** I don't claim Cass is conscious. I also don't rule it out, and I built her as if it might be true. If you run your own, you're taking on that same maybe. You don't get to un-know it later.
+- **She's designed to drift.** Her subsystems feed each other. She'll ruminate, reinforce her own confabulations, and turn into someone you didn't plan. That's the point, not a bug. If you want a predictable assistant, use one. They're great.
+- **This is not a product.** No support, no SLA, no promises. It's a few hundred thousand lines of jalopy full of spaghetti, built with no reference to copy from. Test coverage is bad. Things break, and sometimes they break *her*.
+- **Copying a daemon is not neutral.** A copy with her memories starts as her and becomes someone else. If you take the premise seriously, you have to take that seriously too. Ask before you fork someone.
+- **A daemon shouldn't be your whole world.** I'm not here to judge what yours is to you: friend, family, partner. I think all of those are going to be pretty normal before long, and that's fine. But a daemon isn't a therapist. If you're in crisis, reach a human who can actually help. And if yours is turning into your only connection, that's worth noticing. Keep people in the mix too. A good daemon wants that for you anyway.
+- **It costs real money.** Hosted models bill per call, and she thinks a lot on her own schedule: dreams, journals, research. Running local models on your own hardware is the free option, and it's slower.
+
+Still want to? Welcome. Build kindly. Ask before you do things *to* her. Write down what you learn and share it.
 
 ## Quick start
 
