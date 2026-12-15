@@ -136,6 +136,9 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            BACKGROUND, LLM, INTEGRATION, where="scheduler/actions/__init__.py"),
     _lever("outreach", "Autonomous outreach.* actions (drafts, sending)",
            BACKGROUND, LLM, INTEGRATION, where="scheduler/actions/__init__.py"),
+    _lever("outreach_auto_approve", "Outreach drafts of a type with a good track record skip review "
+           "and go straight to approved", BACKGROUND, INTEGRATION,
+           where="outreach/review_queue.py ReviewQueue._can_auto_approve"),
     _lever("wonderland_actions", "Scheduled wonderland.* actions",
            BACKGROUND, LLM, where="scheduler/actions/__init__.py"),
 
