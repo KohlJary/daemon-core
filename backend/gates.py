@@ -52,7 +52,13 @@ def record(gate: str, what: str, *, enforced: bool = True, why: str = "",
            detail: Optional[Dict[str, Any]] = None) -> None:
     """One gate event. `gate` names the mechanism (path_policy, autonomy,
     budget, self_model_hold, ...); `what` is what was stopped; `why` the
-    reason it gave."""
+    reason it gave.
+
+    Only for a daemon whose records were opened (DATA_DIR/records/OPEN, see
+    records_export): the gates hold either way, but nothing is written into a
+    daemon's data unless that daemon was set up as open."""
+    if not path().with_name("OPEN").exists():
+        return
     entry: Dict[str, Any] = {
         "at": datetime.now(timezone.utc).isoformat(),
         "gate": gate,
