@@ -130,7 +130,7 @@ def main(argv=None) -> int:
             from database.migrations import init_database
             init_database()
             get_or_create_daemon("cass")
-            with PlainDriver(target, dump=config.dump) as driver:
+            with PlainDriver(target, dump=config.dump, transcripts=config.transcripts) as driver:
                 result = run_cell(scenario, driver, spec, extra)
         else:
             if scenario.levers:

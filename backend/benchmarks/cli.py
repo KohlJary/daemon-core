@@ -55,7 +55,7 @@ def build_parser() -> argparse.ArgumentParser:
                      help="model under test (repeat for Tier 2; exactly one for Tier 3)")
     run.add_argument("--scenario", action="append", default=[], help="only these scenario ids")
     run.add_argument("--config", action="append", default=[],
-                     help="Tier 3 configurations (default: all)")
+                     help="Tier 3 configurations (default: all; groups: ablations, gwt, rematch, autonomy_ablations)")
     run.add_argument("--judge", metavar="PROVIDER:MODEL",
                      help=f"judge model, set as the benchmark.judge override (default {DEFAULT_JUDGE.label})")
     run.add_argument("--no-judge", action="store_true", help="leave rubric items unscored")

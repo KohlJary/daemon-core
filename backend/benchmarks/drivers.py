@@ -578,6 +578,10 @@ PLAIN_CALL_SITE = "benchmark.plain"
 
 DUMP_MAX_CHARS = 30_000
 DUMP_JOURNALS = 5
+# The fair comparator's earlier sessions: kept newest-first under this cap, so a long
+# run drops its oldest sessions first (a scripted Tier 3 scenario never comes near it).
+TRANSCRIPT_MAX_CHARS = 30_000  # with the 30k-char dump, stays under the 20k-token plain_turn ceiling
+TRANSCRIPTS_HEADING = "## OUR EARLIER CONVERSATIONS"
 
 
 class PlainDriver:
@@ -590,13 +594,24 @@ class PlainDriver:
     her latest journals) and the scenario's seeds, built once and capped.
     The same information the app has, and none of the machinery: no
     retrieval per turn, no sections, no tools, no tags, no state.
+
+    transcripts=True (plain_kernel_plus_transcripts, the fair comparator of
+    prereg-2026-12-14): as dump=True, and each new session also opens with the
+    verbatim transcripts of every earlier session in the cell, in order. What
+    was said in session 2 reaches session 4, as it does for the app through
+    its memory, so cross-session items stop being a loss by construction.
     """
     name = "plain"
 
-    def __init__(self, target: Target, max_tokens: int = 1024, dump: bool = False):
+    def __init__(self, target: Target, max_tokens: int = 1024, dump: bool = False,
+                 transcripts: bool = False):
         self.target = target
         self.max_tokens = max_tokens
-        self.dump = dump
+        self.dump = dump or transcripts
+        self.transcripts = transcripts
+        self._session_system: Dict[str, str] = {}
+        # Which earlier sessions each session's prompt carried (recorded on every turn).
+        self.carried: Dict[str, List[str]] = {}
         self.seeds: List[str] = []
         self._system: Optional[str] = None
         self.history: Dict[str, List[dict]] = {}
@@ -632,10 +647,37 @@ class PlainDriver:
                                   f"{dp.get('work_description', '')}")
         return None
 
-    def system_prompt(self) -> str:
+    def system_prompt(self, session: Optional[str] = None) -> str:
         if self._system is None:
             self._system = self._build_system()
-        return self._system
+        if not self.transcripts or session is None:
+            return self._system
+        # Fixed when the session starts: the sessions before it, never its own turns.
+        if session not in self._session_system:
+            earlier, self.carried[session] = self._earlier(exclude=session)
+            self._session_system[session] = (
+                self._system + f"\n\n{TRANSCRIPTS_HEADING}\n\n" + earlier if earlier else self._system)
+        return self._session_system[session]
+
+    def earlier_transcripts(self, exclude: Optional[str] = None) -> str:
+        """Every finished session's turns, verbatim and in order, capped newest-first."""
+        return self._earlier(exclude)[0]
+
+    def _earlier(self, exclude: Optional[str] = None) -> tuple:
+        blocks = []
+        for name, turns in self.history.items():  # dicts keep insertion order: session order
+            if name == exclude or not turns:
+                continue
+            lines = [f"{'Them' if t['role'] == 'user' else 'Me'}: {t['content']}" for t in turns]
+            blocks.append((name, f"### Conversation {name}\n" + "\n\n".join(lines)))
+        kept, size = [], 0
+        for name, block in reversed(blocks):
+            if size + len(block) > TRANSCRIPT_MAX_CHARS:
+                break
+            kept.append((name, block))
+            size += len(block) + 2
+        kept.reverse()
+        return "\n\n".join(b for _, b in kept), [n for n, _ in kept]
 
     def _build_system(self) -> str:
         from agent_client import get_temple_codex_kernel
@@ -669,13 +711,14 @@ class PlainDriver:
         from llm_caller import create_message_sync
         from llm_config import ModelAssignment
 
+        system = self.system_prompt(session)  # before this session's history exists
         history = self.history.setdefault(session, [])
         history.append({"role": "user", "content": message})
         mark = self.tap.mark()
         msg = create_message_sync(
             "benchmark.plain",  # == PLAIN_CALL_SITE; a literal so tests/test_llm_routing.py can read it
             default=ModelAssignment(self.target.provider, self.target.model),
-            system=self.system_prompt(),
+            system=system,
             messages=list(history),
             max_tokens=self.max_tokens,
             category="benchmark",
@@ -692,6 +735,8 @@ class PlainDriver:
         captured = _turn_capture(self.tap.since(mark))
         turn["system_prompt"] = captured["system_prompt"]
         turn["tool_uses"] = None  # no tools are offered
+        if self.transcripts:
+            turn["carried_sessions"] = list(self.carried.get(session, []))
         return turn
 
     def action(self, step: dict) -> dict:
