@@ -236,3 +236,39 @@ def test_closer_listens_again_to_a_few_bars_and_keeps_it(shelf, monkeypatch):
     assert base64.b64decode(look["_images"][0]["data"]) == b"\x89PNG zoom"
     assert "up to 16 bars" in L.handle({"action": "closer", "query": "Pain", "part": "1-40"})["error"]
     assert "needs part" in L.handle({"action": "closer", "query": "Pain"})["error"]
+
+
+def test_along_is_light_by_default_and_full_when_she_asks(tmp_path, monkeypatch):
+    import json
+    import features
+    monkeypatch.setattr(L, "_root", lambda: tmp_path / "listening")
+    monkeypatch.setattr(features, "is_enabled", lambda name: True)
+    cmds = []
+
+    class Done:
+        def done(self):
+            return True
+
+    def submit(fn):
+        cmds.append(fn)
+        return Done()
+    monkeypatch.setattr(L._pool, "submit", submit)
+    monkeypatch.setattr(L, "_along", {"job": None, "dir": None})
+    ran = []
+    monkeypatch.setattr(L.subprocess, "run", lambda cmd, **kw: ran.append(cmd) or type("R", (), {"stderr": ""})())
+    assert L.along()["full"] is False
+    assert L.along(full=True)["full"] is True
+    for fn in cmds:
+        try:
+            fn()
+        except RuntimeError:
+            pass
+    assert "--full" not in ran[0] and "--full" in ran[1]
+    d = tmp_path / "listening" / "live" / "20261214-230000"
+    (d / "full").mkdir(parents=True)
+    (d / "live.json").write_text(json.dumps({"meta": {"title": "Roller Fever"}, "duration_s": 145}))
+    (d / "live.md").write_text("# Roller Fever\nHeard live.")
+    (d / "full" / "record.md").write_text(MD)
+    assert "full record of this one too" in L.heard("20261214-230000")["full_record"]
+    assert "Pain, without love" in L.heard("20261214-230000", "words")["full_record"]
+    assert L.heard()["heard_live"][0]["full"] is True
