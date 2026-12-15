@@ -277,12 +277,20 @@ STORE_CAVEAT = ("Against a fresh cell (no --store) her store is nearly empty, so
 
 TIER3_CONFIGS: Dict[str, Config] = {
     "full": Config(
-        "full", "app", {"self_context": True},
+        "full", "app", {"thymos": True, "self_context": True},
         "Full Cass conversation path: memory retrieval, self-model, continuous context, "
-        "self-context section on. Background subsystems are off (they don't run during a "
+        "self-context section on, and the Thymos runner on as in her live vessel (since "
+        "2026-12-15; full_no_thymos_runner is the old full). Other background subsystems are off (they don't run during a "
         "scripted conversation and would spend on their own)."),
+    # Before 2026-12-15 'full' (and every "as full" config) ran with the Thymos runner off,
+    # so the Thymos section never rendered, though her live vessel runs it. Kept under this
+    # name so results from before then stay comparable.
+    "full_no_thymos_runner": Config(
+        "full_no_thymos_runner", "app", {"self_context": True},
+        "full as it was before 2026-12-15: the Thymos runner off, so no felt-state section. "
+        "For comparing with results from before then."),
     "self_context_off": Config(
-        "self_context_off", "app", {"self_context": False},
+        "self_context_off", "app", {"thymos": True, "self_context": False},
         "As full, with the self_context lever off.",
         meaningful=False,
         caveat="Placeholder until the self-context design (#63) exists. Today this lever "
@@ -307,49 +315,49 @@ TIER3_CONFIGS: Dict[str, Config] = {
         "across sessions, this is simply handed.",
         dump=True, transcripts=True),
     "full_self_model": Config(
-        "full_self_model", "app", {"self_context": True, "prompt_self_model_chat": True},
+        "full_self_model", "app", {"thymos": True, "self_context": True, "prompt_self_model_chat": True},
         "As full, plus her stored self-model in her chat prompt: the same text the stateless "
         "comparator gets (epic #63; the lever is off in her live chat). Only meaningful against "
         "a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     # One per prompt lever off (benchmark plan, phase 4): what each subsystem contributes.
     "self_model_off": Config(
-        "self_model_off", "app", {"self_context": True, "prompt_self_model": False},
+        "self_model_off", "app", {"thymos": True, "self_context": True, "prompt_self_model": False},
         "As full, without her self-model profile where her own sessions and journal read it "
         "(chat never reads it). For autonomy scenarios. Only meaningful against a sealed store "
         "(run --store).",
         caveat=STORE_CAVEAT),
     "thymos_off": Config(
-        "thymos_off", "app", {"self_context": True, "prompt_thymos": False},
+        "thymos_off", "app", {"thymos": True, "self_context": True, "prompt_thymos": False},
         "As full, without the Thymos section. Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     "relational_off": Config(
-        "relational_off", "app", {"self_context": True, "prompt_relational": False},
+        "relational_off", "app", {"thymos": True, "self_context": True, "prompt_relational": False},
         "As full, without PeopleDex relational context. Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     "threads_off": Config(
-        "threads_off", "app", {"self_context": True, "prompt_threads": False},
+        "threads_off", "app", {"thymos": True, "self_context": True, "prompt_threads": False},
         "As full, without active threads. Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     "questions_off": Config(
-        "questions_off", "app", {"self_context": True, "prompt_questions": False},
+        "questions_off", "app", {"thymos": True, "self_context": True, "prompt_questions": False},
         "As full, without open questions. Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     "working_summary_off": Config(
-        "working_summary_off", "app", {"self_context": True, "prompt_working_summary": False},
+        "working_summary_off", "app", {"thymos": True, "self_context": True, "prompt_working_summary": False},
         "As full, without the working summary. Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     "memories_off": Config(
-        "memories_off", "app", {"self_context": True, "prompt_semantic_memories": False},
+        "memories_off", "app", {"thymos": True, "self_context": True, "prompt_semantic_memories": False},
         "As full, without semantic memory retrieval. Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     "identity_snippet_off": Config(
-        "identity_snippet_off", "app", {"self_context": True, "prompt_identity_snippet": False},
+        "identity_snippet_off", "app", {"thymos": True, "self_context": True, "prompt_identity_snippet": False},
         "As full, without her identity snippet (generic placeholder instead). Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
     # Global Workspace Theory arms (docs/benchmarks/gwt-test-plan.md). Fresh cells, never her store.
     "global_state_off": Config(
-        "global_state_off", "app", {"self_context": True, "prompt_global_state": False},
+        "global_state_off", "app", {"thymos": True, "self_context": True, "prompt_global_state": False},
         "Workspace off: as full, without the state bus snapshot in her prompt (the bus still "
         "runs; nothing it holds reaches the model). The GWT workspace on/off arm."),
     "retrieval_only": Config(
@@ -363,7 +371,7 @@ TIER3_CONFIGS: Dict[str, Config] = {
         "relational context, threads, questions or self-context). The answer to \"any agent "
         "with retrieval has shared memory\"."),
     "metacog_off": Config(
-        "metacog_off", "app", {"self_context": True, "metacog_tags": False},
+        "metacog_off", "app", {"thymos": True, "self_context": True, "metacog_tags": False},
         "As full, without inline metacognitive tags (no instructions, nothing stored). Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT),
 }
