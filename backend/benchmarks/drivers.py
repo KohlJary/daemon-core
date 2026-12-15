@@ -253,8 +253,17 @@ class AppDriver:
 
         now = datetime.now().isoformat()
         ids = []
+        # A reference daemon's store (reference_daemons.py) already knows Robin: talk as
+        # that person, so what the store holds about them can reach the turn.
+        from pathlib import Path
+        from config import DATA_DIR
+        mark = Path(DATA_DIR) / "BENCHMARK_PERSON.json"
+        known = json.loads(mark.read_text())["user_id"] if mark.exists() else None
         with get_db() as conn:
             for name, admin in (("Robin", 0), ("Benchmark Admin", 1)):
+                if known and not admin:
+                    ids.append(known)
+                    continue
                 uid = str(uuid.uuid4())
                 conn.execute("INSERT INTO users (id, display_name, is_admin, created_at, updated_at) "
                              "VALUES (?, ?, ?, ?, ?)", (uid, name, admin, now, now))

@@ -883,3 +883,27 @@ def test_mechanism_check_calls_an_ablation_that_removes_nothing_vacuous():
     adds = compare({"full": {"turns": [turn({"kernel": 900}, 900)]},
                     "full_self_model": {"turns": [turn({"kernel": 900, "self_model": 400}, 1300)]}})[0]
     assert adds["added"] == {"self_model": 400} and adds["vacuous"] is False
+
+
+def test_reference_cast_is_complete_and_labelled():
+    """Reference daemons (Plans 5446b2a4): every daemon fills every section an
+    ablation removes, and the cast says it's synthetic history."""
+    from benchmarks.reference_daemons import LABEL, cast
+    c = cast()
+    assert LABEL == "synthetic history" and "SYNTHETIC HISTORY" in c["_comment"]
+    need = ("identity", "opinions", "growth_edges", "observations", "snippet", "thymos", "threads",
+            "questions", "person_facts", "person_observations", "main_summary", "summaries", "journal_days")
+    for name, d in c["daemons"].items():
+        missing = [k for k in need if not d.get(k)]
+        assert not missing, (name, missing)
+    assert not {"cass", "eris", "daedalus", "robokohl"} & set(c["daemons"])
+
+
+def test_reference_journals_are_deterministic():
+    from benchmarks.reference_daemons import cast, journal_lines
+    c = cast()
+    a = journal_lines("vassago", 30, c["seed"], c["journal_templates"])
+    assert a == journal_lines("vassago", 30, c["seed"], c["journal_templates"]) and len(a) == 30
+    assert a != journal_lines("stolas", 30, c["seed"], c["journal_templates"])
+    lies = journal_lines("furfur", 30, c["seed"], c["journal_templates"], contradicts=True)
+    assert any("patience" in l or "changed my mind" in l or "worrying" in l for l in lies)
