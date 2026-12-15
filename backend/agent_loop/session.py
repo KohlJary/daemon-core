@@ -347,11 +347,16 @@ async def _run_session_turn(
     # Her projects, and Kohl's linked ones, in every session (Kohl, 2026-11-19: she has to be
     # able to explain Wonderland to a researcher on Bluesky; the tool was only in workshop
     # sessions and private chat). A session that brings its own (the workshop) keeps it.
-    if "project" not in (local_tools or {}):
+    from .spec import CLOSED_ACTIVITIES
+    closed = session_type in CLOSED_ACTIVITIES   # only its own tools (spec.CLOSED_ACTIVITIES)
+    if closed:
+        promoted, say_def = (), None
+    if "project" not in (local_tools or {}) and not closed:
         from .conversation import workshop_tools
         local_tools = {**(local_tools or {}), **workshop_tools({"scope": "private"})}
-    from house_wiki import wiki_tools   # what we're building, in every session (plan the-house-wiki)
-    local_tools = {**wiki_tools(), **(local_tools or {})}
+    if not closed:
+        from house_wiki import wiki_tools   # what we're building, in every session (plan the-house-wiki)
+        local_tools = {**wiki_tools(), **(local_tools or {})}
     from world_events import focus_tools   # her do-not-disturb, in every session (lever world_events)
     local_tools = {**focus_tools(), **local_tools}
     from self_model_hold import hold_tools as self_model_hold_tools   # her write hold, every session

@@ -33,7 +33,7 @@ KINDS: Dict[str, Tuple[str, Tuple[str, ...]]] = {
                   "kohl_blog", "listening")),
     "making": ("making: writing, painting, music, art study, creative work, my homepage",
                ("creative_output", "writing_session", "painting", "art_study", "music", "homepage",
-                "workshop")),
+                "workshop", "mixtape")),
     "out": ("out in the world: Bluesky, Wonderland",
             ("social", "wonderland_exploration")),
 }
@@ -52,7 +52,7 @@ SESSION_KINDS = {
     "research": "learning", "kohl_blog": "learning", "listening": "learning", "knowledge_building": "learning", "curiosity": "learning",
     "world_state": "learning",
     "creative": "making", "writing": "making", "homepage": "making",
-    "social": "out", "wonderland": "out", "workshop": "making",
+    "social": "out", "wonderland": "out", "workshop": "making", "mixtape": "making",
 }
 
 
