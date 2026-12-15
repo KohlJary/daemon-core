@@ -1038,12 +1038,14 @@ class GrimoireManager:
         logger.info(f"Grimoire executing spell: {spell_name} (trigger: {trigger_type})")
 
         try:
-            result = await self._caster.cast(
-                spell,
-                event_data=event_data,
-                shadow_mode=self.shadow_mode,
-                trace=self.enable_trace,
-            )
+            import autonomy
+            with autonomy.piece(f"spell:{spell_name}"):
+                result = await self._caster.cast(
+                    spell,
+                    event_data=event_data,
+                    shadow_mode=self.shadow_mode,
+                    trace=self.enable_trace,
+                )
 
             execution_time = (time.time() - start_time) * 1000
 

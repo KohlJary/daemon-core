@@ -42,6 +42,7 @@ logger = logging.getLogger("cass-vessel")
 from typing import Optional, List, Dict, Any
 import json
 import asyncio
+import autonomy
 from datetime import datetime, timedelta
 # Agent client (needs the anthropic package; startup fails clearly without it)
 # Try to use Agent SDK client, fall back to raw API
@@ -2173,12 +2174,12 @@ async def startup_event():
         if is_enabled("heartbeat"):
             _identity_bootstrap["pending"] = True
         else:
-            asyncio.create_task(generate_identity_background())
+            autonomy.start("identity_bootstrap", generate_identity_background())
 
     def _start_identity_bootstrap_now():
         if _identity_bootstrap["pending"]:
             _identity_bootstrap["pending"] = False
-            asyncio.create_task(generate_identity_background())
+            autonomy.start("identity_bootstrap", generate_identity_background())
 
     # Start Home Assistant state cache refresh loop and intelligence subscription
     async def refresh_home_state_loop():
@@ -2503,8 +2504,8 @@ async def startup_event():
                         # Heartbeat (#62) checks the phase on its clock when on
                         from heartbeat.wiring import adopt_day_phases
                         own_loop = not adopt_day_phases(day_phase_tracker)
-                        asyncio.create_task(day_phase_tracker.start(own_loop=own_loop))
-                        asyncio.create_task(autonomous_scheduler.start())
+                        autonomy.start("day_phases", day_phase_tracker.start(own_loop=own_loop))
+                        autonomy.start("autonomous_scheduling", autonomous_scheduler.start())
                         logger.info("Autonomous scheduling enabled - Cass decides her own work")
                         logger.info(f"Day phase tracker started - current phase: {day_phase_tracker.current_phase}")
                     else:
@@ -2537,7 +2538,7 @@ async def startup_event():
                                              estimated_cost_usd=0.02, group="phase_email",
                                              delay_seconds=5)
                         else:
-                            asyncio.create_task(check_email_on_startup())
+                            autonomy.start("phase_email", check_email_on_startup())
 
                 except Exception as e:
                     logger.error(f"Failed to initialize autonomous scheduling: {e}")
@@ -2560,7 +2561,7 @@ async def startup_event():
             from heartbeat.wiring import owns as heartbeat_owns
             if is_enabled("conversation_observation") and not heartbeat_owns("conversation_observation"):
                 from background_tasks import periodic_conversation_observation_task
-                asyncio.create_task(periodic_conversation_observation_task(
+                autonomy.start("conversation_observation", periodic_conversation_observation_task(
                     conversation_manager=conversation_manager,
                     memory=memory,
                     self_manager=self_manager,
@@ -2636,13 +2637,13 @@ async def startup_event():
             # Heartbeat already runs (#62).
             from heartbeat.wiring import runs_job as heartbeat_runs_job
             if not heartbeat_runs_job("daily_journal"):
-                asyncio.create_task(daily_journal_task())
+                autonomy.start("legacy:daily_journal", daily_journal_task())
             if not heartbeat_runs_job("autonomous_research"):
-                asyncio.create_task(autonomous_research_task())
+                autonomy.start("legacy:autonomous_research", autonomous_research_task())
             if not heartbeat_runs_job("github_metrics"):
-                asyncio.create_task(github_metrics_task(github_metrics_manager))
+                autonomy.start("legacy:github_metrics", github_metrics_task(github_metrics_manager))
             if not heartbeat_runs_job("idle_summarization"):
-                asyncio.create_task(idle_summarization_task(
+                autonomy.start("legacy:idle_summarization", idle_summarization_task(
                     conversation_manager=conversation_manager,
                     memory=memory,
                     token_tracker=token_tracker
@@ -2650,7 +2651,7 @@ async def startup_event():
             # Start periodic conversation observation in fallback mode too
             if is_enabled("conversation_observation") and not heartbeat_runs_job("conversation_observation"):
                 from background_tasks import periodic_conversation_observation_task
-                asyncio.create_task(periodic_conversation_observation_task(
+                autonomy.start("conversation_observation", periodic_conversation_observation_task(
                     conversation_manager=conversation_manager,
                     memory=memory,
                     self_manager=self_manager,

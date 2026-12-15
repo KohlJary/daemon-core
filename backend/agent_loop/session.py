@@ -260,7 +260,14 @@ def _insights(outcome: LoopOutcome) -> List[str]:
     return kept
 
 
-async def run_session_turn(
+async def run_session_turn(runner, *, session_type: str, **kwargs):
+    """An autonomous session, as the piece "session:<type>" (autonomy.py). See _run_session_turn."""
+    import autonomy
+    with autonomy.piece(f"session:{session_type}"):
+        return await _run_session_turn(runner, session_type=session_type, **kwargs)
+
+
+async def _run_session_turn(
     runner,
     *,
     session_type: str,

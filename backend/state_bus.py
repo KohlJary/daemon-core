@@ -734,7 +734,8 @@ class GlobalStateBus:
         # indexing calls Ollama for summaries)
         from features import is_enabled
         if self._capability_registry and is_enabled("capability_indexing"):
-            asyncio.create_task(self._register_source_capabilities(source))
+            import autonomy
+            autonomy.start("capability_indexing", self._register_source_capabilities(source))
 
         # Start background refresh for SCHEDULED sources
         # Only create task if event loop is running (may be registered before startup)

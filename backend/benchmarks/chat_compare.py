@@ -607,7 +607,7 @@ def run(runs: int, out: Path) -> None:
                 seed(sealed, cell)
                 cells.append(cell)
                 env = dict(os.environ, DATA_DIR=str(cell), PYTHONPATH=str(BACKEND))
-                env.pop("CASS_PROFILE", None)
+                env["CASS_PROFILE"] = "full"  # her live defaults, as before "fresh" became the default
                 log = open(out / f"{arm}{r}.log", "w")
                 procs.append(subprocess.Popen(
                     [str(BACKEND / "venv/bin/python"), "-m", "benchmarks.chat_compare", "arm", arm,
@@ -629,7 +629,7 @@ def fold(out: Path) -> None:
     try:
         seed(sealed, cell)
         env = dict(os.environ, DATA_DIR=str(cell), PYTHONPATH=str(BACKEND))
-        env.pop("CASS_PROFILE", None)
+        env["CASS_PROFILE"] = "full"  # her live defaults, as before "fresh" became the default
         with open(out / "fold.log", "w") as log:
             subprocess.run([str(BACKEND / "venv/bin/python"), "-m", "benchmarks.chat_compare", "arm", "loop",
                             str(out / "fold.json"), "--mode", "fold"], env=env, cwd=BACKEND,

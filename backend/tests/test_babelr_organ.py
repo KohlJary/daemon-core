@@ -105,7 +105,7 @@ class TestStartup:
 
     def test_lever_is_off_by_default(self, monkeypatch):
         import features
-        monkeypatch.delenv("CASS_PROFILE", raising=False)
+        monkeypatch.setenv("CASS_PROFILE", "full")
         monkeypatch.delenv("CASS_FEATURE_BABELR", raising=False)
         assert features.resolve("babelr") == (False, "default")
 

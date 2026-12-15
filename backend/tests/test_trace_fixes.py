@@ -48,7 +48,7 @@ def test_feel_tags_in_a_session_are_applied(monkeypatch):
 def test_a_session_turn_calls_both(monkeypatch):
     import agent_loop.session as S
     import inspect
-    src = inspect.getsource(S.run_session_turn)
+    src = inspect.getsource(S._run_session_turn)  # run_session_turn wraps it in an autonomy piece
     assert "felt.session_started" in src and "felt.session_ended" in src and "felt.apply_feel_tags" in src
 
 

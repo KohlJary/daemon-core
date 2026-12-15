@@ -459,7 +459,9 @@ class Synkratos:
 
         try:
             logger.info(f"Running system task: {task.name}")
-            result = await task.handler(**task.context)
+            import autonomy
+            with autonomy.piece(f"scheduler:{task.name}"):
+                result = await task.handler(**task.context)
 
             task.status = TaskStatus.COMPLETED
             task.run_count += 1
@@ -541,7 +543,9 @@ class Synkratos:
 
         try:
             logger.info(f"Running queue task: {task.name} ({queue.category.value})")
-            result = await task.handler(**task.context)
+            import autonomy
+            with autonomy.piece(f"scheduler:{task.name}"):
+                result = await task.handler(**task.context)
 
             queue.complete(task.task_id, success=True)
             task.run_count += 1
