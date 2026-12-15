@@ -95,3 +95,39 @@ def test_coming_up_is_empty_without_a_queue(tmp_path, monkeypatch):
     tmp_path.mkdir()
     monkeypatch.setattr("record.build", lambda days, data_dir=None, now=None: {"entries": []})
     assert D.build(7, tmp_path, NOW)["coming_up"] == []
+
+
+def test_a_session_says_what_started_it_which_plan_item_and_the_model(tmp_path, monkeypatch):
+    """Plans item bfad3545: the daybook carries each session's plan item, trigger and model."""
+    monkeypatch.setattr("record.build", lambda days, data_dir=None, now=None: {"entries": []})
+    P.set_answers({"daybook.sessions": "yes"}, None, None, tmp_path)
+
+    def log(kind, hhmm, **rec):
+        d = tmp_path / "session_logs" / kind / "2026-11-23"
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{hhmm}00_x.json").write_text(json.dumps({
+            "session_type": kind, "started_at": f"2026-11-23T{hhmm[:2]}:{hhmm[2:]}:00",
+            "duration_seconds": 600, "summary": "done", "status": "completed", **rec}))
+
+    log("creative", "0900", trigger="goal:the-album", model="claude-haiku-5-5",
+        plan_item={"plan": "the-album", "plan_title": "The album", "item": "Track two lyrics"})
+    log("research", "1000", trigger="schedule", model="claude-haiku-5-5")
+    log("reflection", "1100", trigger="event:babelr:abc")
+    log("reflection", "1130")  # an older log, before any of this was recorded
+
+    s = [e for e in D.build(7, tmp_path, NOW)["entries"] if e["kind"] == "sessions"]
+    assert [e["trigger"] for e in s] == ["plan", "schedule", "event", None]
+    assert s[0]["plan_item"] == {"plan": "the-album", "plan_title": "The album", "item": "Track two lyrics"}
+    assert "plan_item" not in s[1]
+    assert [e["model"] for e in s] == ["claude-haiku-5-5", "claude-haiku-5-5", None, None]
+
+
+def test_the_session_log_keeps_the_plan_item_the_queue_set():
+    from agent_loop.session import SESSION_PLAN_ITEM, _session_result_cls
+    r = _session_result_cls()(session_id="s", session_type="creative", started_at="2026-11-23T09:00:00")
+    token = SESSION_PLAN_ITEM.set({"plan": "p", "plan_title": "P", "item": "i"})
+    try:
+        r.plan_item = SESSION_PLAN_ITEM.get()
+    finally:
+        SESSION_PLAN_ITEM.reset(token)
+    assert r.to_dict()["plan_item"] == {"plan": "p", "plan_title": "P", "item": "i"}

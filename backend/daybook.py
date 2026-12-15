@@ -72,9 +72,16 @@ def _sessions(dd: Path, since: datetime) -> List[Dict[str, Any]]:
         detail = s["summary"] or ""
         if s.get("pick_up_next"):
             detail += f"\n\nPick up next: {s['pick_up_next']}"
-        out.append({"at": s["at"].isoformat(timespec="seconds"), "kind": "sessions",
-                    "title": f"{s['type']} session · {minutes} min", "detail": detail[:MAX_TEXT],
-                    "source": f"session log ({s.get('status') or 'done'})"})
+        entry = {"at": s["at"].isoformat(timespec="seconds"), "kind": "sessions",
+                 "title": f"{s['type']} session · {minutes} min", "detail": detail[:MAX_TEXT],
+                 "source": f"session log ({s.get('status') or 'done'})",
+                 # What started it, which of her plan items it carried, and the model it ran on.
+                 "trigger": _trigger_kind(s.get("trigger")), "model": s.get("model") or None}
+        item = s.get("plan_item") or {}
+        if item.get("item"):
+            entry["plan_item"] = {"plan": item.get("plan"), "plan_title": item.get("plan_title"),
+                                  "item": item.get("item")}
+        out.append(entry)
     return out
 
 
@@ -132,6 +139,19 @@ def _self_model(c: sqlite3.Connection, since: str) -> List[Dict[str, Any]]:
 
 
 PHASE_START = {"morning": 6, "afternoon": 12, "evening": 18, "night": 22}
+
+
+def _trigger_kind(trigger: Any) -> Optional[str]:
+    """plan (one of her plan items), schedule, or event (something happened, a wake,
+    a conversation): the three the daybook shows. None when the log doesn't say."""
+    t = str(trigger or "")
+    if not t:
+        return None
+    if t.startswith("goal:"):
+        return "plan"
+    if t == "schedule":
+        return "schedule"
+    return "event"
 
 
 def _coming_up(dd: Path, with_why: bool) -> List[Dict[str, Any]]:
