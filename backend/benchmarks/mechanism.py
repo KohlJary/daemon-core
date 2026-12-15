@@ -70,9 +70,11 @@ def _cell_main(argv=None) -> int:
     out: Dict[str, Any] = {"config": config.name, "turns": turns, "error": None}
     with pytest.MonkeyPatch.context() as mp:
         llm.install(llm.FakeLLM(), mp)
-        # Bag-of-words, not the stock hash vectors: those never land within recall's
-        # distance cut, so semantic_memories would look absent in every config.
-        embeddings.install_bow(mp)
+        # Fresh cells: bag-of-words, not the stock hash vectors (those never land within
+        # recall's distance cut, so semantic_memories would look absent in every config).
+        # A store was embedded by the real local model, so its queries must be too.
+        if not spec.get("store"):
+            embeddings.install_bow(mp)
         mp.setattr(continuous_context, "build_continuous_context", recording)
         try:
             with AppDriver.boot(None, config, route_all=False) as driver:
@@ -98,7 +100,8 @@ def _run_one(executor: SubprocessExecutor, scenario, config_name: str, root: Pat
         from . import store as store_mod
         store_mod.seed(store, data_dir)
     spec_path, out_path = cell_dir / "spec.json", cell_dir / "out.json"
-    spec_path.write_text(json.dumps({"scenario": scenario.to_dict(), "config": config_name}))
+    spec_path.write_text(json.dumps({"scenario": scenario.to_dict(), "config": config_name,
+                                     "store": str(store) if store else None}))
     try:
         proc = subprocess.run([executor.python, "-m", "benchmarks", "mechanism-cell", "--spec", str(spec_path),
                                "--out", str(out_path)], cwd=str(BACKEND_DIR),

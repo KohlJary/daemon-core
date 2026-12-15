@@ -127,6 +127,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("memory", help="suite D: probe her memory rules on a synthetic world, write the page")
 
+    sub.add_parser("reference", help="build sealed stores for the reference daemons (synthetic history)",
+                   add_help=False)
     sub.add_parser("mechanism", help="does each ablation remove anything? fake model, nothing spent",
                    add_help=False)
     sub.add_parser("cell", help="(internal) run one cell in this process", add_help=False)
@@ -354,6 +356,12 @@ def main(argv=None) -> int:
     if argv[:1] == ["cell"]:
         from .cell import main as cell_main
         return cell_main(argv[1:])
+    if argv[:1] == ["reference"]:
+        from .reference_daemons import main as reference_main
+        return reference_main(argv[1:])
+    if argv[:1] == ["reference-cell"]:
+        from .reference_daemons import _cell_main as reference_cell
+        return reference_cell(argv[1:])
     if argv[:1] == ["mechanism"]:
         from .mechanism import main as mechanism_main
         return mechanism_main(argv[1:])
