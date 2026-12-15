@@ -56,22 +56,26 @@ SHOWN_FIELDS = ("starts_conversations", "off_limits", "who_hears_what", "notes")
 
 
 class Terms:
-    def __init__(self, raw: Optional[Dict[str, Any]] = None):
+    def __init__(self, raw: Optional[Dict[str, Any]] = None, unreadable: bool = False):
         self.raw: Dict[str, Any] = dict(raw or {})
+        # The file is there but can't be read: her answers exist and we can't see them, so
+        # the lists that say no (unremembered, channels) fail closed instead of open.
+        self.unreadable = unreadable
 
     @classmethod
     def load(cls, path: Path) -> "Terms":
-        """Read terms.json. Missing or unreadable means no answers yet."""
+        """Read terms.json. Missing means no answers yet; unreadable keeps no DMs and
+        listens nowhere until it can be read."""
         try:
             data = json.loads(Path(path).read_text())
         except FileNotFoundError:
             return cls()
         except (OSError, ValueError) as e:
-            logger.warning(f"[Babelr] {path} unreadable ({e}); treating as no answers yet")
-            return cls()
+            logger.warning(f"[Babelr] {path} unreadable ({e}); no DM is kept and no channel heard until it reads")
+            return cls(unreadable=True)
         if not isinstance(data, dict):
-            logger.warning(f"[Babelr] {path} is not a JSON object; treating as no answers yet")
-            return cls()
+            logger.warning(f"[Babelr] {path} is not a JSON object; no DM is kept and no channel heard until it reads")
+            return cls(unreadable=True)
         return cls(data)
 
     @property
@@ -87,7 +91,7 @@ class Terms:
 
     def remembers(self, username: Optional[str]) -> bool:
         """Whether a DM with this person is kept (her terms: remember, unremembered)."""
-        if not self.remember:
+        if not self.remember or self.unreadable:
             return False
         return not username or username.lstrip("@").lower() not in self.unremembered
 
@@ -103,6 +107,8 @@ class Terms:
         return self.raw.get("attend") is True
 
     def listens_to(self, channel_name: str) -> bool:
+        if self.unreadable:
+            return False
         allowed = self.channels
         return allowed is None or channel_name.lstrip("#").lower() in allowed
 
