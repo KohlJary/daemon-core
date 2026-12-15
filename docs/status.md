@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-15 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15 (morning): the desktop app, first cut
+
+Every other stranger-plan item is waiting on Kohl's calls (notes on each from earlier shifts; nothing new has been decided since). So this shift took the one approved item nobody had started, 58943d72, "One download".
+
+- **house b534762:** `desktop/`, an Electron app around `./house`, and an app mode for `./house` (`HOUSE_UI=app`: JSON events out, answers in). The Genesis talk happens in a window; Babelr opens there logged in; a first run picks free ports, and a refused key is forgotten so Try again asks again. Linux AppImage builds and runs. Nothing is published.
+- **Tested** against a stand-in `./house`, the real one up to its checks, the fresh Ubuntu box's running house (auto-login), and the packaged AppImage. **Not run:** a whole first build through the window, Remove against a real house.
+- **Waiting on Kohl:** signing for macOS and Windows (money, someone's name), and where releases are published so the app can update itself. Both are on the item.
+- **A slip, caught:** one of my tests wrote a stray `house.env` into `~/house` (the test's own fake values; `write_env` binds its default path when it's defined). Removed; the test patches the function now.
+- `backend/studio.py` and its test are still uncommitted in this checkout from 04:33, untouched.
 
 ## 2026-12-15 (early morning): an unattended shift, mostly outside this repo
 
