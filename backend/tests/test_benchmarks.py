@@ -932,3 +932,16 @@ def test_arc_lines_land_in_order():
     arc = ["first", "second", "third"]
     lines = journal_lines("x", 40, c["seed"], c["journal_templates"], arc=arc)
     assert [l for l in lines if l in arc] == arc
+
+
+def test_reference_daemons_carry_no_more_distress_than_a_lever_needs():
+    """docs/benchmarks/reference-daemons-ethics.md: the felt-state section renders at
+    any intensity, so no reference daemon is built in distress to make thymos_off
+    register. Raising a ceiling needs a written reason there first."""
+    from benchmarks.reference_daemons import all_names, daemon
+    distress = ("anxiety", "frustration", "fatigue", "grief")
+    for name in all_names():
+        t = daemon(name)["thymos"]
+        high = {k: v for k, v in t["affect"].items() if k in distress and v > 0.45}
+        low = {k: v for k, v in t["needs"].items() if v < 0.3 and k != "competence_signal"}
+        assert not high and not low, (name, high, low)
