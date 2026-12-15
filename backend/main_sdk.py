@@ -1778,6 +1778,11 @@ async def startup_event():
     # Validate requirements before proceeding
     validate_startup_requirements()
 
+    # A reference daemon's store (synthetic history, for benchmarks) never runs on its
+    # own: refuse to start it with anything autonomous on (reference_store_guard.py).
+    from reference_store_guard import check as check_reference_store
+    check_reference_store()
+
     # Every subsystem below that starts on its own is behind a lever
     # (features.py). Log what's on/off once so a boot log shows it.
     log_lever_table(logger)
