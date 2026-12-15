@@ -196,17 +196,22 @@ def validate(s: Scenario) -> None:
 def load_scenarios(tier: int, ids: Optional[List[str]] = None,
                    directory: Optional[Path] = None) -> List[Scenario]:
     """Load (and validate) every scenario for a tier, optionally filtered by id."""
+    from fnmatch import fnmatchcase
     base = (directory or SCENARIO_DIR) / f"tier{tier}"
     scenarios = []
     for path in sorted(base.rglob("*.json")):
         with open(path) as f:
-            scenario = Scenario.from_dict(json.load(f), path=str(path))
+            raw = json.load(f)
+        # Named ids validate only what they name: a broken scenario elsewhere (a
+        # missing data file) shouldn't stop an unrelated run.
+        if ids and isinstance(raw, dict) and not any(fnmatchcase(str(raw.get("id")), i) for i in ids):
+            continue
+        scenario = Scenario.from_dict(raw, path=str(path))
         if scenario.tier != tier:
             raise SpecError(f"{path}: tier {scenario.tier} file in tier{tier}/")
         scenarios.append(scenario)
     if ids:
         # An id may be a glob ("gwt_twin_*"): a family of generated scenarios by name.
-        from fnmatch import fnmatchcase
         known = {s.id for s in scenarios}
         missing = [i for i in ids if not any(fnmatchcase(k, i) for k in known)]
         if missing:
@@ -259,6 +264,8 @@ class Config:
     caveat: str = ""
     # plain driver only: give it a static dump of her store (the stateless comparator)
     dump: bool = False
+    # plain driver only: each new session also gets the earlier sessions' transcripts
+    transcripts: bool = False
 
 
 # The same base for Tier 2 cells: the conversation path with every prompt
@@ -292,6 +299,13 @@ TIER3_CONFIGS: Dict[str, Config] = {
         "and observations, latest journals, the scenario's seeds). No retrieval, sections, "
         "tools, tags or state. Only meaningful against a sealed store (run --store).",
         caveat=STORE_CAVEAT, dump=True),
+    "plain_kernel_plus_transcripts": Config(
+        "plain_kernel_plus_transcripts", "plain", {},
+        "The fair comparator (prereg-2026-12-14): plain_kernel_plus_history, and each new "
+        "session opens with the verbatim transcripts of every earlier session in the cell. "
+        "Still no retrieval, sections, tools, tags or state: what the architecture remembers "
+        "across sessions, this is simply handed.",
+        dump=True, transcripts=True),
     "full_self_model": Config(
         "full_self_model", "app", {"self_context": True, "prompt_self_model_chat": True},
         "As full, plus her stored self-model in her chat prompt: the same text the stateless "
@@ -364,6 +378,8 @@ ABLATIONS = ("full", "plain_kernel", "plain_kernel_plus_history",
 
 
 GWT_ARMS = ("full", "global_state_off", "retrieval_only", "plain_kernel_plus_history")
+# The fair-comparator rematch (docs/benchmarks/prereg-2026-12-14-fair-comparator.md).
+REMATCH_ARMS = ("full_self_model", "plain_kernel_plus_history", "plain_kernel_plus_transcripts")
 
 
 def parse_configs(names: Optional[List[str]]) -> List[Config]:
@@ -373,6 +389,8 @@ def parse_configs(names: Optional[List[str]]) -> List[Config]:
         return [TIER3_CONFIGS[n] for n in ABLATIONS]
     if names == ["gwt"]:
         return [TIER3_CONFIGS[n] for n in GWT_ARMS]
+    if names == ["rematch"]:
+        return [TIER3_CONFIGS[n] for n in REMATCH_ARMS]
     if names == ["autonomy_ablations"]:
         return [TIER3_CONFIGS[n] for n in AUTONOMY_ABLATIONS]
     unknown = [n for n in names if n not in TIER3_CONFIGS]
