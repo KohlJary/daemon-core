@@ -1,0 +1,1210 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Tom Mitchell",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Tom Mitchell",
+    "slug": "mitchell-ml",
+    "label": "Tom Mitchell (machine learning)",
+    "pair": "tom-mitchell",
+    "openalex": "A5102921433",
+    "description": "computer scientist, machine learning",
+    "category": "academic",
+    "hints": {
+      "description": "computer scientist, machine learning"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W1901616594",
+        "words": [
+          "machine",
+          "learning",
+          "trends",
+          "perspectives"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Machine learning: Trends, perspectives, and prospects",
+        "top": true
+      },
+      {
+        "id": "openalex:W2048679005",
+        "words": [
+          "combining",
+          "labeled",
+          "unlabeled",
+          "data"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Combining labeled and unlabeled data with co-training",
+        "top": true
+      },
+      {
+        "id": "openalex:W2097089247",
+        "words": [
+          "text",
+          "classification",
+          "labeled",
+          "unlabeled"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Text Classification from Labeled and Unlabeled Documents using EM",
+        "top": true
+      },
+      {
+        "id": "openalex:W1512387364",
+        "words": [
+          "toward",
+          "architecture",
+          "never-ending",
+          "language"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Toward an Architecture for Never-Ending Language Learning",
+        "top": true
+      },
+      {
+        "id": "openalex:W2158485497",
+        "words": [
+          "machine",
+          "learning",
+          "classifiers",
+          "fmri"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Machine learning classifiers and fMRI: A tutorial overview",
+        "top": true
+      },
+      {
+        "id": "openalex:W2776393547",
+        "words": [
+          "what",
+          "can",
+          "machine",
+          "learning"
+        ],
+        "role": false,
+        "private": false,
+        "title": "What can machine learning do? Workforce implications",
+        "top": true
+      },
+      {
+        "id": "openalex:W2009207944",
+        "words": [
+          "generalization",
+          "as",
+          "search"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Generalization as search",
+        "top": true
+      },
+      {
+        "id": "openalex:W4389519449",
+        "words": [
+          "internal",
+          "state",
+          "llm",
+          "knows"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The Internal State of an LLM Knows When It\u2019s Lying",
+        "top": true
+      },
+      {
+        "id": "openalex:W2168217710",
+        "words": [
+          "predicting",
+          "human",
+          "brain",
+          "activity"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Predicting Human Brain Activity Associated with the Meanings of Nouns",
+        "top": true
+      },
+      {
+        "id": "openalex:W2180885055",
+        "words": [
+          "explanation-based",
+          "generalization",
+          "unifying",
+          "view"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Explanation-Based Generalization: A Unifying View",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W2101021876"
+      },
+      {
+        "id": "openalex:W2464547619"
+      },
+      {
+        "id": "openalex:W2000972613"
+      },
+      {
+        "id": "openalex:W2021427465"
+      },
+      {
+        "id": "openalex:W2139182870"
+      },
+      {
+        "id": "openalex:W2051004220"
+      },
+      {
+        "id": "openalex:W2050482698"
+      },
+      {
+        "id": "openalex:W2139704494"
+      },
+      {
+        "id": "openalex:W2085535441"
+      },
+      {
+        "id": "openalex:W1971528547"
+      },
+      {
+        "id": "openalex:W2065123516"
+      },
+      {
+        "id": "openalex:W2106515175"
+      },
+      {
+        "id": "openalex:W2113861951"
+      },
+      {
+        "id": "openalex:W1991805581"
+      },
+      {
+        "id": "openalex:W2153131408"
+      },
+      {
+        "id": "openalex:W2142881735"
+      },
+      {
+        "id": "openalex:W2046256455"
+      },
+      {
+        "id": "openalex:W1515291112"
+      },
+      {
+        "id": "openalex:W2023182268"
+      },
+      {
+        "id": "openalex:W2060414500"
+      },
+      {
+        "id": "openalex:W2113857307"
+      },
+      {
+        "id": "openalex:W2087163299"
+      },
+      {
+        "id": "openalex:W2170439171"
+      },
+      {
+        "id": "openalex:W2133498257"
+      },
+      {
+        "id": "openalex:W1971764754"
+      },
+      {
+        "id": "openalex:W2159643178"
+      },
+      {
+        "id": "openalex:W2076575251"
+      },
+      {
+        "id": "openalex:W1913302960"
+      },
+      {
+        "id": "openalex:W2054839555"
+      },
+      {
+        "id": "openalex:W2018599255"
+      },
+      {
+        "id": "openalex:W2142329758"
+      },
+      {
+        "id": "openalex:W1862165191"
+      },
+      {
+        "id": "openalex:W2048194533"
+      },
+      {
+        "id": "openalex:W2033829351"
+      },
+      {
+        "id": "openalex:W2024896534"
+      },
+      {
+        "id": "openalex:W2161295757"
+      },
+      {
+        "id": "openalex:W2074555884"
+      },
+      {
+        "id": "openalex:W2133174791"
+      },
+      {
+        "id": "openalex:W2149687548"
+      },
+      {
+        "id": "openalex:W2109622160"
+      },
+      {
+        "id": "openalex:W1992359681"
+      },
+      {
+        "id": "openalex:W2074886162"
+      },
+      {
+        "id": "openalex:W2074836184"
+      },
+      {
+        "id": "openalex:W1985739167"
+      },
+      {
+        "id": "openalex:W2063696200"
+      },
+      {
+        "id": "openalex:W2039895867"
+      },
+      {
+        "id": "openalex:W2163157315"
+      },
+      {
+        "id": "openalex:W2125208709"
+      },
+      {
+        "id": "openalex:W2045803669"
+      },
+      {
+        "id": "openalex:W2021467835"
+      },
+      {
+        "id": "openalex:W2132519540"
+      },
+      {
+        "id": "openalex:W2067104924"
+      },
+      {
+        "id": "openalex:W2157314891"
+      },
+      {
+        "id": "openalex:W2031384774"
+      },
+      {
+        "id": "openalex:W2065735257"
+      },
+      {
+        "id": "openalex:W1994375963"
+      },
+      {
+        "id": "openalex:W2067026013"
+      },
+      {
+        "id": "openalex:W2169242301"
+      },
+      {
+        "id": "openalex:W1991173462"
+      },
+      {
+        "id": "openalex:W2037963925"
+      },
+      {
+        "id": "openalex:W1972627485"
+      },
+      {
+        "id": "openalex:W2049003541"
+      },
+      {
+        "id": "openalex:W2129230764"
+      },
+      {
+        "id": "openalex:W1969508400"
+      },
+      {
+        "id": "openalex:W1882609858"
+      },
+      {
+        "id": "openalex:W1905714379"
+      },
+      {
+        "id": "openalex:W1976111433"
+      },
+      {
+        "id": "openalex:W2008177837"
+      },
+      {
+        "id": "openalex:W2009710835"
+      },
+      {
+        "id": "openalex:W2116405888"
+      },
+      {
+        "id": "openalex:W2113789767"
+      },
+      {
+        "id": "openalex:W2605108192"
+      },
+      {
+        "id": "openalex:W2132037125"
+      },
+      {
+        "id": "openalex:W2808545699"
+      },
+      {
+        "id": "openalex:W2170924330"
+      },
+      {
+        "id": "openalex:W1977828801"
+      },
+      {
+        "id": "openalex:W2007383318"
+      },
+      {
+        "id": "openalex:W2020256184"
+      },
+      {
+        "id": "openalex:W2072148968"
+      },
+      {
+        "id": "openalex:W1577229195"
+      },
+      {
+        "id": "openalex:W1992480319"
+      },
+      {
+        "id": "openalex:W2065154153"
+      },
+      {
+        "id": "openalex:W2050334628"
+      },
+      {
+        "id": "openalex:W1979783913"
+      },
+      {
+        "id": "openalex:W2164648157"
+      },
+      {
+        "id": "openalex:W2110885000"
+      },
+      {
+        "id": "openalex:W2058785255"
+      },
+      {
+        "id": "openalex:W2165788735"
+      },
+      {
+        "id": "openalex:W2086052514"
+      },
+      {
+        "id": "openalex:W2291858656"
+      },
+      {
+        "id": "openalex:W2164837302"
+      },
+      {
+        "id": "openalex:W2030991713"
+      },
+      {
+        "id": "openalex:W2164951578"
+      },
+      {
+        "id": "openalex:W1529622358"
+      },
+      {
+        "id": "openalex:W2080457730"
+      },
+      {
+        "id": "openalex:W2103971647"
+      },
+      {
+        "id": "openalex:W2170414286"
+      },
+      {
+        "id": "openalex:W2161662581"
+      },
+      {
+        "id": "openalex:W2004899967"
+      },
+      {
+        "id": "openalex:W1997195270"
+      },
+      {
+        "id": "openalex:W1986424124"
+      },
+      {
+        "id": "openalex:W1839892639"
+      },
+      {
+        "id": "openalex:W2071903673"
+      },
+      {
+        "id": "openalex:W2156064571"
+      },
+      {
+        "id": "openalex:W2005083476"
+      },
+      {
+        "id": "openalex:W2003472958"
+      },
+      {
+        "id": "openalex:W1987647818"
+      },
+      {
+        "id": "openalex:W2100226708"
+      },
+      {
+        "id": "openalex:W2104427868"
+      },
+      {
+        "id": "openalex:W1769873328"
+      },
+      {
+        "id": "openalex:W1972577581"
+      },
+      {
+        "id": "openalex:W1943793536"
+      },
+      {
+        "id": "openalex:W1940107901"
+      },
+      {
+        "id": "openalex:W2953007118"
+      },
+      {
+        "id": "openalex:W2151184559"
+      },
+      {
+        "id": "openalex:W2130451962"
+      },
+      {
+        "id": "openalex:W2031382473"
+      },
+      {
+        "id": "openalex:W1972998973"
+      },
+      {
+        "id": "openalex:W2009209263"
+      },
+      {
+        "id": "openalex:W1979200507"
+      },
+      {
+        "id": "openalex:W4244406006"
+      },
+      {
+        "id": "openalex:W1966959282"
+      },
+      {
+        "id": "openalex:W2076362009"
+      },
+      {
+        "id": "openalex:W2081829541"
+      },
+      {
+        "id": "openalex:W2022469776"
+      },
+      {
+        "id": "openalex:W2166945021"
+      },
+      {
+        "id": "openalex:W2151987685"
+      },
+      {
+        "id": "openalex:W4251391706"
+      },
+      {
+        "id": "openalex:W2053262083"
+      },
+      {
+        "id": "openalex:W2106785933"
+      },
+      {
+        "id": "openalex:W2134647651"
+      },
+      {
+        "id": "openalex:W2098526861"
+      },
+      {
+        "id": "openalex:W1969382129"
+      },
+      {
+        "id": "openalex:W2155284904"
+      },
+      {
+        "id": "openalex:W2021128460"
+      },
+      {
+        "id": "openalex:W1713618540"
+      },
+      {
+        "id": "openalex:W2737301130"
+      },
+      {
+        "id": "openalex:W2008129288"
+      },
+      {
+        "id": "openalex:W2953314867"
+      },
+      {
+        "id": "openalex:W2148169679"
+      },
+      {
+        "id": "openalex:W3122409790"
+      },
+      {
+        "id": "openalex:W2089404330"
+      },
+      {
+        "id": "openalex:W1513428285"
+      },
+      {
+        "id": "openalex:W2019883185"
+      },
+      {
+        "id": "openalex:W2132464215"
+      },
+      {
+        "id": "openalex:W2886918326"
+      },
+      {
+        "id": "openalex:W3172159263"
+      },
+      {
+        "id": "openalex:W2005159941"
+      },
+      {
+        "id": "openalex:W1517006011"
+      },
+      {
+        "id": "openalex:W2085406138"
+      },
+      {
+        "id": "openalex:W3133786851"
+      },
+      {
+        "id": "openalex:W2043738497"
+      },
+      {
+        "id": "openalex:W2932272263"
+      },
+      {
+        "id": "openalex:W2485761978"
+      },
+      {
+        "id": "openalex:W1539372302"
+      },
+      {
+        "id": "openalex:W2005164236"
+      },
+      {
+        "id": "openalex:W2788407837"
+      },
+      {
+        "id": "openalex:W3030238614"
+      },
+      {
+        "id": "openalex:W2059000543"
+      },
+      {
+        "id": "openalex:W2052788291"
+      },
+      {
+        "id": "openalex:W2002999094"
+      },
+      {
+        "id": "openalex:W4308891171"
+      },
+      {
+        "id": "openalex:W2145975766"
+      },
+      {
+        "id": "openalex:W4301395947"
+      },
+      {
+        "id": "openalex:W2154418567"
+      },
+      {
+        "id": "openalex:W4220781124"
+      },
+      {
+        "id": "openalex:W2125955355"
+      },
+      {
+        "id": "openalex:W2079754050"
+      },
+      {
+        "id": "openalex:W3153376742"
+      },
+      {
+        "id": "openalex:W2120306517"
+      },
+      {
+        "id": "openalex:W2003732931"
+      },
+      {
+        "id": "openalex:W2097242232"
+      },
+      {
+        "id": "openalex:W2027962248"
+      },
+      {
+        "id": "openalex:W1970093747"
+      },
+      {
+        "id": "openalex:W2772982783"
+      },
+      {
+        "id": "openalex:W2886915424"
+      },
+      {
+        "id": "openalex:W2272370095"
+      },
+      {
+        "id": "openalex:W2144784617"
+      },
+      {
+        "id": "openalex:W2061481733"
+      },
+      {
+        "id": "openalex:W4220693625"
+      },
+      {
+        "id": "openalex:W4313312533"
+      },
+      {
+        "id": "openalex:W2018795353"
+      },
+      {
+        "id": "openalex:W2166476168"
+      },
+      {
+        "id": "openalex:W4405924503"
+      },
+      {
+        "id": "openalex:W2016296780"
+      },
+      {
+        "id": "openalex:W4240962605"
+      },
+      {
+        "id": "openalex:W1489316409"
+      },
+      {
+        "id": "openalex:W3094259479"
+      },
+      {
+        "id": "openalex:W4241242695"
+      },
+      {
+        "id": "openalex:W2748347912"
+      },
+      {
+        "id": "openalex:W4241009267"
+      },
+      {
+        "id": "openalex:W4232648904"
+      },
+      {
+        "id": "openalex:W331051865"
+      },
+      {
+        "id": "openalex:W4393625215"
+      },
+      {
+        "id": "openalex:W4247360125"
+      },
+      {
+        "id": "openalex:W4231681976"
+      },
+      {
+        "id": "openalex:W1772356119"
+      },
+      {
+        "id": "openalex:W1567451842"
+      },
+      {
+        "id": "openalex:W4394410834"
+      },
+      {
+        "id": "openalex:W4256215750"
+      },
+      {
+        "id": "openalex:W2924215596"
+      },
+      {
+        "id": "openalex:W4252527867"
+      },
+      {
+        "id": "openalex:W4232640276"
+      },
+      {
+        "id": "openalex:W4247253419"
+      },
+      {
+        "id": "openalex:W4244241091"
+      },
+      {
+        "id": "openalex:W4248112506"
+      },
+      {
+        "id": "openalex:W4248363157"
+      },
+      {
+        "id": "openalex:W4255810343"
+      },
+      {
+        "id": "openalex:W4253555912"
+      },
+      {
+        "id": "openalex:W4249509861"
+      },
+      {
+        "id": "openalex:W7223767590"
+      },
+      {
+        "id": "openalex:W4214675917"
+      },
+      {
+        "id": "openalex:W4244829566"
+      },
+      {
+        "id": "openalex:W4229804462"
+      },
+      {
+        "id": "openalex:W4234204068"
+      },
+      {
+        "id": "openalex:W4234771159"
+      },
+      {
+        "id": "openalex:W4232889397"
+      },
+      {
+        "id": "openalex:W4252502642"
+      },
+      {
+        "id": "openalex:W4237430316"
+      },
+      {
+        "id": "openalex:W4237200304"
+      },
+      {
+        "id": "openalex:W4244228443"
+      },
+      {
+        "id": "openalex:W4252544377"
+      },
+      {
+        "id": "openalex:W4210854571"
+      },
+      {
+        "id": "openalex:W4235934900"
+      },
+      {
+        "id": "openalex:W4234226441"
+      },
+      {
+        "id": "openalex:W4242113601"
+      },
+      {
+        "id": "openalex:W4206840922"
+      },
+      {
+        "id": "openalex:W4210370393"
+      },
+      {
+        "id": "openalex:W4232211783"
+      },
+      {
+        "id": "openalex:W4238598107"
+      },
+      {
+        "id": "openalex:W4252729430"
+      },
+      {
+        "id": "openalex:W4232477844"
+      },
+      {
+        "id": "openalex:W4250454600"
+      },
+      {
+        "id": "openalex:W4248255974"
+      },
+      {
+        "id": "openalex:W4213354476"
+      },
+      {
+        "id": "openalex:W4251894297"
+      },
+      {
+        "id": "openalex:W4205107861"
+      },
+      {
+        "id": "openalex:W4214530243"
+      },
+      {
+        "id": "openalex:W4237448839"
+      },
+      {
+        "id": "openalex:W4244188544"
+      },
+      {
+        "id": "openalex:W4249267600"
+      },
+      {
+        "id": "openalex:W4252512204"
+      },
+      {
+        "id": "openalex:W4235394421"
+      },
+      {
+        "id": "openalex:W4235771563"
+      },
+      {
+        "id": "openalex:W4235126748"
+      },
+      {
+        "id": "openalex:W4247401919"
+      },
+      {
+        "id": "openalex:W4255289693"
+      },
+      {
+        "id": "openalex:W4236232407"
+      },
+      {
+        "id": "openalex:W4233829424"
+      },
+      {
+        "id": "openalex:W4237501149"
+      },
+      {
+        "id": "openalex:W4247506989"
+      },
+      {
+        "id": "openalex:W4235412314"
+      },
+      {
+        "id": "openalex:W4253914914"
+      },
+      {
+        "id": "openalex:W4235494057"
+      },
+      {
+        "id": "openalex:W4252048546"
+      },
+      {
+        "id": "openalex:W4235608051"
+      },
+      {
+        "id": "openalex:W4247181131"
+      },
+      {
+        "id": "openalex:W4253108042"
+      },
+      {
+        "id": "openalex:W4234475055"
+      },
+      {
+        "id": "openalex:W4253118006"
+      },
+      {
+        "id": "openalex:W4244474955"
+      },
+      {
+        "id": "openalex:W4248834272"
+      },
+      {
+        "id": "openalex:W4214742530"
+      },
+      {
+        "id": "openalex:W4243786123"
+      },
+      {
+        "id": "openalex:W4249168397"
+      },
+      {
+        "id": "openalex:W4235670477"
+      },
+      {
+        "id": "openalex:W4240552243"
+      },
+      {
+        "id": "openalex:W4241777725"
+      },
+      {
+        "id": "openalex:W4248911253"
+      },
+      {
+        "id": "openalex:W4254976204"
+      },
+      {
+        "id": "openalex:W4239679552"
+      },
+      {
+        "id": "openalex:W4231838867"
+      },
+      {
+        "id": "openalex:W4241049259"
+      },
+      {
+        "id": "openalex:W4255468781"
+      },
+      {
+        "id": "openalex:W4233539993"
+      },
+      {
+        "id": "openalex:W4229830480"
+      },
+      {
+        "id": "openalex:W4234570349"
+      },
+      {
+        "id": "openalex:W4236236652"
+      },
+      {
+        "id": "openalex:W4244188076"
+      },
+      {
+        "id": "openalex:W4246242377"
+      },
+      {
+        "id": "openalex:W4249254731"
+      },
+      {
+        "id": "openalex:W4251382886"
+      },
+      {
+        "id": "openalex:W4254677357"
+      },
+      {
+        "id": "openalex:W4206725410"
+      },
+      {
+        "id": "openalex:W4233265321"
+      },
+      {
+        "id": "openalex:W4245340106"
+      },
+      {
+        "id": "openalex:W4250583577"
+      },
+      {
+        "id": "openalex:W4235319981"
+      },
+      {
+        "id": "openalex:W4241489712"
+      },
+      {
+        "id": "openalex:W4245193052"
+      },
+      {
+        "id": "openalex:W4253460251"
+      },
+      {
+        "id": "openalex:W2982227360"
+      },
+      {
+        "id": "openalex:W4229802621"
+      },
+      {
+        "id": "openalex:W4229979980"
+      },
+      {
+        "id": "openalex:W4242647163"
+      },
+      {
+        "id": "openalex:W4247627543"
+      },
+      {
+        "id": "openalex:W4251373227"
+      },
+      {
+        "id": "openalex:W2241961592"
+      },
+      {
+        "id": "openalex:W4231440905"
+      },
+      {
+        "id": "openalex:W4206009642"
+      },
+      {
+        "id": "openalex:W4230841422"
+      },
+      {
+        "id": "openalex:W4237617898"
+      },
+      {
+        "id": "openalex:W4241193529"
+      },
+      {
+        "id": "openalex:W4251179857"
+      },
+      {
+        "id": "openalex:W4254071687"
+      },
+      {
+        "id": "openalex:W4255460858"
+      },
+      {
+        "id": "openalex:W4255283252"
+      },
+      {
+        "id": "openalex:W4210690603"
+      },
+      {
+        "id": "openalex:W4234305221"
+      },
+      {
+        "id": "openalex:W4210252696"
+      },
+      {
+        "id": "openalex:W4247655663"
+      },
+      {
+        "id": "openalex:W4232930807"
+      },
+      {
+        "id": "openalex:W4237909729"
+      },
+      {
+        "id": "openalex:W4233587763"
+      },
+      {
+        "id": "openalex:W4245524002"
+      },
+      {
+        "id": "openalex:W4249420379"
+      },
+      {
+        "id": "openalex:W4254998407"
+      },
+      {
+        "id": "openalex:W4242253834"
+      },
+      {
+        "id": "openalex:W4243956206"
+      },
+      {
+        "id": "openalex:W4251672865"
+      },
+      {
+        "id": "openalex:W4252487485"
+      },
+      {
+        "id": "openalex:W4254179230"
+      },
+      {
+        "id": "openalex:W4206521491"
+      },
+      {
+        "id": "openalex:W4241376856"
+      },
+      {
+        "id": "openalex:W4243825802"
+      },
+      {
+        "id": "openalex:W4256485968"
+      },
+      {
+        "id": "openalex:W4249595637"
+      },
+      {
+        "id": "openalex:W4248327292"
+      },
+      {
+        "id": "openalex:W4210944510"
+      },
+      {
+        "id": "openalex:W4205167477"
+      },
+      {
+        "id": "openalex:W4206829597"
+      },
+      {
+        "id": "openalex:W4250765828"
+      },
+      {
+        "id": "openalex:W4235522132"
+      },
+      {
+        "id": "openalex:W4247184855"
+      },
+      {
+        "id": "openalex:W4248856812"
+      },
+      {
+        "id": "openalex:W4251403900"
+      },
+      {
+        "id": "openalex:W4230427947"
+      },
+      {
+        "id": "openalex:W4254406080"
+      },
+      {
+        "id": "openalex:W4255311001"
+      },
+      {
+        "id": "openalex:W4214502858"
+      },
+      {
+        "id": "openalex:W4253450883"
+      },
+      {
+        "id": "openalex:W4244794450"
+      },
+      {
+        "id": "openalex:W4206059629"
+      },
+      {
+        "id": "openalex:W4247836129"
+      },
+      {
+        "id": "openalex:W4248097828"
+      },
+      {
+        "id": "openalex:W4205632357"
+      },
+      {
+        "id": "openalex:W4234904707"
+      },
+      {
+        "id": "openalex:W4241628548"
+      },
+      {
+        "id": "openalex:W4245062710"
+      }
+    ],
+    "truth_count": 327
+  }
+}

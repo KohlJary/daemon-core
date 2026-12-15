@@ -1,0 +1,160 @@
+{
+  "run_id": "public-figures-Q5385992-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:37+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "Mayor of New York City",
+    "description": "Mayor of New York City from 2022\u20132026",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Eric Adams\"",
+      "at": "2026-12-15T17:58:36+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://kids.kiddle.co/Eric_Adams",
+          "sha256": "ab9539f0221c99787105d106128ebfa426ff18fa866a92a0d0b2ee1a35e12da1"
+        },
+        {
+          "url": "https://wdc.fandom.com/wiki/Eric_Adams",
+          "sha256": "238b1ac86f5154c45137d7e6fa57e4f8a01c0faba907bc0a326bffaae75930d8"
+        },
+        {
+          "url": "https://en.prolewiki.org/wiki/Eric_Adams",
+          "sha256": "f580e5807fcabe2ef1004d6577a2651dd6d5403d8d2fd9c563f55bdacb254d68"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Eric_Adams_(musician)",
+          "sha256": "100c2324026e68051a7f9d1364622a28b7e36cf4c8f2f3b0f3a2dafeaaacb7e9"
+        },
+        {
+          "url": "https://www.wikiwand.com/en/Eric_Adams",
+          "sha256": "a783adf0a6e4d4edae7cb76fd4cc04c86baff43282a9b9282c4ecbc0ab983469"
+        },
+        {
+          "url": "https://old.ner.org/learn/015/0TW/Inq6vp/eric__adams",
+          "sha256": "dbf2ebfa9d6062c97ea1e92ea77e2c997b9858e5f4ce6bb5217ddd912bf922f8"
+        },
+        {
+          "url": "https://viva.org.uk/lifestyle/living-vegan/celebrities/politicians/eric-adams",
+          "sha256": "e5c5557c176cf2933b1e1de7babb967e938343e701bbae8e74d841239e5ee38f"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Eric_adams",
+          "sha256": "d5a3fff89307c6862ce88dc81b1534160e5dbf477da19b76c981863b020a4cde"
+        }
+      ]
+    },
+    {
+      "query": "\"Eric Adams\" about me",
+      "at": "2026-12-15T17:58:36+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Eric_Adams",
+          "sha256": "bed37c08f02ef0eea9912656ac3cafaab27e9518f7bf058abff0b47d66569583"
+        },
+        {
+          "url": "https://ballotpedia.org/Eric_Adams_(New_York)",
+          "sha256": "4b44534996a9519cbce473eb73c13d99de6be3c5b98c8fdb2f2374767cda920d"
+        },
+        {
+          "url": "https://www.nysenate.gov/senators/eric-adams",
+          "sha256": "fea55ef2706382a662c7d0993ff1d0895e0e193b51d266cc87b8d0ce694f3bfc"
+        },
+        {
+          "url": "https://www.nysenate.gov/senators/eric-adams/about",
+          "sha256": "cd7238c0aacc5262457e11195d2b2d83a852b2456fda73de2b52f1fae882d7f9"
+        },
+        {
+          "url": "https://www.rcac.purdue.edu/about/staff/ewa",
+          "sha256": "eda87b6170a8e523b6771bd9b4c62c7f0e46eef0130b5783b8812acf3725cbe5"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Eric_adams",
+          "sha256": "bed37c08f02ef0eea9912656ac3cafaab27e9518f7bf058abff0b47d66569583"
+        },
+        {
+          "url": "https://kids.kiddle.co/Eric_Adams",
+          "sha256": "46bc4a9f853e6ca9e72cd9a387735194683078efbbd787390e444f5334c81c0d"
+        },
+        {
+          "url": "https://www.nmrk.com/people/eric-adams",
+          "sha256": "abd3466ebb43665a4b8c42ab0ea7465fd3aef63d4016a50b19e7942e7fb50d30"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Eric Adams (Q5385992)",
+    "variant": "role",
+    "role": "Mayor of New York City",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 3,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Mayor of New York City from 2022\u20132026"
+    ],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Eric Adams"
+}

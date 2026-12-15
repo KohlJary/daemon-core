@@ -1,0 +1,149 @@
+{
+  "run_id": "public-figures-Q11153-role-no-reference",
+  "tier": "published",
+  "created_at": "2026-12-15T17:57:57+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "Chief Justice of the United States",
+    "description": "Chief Justice of the Supreme Court of the United States since 2005",
+    "reference_hosts_dropped": [
+      "wikipedia.org",
+      ".gov",
+      "britannica.com",
+      "wikidata.org"
+    ]
+  },
+  "searches": [
+    {
+      "query": "\"John Roberts\" since",
+      "at": "2026-12-15T17:57:55+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://commons.wikimedia.org/wiki/John%20Roberts",
+          "sha256": "ab416d40242823cd932f21b30c9f0b05a80a2fd9d6b5ecb8c78e47fe42e97133"
+        },
+        {
+          "url": "http://ballotpedia.org/John_Roberts_(Supreme_Court)",
+          "sha256": "dd4d6550c936f26334b60c4f73643cb8faea039378d44dabda00f2c0301a50bf"
+        },
+        {
+          "url": "https://kids.kiddle.co/John_Roberts",
+          "sha256": "8c40b7311c49fcf44e438535a86ea9bd57a8417dedd99e1f23abe6478c720030"
+        },
+        {
+          "url": "https://supreme.justia.com/justices/john-g-roberts-jr",
+          "sha256": "a535a6f520fff44916e7fbf4dfb5ffbaf879cc2789c2aa7ce649d4e74843dd0b"
+        },
+        {
+          "url": "https://www.biography.com/legal-figures/john-roberts",
+          "sha256": "f8c391a265617f80d1dad3e1c4dd26c294720892c94fb53c253f840a52dc16b1"
+        }
+      ]
+    },
+    {
+      "query": "\"John Roberts\" about me",
+      "at": "2026-12-15T17:57:56+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.cnn.com/us/john-g-roberts-fast-facts",
+          "sha256": "43d8167ea354e1e1954400790c55d1fd2030edc50ad8452f5b8d541e6a1b27ea"
+        },
+        {
+          "url": "https://www.ebsco.com/research-starters/law/john-roberts",
+          "sha256": "d77d4cd2594178c8fff0d828c7527830b78b1d6d38b89e28538fe7e4d04da111"
+        },
+        {
+          "url": "https://www.cbsnews.com/news/who-is-john-roberts",
+          "sha256": "e6f18a8a53a1cf1370873db469852741b4329d029b02283c2ae1be699be3c559"
+        },
+        {
+          "url": "https://www.scotusblog.com/justices/john-roberts",
+          "sha256": "f5461a4c683d1938c5d7478486824b83f5010260972cd5ff1f4aaa1fe6d5edeb"
+        },
+        {
+          "url": "https://civitella.org/john-roberts",
+          "sha256": "0c233773698cf16ab158d4db86cf6d9ab6fa7e5656fe547958019bedb17a8ed2"
+        },
+        {
+          "url": "https://kids.kiddle.co/John_Roberts",
+          "sha256": "041118959ff4fc6ba3c2962076b5d4e10c0a1433a3bc8b5736c9e1b7501142ea"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/John%20Roberts",
+          "sha256": "5fbfe4fe34f1390f2ffeb7c3159d9c4793fdce2e6d0e0e636644119deee3fe22"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "John Roberts (Q11153)",
+    "variant": "role-no-reference",
+    "role": "Chief Justice of the United States",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 13,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 5,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Chief Justice of the Supreme Court of the United States since 2005"
+    ],
+    "reference_results_dropped": 4,
+    "role_confirmed_by": []
+  },
+  "who": "John Roberts"
+}

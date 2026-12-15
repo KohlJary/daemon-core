@@ -1,0 +1,267 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "David Lammy",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "David Lammy",
+    "label": "David Lammy (Q534727)",
+    "qid": "Q534727",
+    "enwiki": "David Lammy",
+    "category": "public_figure",
+    "hints": {
+      "description": "British politician"
+    },
+    "public_role": "member of the 59th Parliament of the United Kingdom",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q40348",
+        "words": [
+          "lawyer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q185351",
+        "words": [
+          "jurist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q25906161",
+        "words": [
+          "minister",
+          "state",
+          "innovation",
+          "universities"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q6865776",
+        "words": [
+          "minister",
+          "culture",
+          "communications",
+          "creative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q30524710",
+        "words": [
+          "member",
+          "57th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q30524718",
+        "words": [
+          "member",
+          "56th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q35494253",
+        "words": [
+          "member",
+          "55th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q35647955",
+        "words": [
+          "member",
+          "54th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q35921591",
+        "words": [
+          "member",
+          "53rd",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q36634044",
+        "words": [
+          "member",
+          "52nd",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q77685926",
+        "words": [
+          "member",
+          "58th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q7460598",
+        "words": [
+          "shadow",
+          "secretary",
+          "state",
+          "justice"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q7460545",
+        "words": [
+          "shadow",
+          "lord",
+          "chancellor"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q56573014",
+        "words": [
+          "member",
+          "london",
+          "assembly"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q1371091",
+        "words": [
+          "secretary",
+          "state",
+          "foreign",
+          "commonwealth"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q126063447",
+        "words": [
+          "member",
+          "59th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q1507619",
+        "words": [
+          "deputy",
+          "prime",
+          "minister",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q3477307",
+        "words": [
+          "secretary",
+          "state",
+          "justice"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q217217",
+        "words": [
+          "lord",
+          "chancellor"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P26:Q7029027",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P569:1972",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

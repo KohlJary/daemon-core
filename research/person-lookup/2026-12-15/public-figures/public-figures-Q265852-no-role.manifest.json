@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q265852-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:02+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American business executive, former Apple executive chairman",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Tim Cook\" business executive former",
+      "at": "2026-12-15T17:57:57+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.arageek.com/en/bio/tim-cook",
+          "sha256": "eac6d3df57f78363b3be5cff93efce127dc03ac331232dc31be3518ac020548e"
+        },
+        {
+          "url": "https://www.foxnews.com/category/person/tim-cook",
+          "sha256": "ced401796e629fed2fc949b49e831e380e6fd008fc4e57b2b696cb11f39ba05f"
+        },
+        {
+          "url": "https://derrick-app.com/company/apple/ceo-tim-cook",
+          "sha256": "c7422525af94332baed5cf44e3420163ed09ac64b5947c4a62473f2c5d4df190"
+        },
+        {
+          "url": "https://nexttoken.tv/en/wiki/people/tim-cook",
+          "sha256": "150e0627c4f4cd38a6c4044b761d61ab28aa7d8d027094e5241dd1e4a1424e70"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tim_Cook",
+          "sha256": "820684a9cc2adc82dcbf1065c567be69ee94830c050d09b44306a411f48a1cd4"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tim_Cook#:~:text=Apple%20announced%20on%20April%2020,year%20succession%20plan%20from%20Apple.",
+          "sha256": "ce1157d1b44e0c63558b243598065ed1a4bb19186ecafa14156be87f47e42a75"
+        },
+        {
+          "url": "https://www.britannica.com/money/Tim-Cook",
+          "sha256": "09a40222060dd25a8a4d3f7b15727ba714cd5ec72adf96e59d460b55b42dec09"
+        },
+        {
+          "url": "https://www.britannica.com/money/Tim-Cook#ref456506",
+          "sha256": "729060d400975df11397b09a2a94d779859b7f77164ed8178473e55bd66a1df8"
+        }
+      ]
+    },
+    {
+      "query": "\"Tim Cook\" about me",
+      "at": "2026-12-15T17:58:00+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://timcook.in",
+          "sha256": "81c9c4090ae38194ef91bd71ba43ca410c93791ceeb5bff6044a667aad2a940f"
+        },
+        {
+          "url": "https://tnhelearning.edu.vn/tim-cook",
+          "sha256": "065ef947f0f631843492dbc180b1da51b7b66affda7d017e62c73170d5989d3b"
+        },
+        {
+          "url": "https://www.celebrityfunfacts.com/tim-cook-facts",
+          "sha256": "2f89b568695d26fa02354e1be6dd27deeb1b403f49b0aa3beb88b59901fcc43a"
+        },
+        {
+          "url": "https://digitei.com/tim-cook-familia-e-carreira-de-tim-cook-ceo-da-apple",
+          "sha256": "d63426f63a0619a7f4871aadeafe4c0560b0f658a727d449d9d6e1e452f53a9b"
+        },
+        {
+          "url": "https://arisepedia.org/wiki/Tim_Cook",
+          "sha256": "ffa5e8b6370a302d40c2b107d3a208c032b80d158921c88594647e1bf9fb496f"
+        },
+        {
+          "url": "https://quicktech.in/blogs/updates/everything-about-tim-cook",
+          "sha256": "c572d8d84352ecff0ad08c8b28992165436265f8cc1e329cbeb651253ba65694"
+        },
+        {
+          "url": "https://businesschronicler.com/business-bios/tim-cook-bio",
+          "sha256": "7027e596a9a858ec84fc26c57dfde149623237ccd6f9dcfbac8f7aa4d0013fc8"
+        },
+        {
+          "url": "https://www.quora.com/What-is-Tim-Cook-like",
+          "sha256": "1f9a22867cb8bde817ee52123f4911f986a71ba2ed20b0f0c0456ffe2cb2f916"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Tim Cook (Q265852)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 3,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Tim Cook"
+}

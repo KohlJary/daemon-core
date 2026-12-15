@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q712860-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:10+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "English singer-songwriter",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Chris Martin\" singer-songwriter",
+      "at": "2026-12-15T17:59:05+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://tastedive.com/music/like/chris-martin",
+          "sha256": "85cf018340c71479fcac04210ddda5695d9b6697ef78bd4a29714d5f450a081e"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Chris_Martin",
+          "sha256": "e52425acec341fce8b7e47d06ad0512edd5d160bf5d89e42c71915653a7a215f"
+        },
+        {
+          "url": "https://www.instagram.com/reel/C4UGaDUrCWD?hl=af",
+          "sha256": "e14da3415382add70491058697c5ca87020fcf0a180224ca4c56cf2f5bf8353f"
+        },
+        {
+          "url": "https://biowipikedia.com.ng/chris-martin-biography",
+          "sha256": "b83a8e719e856f0714f9520384a2b79c03c58a309705a35805952c5e91ab80df"
+        },
+        {
+          "url": "https://snapshot.apple.com/us/person/6621254121",
+          "sha256": "a6e22dccafb00f07e9c67ab6ddad7834e8a74ef2fb844c3d2aff298fd846e625"
+        },
+        {
+          "url": "https://youthdevelopers.com/singer-songwriter-musician-chris-martin-biography-albums-songs-band-concerts-marriage-wife-kids-divorce",
+          "sha256": "17f10eb974935d60822ecc1caa37227a49246e2a09960c3e0c7db69a095ebc76"
+        },
+        {
+          "url": "https://www.theford.com/people/chris-martin-of-coldplay",
+          "sha256": "55679d3c40955ff5fd8417ccade7754c8e9407a65abe20e63b0667fec3d0a23c"
+        },
+        {
+          "url": "https://www.laphil.com/people/chris-martin-of-coldplay",
+          "sha256": "b9830170e99d28512e778cfff47ec730df2ac764907a7777490467a25c3d627e"
+        }
+      ]
+    },
+    {
+      "query": "\"Chris Martin\" about me",
+      "at": "2026-12-15T17:59:08+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://music.apple.com/gb/artist/chris-martin/892141",
+          "sha256": "b5c400098912e5bb25b6ac534109dee5bdd6d002a7c2caf324050b54b3df3820"
+        },
+        {
+          "url": "https://www.diy.org/article/chris_martin",
+          "sha256": "4e8b13dda272238e444cbd0dfe349ec9481a5b8488a09a2ff180e0c2229c0140"
+        },
+        {
+          "url": "https://www.shazam.com/en-us/artist/chris-martin/892141",
+          "sha256": "f3b6de70633719f4cba695acb215e8c9acc9857ad6b65719ef51a1ec46987c77"
+        },
+        {
+          "url": "https://www.discogs.com/artist/42610-Chris-Martin",
+          "sha256": "f7bb89cc4f2664b402a3cb4bf2196465b5f9fc03b85c9cac2d2ea9af29de695c"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Chris_Martin_(musician)",
+          "sha256": "7c685b562abb6d17dd8e5c9cab5d80ca6ce6517a3c243d14a15e161dff8ff701"
+        },
+        {
+          "url": "https://krapopolis.fandom.com/wiki/Chris_Martin",
+          "sha256": "6ef69fd0f326b57e626c510fbaf708646923502a0490359743fd48baf927fc15"
+        },
+        {
+          "url": "https://www.imdb.com/name/nm1112874/bio",
+          "sha256": "8330fc212e8d189298989355828dbb14d731a5a06f901e594710765542ce6001"
+        },
+        {
+          "url": "http://www.sternwild.com/film-makers/chris-martin",
+          "sha256": "e6b864fb6d68daa81da2ac0d7d148cd7a2643de19ba8c494cdf4590b3b2c8427"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Chris Martin (Q712860)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Chris Martin"
+}

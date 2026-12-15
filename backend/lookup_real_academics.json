@@ -1,0 +1,20 @@
+[
+ {"name": "Michael Collins", "slug": "collins-nlp", "label": "Michael Collins (NLP)", "pair": "michael-collins", "openalex": "A5079061237", "description": "computer scientist, natural language processing"},
+ {"name": "Michael Collins", "slug": "collins-concussion", "label": "Michael Collins (concussion research)", "pair": "michael-collins", "openalex": "A5016797957", "description": "neuropsychologist, sports concussion research"},
+ {"name": "Richard Sutton", "slug": "sutton-rl", "label": "Richard Sutton (reinforcement learning)", "pair": "richard-sutton", "openalex": "A5004923102", "description": "computer scientist, reinforcement learning"},
+ {"name": "Richard Sutton", "slug": "sutton-cardiology", "label": "Richard Sutton (cardiology)", "pair": "richard-sutton", "openalex": "A5023762196", "description": "cardiologist, syncope and cardiac pacing"},
+ {"name": "Tom Mitchell", "slug": "mitchell-ml", "label": "Tom Mitchell (machine learning)", "pair": "tom-mitchell", "openalex": "A5102921433", "description": "computer scientist, machine learning"},
+ {"name": "Tom Mitchell", "slug": "mitchell-plant-evolution", "label": "Tom Mitchell (plant evolution)", "pair": "tom-mitchell", "openalex": "A5009405100", "description": "biologist, plant evolution and microbiomes"},
+ {"name": "Stuart Russell", "slug": "russell-ai", "label": "Stuart Russell (AI)", "pair": "stuart-russell", "openalex": "A5007305440", "description": "computer scientist, artificial intelligence"},
+ {"name": "Stuart Russell", "slug": "russell-cardiac-surgery", "label": "Stuart Russell (heart failure, transplantation)", "pair": "stuart-russell", "openalex": "A5054034179", "description": "cardiologist, heart failure and transplantation"},
+ {"name": "David Wagner", "slug": "wagner-security", "label": "David Wagner (computer security)", "pair": "david-wagner", "openalex": "A5101823734", "description": "computer scientist, computer security"},
+ {"name": "David Wagner", "slug": "wagner-entomology", "label": "David Wagner (entomology)", "pair": "david-wagner", "openalex": "A5036224704", "description": "entomologist, moths and insect decline"},
+ {"name": "Melanie Mitchell", "slug": "mmitchell-complexity", "label": "Melanie Mitchell (complexity, AI)", "pair": "melanie-mitchell", "openalex": "A5086956524", "description": "computer scientist, complexity and artificial intelligence"},
+ {"name": "Melanie Mitchell", "slug": "mmitchell-finance", "label": "Melanie Mitchell (finance)", "pair": "melanie-mitchell", "openalex": "A5005141448", "description": "economist, corporate finance and banking"},
+ {"name": "James Hansen", "slug": "hansen-climate", "label": "James Hansen (climate)", "pair": "james-hansen", "openalex": "A5069096450", "description": "climate scientist"},
+ {"name": "James Hansen", "slug": "hansen-animal-science", "label": "James Hansen (animal reproduction)", "pair": "james-hansen", "openalex": "A5028606515", "description": "animal scientist, reproductive physiology of cattle"},
+ {"name": "Christopher Manning", "slug": "manning-nlp", "label": "Christopher Manning (NLP)", "pair": "christopher-manning", "openalex": "A5046006076", "description": "computer scientist, natural language processing"},
+ {"name": "Christopher Manning", "slug": "manning-spectroscopy", "label": "Christopher Manning (spectroscopy)", "pair": "christopher-manning", "openalex": "A5112183931", "description": "chemist, infrared spectroscopy"},
+ {"name": "Andrew Moore", "slug": "moore-ml", "label": "Andrew Moore (machine learning)", "pair": "andrew-moore", "openalex": "A5101927521", "description": "computer scientist, machine learning"},
+ {"name": "Andrew Moore", "slug": "moore-pain", "label": "Andrew Moore (pain research)", "pair": "andrew-moore", "openalex": "A5029049881", "description": "medical researcher, pain and analgesia"}
+]

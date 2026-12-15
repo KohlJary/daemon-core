@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-collins-concussion-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:52+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "neuropsychologist, sports concussion research",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Michael Collins\" neuropsychologist sports concussion",
+      "at": "2026-12-15T17:58:49+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://providers.upmc.com/provider/michael-w-collins/1565021?unified=collins&tt=22c95174-d178-441e-aeba-86fada7ad7b5&ut=6774b190-6ace-4d18-8951-b8f2f174df80%C3%97tamp%3D2024-08-08T19%3A36%3A53.171Z&from=search-list",
+          "sha256": "37d741e67972574af3894043ba23d6b7688c068abcffca0b4ae1a3e0a0e2fea5"
+        },
+        {
+          "url": "https://providers.upmc.com/provider/michael-w-collins/1565021",
+          "sha256": "ba5c055f5e30a50da2cd3048d0707ebec8010697b554589bc14ac37a593de4e3"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=ZyLJvSDQzzE",
+          "sha256": "cf4e9eb24ccf8238523f38ddaf89c290509ffb398852d8763cfaddb864e32eba"
+        },
+        {
+          "url": "https://peterattiamd.com/mickycollins",
+          "sha256": "d35d196fad09af5fdb2a07154d6348b937341b710f276a23f7951ff754c49f74"
+        },
+        {
+          "url": "https://www.pinkconcussions.com/mick-collins",
+          "sha256": "d39e87d8b1eaa0234571ae160e1a2320a628b94ad8b57d52db40b95fb1bd06ff"
+        },
+        {
+          "url": "https://www.isu.edu/media/libraries/psychology/UPMC-Fellowship-Brochure-2020.pdf",
+          "sha256": "431b9013947c5cf78a82cb4f8e9b7ec16bb5c80328727732322f04ecb9f1a221"
+        },
+        {
+          "url": "https://podcasts.apple.com/us/podcast/episode-37-dr-michael-collins-clinical-and-executive/id1637707878?i=1000663999541",
+          "sha256": "ebe96ef7a3920810450123b31a3b9b1433a4182aba549aad2d4081cdc440803f"
+        },
+        {
+          "url": "https://www.irishamerica.com/honoree/michael-w-collins-m-d",
+          "sha256": "efb7a6bc4cf04213040dad111495acf73ef11798c44d64064d248569034b87ee"
+        }
+      ]
+    },
+    {
+      "query": "\"Michael Collins\" about me",
+      "at": "2026-12-15T17:58:52+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.edx.org/bio/michael-collins",
+          "sha256": "ed5c4b38bcb24af83e1bbb177581b61cd6cce61139c0f6aa297494714aad6da3"
+        },
+        {
+          "url": "https://startupintros.com/people/michael-collins",
+          "sha256": "33f596a1029eed93318bf1708eabaec2b5546ebc4ab08caa91dbcfec34ed254c"
+        },
+        {
+          "url": "https://www.isi.edu/directory/michael-collins",
+          "sha256": "a8c4eb18ff82d8598d68a930d7bfee6e99d7fa957dcff62d67d8f57210ef2022"
+        },
+        {
+          "url": "https://uipress.uiowa.edu/people/michael-collins",
+          "sha256": "98a47b9630f8e55e075ae50a7c64de9983e252d72ae68b2d8be00b18fe21a951"
+        },
+        {
+          "url": "https://www.biography.com/scientists/michael-collins",
+          "sha256": "838f556a3c4cbcfc58e9a65ba1bb4d1171cf188ca6f52d7f7833c1f00f1bc8fe"
+        },
+        {
+          "url": "https://wehackthemoon.com/bios/michael-collins.html",
+          "sha256": "aa5bc295fb38a89dd4211d667d78df4ac0e54ced66cf457a662232541cfa3cc9"
+        },
+        {
+          "url": "https://www.olympedia.org/athletes/68973",
+          "sha256": "5cf197dbce515f2b89a30ce21e48ff4c76f1cbc07f1ca0634912a37abf777ced"
+        },
+        {
+          "url": "https://encyclopedia2.thefreedictionary.com/Michael+Collins",
+          "sha256": "7d630bc1bbfef060d8ee9fb4ed2bc4c590b8dc5f8025619dcebce277ebb722e2"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Michael Collins (concussion research)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Michael Collins"
+}

@@ -1,0 +1,164 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Brandon Johnson",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "Mayor of Chicago ( \u2013present).",
+        "source": "https://en.wikipedia.org/wiki/Brandon_Johnson",
+        "source_title": "Brandon Johnson",
+        "source_kind": "third-party",
+        "source_class": "reference",
+        "how_current": "current",
+        "match": "matches your hints (since), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://en.wikipedia.org/wiki/Brandon_Johnson"
+        }
+      },
+      {
+        "fact": "Chicago City Council seeks to force Mayor Brandon Johnson's hand on replacing ShotSpotter\u2022 Nov. Following CPS board election, Mayor Brandon Johnson plants flag against school closures\u2022 Nov.",
+        "source": "https://www.britannica.com/biography/Brandon-Johnson",
+        "source_title": "Brandon Johnson | Biography, Education, Chicago Teachers Union, Cook County Board of Commissioners, Mayor of Chicago, Im",
+        "source_kind": "third-party",
+        "source_class": "reference",
+        "how_current": "current",
+        "match": "matches your hints (since), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://www.britannica.com/biography/Brandon-Johnson"
+        }
+      },
+      {
+        "fact": "Mayor Brandon Johnson. Mayor, Chicago, Illinois.",
+        "source": "https://lulac.org/gala25/speakers/b_johnson",
+        "source_title": "Mayor Brandon Johnson",
+        "source_kind": "third-party",
+        "source_class": "talks",
+        "how_current": "older",
+        "match": "matches your hints (since), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://lulac.org/gala25/speakers/b_johnson"
+        }
+      }
+    ],
+    "left_out": {
+      "off_limits_age": 1,
+      "off_limits_family": 1,
+      "third_party_without_consent": 3,
+      "off_limits_workplace": 4,
+      "nothing_allowed_left": 2,
+      "older_than_five_years": 2,
+      "off_limits_location": 2,
+      "off_limits_health": 2,
+      "cant_tell_if_them": 1,
+      "over_the_cap": 1
+    },
+    "toast": [
+      {
+        "point": "Mayor Brandon Johnson. Mayor, Chicago, Illinois.",
+        "angle": "talks",
+        "ask": "Ask what the room asked afterwards, or what they'd add to that talk now.",
+        "source": "https://lulac.org/gala25/speakers/b_johnson",
+        "source_kind": "third-party",
+        "source_class": "talks"
+      },
+      {
+        "point": "Mayor of Chicago ( \u2013present).",
+        "angle": "reference",
+        "ask": "Ask about the work of the role, or something they've said in it; not the person behind it.",
+        "source": "https://en.wikipedia.org/wiki/Brandon_Johnson",
+        "source_kind": "third-party",
+        "source_class": "reference"
+      },
+      {
+        "point": "Chicago City Council seeks to force Mayor Brandon Johnson's hand on replacing ShotSpotter\u2022 Nov. Following CPS board election, Mayor Brandon Johnson plants flag against school closures\u2022 Nov.",
+        "angle": "reference",
+        "ask": "Ask about the work of the role, or something they've said in it; not the person behind it.",
+        "source": "https://www.britannica.com/biography/Brandon-Johnson",
+        "source_kind": "third-party",
+        "source_class": "reference"
+      }
+    ],
+    "public_role": "Mayor of Chicago",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [
+    {
+      "line": "Following CPS board election, Mayor Brandon Johnson plants flag against school closures\u2022 Nov.",
+      "category": "employer",
+      "reason": "where they work: a workplace is how a stranger finds someone offline"
+    },
+    {
+      "line": "Following CPS board election, Mayor Brandon Johnson plants flag against school closures\u2022 Nov.",
+      "category": "employer",
+      "reason": "where they work: a workplace is how a stranger finds someone offline"
+    }
+  ],
+  "truth": {
+    "name": "Brandon Johnson",
+    "label": "Brandon Johnson (Q73917865)",
+    "qid": "Q73917865",
+    "enwiki": "Brandon Johnson",
+    "category": "public_figure",
+    "hints": {
+      "description": "Mayor of Chicago since 2023"
+    },
+    "public_role": "Mayor of Chicago",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q37226",
+        "words": [
+          "teacher"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q1760078",
+        "words": [
+          "mayor",
+          "chicago"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q124344318",
+        "words": [
+          "member",
+          "cook",
+          "county",
+          "board"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P569:1976",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

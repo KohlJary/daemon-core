@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-15 (late morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15 (afternoon): the person lookup's first real runs
+
+Kohl said go on runbook steps 1, 2 and the Mirror half of 4. The bets went in first (e604814c), then the runs; numbers and misses are in docs/person-lookup-presets.md ("The first real runs").
+
+- **Public figures (20) and academics (18, nine name pairs):** toast-strict finds almost nothing true about a stranger: 6% role recall with the tier on, 0% without. Every academic finding was a third namesake's own site. RoboKohl's #217 missed on recall and held on leaks.
+- **Two lookup bugs, found and not fixed (outside this go):** a host carrying the name counts as self-published, so namesakes and fan sites skip `min_match` and the third-party rule. And the opsec validator has no pattern for harassment or abuse; a line about one got through on a fan wiki.
+- **Retention:** the namesakes' findings are sealed in the audit set (12 runs, until 2027-03-15); the published copies keep only their URLs. Audit set: `~/.local/share/daemon-core/lookup-audit`, keyring at `~/.config/daemon-core/lookup-audit.keyring` (600), reviewers: Kohl.
+- **Blocked:** ORCID (robots.txt), DBLP (bot challenge), Wikimedia's APIs (robots.txt). Truth came from Wikidata entity pages and OpenAlex. Using those APIs anyway is Kohl's call.
+- **Waiting on Kohl:** labels on their Mirror (a labeling sheet in their private files), and the broker letters, which Kohl sends (a draft is there too). #216 waits on both.
+- `backend/studio.py` and its test are still uncommitted here from 04:33, untouched.
 
 ## 2026-12-15 (late morning): connecting an AI app, from Babelr's side
 

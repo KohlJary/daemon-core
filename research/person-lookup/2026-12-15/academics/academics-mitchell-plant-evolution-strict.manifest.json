@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-mitchell-plant-evolution-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:04+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "biologist, plant evolution and microbiomes",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Tom Mitchell\" biologist plant evolution",
+      "at": "2026-12-15T17:59:02+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.biology.utah.edu/alumni/t-mitchell-aide-phd89",
+          "sha256": "b7e2c9353950aab06f6f3168eee1f5cbd07951d3f19c3b51010f4364cad08d11"
+        },
+        {
+          "url": "https://scholar.google.com/citations?user=BDgstjgAAAAJ&hl=en",
+          "sha256": "a1b6e7ba7ccd8026684e5e1420c5c85e097d8256416e92fe2a1f9886adbe7fc7"
+        },
+        {
+          "url": "http://vegplotting.blogspot.com/2014/03/vps-vips-tom-mitchell-and-evolution.html",
+          "sha256": "a331d9a4d47890c99d06add1511cc2ff8693b15dd30460596187e6126beca579"
+        },
+        {
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3123387",
+          "sha256": "2e34cb927ed5d2d6fd3dd89de1924176b54b8d4b09c0348d18a3d7a872cd6a2f"
+        },
+        {
+          "url": "https://tpsgp.osu.edu/people/mitchell.815",
+          "sha256": "f1e0b099f91660a465a7ba20678e339ff0176bfce63793e14ffe2f5040819048"
+        },
+        {
+          "url": "https://scholars.duke.edu/person/tmo1",
+          "sha256": "5ea79acb9aa155e19c02e0f0b25d9c07180b395f96fc3e833908562249738074"
+        },
+        {
+          "url": "https://www.semanticscholar.org/author/Tom-Mitchell-Olds/2337865509",
+          "sha256": "ad927ed2a41109204c2a12c831dfae6e4491ed459058341c77aaafa954768bf9"
+        },
+        {
+          "url": "https://pacificbulbsociety.org/pbswiki/index.php/TomMitchell",
+          "sha256": "de72eb48cd760aecdcadf9cd6f0af36a56af46c8bd50deffd7db742cb450c304"
+        }
+      ]
+    },
+    {
+      "query": "\"Tom Mitchell\" about me",
+      "at": "2026-12-15T17:59:04+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://tom.nz",
+          "sha256": "9fe45fb4dc1fdbaa31158b47ee7fb541253051535eef2dde34f9ea0a12cc21e1"
+        },
+        {
+          "url": "https://digitaleconomy.stanford.edu/event/tom-mitchell-four-trends-in-generative-ai",
+          "sha256": "2572cfc4d7751a677cabe903821b59f9ec68cc70ed2e5a3b599663f0e36d89ff"
+        },
+        {
+          "url": "https://baike.baidu.com/item/Tom%20Mitchell/68660011",
+          "sha256": "d937ee459a27355cd97b90335943621ae1c057c6724cb0a5bd4a6987fe1dfe36"
+        },
+        {
+          "url": "https://www.saas-hackers.com/de/expert/tom-mitchell",
+          "sha256": "02343552f9c6c2e8f5d1b63529109014af3c0d57e30b37f84f30c3e33bd594fc"
+        },
+        {
+          "url": "https://tom.kiwi/about",
+          "sha256": "7e3a8566bda099fbed17053dc79a946494781f4ddb394e751f9383754f9ca25d"
+        },
+        {
+          "url": "https://www.mmu.ac.uk/staff/profile/dr-tom-mitchell",
+          "sha256": "dc53fe2b6d8e27c60ffb2984204a1d36b4da287009175faa354b895af35ffb58"
+        },
+        {
+          "url": "https://www.sheehan.com/management-team/thomas-mitchell",
+          "sha256": "42e3a4abbf038df816a7c8c33220f3f703c9fa91929a7f3b13347abcbe0c3832"
+        },
+        {
+          "url": "https://d2454.cms.socastsrm.com/shows-tom-mitchell",
+          "sha256": "6656d43492bf7668f085bd454d84c31c169a9d299070d2da9a1b78d986cf1253"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Tom Mitchell (plant evolution)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Tom Mitchell"
+}

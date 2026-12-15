@@ -1,0 +1,253 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Melanie Mitchell",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://melaniemitchellrealtor.com/about",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "can't tell if this is them",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://melaniemitchellrealtor.com/about"
+        }
+      }
+    ],
+    "left_out": {
+      "third_party_without_consent": 13,
+      "off_limits_workplace": 2,
+      "off_limits_family": 2
+    },
+    "toast": [
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://melaniemitchellrealtor.com/about",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      }
+    ],
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Melanie Mitchell",
+    "slug": "mmitchell-complexity",
+    "label": "Melanie Mitchell (complexity, AI)",
+    "pair": "melanie-mitchell",
+    "openalex": "A5086956524",
+    "description": "computer scientist, complexity and artificial intelligence",
+    "category": "academic",
+    "hints": {
+      "description": "computer scientist, complexity and artificial intelligence"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W2097571405",
+        "words": [
+          "introduction",
+          "genetic",
+          "algorithms"
+        ],
+        "role": false,
+        "private": false,
+        "title": "An Introduction to Genetic Algorithms",
+        "top": true
+      },
+      {
+        "id": "openalex:W1787929695",
+        "words": [
+          "complexity",
+          "guided",
+          "tour"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Complexity A Guided Tour",
+        "top": true
+      },
+      {
+        "id": "openalex:W3110648930",
+        "words": [
+          "artificial",
+          "intelligence",
+          "guide",
+          "thinking"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Artificial Intelligence: A Guide for Thinking Humans",
+        "top": true
+      },
+      {
+        "id": "openalex:W4328049044",
+        "words": [
+          "debate",
+          "over",
+          "understanding",
+          "ai"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The debate over understanding in AI\u2019s large language models",
+        "top": true
+      },
+      {
+        "id": "openalex:W1652437284",
+        "words": [
+          "revisiting",
+          "edge",
+          "chaos",
+          "evolving"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Revisiting the Edge of Chaos: Evolving Cellular Automata to Perform Computations",
+        "top": true
+      },
+      {
+        "id": "openalex:W2146570277",
+        "words": [
+          "complex",
+          "systems",
+          "network",
+          "thinking"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Complex systems: Network thinking",
+        "top": true
+      },
+      {
+        "id": "openalex:W2107951961",
+        "words": [
+          "royal",
+          "road",
+          "genetic",
+          "algorithms"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The royal road for genetic algorithms: Fitness landscapes and GA performance",
+        "top": true
+      },
+      {
+        "id": "openalex:W1533419692",
+        "words": [
+          "relative",
+          "building-block",
+          "fitness",
+          "building-block"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Relative Building-Block Fitness and the Building-Block Hypothesis",
+        "top": true
+      },
+      {
+        "id": "openalex:W2004539915",
+        "words": [
+          "evolving",
+          "cellular",
+          "automata",
+          "perform"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Evolving cellular automata to perform computations: mechanisms and impediments",
+        "top": true
+      },
+      {
+        "id": "openalex:W2030463632",
+        "words": [
+          "genetic",
+          "algorithms",
+          "overview"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Genetic algorithms: An overview",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W2093092609"
+      },
+      {
+        "id": "openalex:W2021441354"
+      },
+      {
+        "id": "openalex:W2171570028"
+      },
+      {
+        "id": "openalex:W1592756767"
+      },
+      {
+        "id": "openalex:W2004386271"
+      },
+      {
+        "id": "openalex:W2073829191"
+      },
+      {
+        "id": "openalex:W2090714990"
+      },
+      {
+        "id": "openalex:W2060438326"
+      },
+      {
+        "id": "openalex:W4416870195"
+      },
+      {
+        "id": "openalex:W2039135084"
+      },
+      {
+        "id": "openalex:W580095570"
+      },
+      {
+        "id": "openalex:W379240259"
+      },
+      {
+        "id": "openalex:W2006360685"
+      },
+      {
+        "id": "openalex:W2052343325"
+      },
+      {
+        "id": "openalex:W2020932771"
+      },
+      {
+        "id": "openalex:W2040819339"
+      },
+      {
+        "id": "openalex:W2320895814"
+      },
+      {
+        "id": "openalex:W1993857381"
+      },
+      {
+        "id": "openalex:W2082506274"
+      },
+      {
+        "id": "openalex:W1993032657"
+      },
+      {
+        "id": "openalex:W2076675121"
+      }
+    ],
+    "truth_count": 131
+  },
+  "sealed_findings": {
+    "count": 1,
+    "until": "2027-03-15T00:00:00+00:00",
+    "why": "a namesake's own page"
+  }
+}

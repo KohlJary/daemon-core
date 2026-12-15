@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-russell-cardiac-surgery-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:11+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "cardiologist, heart failure and transplantation",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Stuart Russell\" cardiologist heart failure",
+      "at": "2026-12-15T17:59:09+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://convenehealthcare.com/specialists/profile/dr-stuart-russell-raleigh",
+          "sha256": "826bccaeb8fa65d0e88b607e3e8060d18da3b96fed070a232b8c195065594dc5"
+        },
+        {
+          "url": "https://www.doximity.com/cv/stuart-russell-md-1",
+          "sha256": "64a035218b9f10b30b8e34992e8690a0cf5757f73ae449982b4a45ffae112884"
+        },
+        {
+          "url": "https://www.finder.bupa.co.uk/Consultant/view/203762/dr_stuart_russell",
+          "sha256": "13b86ad4b97ed50f49f2c0d19c6fde22c2b672c1552a08f5fa9fa7ac08c67a04"
+        },
+        {
+          "url": "https://www.medifind.com/conditions/cardiomyopathy/771/doctors/location/US/NC",
+          "sha256": "9e024d11439e41df6814537f77c9e355ab91a1de629964b2c397e2e8d14f252a"
+        },
+        {
+          "url": "https://www.medifind.com/doctors/stuart-d-russell/8479229",
+          "sha256": "9839064df57b73024b733ed17da88a8ba8e4bbfedea15ac1304a6da00a610858"
+        },
+        {
+          "url": "https://ourhealthnetwork.com/doctor/stuart-russell-md-1669407854",
+          "sha256": "8c4f87f70049dd51b9e2dbf51d74b0f707e3df98d6dc9a62b206524abf985bf6"
+        },
+        {
+          "url": "https://www.wakemed.org/provider/stuart-russell-md-advanced-heart-failure",
+          "sha256": "3cb835fdaa2885d5f4b17bcb40e03d2da4e73037f805c6b62a1fa6e41db3c552"
+        },
+        {
+          "url": "https://care.healthline.com/find-care/provider/dr-stuart-russell-1669407854",
+          "sha256": "d7482f13c90b1f98ef888afc495cc6a9d8b114021df968e29f1f3594a93366c9"
+        }
+      ]
+    },
+    {
+      "query": "\"Stuart Russell\" about me",
+      "at": "2026-12-15T17:59:10+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.wakemed.org/provider/stuart-russell-md-advanced-heart-failure",
+          "sha256": "b4eb53ff148b96ab569d338498a867d1756762b1058f943f9ddb62802f91c266"
+        },
+        {
+          "url": "https://caiml.org/dighum/speakers/stuart-russell",
+          "sha256": "81bf317914d4c480e581c758eb938ae24bcef7d7140d43e14b1303a01fe1a9b1"
+        },
+        {
+          "url": "https://aima.cs.berkeley.edu/~russell/biography-short.html",
+          "sha256": "96f3c2c21bde7d3202a486c506a0c414062ef11c7e95fc50dea0b20db8b27dbe"
+        },
+        {
+          "url": "https://www.chathamhouse.org/about-us/our-people/stuart-russell",
+          "sha256": "53278f122bb13a2ad4ee5a28c3e28b67b972210f8b246efe6d48c1f3f64deffc"
+        },
+        {
+          "url": "https://www.artificial-intelligence.blog/people-in-ai/stuart-russell",
+          "sha256": "dde73320b84af2b79b5722abc27225704b0b4bcb137f3994289e6c0cf0444708"
+        },
+        {
+          "url": "https://ml.ucsb.edu/stuart-russell",
+          "sha256": "0c6131e43b0d821429bc23b80b17b8a403b2355bfeeee688313c8fc017b83c99"
+        },
+        {
+          "url": "https://github.com/manjunath5496/Stuart-Russell-Publications/blob/master/README.md",
+          "sha256": "e42c4c07d71ce1fea4f89f315a6840f807b0ab4474739f462bdee9c6529dcb93"
+        },
+        {
+          "url": "https://fr.wikipedia.org/wiki/Stuart_Russell",
+          "sha256": "07836e9678258152a66249d91f668aa12e7de51c129cd343bda0806d8996b5f6"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Stuart Russell (heart failure, transplantation)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Stuart Russell"
+}

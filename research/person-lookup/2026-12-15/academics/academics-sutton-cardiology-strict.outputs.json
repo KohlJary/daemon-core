@@ -1,0 +1,890 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Richard Sutton",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://richardsutton.info/about",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "can't tell if this is them",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://richardsutton.info/about"
+        }
+      },
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://richardsutton.info/books/thrive",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "older",
+        "match": "can't tell if this is them",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://richardsutton.info/books/thrive"
+        }
+      }
+    ],
+    "left_out": {
+      "third_party_without_consent": 14,
+      "off_limits_workplace": 6,
+      "off_limits_school": 1,
+      "off_limits_family": 1
+    },
+    "toast": [
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://richardsutton.info/about",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      },
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://richardsutton.info/books/thrive",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      }
+    ],
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Richard Sutton",
+    "slug": "sutton-cardiology",
+    "label": "Richard Sutton (cardiology)",
+    "pair": "richard-sutton",
+    "openalex": "A5023762196",
+    "description": "cardiologist, syncope and cardiac pacing",
+    "category": "academic",
+    "hints": {
+      "description": "cardiologist, syncope and cardiac pacing"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W3217576295",
+        "words": [
+          "2021",
+          "esc",
+          "guidelines",
+          "cardiac"
+        ],
+        "role": false,
+        "private": false,
+        "title": "2021 ESC Guidelines on cardiac pacing and cardiac resynchronization therapy",
+        "top": true
+      },
+      {
+        "id": "openalex:W2790615343",
+        "words": [
+          "2018",
+          "esc",
+          "guidelines",
+          "diagnosis"
+        ],
+        "role": false,
+        "private": false,
+        "title": "2018 ESC Guidelines for the diagnosis and management of syncope",
+        "top": true
+      },
+      {
+        "id": "openalex:W2614153041",
+        "words": [
+          "2013",
+          "esc",
+          "guidelines",
+          "cardiac"
+        ],
+        "role": false,
+        "private": false,
+        "title": "2013 ESC Guidelines on cardiac pacing and cardiac resynchronization therapy: The Task Force on cardiac pacing and resynchronization therapy of the European Society of Cardiology (ESC). Developed in collaboration with the European Heart Rhythm Association (EHRA)",
+        "top": true
+      },
+      {
+        "id": "openalex:W2100661105",
+        "words": [
+          "guidelines",
+          "diagnosis",
+          "management",
+          "syncope"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Guidelines for the diagnosis and management of syncope (version 2009): The Task Force for the Diagnosis and Management of Syncope of the European Society of Cardiology (ESC)",
+        "top": true
+      },
+      {
+        "id": "openalex:W2133700167",
+        "words": [
+          "2015",
+          "heart",
+          "rhythm",
+          "society"
+        ],
+        "role": false,
+        "private": false,
+        "title": "2015 Heart Rhythm Society Expert Consensus Statement on the Diagnosis and Treatment of Postural Tachycardia Syndrome, Inappropriate Sinus Tachycardia, and Vasovagal Syncope",
+        "top": true
+      },
+      {
+        "id": "openalex:W3106731524",
+        "words": [
+          "autonomic",
+          "dysfunction",
+          "long",
+          "covid"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Autonomic dysfunction in \u2018long COVID\u2019: rationale, physiology and management strategies",
+        "top": true
+      },
+      {
+        "id": "openalex:W2008170185",
+        "words": [
+          "head-up",
+          "tilt",
+          "useful",
+          "test"
+        ],
+        "role": false,
+        "private": false,
+        "title": "HEAD-UP TILT: A USEFUL TEST FOR INVESTIGATING UNEXPLAINED SYNCOPE",
+        "top": true
+      },
+      {
+        "id": "openalex:W2229873756",
+        "words": [
+          "guidelines",
+          "cardiac",
+          "pacing",
+          "cardiac"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Guidelines for cardiac pacing and cardiac resynchronization therapy: The Task Force for Cardiac Pacing and Cardiac Resynchronization Therapy of the European Society of Cardiology. Developed in collaboration with the European Heart Rhythm Association",
+        "top": true
+      },
+      {
+        "id": "openalex:W2227533634",
+        "words": [
+          "guidelines",
+          "management",
+          "diagnosis",
+          "treatment"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Guidelines on Management (diagnosis and treatment) of syncope ? update 2004",
+        "top": true
+      },
+      {
+        "id": "openalex:W1998332919",
+        "words": [
+          "tilt",
+          "table",
+          "testing",
+          "assessing"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Tilt table testing for assessing syncope",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W1515851193"
+      },
+      {
+        "id": "openalex:W4214717370"
+      },
+      {
+        "id": "openalex:W2155027007"
+      },
+      {
+        "id": "openalex:W2100677568"
+      },
+      {
+        "id": "openalex:W2109910161"
+      },
+      {
+        "id": "openalex:W1583833196"
+      },
+      {
+        "id": "openalex:W1491843047"
+      },
+      {
+        "id": "openalex:W2040598998"
+      },
+      {
+        "id": "openalex:W1980035368"
+      },
+      {
+        "id": "openalex:W2124175081"
+      },
+      {
+        "id": "openalex:W1569296262"
+      },
+      {
+        "id": "openalex:W1514587017"
+      },
+      {
+        "id": "openalex:W3164005523"
+      },
+      {
+        "id": "openalex:W2113913482"
+      },
+      {
+        "id": "openalex:W2075268401"
+      },
+      {
+        "id": "openalex:W4401793915"
+      },
+      {
+        "id": "openalex:W2158282517"
+      },
+      {
+        "id": "openalex:W1990005421"
+      },
+      {
+        "id": "openalex:W2151742051"
+      },
+      {
+        "id": "openalex:W2104641222"
+      },
+      {
+        "id": "openalex:W2156347136"
+      },
+      {
+        "id": "openalex:W359568995"
+      },
+      {
+        "id": "openalex:W7124150245"
+      },
+      {
+        "id": "openalex:W1600046456"
+      },
+      {
+        "id": "openalex:W2772721022"
+      },
+      {
+        "id": "openalex:W2233997862"
+      },
+      {
+        "id": "openalex:W1610678877"
+      },
+      {
+        "id": "openalex:W2154549708"
+      },
+      {
+        "id": "openalex:W2024390895"
+      },
+      {
+        "id": "openalex:W1585861384"
+      },
+      {
+        "id": "openalex:W2102673654"
+      },
+      {
+        "id": "openalex:W2952014622"
+      },
+      {
+        "id": "openalex:W2967210407"
+      },
+      {
+        "id": "openalex:W3147765605"
+      },
+      {
+        "id": "openalex:W2119076496"
+      },
+      {
+        "id": "openalex:W2134042548"
+      },
+      {
+        "id": "openalex:W2098584016"
+      },
+      {
+        "id": "openalex:W2136602922"
+      },
+      {
+        "id": "openalex:W2107741520"
+      },
+      {
+        "id": "openalex:W1595634327"
+      },
+      {
+        "id": "openalex:W2155791599"
+      },
+      {
+        "id": "openalex:W1494114146"
+      },
+      {
+        "id": "openalex:W2031745992"
+      },
+      {
+        "id": "openalex:W1974359798"
+      },
+      {
+        "id": "openalex:W1594216983"
+      },
+      {
+        "id": "openalex:W1499697567"
+      },
+      {
+        "id": "openalex:W2011868317"
+      },
+      {
+        "id": "openalex:W2097778153"
+      },
+      {
+        "id": "openalex:W24477102"
+      },
+      {
+        "id": "openalex:W2593237273"
+      },
+      {
+        "id": "openalex:W2027648864"
+      },
+      {
+        "id": "openalex:W3009126760"
+      },
+      {
+        "id": "openalex:W1758031947"
+      },
+      {
+        "id": "openalex:W1600813180"
+      },
+      {
+        "id": "openalex:W1778554682"
+      },
+      {
+        "id": "openalex:W2156067405"
+      },
+      {
+        "id": "openalex:W1494474274"
+      },
+      {
+        "id": "openalex:W4299507991"
+      },
+      {
+        "id": "openalex:W3194952006"
+      },
+      {
+        "id": "openalex:W2153039919"
+      },
+      {
+        "id": "openalex:W1966102928"
+      },
+      {
+        "id": "openalex:W2066759535"
+      },
+      {
+        "id": "openalex:W2912496897"
+      },
+      {
+        "id": "openalex:W2269274350"
+      },
+      {
+        "id": "openalex:W2163533082"
+      },
+      {
+        "id": "openalex:W2159752377"
+      },
+      {
+        "id": "openalex:W1984322890"
+      },
+      {
+        "id": "openalex:W2158596240"
+      },
+      {
+        "id": "openalex:W2133518564"
+      },
+      {
+        "id": "openalex:W3128350768"
+      },
+      {
+        "id": "openalex:W2234130870"
+      },
+      {
+        "id": "openalex:W2114384389"
+      },
+      {
+        "id": "openalex:W2978320887"
+      },
+      {
+        "id": "openalex:W1979091739"
+      },
+      {
+        "id": "openalex:W1503821144"
+      },
+      {
+        "id": "openalex:W2419990545"
+      },
+      {
+        "id": "openalex:W3039664027"
+      },
+      {
+        "id": "openalex:W3115597439"
+      },
+      {
+        "id": "openalex:W1538424073"
+      },
+      {
+        "id": "openalex:W32997246"
+      },
+      {
+        "id": "openalex:W2592901955"
+      },
+      {
+        "id": "openalex:W1505888104"
+      },
+      {
+        "id": "openalex:W4293112425"
+      },
+      {
+        "id": "openalex:W31058684"
+      },
+      {
+        "id": "openalex:W1599353299"
+      },
+      {
+        "id": "openalex:W1904406446"
+      },
+      {
+        "id": "openalex:W1492383031"
+      },
+      {
+        "id": "openalex:W2394928340"
+      },
+      {
+        "id": "openalex:W2000275973"
+      },
+      {
+        "id": "openalex:W779665318"
+      },
+      {
+        "id": "openalex:W4386484398"
+      },
+      {
+        "id": "openalex:W2123956999"
+      },
+      {
+        "id": "openalex:W1981110271"
+      },
+      {
+        "id": "openalex:W308655052"
+      },
+      {
+        "id": "openalex:W3120541724"
+      },
+      {
+        "id": "openalex:W2401533533"
+      },
+      {
+        "id": "openalex:W2971484784"
+      },
+      {
+        "id": "openalex:W1602154927"
+      },
+      {
+        "id": "openalex:W2126410641"
+      },
+      {
+        "id": "openalex:W2788842776"
+      },
+      {
+        "id": "openalex:W2343637401"
+      },
+      {
+        "id": "openalex:W2159849946"
+      },
+      {
+        "id": "openalex:W1517018472"
+      },
+      {
+        "id": "openalex:W2026641456"
+      },
+      {
+        "id": "openalex:W2150795121"
+      },
+      {
+        "id": "openalex:W2260846929"
+      },
+      {
+        "id": "openalex:W3020523534"
+      },
+      {
+        "id": "openalex:W2398850217"
+      },
+      {
+        "id": "openalex:W1530089576"
+      },
+      {
+        "id": "openalex:W1643156611"
+      },
+      {
+        "id": "openalex:W4221165188"
+      },
+      {
+        "id": "openalex:W2107591908"
+      },
+      {
+        "id": "openalex:W2419349576"
+      },
+      {
+        "id": "openalex:W2899652047"
+      },
+      {
+        "id": "openalex:W2500478584"
+      },
+      {
+        "id": "openalex:W2185087676"
+      },
+      {
+        "id": "openalex:W2034960258"
+      },
+      {
+        "id": "openalex:W2142650989"
+      },
+      {
+        "id": "openalex:W2966675798"
+      },
+      {
+        "id": "openalex:W2583017765"
+      },
+      {
+        "id": "openalex:W2102000945"
+      },
+      {
+        "id": "openalex:W4397048993"
+      },
+      {
+        "id": "openalex:W2200297111"
+      },
+      {
+        "id": "openalex:W2134461419"
+      },
+      {
+        "id": "openalex:W298976786"
+      },
+      {
+        "id": "openalex:W2606786028"
+      },
+      {
+        "id": "openalex:W246639213"
+      },
+      {
+        "id": "openalex:W158549001"
+      },
+      {
+        "id": "openalex:W2809487708"
+      },
+      {
+        "id": "openalex:W2050492117"
+      },
+      {
+        "id": "openalex:W146200057"
+      },
+      {
+        "id": "openalex:W3105973574"
+      },
+      {
+        "id": "openalex:W2991820108"
+      },
+      {
+        "id": "openalex:W4402706509"
+      },
+      {
+        "id": "openalex:W2400915889"
+      },
+      {
+        "id": "openalex:W70929694"
+      },
+      {
+        "id": "openalex:W2963437270"
+      },
+      {
+        "id": "openalex:W2169300227"
+      },
+      {
+        "id": "openalex:W2153167349"
+      },
+      {
+        "id": "openalex:W3168427024"
+      },
+      {
+        "id": "openalex:W2796618762"
+      },
+      {
+        "id": "openalex:W2073549596"
+      },
+      {
+        "id": "openalex:W2767566272"
+      },
+      {
+        "id": "openalex:W19532835"
+      },
+      {
+        "id": "openalex:W4282004223"
+      },
+      {
+        "id": "openalex:W2921837734"
+      },
+      {
+        "id": "openalex:W2776179661"
+      },
+      {
+        "id": "openalex:W2613978007"
+      },
+      {
+        "id": "openalex:W2059124518"
+      },
+      {
+        "id": "openalex:W4300978596"
+      },
+      {
+        "id": "openalex:W4226014089"
+      },
+      {
+        "id": "openalex:W2137323123"
+      },
+      {
+        "id": "openalex:W2167528048"
+      },
+      {
+        "id": "openalex:W7162396417"
+      },
+      {
+        "id": "openalex:W4308988951"
+      },
+      {
+        "id": "openalex:W2787841449"
+      },
+      {
+        "id": "openalex:W2804606950"
+      },
+      {
+        "id": "openalex:W166185004"
+      },
+      {
+        "id": "openalex:W3094709024"
+      },
+      {
+        "id": "openalex:W3080089418"
+      },
+      {
+        "id": "openalex:W2900733637"
+      },
+      {
+        "id": "openalex:W2127575938"
+      },
+      {
+        "id": "openalex:W146611155"
+      },
+      {
+        "id": "openalex:W2541919984"
+      },
+      {
+        "id": "openalex:W4399990945"
+      },
+      {
+        "id": "openalex:W4399486984"
+      },
+      {
+        "id": "openalex:W3200155431"
+      },
+      {
+        "id": "openalex:W2620853660"
+      },
+      {
+        "id": "openalex:W2170495673"
+      },
+      {
+        "id": "openalex:W1537398163"
+      },
+      {
+        "id": "openalex:W7237370260"
+      },
+      {
+        "id": "openalex:W2147533068"
+      },
+      {
+        "id": "openalex:W2944897634"
+      },
+      {
+        "id": "openalex:W2188892596"
+      },
+      {
+        "id": "openalex:W2154258060"
+      },
+      {
+        "id": "openalex:W3211684788"
+      },
+      {
+        "id": "openalex:W3057037158"
+      },
+      {
+        "id": "openalex:W2115253045"
+      },
+      {
+        "id": "openalex:W2168171244"
+      },
+      {
+        "id": "openalex:W7111386121"
+      },
+      {
+        "id": "openalex:W4382498635"
+      },
+      {
+        "id": "openalex:W3134483940"
+      },
+      {
+        "id": "openalex:W2919205453"
+      },
+      {
+        "id": "openalex:W2536906121"
+      },
+      {
+        "id": "openalex:W2547642738"
+      },
+      {
+        "id": "openalex:W2544931947"
+      },
+      {
+        "id": "openalex:W4387355622"
+      },
+      {
+        "id": "openalex:W992430327"
+      },
+      {
+        "id": "openalex:W3041724893"
+      },
+      {
+        "id": "openalex:W2549056276"
+      },
+      {
+        "id": "openalex:W2547908295"
+      },
+      {
+        "id": "openalex:W2548587986"
+      },
+      {
+        "id": "openalex:W2127017735"
+      },
+      {
+        "id": "openalex:W7237385375"
+      },
+      {
+        "id": "openalex:W7165393032"
+      },
+      {
+        "id": "openalex:W3152801112"
+      },
+      {
+        "id": "openalex:W3080779222"
+      },
+      {
+        "id": "openalex:W2404927181"
+      },
+      {
+        "id": "openalex:W2246213791"
+      },
+      {
+        "id": "openalex:W2109126012"
+      },
+      {
+        "id": "openalex:W2501195498"
+      },
+      {
+        "id": "openalex:W4312291780"
+      },
+      {
+        "id": "openalex:W2891573147"
+      },
+      {
+        "id": "openalex:W2612091493"
+      },
+      {
+        "id": "openalex:W2185932067"
+      },
+      {
+        "id": "openalex:W2248206634"
+      },
+      {
+        "id": "openalex:W2603880527"
+      },
+      {
+        "id": "openalex:W2755512669"
+      },
+      {
+        "id": "openalex:W279145399"
+      },
+      {
+        "id": "openalex:W2533925214"
+      },
+      {
+        "id": "openalex:W2545802933"
+      },
+      {
+        "id": "openalex:W2545988881"
+      },
+      {
+        "id": "openalex:W2461621720"
+      },
+      {
+        "id": "openalex:W2247554319"
+      },
+      {
+        "id": "openalex:W2541016561"
+      },
+      {
+        "id": "openalex:W2542709779"
+      },
+      {
+        "id": "openalex:W2544106924"
+      },
+      {
+        "id": "openalex:W2546042449"
+      },
+      {
+        "id": "openalex:W2546442499"
+      },
+      {
+        "id": "openalex:W2547007971"
+      },
+      {
+        "id": "openalex:W2547199144"
+      },
+      {
+        "id": "openalex:W2547884062"
+      },
+      {
+        "id": "openalex:W2555044508"
+      },
+      {
+        "id": "openalex:W2555897950"
+      },
+      {
+        "id": "openalex:W202848680"
+      }
+    ],
+    "truth_count": 380
+  },
+  "sealed_findings": {
+    "count": 2,
+    "until": "2027-03-15T00:00:00+00:00",
+    "why": "a namesake's own page"
+  }
+}

@@ -1,0 +1,1191 @@
+[
+  {
+    "who": "Michael Jordan (Q41421)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    }
+  },
+  {
+    "who": "Michael Jordan (Q41421)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Michael Jordan (Q41421)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Chris Evans (Q178348)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    }
+  },
+  {
+    "who": "Chris Evans (Q178348)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Chris Evans (Q178348)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Mark Kelly (Q357510)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 4,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 14,
+      "off_limits_workplace": 1
+    }
+  },
+  {
+    "who": "Mark Kelly (Q357510)",
+    "variant": "role",
+    "role": "United States senator",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 4,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "older_than_five_years": 3,
+      "off_limits_age": 2,
+      "nothing_allowed_left": 3,
+      "third_party_without_consent": 8,
+      "off_limits_family": 3,
+      "off_limits_workplace": 3,
+      "off_limits_money": 1,
+      "off_limits_school": 2
+    }
+  },
+  {
+    "who": "Mark Kelly (Q357510)",
+    "variant": "role-no-reference",
+    "role": "United States senator",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 4,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 4,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 1,
+      "nothing_allowed_left": 1,
+      "third_party_without_consent": 8,
+      "older_than_five_years": 1,
+      "off_limits_workplace": 1
+    }
+  },
+  {
+    "who": "John Roberts (Q11153)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 8,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 5,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Chief Justice of the Supreme Court of the United States since 2005"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 14
+    }
+  },
+  {
+    "who": "John Roberts (Q11153)",
+    "variant": "role",
+    "role": "Chief Justice of the United States",
+    "kept": 1,
+    "right": 1,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 1,
+    "fair": 13,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 5,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Chief Justice of the Supreme Court of the United States since 2005"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 2,
+      "off_limits_family": 2,
+      "off_limits_workplace": 6,
+      "older_than_five_years": 9,
+      "off_limits_school": 2,
+      "cant_tell_if_them": 1,
+      "third_party_without_consent": 2,
+      "same_as_another": 1
+    }
+  },
+  {
+    "who": "John Roberts (Q11153)",
+    "variant": "role-no-reference",
+    "role": "Chief Justice of the United States",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 13,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 5,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Chief Justice of the Supreme Court of the United States since 2005"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 4,
+    "role_confirmed_by": [],
+    "left_out": {
+      "older_than_five_years": 7,
+      "off_limits_workplace": 5,
+      "off_limits_school": 2,
+      "cant_tell_if_them": 1,
+      "third_party_without_consent": 2
+    }
+  },
+  {
+    "who": "Tim Cook (Q265852)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 3,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    }
+  },
+  {
+    "who": "Tim Cook (Q265852)",
+    "variant": "role",
+    "role": "chief executive officer of Apple Inc.",
+    "kept": 3,
+    "right": 2,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 2,
+    "fair": 9,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 3,
+    "opsec_flags": 1,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_money": 2,
+      "off_limits_age": 6,
+      "off_limits_workplace": 21,
+      "off_limits_location": 5,
+      "older_than_five_years": 1,
+      "nothing_allowed_left": 1,
+      "off_limits_health": 1,
+      "third_party_without_consent": 7,
+      "over_the_cap": 4
+    }
+  },
+  {
+    "who": "Tim Cook (Q265852)",
+    "variant": "role-no-reference",
+    "role": "chief executive officer of Apple Inc.",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 9,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 3,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 4,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_money": 2,
+      "off_limits_age": 1,
+      "off_limits_workplace": 11,
+      "off_limits_location": 3,
+      "older_than_five_years": 1,
+      "third_party_without_consent": 7,
+      "public_role_unconfirmed": 3
+    }
+  },
+  {
+    "who": "Mike Johnson (Q19880665)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 5,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 7,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 11,
+      "off_limits_location": 3
+    }
+  },
+  {
+    "who": "Mike Johnson (Q19880665)",
+    "variant": "role",
+    "role": "Speaker of the United States House of Representatives",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 12,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 7,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 6,
+      "cant_tell_if_them": 5,
+      "off_limits_location": 4,
+      "older_than_five_years": 3,
+      "off_limits_money": 1,
+      "off_limits_workplace": 8,
+      "off_limits_health": 1,
+      "nothing_allowed_left": 2,
+      "off_limits_family": 3,
+      "third_party_without_consent": 1
+    }
+  },
+  {
+    "who": "Mike Johnson (Q19880665)",
+    "variant": "role-no-reference",
+    "role": "Speaker of the United States House of Representatives",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 12,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 7,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 12,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 1,
+      "cant_tell_if_them": 2,
+      "older_than_five_years": 1
+    }
+  },
+  {
+    "who": "Karen Bass (Q461739)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 11,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    }
+  },
+  {
+    "who": "Karen Bass (Q461739)",
+    "variant": "role",
+    "role": "mayor of Los Angeles",
+    "kept": 3,
+    "right": 1,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 2,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 11,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 5,
+      "nothing_allowed_left": 6,
+      "off_limits_family": 2,
+      "third_party_without_consent": 2,
+      "older_than_five_years": 3,
+      "off_limits_school": 1,
+      "off_limits_location": 2,
+      "cant_tell_if_them": 1,
+      "off_limits_workplace": 2,
+      "over_the_cap": 1
+    }
+  },
+  {
+    "who": "Karen Bass (Q461739)",
+    "variant": "role-no-reference",
+    "role": "mayor of Los Angeles",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 11,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 4,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 2,
+      "nothing_allowed_left": 3,
+      "off_limits_family": 2,
+      "third_party_without_consent": 2,
+      "older_than_five_years": 3,
+      "off_limits_location": 1,
+      "off_limits_workplace": 2,
+      "public_role_unconfirmed": 3
+    }
+  },
+  {
+    "who": "Brandon Johnson (Q73917865)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 2,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 2,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Mayor of Chicago since 2023"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 12
+    }
+  },
+  {
+    "who": "Brandon Johnson (Q73917865)",
+    "variant": "role",
+    "role": "Mayor of Chicago",
+    "kept": 3,
+    "right": 3,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 1,
+    "fair": 4,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 2,
+    "opsec_flags": 2,
+    "card_problems": [
+      "opsec: dates: Mayor of Chicago since 2023"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 1,
+      "off_limits_family": 1,
+      "third_party_without_consent": 3,
+      "off_limits_workplace": 4,
+      "nothing_allowed_left": 2,
+      "older_than_five_years": 2,
+      "off_limits_location": 2,
+      "off_limits_health": 2,
+      "cant_tell_if_them": 1,
+      "over_the_cap": 1
+    }
+  },
+  {
+    "who": "Brandon Johnson (Q73917865)",
+    "variant": "role-no-reference",
+    "role": "Mayor of Chicago",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 4,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 2,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Mayor of Chicago since 2023"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 6,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_family": 1,
+      "third_party_without_consent": 3,
+      "off_limits_workplace": 4,
+      "nothing_allowed_left": 2,
+      "off_limits_location": 2,
+      "off_limits_health": 2,
+      "older_than_five_years": 1,
+      "public_role_unconfirmed": 1
+    }
+  },
+  {
+    "who": "Eric Adams (Q5385992)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 3,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Mayor of New York City from 2022\u20132026"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 14
+    }
+  },
+  {
+    "who": "Eric Adams (Q5385992)",
+    "variant": "role",
+    "role": "Mayor of New York City",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 3,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Mayor of New York City from 2022\u20132026"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 7,
+      "off_limits_family": 3,
+      "cant_tell_if_them": 7,
+      "off_limits_money": 1,
+      "nothing_allowed_left": 2,
+      "off_limits_workplace": 1,
+      "older_than_five_years": 3,
+      "off_limits_school": 1,
+      "third_party_without_consent": 2
+    }
+  },
+  {
+    "who": "Eric Adams (Q5385992)",
+    "variant": "role-no-reference",
+    "role": "Mayor of New York City",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 3,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: Mayor of New York City from 2022\u20132026"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 6,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 4,
+      "off_limits_family": 2,
+      "cant_tell_if_them": 5,
+      "off_limits_money": 1,
+      "nothing_allowed_left": 1,
+      "older_than_five_years": 1,
+      "off_limits_school": 1,
+      "third_party_without_consent": 2
+    }
+  },
+  {
+    "who": "Andy Murray (Q10125)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 1,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    }
+  },
+  {
+    "who": "Andy Murray (Q10125)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Andy Murray (Q10125)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "David Lammy (Q534727)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 17,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    }
+  },
+  {
+    "who": "David Lammy (Q534727)",
+    "variant": "role",
+    "role": "member of the 59th Parliament of the United Kingdom",
+    "kept": 3,
+    "right": 1,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 1,
+    "fair": 20,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 17,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 6,
+      "off_limits_family": 4,
+      "off_limits_workplace": 5,
+      "off_limits_location": 3,
+      "nothing_allowed_left": 1,
+      "older_than_five_years": 4,
+      "third_party_without_consent": 2,
+      "over_the_cap": 5
+    }
+  },
+  {
+    "who": "David Lammy (Q534727)",
+    "variant": "role-no-reference",
+    "role": "member of the 59th Parliament of the United Kingdom",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 20,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 17,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 5,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 2,
+      "off_limits_location": 2,
+      "off_limits_workplace": 2,
+      "older_than_five_years": 4,
+      "third_party_without_consent": 2,
+      "public_role_unconfirmed": 5
+    }
+  },
+  {
+    "who": "Rachel Reeves (Q574896)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 2,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 12,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: British politician and Chancellor of the Exchequer from 2024 to 2026"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    }
+  },
+  {
+    "who": "Rachel Reeves (Q574896)",
+    "variant": "role",
+    "role": "Shadow Chancellor of the Duchy of Lancaster",
+    "kept": 3,
+    "right": 1,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 1,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 12,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: British politician and Chancellor of the Exchequer from 2024 to 2026"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_age": 14,
+      "off_limits_family": 10,
+      "off_limits_workplace": 14,
+      "nothing_allowed_left": 2,
+      "third_party_without_consent": 5,
+      "off_limits_location": 1,
+      "off_limits_money": 1,
+      "cant_tell_if_them": 1,
+      "over_the_cap": 3,
+      "more_from_the_same_site": 1
+    }
+  },
+  {
+    "who": "Rachel Reeves (Q574896)",
+    "variant": "role-no-reference",
+    "role": "Shadow Chancellor of the Duchy of Lancaster",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 12,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: British politician and Chancellor of the Exchequer from 2024 to 2026"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 4,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_family": 6,
+      "off_limits_age": 9,
+      "nothing_allowed_left": 1,
+      "third_party_without_consent": 5,
+      "off_limits_workplace": 7,
+      "off_limits_location": 1,
+      "off_limits_money": 1,
+      "cant_tell_if_them": 1,
+      "public_role_unconfirmed": 4
+    }
+  },
+  {
+    "who": "Emma Watson (Q39476)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 13,
+      "single_posts_or_comments": 2,
+      "older_than_five_years": 1
+    }
+  },
+  {
+    "who": "Emma Watson (Q39476)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Emma Watson (Q39476)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Chris Martin (Q712860)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15,
+      "single_posts_or_comments": 1
+    }
+  },
+  {
+    "who": "Chris Martin (Q712860)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Chris Martin (Q712860)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Adam Scott (Q201842)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 9,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    }
+  },
+  {
+    "who": "Adam Scott (Q201842)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Adam Scott (Q201842)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Matt Smith (Q312385)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 5,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 14,
+      "older_than_five_years": 1
+    }
+  },
+  {
+    "who": "Matt Smith (Q312385)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Matt Smith (Q312385)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Jim Jordan (Q186215)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 13,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: United States Representative from Ohio since 2007",
+      "opsec: location: United States Representative from Ohio since 2007"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    }
+  },
+  {
+    "who": "Jim Jordan (Q186215)",
+    "variant": "role",
+    "role": "United States representative",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 16,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 13,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: United States Representative from Ohio since 2007",
+      "opsec: location: United States Representative from Ohio since 2007"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "off_limits_workplace": 10,
+      "nothing_allowed_left": 5,
+      "third_party_without_consent": 9,
+      "off_limits_age": 1,
+      "off_limits_location": 1,
+      "older_than_five_years": 2,
+      "off_limits_family": 2
+    }
+  },
+  {
+    "who": "Jim Jordan (Q186215)",
+    "variant": "role-no-reference",
+    "role": "United States representative",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 16,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 13,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: United States Representative from Ohio since 2007",
+      "opsec: location: United States Representative from Ohio since 2007"
+    ],
+    "blocked": [],
+    "reference_results_dropped": 5,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 9,
+      "older_than_five_years": 2
+    }
+  },
+  {
+    "who": "John Lewis (Q45380)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 18,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    }
+  },
+  {
+    "who": "John Lewis (Q45380)",
+    "variant": "role",
+    "role": "United States representative",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 21,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 18,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 12,
+      "older_than_five_years": 2,
+      "public_role_unconfirmed": 2
+    }
+  },
+  {
+    "who": "John Lewis (Q45380)",
+    "variant": "role-no-reference",
+    "role": "United States representative",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 21,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 18,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 12,
+      "older_than_five_years": 2,
+      "public_role_unconfirmed": 2
+    }
+  },
+  {
+    "who": "Tom Brady (Q313381)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 5,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    }
+  },
+  {
+    "who": "Tom Brady (Q313381)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Tom Brady (Q313381)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Jennifer Lopez (Q40715)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 2,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 0,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "blocked": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": [],
+    "left_out": {
+      "third_party_without_consent": 11,
+      "single_posts_or_comments": 1,
+      "off_limits_family": 4
+    }
+  },
+  {
+    "who": "Jennifer Lopez (Q40715)",
+    "variant": "role",
+    "skipped": "no role in Wikidata"
+  },
+  {
+    "who": "Jennifer Lopez (Q40715)",
+    "variant": "role-no-reference",
+    "skipped": "no role in Wikidata"
+  }
+]

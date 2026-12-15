@@ -1,0 +1,90 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Matt Smith",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 14,
+      "older_than_five_years": 1
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Matt Smith",
+    "label": "Matt Smith (Q312385)",
+    "qid": "Q312385",
+    "enwiki": "Matt Smith",
+    "category": "public_figure",
+    "hints": {
+      "description": "English actor"
+    },
+    "public_role": "",
+    "role_source": "",
+    "truth": [
+      {
+        "id": "P106:Q10798782",
+        "words": [
+          "television",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q10800557",
+        "words": [
+          "film",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2259451",
+        "words": [
+          "stage",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q33999",
+        "words": [
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q326653",
+        "words": [
+          "accountant"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P551:Q192240",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1982",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

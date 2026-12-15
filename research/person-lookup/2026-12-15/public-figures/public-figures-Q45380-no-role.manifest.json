@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q45380-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:30+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American politician and civil rights leader",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"John Lewis\" politician civil rights",
+      "at": "2026-12-15T17:59:26+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://biographs.org/john-lewis",
+          "sha256": "d7a8dc838a5c3cc16b6f6a48b2463bffece5917b099c201175467caa702ad8a1"
+        },
+        {
+          "url": "https://www.cnbc.com/2020/07/17/rep-john-lewis-civil-rights-freedom-fighter-who-rose-to-congress-dies-at-80.html",
+          "sha256": "4ca48101e3163f079fa4f5459219f2dab27777f04ee070d418df659210bfbaf5"
+        },
+        {
+          "url": "https://study.com/academy/lesson/john-lewis-facts-civil-rights-activism.html",
+          "sha256": "740f09f274b6d3f2c12a5c2e27c2eb33c13c3c1bc40001f8055f5c987e7ba6a8"
+        },
+        {
+          "url": "https://eu.usatoday.com/story/news/politics/2020/07/17/rep-john-lewis-civil-rights-icon-original-freedom-rider-has-died/795340002",
+          "sha256": "a00099a9b213870f15bd8f52afe1574e082e845e227de7f9013f85dfbf71c269"
+        },
+        {
+          "url": "https://alchetron.com/John-Lewis-(Georgia-politician)",
+          "sha256": "4e2f409708cf518b67c27219ca72a5c35fd48fdd1435a67868bfe08557c1521d"
+        },
+        {
+          "url": "https://eji.org/news/honoring-civil-rights-hero-john-lewis",
+          "sha256": "9a3bdda359d260ce6d8c3c5f0e5d6a56197d0df2ca5b36eb4e7efa90adfdf028"
+        },
+        {
+          "url": "https://www.ebsco.com/research-starters/biography/john-robert-lewis",
+          "sha256": "5c3d44f08b8194bf2e1f6082729137849f964ea2bfc7efacd26239943eec53c3"
+        },
+        {
+          "url": "https://fullbios.com/a/John_Lewis",
+          "sha256": "11144765846e7047427adcc9d4c9086c611f673ba287764bea48dd6efaad7296"
+        }
+      ]
+    },
+    {
+      "query": "\"John Lewis\" about me",
+      "at": "2026-12-15T17:59:28+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.humanityinaction.org/fellowship-john-lewis/about-john-lewis",
+          "sha256": "a7f702feb4f6a9da2fa011c10f820760b09966e8b01841ab5e8254ff93f2d37f"
+        },
+        {
+          "url": "https://www.asn-online.org/policy/webdocs/GA-John%20Lewis.pdf",
+          "sha256": "271a5279775a5e09e3fa1bbab99583ecc11caa47650ba89216be17361e9bc0b2"
+        },
+        {
+          "url": "https://www.thehistorymakers.org/biography/honorable-john-lewis",
+          "sha256": "90887ed0ee7c34945be19c88555e856371c2fb33a5455e7785fa851094cf7cb0"
+        },
+        {
+          "url": "https://www.cnn.com/2013/02/22/us/john-lewis-fast-facts/index.html",
+          "sha256": "dc6651646a868b4c82f4a47c0f4d6d7244264c355c357e95f57bc05f58017803"
+        },
+        {
+          "url": "https://www.wikiwand.com/en/articles/John_Lewis_(civil_rights_leader)",
+          "sha256": "65ba7554f2785e8aa9b59fde10d1ba12dedd59cdede1f64688695f664589a13a"
+        },
+        {
+          "url": "https://www.factsnippet.com/site/facts-about-john-lewis.html",
+          "sha256": "efd934004a4000c4663101447e6e2819525a466394c934c3bff51d74611101ad"
+        },
+        {
+          "url": "https://grokipedia.com/page/John_Lewis",
+          "sha256": "0425c74fe71d3f95f1508ba3cb13892ae3b761cf7db981c6811fbab6953c0ab2"
+        },
+        {
+          "url": "https://ninos.kiddle.co/John_Lewis_(pol%C3%ADtico)",
+          "sha256": "87b5738b809e7c7b5fc20475a927d9dbc13d4fd0abcc71a049cc566d2fe48cc5"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "John Lewis (Q45380)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 18,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "John Lewis"
+}

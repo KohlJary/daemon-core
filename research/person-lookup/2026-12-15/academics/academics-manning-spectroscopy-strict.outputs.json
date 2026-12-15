@@ -1,0 +1,1679 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Christopher Manning",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Christopher Manning",
+    "slug": "manning-spectroscopy",
+    "label": "Christopher Manning (spectroscopy)",
+    "pair": "christopher-manning",
+    "openalex": "A5112183931",
+    "description": "chemist, infrared spectroscopy",
+    "category": "academic",
+    "hints": {
+      "description": "chemist, infrared spectroscopy"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W1978464818",
+        "words": [
+          "application",
+          "step-scan",
+          "interferometry",
+          "two-dimensional"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Application of Step-Scan Interferometry to Two-Dimensional Fourier Transform Infrared (2D FT-IR) Correlation Spectroscopy",
+        "top": true
+      },
+      {
+        "id": "openalex:W1981253042",
+        "words": [
+          "ultra-rapid-scanning",
+          "fourier",
+          "transform",
+          "infrared"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Ultra-rapid-scanning Fourier transform infrared spectrometry",
+        "top": true
+      },
+      {
+        "id": "openalex:W2061609803",
+        "words": [
+          "step-scan",
+          "fourier-transform",
+          "infrared",
+          "spectrometer"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Step-scan Fourier-transform infrared spectrometer",
+        "top": true
+      },
+      {
+        "id": "openalex:W2067757450",
+        "words": [
+          "time-resolved",
+          "spectroscopy",
+          "using",
+          "step-scan"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Time-Resolved Spectroscopy Using Step-Scan Fourier Transform Interferometry",
+        "top": true
+      },
+      {
+        "id": "openalex:W1978382915",
+        "words": [
+          "step-scan",
+          "fourier",
+          "transform",
+          "infrared"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Step-Scan Fourier Transform Infrared Study on the Effect of Dynamic Strain on Isotactic Polypropylene",
+        "top": true
+      },
+      {
+        "id": "openalex:W1980482117",
+        "words": [
+          "step",
+          "scan",
+          "interferometry",
+          "mid-infrared"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Step Scan Interferometry in the Mid-Infrared with Photothermal Detection",
+        "top": true
+      },
+      {
+        "id": "openalex:W2012803683",
+        "words": [
+          "step-scanning",
+          "interferometer",
+          "digital",
+          "signal"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Step-Scanning Interferometer with Digital Signal Processing",
+        "top": true
+      },
+      {
+        "id": "openalex:W2162800185",
+        "words": [
+          "noise",
+          "sources",
+          "step-scan",
+          "ft-ir"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Noise Sources in Step-Scan FT-IR Spectrometry",
+        "top": true
+      },
+      {
+        "id": "openalex:W2042784732",
+        "words": [
+          "study",
+          "impulse",
+          "polymer",
+          "rheo-optics"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Study of Impulse Polymer Rheo-Optics by Step-Scan FT-IR Time-Resolved Spectroscopy",
+        "top": true
+      },
+      {
+        "id": "openalex:W1991980410",
+        "words": [
+          "use",
+          "step-scan",
+          "ft-ir",
+          "obtain"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Use of step-scan FT-IR to obtain the photoacoustic/photothermal response phase",
+        "top": true
+      },
+      {
+        "id": "openalex:W1973869515",
+        "words": [
+          "comparison",
+          "two-dimensional",
+          "power",
+          "phase"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Comparison of Two-Dimensional Power and Phase Spectra Generated from Sample Modulation Step-Scan FT-IR Experiments",
+        "top": false
+      },
+      {
+        "id": "openalex:W1997374002",
+        "words": [
+          "rapid",
+          "integrated",
+          "rheo-optical",
+          "polarized"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Rapid integrated rheo-optical and polarized Fourier-transform infrared spectrometry measurement system for polymer films undergoing chemo-mechanical changes",
+        "top": false
+      },
+      {
+        "id": "openalex:W2078823475",
+        "words": [
+          "improved",
+          "data",
+          "processing",
+          "by"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Improved Data Processing by Application of Brault's Method to Ultra-Rapid-Scan FT-IR Spectrometry",
+        "top": false
+      },
+      {
+        "id": "openalex:W2051660671",
+        "words": [
+          "smoke",
+          "mirrors",
+          "ultra-rapid-scan",
+          "ft-ir"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Smoke and mirrors: Ultra-rapid-scan FT-IR spectrometry",
+        "top": false
+      },
+      {
+        "id": "openalex:W1971699569",
+        "words": [
+          "application",
+          "step-scan",
+          "interferometry",
+          "dynamic"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Application Of Step-Scan Interferometry To Dynamic Infrared Spectroscopy",
+        "top": false
+      },
+      {
+        "id": "openalex:W2062629216",
+        "words": [
+          "dynamic",
+          "infrared",
+          "linear",
+          "dichroism"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Dynamic Infrared Linear Dichroism Study of Poly(p -Phenylene Vinylene) and its Precursor",
+        "top": false
+      },
+      {
+        "id": "openalex:W2026867944",
+        "words": [
+          "stopped-flow",
+          "ultra-rapid-scanning",
+          "fourier",
+          "transform"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Stopped-Flow Ultra-Rapid-Scanning Fourier Transform Infrared Spectroscopy on the Millisecond Time Scale",
+        "top": false
+      },
+      {
+        "id": "openalex:W2004709364",
+        "words": [
+          "photothermal",
+          "beam",
+          "deflection",
+          "using"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Photothermal beam deflection using the reverse mirage geometry: Theory and experiment",
+        "top": false
+      },
+      {
+        "id": "openalex:W2016158633",
+        "words": [
+          "characterization",
+          "optoelectronic",
+          "polymer",
+          "poly"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Characterization of an Optoelectronic Polymer, Poly(2-Phenoxy p -Phenylene Vinylene), and its Precursor Polymer by Dynamic Infrared Spectroscopy",
+        "top": false
+      },
+      {
+        "id": "openalex:W2022892751",
+        "words": [
+          "compact",
+          "interferometers",
+          "chemical",
+          "biological"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Compact interferometers for chemical and biological agent detection",
+        "top": false
+      },
+      {
+        "id": "openalex:W2043633863",
+        "words": [
+          "time-resolved",
+          "impulse",
+          "photoacoustic",
+          "measurements"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Time-Resolved Impulse Photoacoustic Measurements by Step-Scan FT-IR Spectrometry",
+        "top": false
+      },
+      {
+        "id": "openalex:W2087998839",
+        "words": [
+          "applications",
+          "step-scan",
+          "interferometry"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Applications Of Step-Scan Interferometry",
+        "top": false
+      },
+      {
+        "id": "openalex:W149577394",
+        "words": [
+          "step-and-integrate",
+          "interferometry",
+          "mid-infrared",
+          "photothermal"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Step-and-Integrate Interferometry in the Mid-Infrared with Photothermal Beam Deflection and Sample-Gas-Microphone Detection",
+        "top": false
+      },
+      {
+        "id": "openalex:W2046424689",
+        "words": [
+          "ft-ir",
+          "interferogram",
+          "sampling",
+          "validation"
+        ],
+        "role": false,
+        "private": false,
+        "title": "FT-IR interferogram sampling validation and correction",
+        "top": false
+      },
+      {
+        "id": "openalex:W2053531763",
+        "words": [
+          "time-domain",
+          "dynamic",
+          "opto-rheology",
+          "study"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Time-domain dynamic opto-rheology study of polymer films using step-scan FTIR time-resolved spectroscopy (S[sup 2]FTIR TRS)",
+        "top": false
+      },
+      {
+        "id": "openalex:W1988222584",
+        "words": [
+          "design",
+          "principles",
+          "instrumentation",
+          "step-scan"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Design Principles And Instrumentation For Step-Scan FTIR",
+        "top": false
+      },
+      {
+        "id": "openalex:W2014484594",
+        "words": [
+          "background",
+          "spectra",
+          "rapid-",
+          "or"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Background Spectra For Rapid- Or Step-Scan FTIR Depth Profiling",
+        "top": false
+      },
+      {
+        "id": "openalex:W1982770402",
+        "words": [
+          "multiple-modulation",
+          "double-fourier",
+          "transform",
+          "ir"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Multiple-modulation double-Fourier transform IR spectroscopy",
+        "top": false
+      },
+      {
+        "id": "openalex:W316954453",
+        "words": [
+          "measurement",
+          "photothermal",
+          "signal",
+          "phase"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Measurement of the Photothermal Signal Phase Using Step-Scan Interferometry",
+        "top": false
+      },
+      {
+        "id": "openalex:W2018547412",
+        "words": [
+          "ft-ir",
+          "interferogram",
+          "signal",
+          "processing"
+        ],
+        "role": false,
+        "private": false,
+        "title": "FT-IR interferogram signal processing for uniform-time sampling",
+        "top": false
+      },
+      {
+        "id": "openalex:W2001487763",
+        "words": [
+          "pressure-modulation",
+          "dynamic",
+          "attenuated-total-reflectance",
+          "atr"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Pressure-modulation dynamic attenuated-total-reflectance (ATR) FT-IR spectroscopy",
+        "top": false
+      },
+      {
+        "id": "openalex:W2059407346",
+        "words": [
+          "miniature",
+          "ft-ir",
+          "spectrometer",
+          "passive"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Miniature FT-IR spectrometer for passive and active sensing",
+        "top": false
+      },
+      {
+        "id": "openalex:W2090978290",
+        "words": [
+          "continuous",
+          "internal",
+          "response",
+          "calibration"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Continuous internal response calibration for FT-IR spectrometry",
+        "top": false
+      },
+      {
+        "id": "openalex:W311839312",
+        "words": [
+          "reverse",
+          "mirage",
+          "photothermal",
+          "beam"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Reverse Mirage Photothermal Beam Deflection: Theory and Experiment",
+        "top": false
+      },
+      {
+        "id": "openalex:W1975579014",
+        "words": [
+          "bioaerosol",
+          "sampling",
+          "system",
+          "replicated"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Bioaerosol sampling system with replicated optics",
+        "top": false
+      },
+      {
+        "id": "openalex:W2001820127",
+        "words": [
+          "aerosol",
+          "collection",
+          "analysis",
+          "using"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Aerosol collection and analysis using diffuse reflectance infrared spectroscopy",
+        "top": false
+      },
+      {
+        "id": "openalex:W2015911424",
+        "words": [
+          "nesr",
+          "characterization",
+          "novel",
+          "interferometer"
+        ],
+        "role": false,
+        "private": false,
+        "title": "NESR characterization of a novel interferometer",
+        "top": false
+      },
+      {
+        "id": "openalex:W1536248147",
+        "words": [
+          "instrumentation",
+          "step",
+          "scan",
+          "ft"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Instrumentation for Step\u2010Scan FT \u2010 IR Modulation Spectrometry",
+        "top": false
+      },
+      {
+        "id": "openalex:W1975315657",
+        "words": [
+          "conceptual",
+          "design",
+          "new",
+          "metrology"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Conceptual design of new metrology laboratories for the National Physical Laboratory, United Kingdom",
+        "top": false
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W2250539671"
+      },
+      {
+        "id": "openalex:W4213009331"
+      },
+      {
+        "id": "openalex:W3195577433"
+      },
+      {
+        "id": "openalex:W7133208539"
+      },
+      {
+        "id": "openalex:W1574901103"
+      },
+      {
+        "id": "openalex:W2251939518"
+      },
+      {
+        "id": "openalex:W2123442489"
+      },
+      {
+        "id": "openalex:W1902237438"
+      },
+      {
+        "id": "openalex:W2996035354"
+      },
+      {
+        "id": "openalex:W2889787757"
+      },
+      {
+        "id": "openalex:W1840435438"
+      },
+      {
+        "id": "openalex:W2606974598"
+      },
+      {
+        "id": "openalex:W2950104027"
+      },
+      {
+        "id": "openalex:W2104246439"
+      },
+      {
+        "id": "openalex:W2096765155"
+      },
+      {
+        "id": "openalex:W1996430422"
+      },
+      {
+        "id": "openalex:W2097606805"
+      },
+      {
+        "id": "openalex:W3037109418"
+      },
+      {
+        "id": "openalex:W2953337107"
+      },
+      {
+        "id": "openalex:W1508977358"
+      },
+      {
+        "id": "openalex:W1663984431"
+      },
+      {
+        "id": "openalex:W2127426251"
+      },
+      {
+        "id": "openalex:W2250861254"
+      },
+      {
+        "id": "openalex:W2579343286"
+      },
+      {
+        "id": "openalex:W2946359678"
+      },
+      {
+        "id": "openalex:W2888296173"
+      },
+      {
+        "id": "openalex:W4318351452"
+      },
+      {
+        "id": "openalex:W2154359981"
+      },
+      {
+        "id": "openalex:W1889268436"
+      },
+      {
+        "id": "openalex:W1969486090"
+      },
+      {
+        "id": "openalex:W1423339008"
+      },
+      {
+        "id": "openalex:W2124033848"
+      },
+      {
+        "id": "openalex:W4389518686"
+      },
+      {
+        "id": "openalex:W71795751"
+      },
+      {
+        "id": "openalex:W2164019165"
+      },
+      {
+        "id": "openalex:W2552110825"
+      },
+      {
+        "id": "openalex:W2759211898"
+      },
+      {
+        "id": "openalex:W3091546937"
+      },
+      {
+        "id": "openalex:W2003458432"
+      },
+      {
+        "id": "openalex:W2094061585"
+      },
+      {
+        "id": "openalex:W4391463108"
+      },
+      {
+        "id": "openalex:W2892094955"
+      },
+      {
+        "id": "openalex:W2251012068"
+      },
+      {
+        "id": "openalex:W2133280805"
+      },
+      {
+        "id": "openalex:W2103305545"
+      },
+      {
+        "id": "openalex:W2251913848"
+      },
+      {
+        "id": "openalex:W2149557440"
+      },
+      {
+        "id": "openalex:W4409716856"
+      },
+      {
+        "id": "openalex:W3206867351"
+      },
+      {
+        "id": "openalex:W2167072947"
+      },
+      {
+        "id": "openalex:W3018647120"
+      },
+      {
+        "id": "openalex:W174427690"
+      },
+      {
+        "id": "openalex:W4282980384"
+      },
+      {
+        "id": "openalex:W1962622193"
+      },
+      {
+        "id": "openalex:W2118090838"
+      },
+      {
+        "id": "openalex:W2109992539"
+      },
+      {
+        "id": "openalex:W2153568660"
+      },
+      {
+        "id": "openalex:W2090491854"
+      },
+      {
+        "id": "openalex:W2962809918"
+      },
+      {
+        "id": "openalex:W2915977242"
+      },
+      {
+        "id": "openalex:W1596382552"
+      },
+      {
+        "id": "openalex:W2166354010"
+      },
+      {
+        "id": "openalex:W2786209943"
+      },
+      {
+        "id": "openalex:W1515847863"
+      },
+      {
+        "id": "openalex:W3031914912"
+      },
+      {
+        "id": "openalex:W2251758222"
+      },
+      {
+        "id": "openalex:W4412929247"
+      },
+      {
+        "id": "openalex:W7235815531"
+      },
+      {
+        "id": "openalex:W2616122292"
+      },
+      {
+        "id": "openalex:W1534503951"
+      },
+      {
+        "id": "openalex:W4389519586"
+      },
+      {
+        "id": "openalex:W35527955"
+      },
+      {
+        "id": "openalex:W2162693531"
+      },
+      {
+        "id": "openalex:W2526182867"
+      },
+      {
+        "id": "openalex:W1495981708"
+      },
+      {
+        "id": "openalex:W2339995566"
+      },
+      {
+        "id": "openalex:W2410503294"
+      },
+      {
+        "id": "openalex:W4415797389"
+      },
+      {
+        "id": "openalex:W3204406378"
+      },
+      {
+        "id": "openalex:W2250378130"
+      },
+      {
+        "id": "openalex:W2250263931"
+      },
+      {
+        "id": "openalex:W2891602716"
+      },
+      {
+        "id": "openalex:W2047477415"
+      },
+      {
+        "id": "openalex:W2161118554"
+      },
+      {
+        "id": "openalex:W7133227069"
+      },
+      {
+        "id": "openalex:W2899024931"
+      },
+      {
+        "id": "openalex:W2251765408"
+      },
+      {
+        "id": "openalex:W1775483483"
+      },
+      {
+        "id": "openalex:W2180877453"
+      },
+      {
+        "id": "openalex:W3201977280"
+      },
+      {
+        "id": "openalex:W2740840489"
+      },
+      {
+        "id": "openalex:W4406961517"
+      },
+      {
+        "id": "openalex:W2130359236"
+      },
+      {
+        "id": "openalex:W4388717471"
+      },
+      {
+        "id": "openalex:W2571842322"
+      },
+      {
+        "id": "openalex:W2131988669"
+      },
+      {
+        "id": "openalex:W2095755718"
+      },
+      {
+        "id": "openalex:W2019676294"
+      },
+      {
+        "id": "openalex:W4226281578"
+      },
+      {
+        "id": "openalex:W2912210943"
+      },
+      {
+        "id": "openalex:W2228826686"
+      },
+      {
+        "id": "openalex:W2739827909"
+      },
+      {
+        "id": "openalex:W1986345088"
+      },
+      {
+        "id": "openalex:W1597406287"
+      },
+      {
+        "id": "openalex:W4393300262"
+      },
+      {
+        "id": "openalex:W4226510082"
+      },
+      {
+        "id": "openalex:W2467575451"
+      },
+      {
+        "id": "openalex:W2146113428"
+      },
+      {
+        "id": "openalex:W2958447893"
+      },
+      {
+        "id": "openalex:W2129882630"
+      },
+      {
+        "id": "openalex:W2952603081"
+      },
+      {
+        "id": "openalex:W2308720496"
+      },
+      {
+        "id": "openalex:W2156693754"
+      },
+      {
+        "id": "openalex:W4230884310"
+      },
+      {
+        "id": "openalex:W2189472871"
+      },
+      {
+        "id": "openalex:W2009761865"
+      },
+      {
+        "id": "openalex:W7133229832"
+      },
+      {
+        "id": "openalex:W2460130460"
+      },
+      {
+        "id": "openalex:W2252016937"
+      },
+      {
+        "id": "openalex:W2131694695"
+      },
+      {
+        "id": "openalex:W2122978558"
+      },
+      {
+        "id": "openalex:W2087451659"
+      },
+      {
+        "id": "openalex:W2066770300"
+      },
+      {
+        "id": "openalex:W2799072540"
+      },
+      {
+        "id": "openalex:W2149709850"
+      },
+      {
+        "id": "openalex:W2041614298"
+      },
+      {
+        "id": "openalex:W3034863243"
+      },
+      {
+        "id": "openalex:W2252031764"
+      },
+      {
+        "id": "openalex:W2013180888"
+      },
+      {
+        "id": "openalex:W2117813082"
+      },
+      {
+        "id": "openalex:W2056894934"
+      },
+      {
+        "id": "openalex:W1986069434"
+      },
+      {
+        "id": "openalex:W2250673545"
+      },
+      {
+        "id": "openalex:W1587314265"
+      },
+      {
+        "id": "openalex:W2115791615"
+      },
+      {
+        "id": "openalex:W2134275125"
+      },
+      {
+        "id": "openalex:W4414811222"
+      },
+      {
+        "id": "openalex:W2169755331"
+      },
+      {
+        "id": "openalex:W147273232"
+      },
+      {
+        "id": "openalex:W2975003218"
+      },
+      {
+        "id": "openalex:W3022323543"
+      },
+      {
+        "id": "openalex:W3173561451"
+      },
+      {
+        "id": "openalex:W4385573518"
+      },
+      {
+        "id": "openalex:W1992914835"
+      },
+      {
+        "id": "openalex:W2104936489"
+      },
+      {
+        "id": "openalex:W2102563561"
+      },
+      {
+        "id": "openalex:W2251847161"
+      },
+      {
+        "id": "openalex:W2410540304"
+      },
+      {
+        "id": "openalex:W2112609142"
+      },
+      {
+        "id": "openalex:W4403885521"
+      },
+      {
+        "id": "openalex:W2147638277"
+      },
+      {
+        "id": "openalex:W2134612861"
+      },
+      {
+        "id": "openalex:W1786845855"
+      },
+      {
+        "id": "openalex:W2891022667"
+      },
+      {
+        "id": "openalex:W2001064229"
+      },
+      {
+        "id": "openalex:W2112729630"
+      },
+      {
+        "id": "openalex:W2576639250"
+      },
+      {
+        "id": "openalex:W2149166361"
+      },
+      {
+        "id": "openalex:W2172176372"
+      },
+      {
+        "id": "openalex:W2004111828"
+      },
+      {
+        "id": "openalex:W107389347"
+      },
+      {
+        "id": "openalex:W1558788122"
+      },
+      {
+        "id": "openalex:W1986937683"
+      },
+      {
+        "id": "openalex:W2228215189"
+      },
+      {
+        "id": "openalex:W2067349145"
+      },
+      {
+        "id": "openalex:W1963684808"
+      },
+      {
+        "id": "openalex:W2251405440"
+      },
+      {
+        "id": "openalex:W2121495183"
+      },
+      {
+        "id": "openalex:W2112085250"
+      },
+      {
+        "id": "openalex:W2970023150"
+      },
+      {
+        "id": "openalex:W2251320462"
+      },
+      {
+        "id": "openalex:W1973452851"
+      },
+      {
+        "id": "openalex:W2083195487"
+      },
+      {
+        "id": "openalex:W2068206659"
+      },
+      {
+        "id": "openalex:W28418033"
+      },
+      {
+        "id": "openalex:W2038886166"
+      },
+      {
+        "id": "openalex:W2000546550"
+      },
+      {
+        "id": "openalex:W2007618925"
+      },
+      {
+        "id": "openalex:W2144916786"
+      },
+      {
+        "id": "openalex:W2104029044"
+      },
+      {
+        "id": "openalex:W4408395322"
+      },
+      {
+        "id": "openalex:W2027155840"
+      },
+      {
+        "id": "openalex:W4387839214"
+      },
+      {
+        "id": "openalex:W2113900137"
+      },
+      {
+        "id": "openalex:W53982325"
+      },
+      {
+        "id": "openalex:W4386242325"
+      },
+      {
+        "id": "openalex:W2251435463"
+      },
+      {
+        "id": "openalex:W2135912801"
+      },
+      {
+        "id": "openalex:W1980318031"
+      },
+      {
+        "id": "openalex:W3210877910"
+      },
+      {
+        "id": "openalex:W2127331160"
+      },
+      {
+        "id": "openalex:W2112220279"
+      },
+      {
+        "id": "openalex:W4403885431"
+      },
+      {
+        "id": "openalex:W2250659129"
+      },
+      {
+        "id": "openalex:W2153147280"
+      },
+      {
+        "id": "openalex:W4415798217"
+      },
+      {
+        "id": "openalex:W2594830175"
+      },
+      {
+        "id": "openalex:W4385573045"
+      },
+      {
+        "id": "openalex:W82340936"
+      },
+      {
+        "id": "openalex:W1989867740"
+      },
+      {
+        "id": "openalex:W2098830640"
+      },
+      {
+        "id": "openalex:W2070118803"
+      },
+      {
+        "id": "openalex:W3174481471"
+      },
+      {
+        "id": "openalex:W3092985513"
+      },
+      {
+        "id": "openalex:W1772558542"
+      },
+      {
+        "id": "openalex:W2251171258"
+      },
+      {
+        "id": "openalex:W3200130628"
+      },
+      {
+        "id": "openalex:W3106061119"
+      },
+      {
+        "id": "openalex:W3049711450"
+      },
+      {
+        "id": "openalex:W165790511"
+      },
+      {
+        "id": "openalex:W1578402885"
+      },
+      {
+        "id": "openalex:W2143221616"
+      },
+      {
+        "id": "openalex:W4385571966"
+      },
+      {
+        "id": "openalex:W2118714046"
+      },
+      {
+        "id": "openalex:W1848000237"
+      },
+      {
+        "id": "openalex:W2070503231"
+      },
+      {
+        "id": "openalex:W2963447120"
+      },
+      {
+        "id": "openalex:W4226107163"
+      },
+      {
+        "id": "openalex:W2155227495"
+      },
+      {
+        "id": "openalex:W2118778987"
+      },
+      {
+        "id": "openalex:W2121752782"
+      },
+      {
+        "id": "openalex:W1598510668"
+      },
+      {
+        "id": "openalex:W4415020698"
+      },
+      {
+        "id": "openalex:W2137759360"
+      },
+      {
+        "id": "openalex:W3046189516"
+      },
+      {
+        "id": "openalex:W2609753328"
+      },
+      {
+        "id": "openalex:W3093356033"
+      },
+      {
+        "id": "openalex:W2401642934"
+      },
+      {
+        "id": "openalex:W2098967945"
+      },
+      {
+        "id": "openalex:W2178450032"
+      },
+      {
+        "id": "openalex:W2988806182"
+      },
+      {
+        "id": "openalex:W961659484"
+      },
+      {
+        "id": "openalex:W4404752287"
+      },
+      {
+        "id": "openalex:W2040103855"
+      },
+      {
+        "id": "openalex:W4416117513"
+      },
+      {
+        "id": "openalex:W173868714"
+      },
+      {
+        "id": "openalex:W3017356804"
+      },
+      {
+        "id": "openalex:W2251805974"
+      },
+      {
+        "id": "openalex:W2155169782"
+      },
+      {
+        "id": "openalex:W2102448616"
+      },
+      {
+        "id": "openalex:W2097101873"
+      },
+      {
+        "id": "openalex:W3185380220"
+      },
+      {
+        "id": "openalex:W2094565945"
+      },
+      {
+        "id": "openalex:W1535183358"
+      },
+      {
+        "id": "openalex:W2146442558"
+      },
+      {
+        "id": "openalex:W1736600331"
+      },
+      {
+        "id": "openalex:W4389524066"
+      },
+      {
+        "id": "openalex:W1771625187"
+      },
+      {
+        "id": "openalex:W93363620"
+      },
+      {
+        "id": "openalex:W4308168008"
+      },
+      {
+        "id": "openalex:W2145046271"
+      },
+      {
+        "id": "openalex:W2508293255"
+      },
+      {
+        "id": "openalex:W2103575000"
+      },
+      {
+        "id": "openalex:W2110310640"
+      },
+      {
+        "id": "openalex:W2091898001"
+      },
+      {
+        "id": "openalex:W2059662992"
+      },
+      {
+        "id": "openalex:W2250660307"
+      },
+      {
+        "id": "openalex:W3205791561"
+      },
+      {
+        "id": "openalex:W2758862336"
+      },
+      {
+        "id": "openalex:W2112628236"
+      },
+      {
+        "id": "openalex:W193741420"
+      },
+      {
+        "id": "openalex:W3096299031"
+      },
+      {
+        "id": "openalex:W3082884418"
+      },
+      {
+        "id": "openalex:W4385574041"
+      },
+      {
+        "id": "openalex:W2169755259"
+      },
+      {
+        "id": "openalex:W4392822311"
+      },
+      {
+        "id": "openalex:W2126176114"
+      },
+      {
+        "id": "openalex:W800621058"
+      },
+      {
+        "id": "openalex:W2251645943"
+      },
+      {
+        "id": "openalex:W2113998052"
+      },
+      {
+        "id": "openalex:W2112544287"
+      },
+      {
+        "id": "openalex:W2117425229"
+      },
+      {
+        "id": "openalex:W2141678623"
+      },
+      {
+        "id": "openalex:W2106921868"
+      },
+      {
+        "id": "openalex:W2138607469"
+      },
+      {
+        "id": "openalex:W2805756377"
+      },
+      {
+        "id": "openalex:W2402842738"
+      },
+      {
+        "id": "openalex:W4401043271"
+      },
+      {
+        "id": "openalex:W4385571718"
+      },
+      {
+        "id": "openalex:W2125595887"
+      },
+      {
+        "id": "openalex:W2142590786"
+      },
+      {
+        "id": "openalex:W2077824186"
+      },
+      {
+        "id": "openalex:W4390075086"
+      },
+      {
+        "id": "openalex:W4226209916"
+      },
+      {
+        "id": "openalex:W4385565868"
+      },
+      {
+        "id": "openalex:W2172099713"
+      },
+      {
+        "id": "openalex:W2251775380"
+      },
+      {
+        "id": "openalex:W2128955272"
+      },
+      {
+        "id": "openalex:W2250711463"
+      },
+      {
+        "id": "openalex:W59020575"
+      },
+      {
+        "id": "openalex:W158844762"
+      },
+      {
+        "id": "openalex:W3105144279"
+      },
+      {
+        "id": "openalex:W1782550378"
+      },
+      {
+        "id": "openalex:W183418883"
+      },
+      {
+        "id": "openalex:W4415036317"
+      },
+      {
+        "id": "openalex:W2184860929"
+      },
+      {
+        "id": "openalex:W30655990"
+      },
+      {
+        "id": "openalex:W4404314393"
+      },
+      {
+        "id": "openalex:W2593713917"
+      },
+      {
+        "id": "openalex:W2250968750"
+      },
+      {
+        "id": "openalex:W2131367528"
+      },
+      {
+        "id": "openalex:W2516014563"
+      },
+      {
+        "id": "openalex:W2073263332"
+      },
+      {
+        "id": "openalex:W3167525829"
+      },
+      {
+        "id": "openalex:W2798130592"
+      },
+      {
+        "id": "openalex:W2056947991"
+      },
+      {
+        "id": "openalex:W2036682528"
+      },
+      {
+        "id": "openalex:W4411112935"
+      },
+      {
+        "id": "openalex:W4403754239"
+      },
+      {
+        "id": "openalex:W2042296808"
+      },
+      {
+        "id": "openalex:W1965314436"
+      },
+      {
+        "id": "openalex:W2111568643"
+      },
+      {
+        "id": "openalex:W159451820"
+      },
+      {
+        "id": "openalex:W2293491541"
+      },
+      {
+        "id": "openalex:W2122504634"
+      },
+      {
+        "id": "openalex:W2250727448"
+      },
+      {
+        "id": "openalex:W2185870924"
+      },
+      {
+        "id": "openalex:W2142687753"
+      },
+      {
+        "id": "openalex:W280304298"
+      },
+      {
+        "id": "openalex:W2137216461"
+      },
+      {
+        "id": "openalex:W99737006"
+      },
+      {
+        "id": "openalex:W4386566444"
+      },
+      {
+        "id": "openalex:W2760672101"
+      },
+      {
+        "id": "openalex:W2962935430"
+      },
+      {
+        "id": "openalex:W3089109144"
+      },
+      {
+        "id": "openalex:W2889699743"
+      },
+      {
+        "id": "openalex:W1993410732"
+      },
+      {
+        "id": "openalex:W2167146316"
+      },
+      {
+        "id": "openalex:W4416035269"
+      },
+      {
+        "id": "openalex:W2725713730"
+      },
+      {
+        "id": "openalex:W1466769144"
+      },
+      {
+        "id": "openalex:W2124988923"
+      },
+      {
+        "id": "openalex:W4389519395"
+      },
+      {
+        "id": "openalex:W2577770286"
+      },
+      {
+        "id": "openalex:W2183748887"
+      },
+      {
+        "id": "openalex:W2460580556"
+      },
+      {
+        "id": "openalex:W4415233165"
+      },
+      {
+        "id": "openalex:W4385573842"
+      },
+      {
+        "id": "openalex:W2804037374"
+      },
+      {
+        "id": "openalex:W2251066482"
+      },
+      {
+        "id": "openalex:W2250864761"
+      },
+      {
+        "id": "openalex:W2145823193"
+      },
+      {
+        "id": "openalex:W4389518264"
+      },
+      {
+        "id": "openalex:W7133238422"
+      },
+      {
+        "id": "openalex:W2157106624"
+      },
+      {
+        "id": "openalex:W2398714429"
+      },
+      {
+        "id": "openalex:W157563149"
+      },
+      {
+        "id": "openalex:W202670639"
+      },
+      {
+        "id": "openalex:W2405870198"
+      },
+      {
+        "id": "openalex:W7160908075"
+      },
+      {
+        "id": "openalex:W7236546768"
+      },
+      {
+        "id": "openalex:W588472770"
+      },
+      {
+        "id": "openalex:W2158654851"
+      },
+      {
+        "id": "openalex:W2250612599"
+      },
+      {
+        "id": "openalex:W2102692503"
+      },
+      {
+        "id": "openalex:W2807400292"
+      },
+      {
+        "id": "openalex:W1989598349"
+      },
+      {
+        "id": "openalex:W2185462968"
+      },
+      {
+        "id": "openalex:W414110247"
+      },
+      {
+        "id": "openalex:W1527283363"
+      },
+      {
+        "id": "openalex:W1667107303"
+      },
+      {
+        "id": "openalex:W4389524455"
+      },
+      {
+        "id": "openalex:W2250675174"
+      },
+      {
+        "id": "openalex:W1870418615"
+      },
+      {
+        "id": "openalex:W3212558929"
+      },
+      {
+        "id": "openalex:W1680559609"
+      },
+      {
+        "id": "openalex:W4391766481"
+      },
+      {
+        "id": "openalex:W4389009570"
+      },
+      {
+        "id": "openalex:W3185402011"
+      },
+      {
+        "id": "openalex:W967329929"
+      },
+      {
+        "id": "openalex:W3152514218"
+      },
+      {
+        "id": "openalex:W1585187026"
+      },
+      {
+        "id": "openalex:W2241808534"
+      },
+      {
+        "id": "openalex:W4404783203"
+      },
+      {
+        "id": "openalex:W2805259170"
+      },
+      {
+        "id": "openalex:W19862471"
+      },
+      {
+        "id": "openalex:W2143670291"
+      },
+      {
+        "id": "openalex:W922069742"
+      },
+      {
+        "id": "openalex:W2912372357"
+      },
+      {
+        "id": "openalex:W1703444797"
+      }
+    ]
+  }
+}

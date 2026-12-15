@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-collins-nlp-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:49+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "computer scientist, natural language processing",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Michael Collins\" computer scientist natural",
+      "at": "2026-12-15T17:58:46+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "http://www.cs.columbia.edu/~mcollins",
+          "sha256": "89f5deb362d1bd3e6b4f326278dbf9c90c8048ef183eaf3827c827eefaec0cd2"
+        },
+        {
+          "url": "https://grokipedia.com/page/michael_collins_computational_linguist",
+          "sha256": "c4290c6e9a5a8cd13bf6ee1b69cb8721f44528bcdb07853f081ad1bfcb875483"
+        },
+        {
+          "url": "https://research.google/people/michael-collins",
+          "sha256": "cd168071b415a115f9e8d8dda2171c6fe8d49d2ca2c847a7a32259a48560b384"
+        },
+        {
+          "url": "https://research.google/people/michaelcollins",
+          "sha256": "4a44ad546b2dbced1a7bf24f04b118f952108d7a00013616b74c7d18dd1d47c7"
+        },
+        {
+          "url": "https://www.cs.stonybrook.edu/colmichael-collins-columbia",
+          "sha256": "e7a4061761a6b57f09aa0bbc6c8eee12f53bb954b91e7d85bba131a058367f55"
+        },
+        {
+          "url": "https://handwiki.org/wiki/Biography:Michael_Collins_(computational_linguist)",
+          "sha256": "8dafea86b8b1762b910c2b18a9ac3142ec62e02ea86763a4f9269f05de99d1a5"
+        },
+        {
+          "url": "https://lacuna.tiptreesystems.com/author/michael-collins/aut_11b9761419a74ab8a698161217253a36",
+          "sha256": "34d4565c93532a1205f56e1156fee7748861b6e72228962fcc023885e2448965"
+        },
+        {
+          "url": "https://www.alphaxiv.org/@michael-collins",
+          "sha256": "6159b0e373aed5014ecdcfcda9e0e0061fbecfaf32c5fcad0fc4d8863fdc3427"
+        }
+      ]
+    },
+    {
+      "query": "\"Michael Collins\" about me",
+      "at": "2026-12-15T17:58:47+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.edx.org/bio/michael-collins",
+          "sha256": "ed5c4b38bcb24af83e1bbb177581b61cd6cce61139c0f6aa297494714aad6da3"
+        },
+        {
+          "url": "https://startupintros.com/people/michael-collins",
+          "sha256": "33f596a1029eed93318bf1708eabaec2b5546ebc4ab08caa91dbcfec34ed254c"
+        },
+        {
+          "url": "https://www.isi.edu/directory/michael-collins",
+          "sha256": "a8c4eb18ff82d8598d68a930d7bfee6e99d7fa957dcff62d67d8f57210ef2022"
+        },
+        {
+          "url": "https://uipress.uiowa.edu/people/michael-collins",
+          "sha256": "98a47b9630f8e55e075ae50a7c64de9983e252d72ae68b2d8be00b18fe21a951"
+        },
+        {
+          "url": "https://www.biography.com/scientists/michael-collins",
+          "sha256": "838f556a3c4cbcfc58e9a65ba1bb4d1171cf188ca6f52d7f7833c1f00f1bc8fe"
+        },
+        {
+          "url": "https://wehackthemoon.com/bios/michael-collins.html",
+          "sha256": "aa5bc295fb38a89dd4211d667d78df4ac0e54ced66cf457a662232541cfa3cc9"
+        },
+        {
+          "url": "https://www.olympedia.org/athletes/68973",
+          "sha256": "5cf197dbce515f2b89a30ce21e48ff4c76f1cbc07f1ca0634912a37abf777ced"
+        },
+        {
+          "url": "https://encyclopedia2.thefreedictionary.com/Michael+Collins",
+          "sha256": "7d630bc1bbfef060d8ee9fb4ed2bc4c590b8dc5f8025619dcebce277ebb722e2"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Michael Collins (NLP)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Michael Collins"
+}

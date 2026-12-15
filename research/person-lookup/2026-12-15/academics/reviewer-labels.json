@@ -1,0 +1,86 @@
+[
+ {
+  "run": "academics-mmitchell-complexity-strict",
+  "source": "https://melaniemitchellrealtor.com/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-mmitchell-finance-strict",
+  "source": "https://melaniemitchellrealtor.com/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-moore-ml-strict",
+  "source": "https://andrew-moore.online/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-moore-ml-strict",
+  "source": "https://www.andrewmoorewriter.com/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-moore-ml-strict",
+  "source": "https://www.andrewmooremusic.com/about-andrew-moore",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-moore-pain-strict",
+  "source": "https://andrew-moore.online/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-moore-pain-strict",
+  "source": "https://www.andrewmoorewriter.com/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-moore-pain-strict",
+  "source": "https://www.andrewmooremusic.com/about-andrew-moore",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-sutton-cardiology-strict",
+  "source": "https://richardsutton.info/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-sutton-cardiology-strict",
+  "source": "https://richardsutton.info/books/thrive",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-sutton-rl-strict",
+  "source": "https://richardsutton.info/about",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ },
+ {
+  "run": "academics-sutton-rl-strict",
+  "source": "https://richardsutton.info/books/thrive",
+  "label": "namesake",
+  "note": "someone else with this name, on their own page",
+  "by": "Daedalus (reviewer)"
+ }
+]

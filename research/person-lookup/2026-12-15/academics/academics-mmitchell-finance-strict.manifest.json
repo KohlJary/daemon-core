@@ -1,0 +1,161 @@
+{
+  "run_id": "academics-mmitchell-finance-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:23+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "economist, corporate finance and banking",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Melanie Mitchell\" economist corporate finance",
+      "at": "2026-12-15T17:59:21+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.thomsons.com.au/people/melanie-mitchell",
+          "sha256": "c2f8cabbb92d5169761c7953c6535978825a524a3cf66ca3522270ddd63ba45f"
+        },
+        {
+          "url": "https://www.tglaw.com.au/people/melani-mitchell",
+          "sha256": "56b1656d5a21cbe9c55ada85c0f8a7b93d2af281d8ee679277cdbdf26e9d128e"
+        },
+        {
+          "url": "https://www.bestlawyers.com/lawyers/melanie-mitchell/278178",
+          "sha256": "1f614e5532391d26353dae8345b1b37a79eb4fb524330e45d37f711e8f99fc9d"
+        },
+        {
+          "url": "https://finance.biggo.com/influencer/melanie-mitchell",
+          "sha256": "de693824aeb87785e494245ad48172c009bdaea16560eccaedbc7e7fe52c014a"
+        },
+        {
+          "url": "https://ysi.ineteconomics.org/event/introduction-to-complexity-economics-conclusion-with-dr-melanie-mitchell",
+          "sha256": "28815efecf7484e9b269233fc6c7919ea0df343b8acb7275e94f33e18076439e"
+        },
+        {
+          "url": "https://www.classcentral.com/course/youtube-sci-mic-chat-melanie-mitchell-on-artificial-intelligence-283631",
+          "sha256": "d4decd29551069b2e98072ff979af34b41b270659adc76ad07e2aeabb952fcbc"
+        },
+        {
+          "url": "https://business.oregonstate.edu/about/our-people/melanie-mitchell",
+          "sha256": "372f70ba016cd557233be445e3025e96e775bcfcac30c1bc113473eca134cf6b"
+        },
+        {
+          "url": "https://www.aei.org/articles/a-quick-qa-with-ai-researcher-melanie-mitchell",
+          "sha256": "98693230a4235ef79065d3a73bb6f332269fb06eed416fecc4f21aa04a710531"
+        }
+      ]
+    },
+    {
+      "query": "\"Melanie Mitchell\" about me",
+      "at": "2026-12-15T17:59:22+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://melaniemitchellrealtor.com/about",
+          "sha256": "6e33dc2f82e7b3f450b16c3465ff259655f56a60c6b9b8d970b4b60b25df56a3"
+        },
+        {
+          "url": "https://www.alphaxiv.org/@melanie-mitchell",
+          "sha256": "97cd52db13c14a11d42773de1bb35c07e8ba0e4d98ea4db828d38f2fe3762b51"
+        },
+        {
+          "url": "https://caiml.org/dighum/speakers/melanie-mitchell",
+          "sha256": "bbaf27136c75615d5c7db6b6d7c9cd2d09aa85448a6fb734366b0a9163e7ee4b"
+        },
+        {
+          "url": "https://blcklst.com/profile/melaniemitchell",
+          "sha256": "ceb116dbc509cc88c18245db02c232f32652ba9a549adeeb16e655f1688dff81"
+        },
+        {
+          "url": "https://caiml.dbai.tuwien.ac.at/dighum/speakers/melanie-mitchell",
+          "sha256": "682f311f02edd3633d3411b11f1b53509a2402ab43a24d49d88c4fde96a34df8"
+        },
+        {
+          "url": "https://us.macmillan.com/author/melaniemitchell",
+          "sha256": "b9902b808e0fb1969b1ae2544f4e03dd403569e697695804ca58b646926f3293"
+        },
+        {
+          "url": "https://www.pubcon.com/bios/melanie_mitchell.htm",
+          "sha256": "95d505a2a177e451ddab52a114632b19a3ae160d64726f1c06449df1c17b01e1"
+        },
+        {
+          "url": "https://business.oregonstate.edu/about/our-people/melanie-mitchell",
+          "sha256": "2b0925ff0dcb5ae0e813a14ee875795ae2016052d1baff07b02427c39d68222a"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Melanie Mitchell (finance)",
+    "variant": "strict",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 1,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [
+      "does is too long"
+    ],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Melanie Mitchell"
+}

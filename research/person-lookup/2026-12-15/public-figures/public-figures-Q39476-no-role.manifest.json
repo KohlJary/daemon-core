@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q39476-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:05+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "English actress",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Emma Watson\" actress",
+      "at": "2026-12-15T17:59:00+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://simple.wikipedia.org/wiki/Emma_Watson",
+          "sha256": "a57ae73ceac76d9b788beab58bbd4cb3f6acacf7bb7fde5fe520f8dd418b4b39"
+        },
+        {
+          "url": "https://onthisday.com/people/emma-watson",
+          "sha256": "c2ba13a59e8aa48832b7088d6f28a33ff1dcd0805689fa8280b0e0a70483fa29"
+        },
+        {
+          "url": "https://www.scribd.com/document/321718903/emma-watson-boigraphy",
+          "sha256": "357759b30998a294776146156416dc54d6d52d359513530536ac86e56378662d"
+        },
+        {
+          "url": "https://arisepedia.org/wiki/Emma_Watson",
+          "sha256": "82a6ad182a6d539d6477e7a5f81cb4e32fe76158db050472a0438482c9ecd5dc"
+        },
+        {
+          "url": "https://www.instagram.com/reel/DaK-msEh7z3",
+          "sha256": "192b0022ddb851057766f8babe24f1c2751e676c1a825ce8196957a213671b32"
+        },
+        {
+          "url": "https://survey.moorlandassociation.org/moorlandassociation-news/watson-harry-potter-actress-emmas-story-1ntl49",
+          "sha256": "6a3ca766992930bc686877dc1f23be2a042d43015a29bac62e73bbd26239c86c"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Da3t7yWjTUU",
+          "sha256": "28f356bf20998148d1d65f7ae02b3def20ea12e5f923a0e26d185f0004504b1e"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Emma_Watson",
+          "sha256": "4f3d2b446c2f7958efd549917138c7a452c1047f2125b5236bddd68a3a7d1d1d"
+        }
+      ]
+    },
+    {
+      "query": "\"Emma Watson\" about me",
+      "at": "2026-12-15T17:59:03+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://notablepeopleproject.org/emma_watson",
+          "sha256": "83d83b083519455496a0e4426c1b88fea03a0d3cf4daff6ce1347ec646b25e7b"
+        },
+        {
+          "url": "https://emmawatsonsource.tumblr.com/emma",
+          "sha256": "2b69ca822af51437191f2cdf1be0de7dfff4efb248ff820d83f6d1911ab12e27"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=zTA3IROaOxM",
+          "sha256": "563f42b268f964fde711d66b3f12391b6098256b7fe6da8e167467f4a74a7b88"
+        },
+        {
+          "url": "https://www.buhave.com/biography/emma-watson",
+          "sha256": "ef3b8ee58a9856b56f9a23a03e599bb6d499cd77daf962fd25153860e13c4243"
+        },
+        {
+          "url": "https://imnitin.weebly.com/emma-watson.html",
+          "sha256": "9835ea43fcef7eb1e4366b48eb8e3e4d4d820e0fb865cfb4eee41a6f0f17b956"
+        },
+        {
+          "url": "https://emmapedia.fandom.com/wiki/Emma_Watson",
+          "sha256": "a4334a6e667b2ab16b93a8949f2161aca5f880ddc786aeef08d158b6e9f45e0d"
+        },
+        {
+          "url": "https://apnews.ca/biography/emma-watson",
+          "sha256": "00342a9156c164c8789e82b7ef0c47ce0627097f24b7e239804599f72be49a40"
+        },
+        {
+          "url": "https://www.iam.com/actors/celebrity-actors/emma-watson",
+          "sha256": "d333c4b3fdb99e0758821bee2fda350ddb71f2aedd5bb2f8ffe5859cc8790a96"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Emma Watson (Q39476)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Emma Watson"
+}

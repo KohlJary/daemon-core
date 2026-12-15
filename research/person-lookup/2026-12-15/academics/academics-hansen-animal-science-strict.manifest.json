@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-hansen-animal-science-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:29+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "animal scientist, reproductive physiology of cattle",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"James Hansen\" animal scientist reproductive",
+      "at": "2026-12-15T17:59:27+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.iets.org/Portals/0/Documents/Public/Awards/Pioneer_Citation_2025-Hansen.pdf",
+          "sha256": "cbec5889b157b5d6970f659206c9c7027612c4da86696426c086a211386693f7"
+        },
+        {
+          "url": "https://cvmbs.source.colostate.edu/a-foothills-campus-icon-retires",
+          "sha256": "5c9a478c040d97ff77b38cbe5e59923ecf97dab3653ae4a8420e643a2ef8fd83"
+        },
+        {
+          "url": "https://www.sciencedirect.com/author/57203601629/peter-james-hansen",
+          "sha256": "1521fe5f5beffae0d98b57983ee884c7f4f76c9c291675053e0cb7c6d9a9e5fc"
+        },
+        {
+          "url": "https://rankless.org/sources/animal-reproduction-science",
+          "sha256": "6d87329349e6729e21c80ab0b0bb57c4ba0084a6013d89ac3b2966338bc03b77"
+        },
+        {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/24170352",
+          "sha256": "363c7e53a45dea2c2e5eb1def462f66649b7e3f437f3d99897c4c4bf39c9879f"
+        },
+        {
+          "url": "https://animalreproduction.org/simmetprize",
+          "sha256": "ad4d75ed3738c86426226429fbf69366ebc9ff1d93f754770f96ba11cd5ce2b7"
+        },
+        {
+          "url": "https://pubmed.ncbi.nlm.nih.gov/21565996",
+          "sha256": "54edaa4f8d9d492e00b4586ec273d4c0baba58ca743a08120cc79d7a9e7dbe22"
+        },
+        {
+          "url": "https://academic.oup.com/biolreprod/article/115/5/1355/8835750",
+          "sha256": "f234ead548b2e0a3662a90c15a60a4ce42e8dfea510df64332f3d5701959a63f"
+        }
+      ]
+    },
+    {
+      "query": "\"James Hansen\" about me",
+      "at": "2026-12-15T17:59:28+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://pl.wikipedia.org/wiki/James_Hansen",
+          "sha256": "c4e53229c940353cbc9d8399fb1469e78ba896d826e102e77d85b81a904c7b18"
+        },
+        {
+          "url": "https://www.npr.org/2017/04/07/522856713/james-hansen-what-makes-a-scientist-take-a-stand",
+          "sha256": "a22ef9c19181151cae477428cde96cf8e0b31bac0bbde69a8b991f0cfa3b27e4"
+        },
+        {
+          "url": "https://kids.kiddle.co/James_Hansen",
+          "sha256": "142a16f224452f31de5871b7764395f360f00e56bc1e750150e370fcdfa7e1f7"
+        },
+        {
+          "url": "https://americanswhotellthetruth.org/portraits/james-hansen",
+          "sha256": "32f0e6cd0c6112bea9be9df9086f6220334b4f0919e47523745f6eaa2d06a405"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/James_Hansen",
+          "sha256": "aed5bd19bad6f8a58eddd17a3d996d2b9e5927a27779522f2005ebca4401166f"
+        },
+        {
+          "url": "https://theconversation.com/profiles/james-hansen-210146",
+          "sha256": "7c026951354991087513031d9a82e18a1a9466d056bc1be136fc97699e1b61d0"
+        },
+        {
+          "url": "https://www.compassion.com/about-us/leadership/james-hansen",
+          "sha256": "a466920b9dfa046f1b9e9c1f44164bb2166e20816780bee21fb3b31bdfea1157"
+        },
+        {
+          "url": "https://www.wgbh.org/people/james-hansen",
+          "sha256": "6664dd2956f82b0ec9b1e62d30d21fa6304a800cce52ac67cb6186e7b023b118"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "James Hansen (animal reproduction)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "James Hansen"
+}

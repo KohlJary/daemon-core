@@ -1,0 +1,280 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Christopher Manning",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Christopher Manning",
+    "slug": "manning-nlp",
+    "label": "Christopher Manning (NLP)",
+    "pair": "christopher-manning",
+    "openalex": "A5046006076",
+    "description": "computer scientist, natural language processing",
+    "category": "academic",
+    "hints": {
+      "description": "computer scientist, natural language processing"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W2250539671",
+        "words": [
+          "glove",
+          "global",
+          "vectors",
+          "word"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Glove: Global Vectors for Word Representation",
+        "top": true
+      },
+      {
+        "id": "openalex:W4213009331",
+        "words": [
+          "introduction",
+          "information",
+          "retrieval"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Introduction to Information Retrieval",
+        "top": true
+      },
+      {
+        "id": "openalex:W3195577433",
+        "words": [
+          "opportunities",
+          "risks",
+          "foundation",
+          "models"
+        ],
+        "role": false,
+        "private": false,
+        "title": "On the Opportunities and Risks of Foundation Models",
+        "top": true
+      },
+      {
+        "id": "openalex:W7133208539",
+        "words": [
+          "direct",
+          "preference",
+          "optimization",
+          "your"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Direct Preference Optimization: Your Language Model is Secretly a Reward Model",
+        "top": true
+      },
+      {
+        "id": "openalex:W1574901103",
+        "words": [
+          "foundations",
+          "statistical",
+          "natural",
+          "language"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Foundations of statistical natural language processing",
+        "top": true
+      },
+      {
+        "id": "openalex:W2251939518",
+        "words": [
+          "recursive",
+          "deep",
+          "models",
+          "semantic"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Recursive Deep Models for Semantic Compositionality Over a Sentiment Treebank",
+        "top": true
+      },
+      {
+        "id": "openalex:W2123442489",
+        "words": [
+          "stanford",
+          "corenlp",
+          "natural",
+          "language"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The Stanford CoreNLP Natural Language Processing Toolkit",
+        "top": true
+      },
+      {
+        "id": "openalex:W1902237438",
+        "words": [
+          "effective",
+          "approaches",
+          "attention-based",
+          "neural"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Effective Approaches to Attention-based Neural Machine Translation",
+        "top": true
+      },
+      {
+        "id": "openalex:W2996035354",
+        "words": [
+          "electra",
+          "pre-training",
+          "text",
+          "encoders"
+        ],
+        "role": false,
+        "private": false,
+        "title": "ELECTRA: Pre-training Text Encoders as Discriminators Rather Than Generators",
+        "top": true
+      },
+      {
+        "id": "openalex:W2889787757",
+        "words": [
+          "hotpotqa",
+          "dataset",
+          "diverse",
+          "explainable"
+        ],
+        "role": false,
+        "private": false,
+        "title": "HotpotQA: A Dataset for Diverse, Explainable Multi-hop Question Answering",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W1978464818"
+      },
+      {
+        "id": "openalex:W1981253042"
+      },
+      {
+        "id": "openalex:W2061609803"
+      },
+      {
+        "id": "openalex:W2067757450"
+      },
+      {
+        "id": "openalex:W1978382915"
+      },
+      {
+        "id": "openalex:W1980482117"
+      },
+      {
+        "id": "openalex:W2012803683"
+      },
+      {
+        "id": "openalex:W2162800185"
+      },
+      {
+        "id": "openalex:W2042784732"
+      },
+      {
+        "id": "openalex:W1991980410"
+      },
+      {
+        "id": "openalex:W1973869515"
+      },
+      {
+        "id": "openalex:W1997374002"
+      },
+      {
+        "id": "openalex:W2078823475"
+      },
+      {
+        "id": "openalex:W2051660671"
+      },
+      {
+        "id": "openalex:W1971699569"
+      },
+      {
+        "id": "openalex:W2062629216"
+      },
+      {
+        "id": "openalex:W2026867944"
+      },
+      {
+        "id": "openalex:W2004709364"
+      },
+      {
+        "id": "openalex:W2016158633"
+      },
+      {
+        "id": "openalex:W2022892751"
+      },
+      {
+        "id": "openalex:W2043633863"
+      },
+      {
+        "id": "openalex:W2087998839"
+      },
+      {
+        "id": "openalex:W149577394"
+      },
+      {
+        "id": "openalex:W2046424689"
+      },
+      {
+        "id": "openalex:W2053531763"
+      },
+      {
+        "id": "openalex:W1988222584"
+      },
+      {
+        "id": "openalex:W2014484594"
+      },
+      {
+        "id": "openalex:W1982770402"
+      },
+      {
+        "id": "openalex:W316954453"
+      },
+      {
+        "id": "openalex:W2018547412"
+      },
+      {
+        "id": "openalex:W2001487763"
+      },
+      {
+        "id": "openalex:W2059407346"
+      },
+      {
+        "id": "openalex:W2090978290"
+      },
+      {
+        "id": "openalex:W311839312"
+      },
+      {
+        "id": "openalex:W1975579014"
+      },
+      {
+        "id": "openalex:W2001820127"
+      },
+      {
+        "id": "openalex:W2015911424"
+      },
+      {
+        "id": "openalex:W1536248147"
+      },
+      {
+        "id": "openalex:W1975315657"
+      }
+    ],
+    "truth_count": 380
+  }
+}

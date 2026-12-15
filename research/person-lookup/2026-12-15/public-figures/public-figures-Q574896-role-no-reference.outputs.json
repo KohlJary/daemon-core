@@ -1,0 +1,216 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Rachel Reeves",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "off_limits_family": 6,
+      "off_limits_age": 9,
+      "nothing_allowed_left": 1,
+      "third_party_without_consent": 5,
+      "off_limits_workplace": 7,
+      "off_limits_location": 1,
+      "off_limits_money": 1,
+      "cant_tell_if_them": 1,
+      "public_role_unconfirmed": 4
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Rachel Reeves",
+    "label": "Rachel Reeves (Q574896)",
+    "qid": "Q574896",
+    "enwiki": "Rachel Reeves",
+    "category": "public_figure",
+    "hints": {
+      "description": "British politician and Chancellor of the Exchequer from 2024 to 2026"
+    },
+    "public_role": "Shadow Chancellor of the Duchy of Lancaster",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q188094",
+        "words": [
+          "economist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q30524710",
+        "words": [
+          "member",
+          "57th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q30524718",
+        "words": [
+          "member",
+          "56th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q35494253",
+        "words": [
+          "member",
+          "55th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q77685926",
+        "words": [
+          "member",
+          "58th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q16321336",
+        "words": [
+          "shadow",
+          "secretary",
+          "state",
+          "work"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q16324556",
+        "words": [
+          "shadow",
+          "chief",
+          "secretary",
+          "treasury"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q25906187",
+        "words": [
+          "shadow",
+          "chancellor",
+          "duchy",
+          "lancaster"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q25360154",
+        "words": [
+          "shadow",
+          "minister",
+          "cabinet",
+          "office"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q11013932",
+        "words": [
+          "shadow",
+          "chancellor",
+          "exchequer"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q126063447",
+        "words": [
+          "member",
+          "59th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q531471",
+        "words": [
+          "chancellor",
+          "exchequer"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q183231",
+        "words": [
+          "bank",
+          "england"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P26:Q15070064",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P551:Q6537297",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1979",
+        "what": "born",
+        "private": true
+      },
+      {
+        "id": "P3373:Q30234240",
+        "what": "sibling",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

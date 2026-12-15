@@ -1,0 +1,24 @@
+{
+  "strict": {
+    "people": 18,
+    "skipped": 0,
+    "kept": 12,
+    "theirs": 0,
+    "namesake": 12,
+    "cant_tell": 0,
+    "auto_right": 1,
+    "auto_wrong": 1,
+    "found": 0,
+    "fair": 180,
+    "role_found": 0,
+    "roles": 0,
+    "leaks": [],
+    "opsec_flags": 0,
+    "card_problems": 4,
+    "blocked": 0,
+    "nothing_kept": 12,
+    "precision": 0.0,
+    "recall": 0.0,
+    "wrong_person": 1.0
+  }
+}

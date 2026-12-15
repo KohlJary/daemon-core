@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-wagner-security-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:15+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "computer scientist, computer security",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"David Wagner\" computer scientist security",
+      "at": "2026-12-15T17:59:11+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://vcresearch.berkeley.edu/faculty/david-wagner",
+          "sha256": "97f121f5d3b4b72bede3475707c593149067337eb0c2aac44d1f5a499a189a7e"
+        },
+        {
+          "url": "https://scholarlink.ai/professor/dr.david.wagner1",
+          "sha256": "0652e1f379810fc1b88f49914d84dd8844b547be1bf257088ff492f59e40572a"
+        },
+        {
+          "url": "https://www2.eecs.berkeley.edu/Faculty/Homepages/wagner.html",
+          "sha256": "bd3f9f05582f2d07e0c45d8783dcd31b364970fc4ccdf2d7392f3776bcb6e32d"
+        },
+        {
+          "url": "https://www.darkreading.com/author/david-wagner",
+          "sha256": "4481b6f686875c032f8ac836acf0ca659ba07b467fc49742e03d15c0223368ca"
+        },
+        {
+          "url": "https://www.alphaxiv.org/@david-wagner",
+          "sha256": "8439e45bf2b41c00a086d871cb7478709d0948ad589b22b47e629b584063f11e"
+        },
+        {
+          "url": "https://ucnoyce.org/people/david-wagner",
+          "sha256": "345c179766274625f52bc9819c4ff6fd5b16871e5ccbd71addf00e4bd91a5ff8"
+        },
+        {
+          "url": "https://dlsp2024.ieee-security.org",
+          "sha256": "0877932c7fb5c7708e0f859533330e3f18f23e614de6f5f1efb0ae399f6e8381"
+        },
+        {
+          "url": "https://citris-uc.org/people/person/professor-david-wagner",
+          "sha256": "6192792420545267d8764457151a97922b95ad7a5482478106611144e3a86070"
+        }
+      ]
+    },
+    {
+      "query": "\"David Wagner\" about me",
+      "at": "2026-12-15T17:59:13+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://people.eecs.berkeley.edu/~daw",
+          "sha256": "f6b0dae92829a1f1b74d9a3e2f474192a003b14a1c8e15f585b4415fd3eb1520"
+        },
+        {
+          "url": "https://usm.maine.edu/directories/people/david-wagner",
+          "sha256": "80ff526c10b2d5c37bf8b436d3c035f53a8650f548263ead5dc56d5300086eb4"
+        },
+        {
+          "url": "https://www.nifa.usda.gov/contact-us/david-wagner",
+          "sha256": "a13191f3c18741bb8250f7a54254863454dead33523e304aba4adec5a64d8b05"
+        },
+        {
+          "url": "https://theconversation.com/profiles/david-wagner-444992",
+          "sha256": "230ba2c6bdc2f0dc6262ed3c9c84dfec3b00482de1c832f7e60ff61d55f35016"
+        },
+        {
+          "url": "https://www.transfermarkt.us/david-wagner/profil/spieler/11473",
+          "sha256": "9f93e28391d850a0e2d64ac7ec5f2009f5c6c4d0c36cb9594250891d119a4bdc"
+        },
+        {
+          "url": "https://www.spiritlegal.com/de/ueber-uns/david-wagner.html",
+          "sha256": "81408c25fc33ce0cb7e3f83f5e12394d7e3eec53adf5f84f1fbae911e4cebd3a"
+        },
+        {
+          "url": "https://www.kulturaustausch.de/person-detail/david-wagner",
+          "sha256": "c33231ceda3d62196e7b32c318a48428909ca76d119675aeb9e87dbc416dfaba"
+        },
+        {
+          "url": "https://de.wikipedia.org/wiki/David_Wagner_(Kryptologe)",
+          "sha256": "aa0e70b8dec0aa8dddcac0c89c346772ef5c0b5bb4923cc47c05e838838e6d05"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "David Wagner (computer security)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "David Wagner"
+}

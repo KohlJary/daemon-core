@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q534727-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:48+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "British politician",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"David Lammy\" politician",
+      "at": "2026-12-15T17:58:44+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "http://en.wikipedia.org/wiki/David_Lammy",
+          "sha256": "9cf0e44f4875972e114e40461b5e4caa7545023ddba17b138c3fd01866e3f9e8"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/David_Lammy",
+          "sha256": "fdc103031a06b70c64b7dba67872f6edd486f50e5a715277be67adfdd3948c32"
+        },
+        {
+          "url": "https://en.wikiquote.org/wiki/David_Lammy",
+          "sha256": "3d80e31613b5df7632026af2af3662eda979d9b8b0b8d30f498a33ff6d0131c2"
+        },
+        {
+          "url": "https://simple.wikipedia.org/wiki/David_Lammy",
+          "sha256": "f8c728bbe78b99b2afadcd2d8f35e8893d860d3a314ad518cfd9c3ce519131bc"
+        },
+        {
+          "url": "https://verity.news/sources/david-lammy",
+          "sha256": "b8d8aef4997f326e139bae151f63a5346094722548b075281e16f927eef10cb6"
+        },
+        {
+          "url": "https://moly.hu/alkotok/david-lammy/wikipedia-angol",
+          "sha256": "8f7610f98655da0d238d36f8018a60b6fbc47257a45286190b81000c328dc678"
+        },
+        {
+          "url": "https://londonspeakerbureau.com/speaker-profile/david-lammy",
+          "sha256": "8ed77298d8a5d6ca07d3219b2dbe3296999d6e2a823ed2b87cb18224010904a6"
+        },
+        {
+          "url": "https://de.wikipedia.org/wiki/David_Lammy",
+          "sha256": "50ae4e026b18f0c1665852f1bc582edc62a797a669ab9b2037303015d3a62a97"
+        }
+      ]
+    },
+    {
+      "query": "\"David Lammy\" about me",
+      "at": "2026-12-15T17:58:46+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.politics.co.uk/people/david-lammy",
+          "sha256": "eced17923bd608f0ecccf26ffcfa3ca8f72ed187cd3d1abb5cc39f4881c8f81a"
+        },
+        {
+          "url": "https://www.leadingauthorities.com/speakers/david-lammy",
+          "sha256": "ffb3c76d989e6fc122380e19ac5fc292498212aeb10c60ed80155cd56fae2cba"
+        },
+        {
+          "url": "https://www.5x15.com/speakers/david-lammy",
+          "sha256": "d68a63c529920b8331cf7375c8c08fdca903a572ae5abad4f5d7809d9b204c94"
+        },
+        {
+          "url": "https://www.gov.uk/government/people/david-lammy#current-roles",
+          "sha256": "7101fc79963cbc5692330d086f0eb433efdce024fe2e3ab4ea3c630d282f20df"
+        },
+        {
+          "url": "https://www.lowyinstitute.org/people/david-lammy",
+          "sha256": "1587c6ef56e138b81b2a18c00a1a914346a762511e99df0f9ed00a2034588c7d"
+        },
+        {
+          "url": "https://globalaffairs.org/research/experts/david-lammy",
+          "sha256": "1ef7515eb6f7163cafd0f811e8bf519da9f485c402902b1465699738448a6041"
+        },
+        {
+          "url": "https://kids.kiddle.co/David_Lammy",
+          "sha256": "fdafd1178f36c2ff0dcb3966018af3a7ccf8271d5df5d6d2be80c742f1caf9a0"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/David_Lammy",
+          "sha256": "ffd706e21f42a57dad5b94a9f010e1977a41d98ee129eb135bbc2909214dd9ab"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "David Lammy (Q534727)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 17,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "David Lammy"
+}

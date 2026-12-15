@@ -1,0 +1,728 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Melanie Mitchell",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://melaniemitchellrealtor.com/about",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "can't tell if this is them",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://melaniemitchellrealtor.com/about"
+        }
+      }
+    ],
+    "left_out": {
+      "third_party_without_consent": 14,
+      "off_limits_workplace": 2,
+      "off_limits_family": 2
+    },
+    "toast": [
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://melaniemitchellrealtor.com/about",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      }
+    ],
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Melanie Mitchell",
+    "slug": "mmitchell-finance",
+    "label": "Melanie Mitchell (finance)",
+    "pair": "melanie-mitchell",
+    "openalex": "A5005141448",
+    "description": "economist, corporate finance and banking",
+    "category": "academic",
+    "hints": {
+      "description": "economist, corporate finance and banking"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W2093092609",
+        "words": [
+          "emergence",
+          "corporate",
+          "governance",
+          "wall"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The Emergence of Corporate Governance from Wall St. to Main St.: Outside Directors, Board Diversity, Earnings Management, and Managerial Incentives to Bear Risk",
+        "top": true
+      },
+      {
+        "id": "openalex:W2021441354",
+        "words": [
+          "effect",
+          "chernobyl",
+          "electric-utility",
+          "stock"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The effect of Chernobyl on electric-utility stock prices",
+        "top": true
+      },
+      {
+        "id": "openalex:W2171570028",
+        "words": [
+          "changes",
+          "interstate",
+          "banking",
+          "laws"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Changes in Interstate Banking Laws: The Impact on Shareholder Wealth",
+        "top": true
+      },
+      {
+        "id": "openalex:W1592756767",
+        "words": [
+          "wealth",
+          "effects",
+          "corporate",
+          "lawsuits"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The wealth effects of corporate lawsuits",
+        "top": true
+      },
+      {
+        "id": "openalex:W2004386271",
+        "words": [
+          "effect",
+          "learning",
+          "curve",
+          "capital"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Effect of the Learning Curve on the Capital Budgeting Process",
+        "top": true
+      },
+      {
+        "id": "openalex:W2073829191",
+        "words": [
+          "firm",
+          "size",
+          "antitakeover",
+          "charter"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Firm Size, Antitakeover Charter Amendments, and the Effect of State Antitakeover Legislation",
+        "top": true
+      },
+      {
+        "id": "openalex:W2090714990",
+        "words": [
+          "empirical",
+          "investigation",
+          "merger",
+          "premiums"
+        ],
+        "role": false,
+        "private": false,
+        "title": "AN EMPIRICAL INVESTIGATION OF MERGER PREMIUMS",
+        "top": true
+      },
+      {
+        "id": "openalex:W2060438326",
+        "words": [
+          "impact",
+          "interstate",
+          "banking",
+          "legislation"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The Impact of Interstate Banking Legislation on Target and Buyer Bank Stock Returns",
+        "top": true
+      },
+      {
+        "id": "openalex:W4416870195",
+        "words": [
+          "our",
+          "exploratory",
+          "research",
+          "finding"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Our Exploratory Research: Finding Nothing Reveals Something Important",
+        "top": true
+      },
+      {
+        "id": "openalex:W2039135084",
+        "words": [
+          "finance",
+          "regulatory",
+          "environment",
+          "introduction"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Finance and the Regulatory Environment \u2014 An Introduction",
+        "top": true
+      },
+      {
+        "id": "openalex:W580095570",
+        "words": [
+          "predictive",
+          "ability",
+          "discriminant",
+          "analysis"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The predictive ability of discriminant analysis to identify takeover targets for portfolio selection",
+        "top": false
+      },
+      {
+        "id": "openalex:W379240259",
+        "words": [
+          "financial",
+          "distress",
+          "liquidity",
+          "policy"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Financial Distress, Liquidity Policy, and Financing Policy: A Comparison of Korea and the United States",
+        "top": false
+      },
+      {
+        "id": "openalex:W2006360685",
+        "words": [
+          "corporate",
+          "finance",
+          "legal",
+          "environment"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Corporate Finance and the Legal Environment \u2014 An Introduction",
+        "top": false
+      },
+      {
+        "id": "openalex:W2052343325",
+        "words": [
+          "allocating",
+          "variance",
+          "output",
+          "growth"
+        ],
+        "role": false,
+        "private": false,
+        "title": "On allocating the variance of output growth to trend and cycle components",
+        "top": false
+      },
+      {
+        "id": "openalex:W2020932771",
+        "words": [
+          "should",
+          "dividend",
+          "discount",
+          "models"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Should dividend discount models be yield-tilted?",
+        "top": false
+      },
+      {
+        "id": "openalex:W2040819339",
+        "words": [
+          "effect",
+          "chernobyl",
+          "electric",
+          "utility"
+        ],
+        "role": false,
+        "private": false,
+        "title": "THE EFFECT OF CHERNOBYL ON ELECTRIC UTILITY STOCK PRICES",
+        "top": false
+      },
+      {
+        "id": "openalex:W2320895814",
+        "words": [
+          "financial",
+          "planning",
+          "home",
+          "health"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Financial planning in the home health agency",
+        "top": false
+      },
+      {
+        "id": "openalex:W1993857381",
+        "words": [
+          "size",
+          "effect",
+          "event",
+          "studies"
+        ],
+        "role": false,
+        "private": false,
+        "title": "THE \u2018SIZE EFFECT\u2019 AND EVENT STUDIES: THE ADJUSTMENT OF MERGER PROFILES FOR THE \u2018SIZE EFFECT\u2019",
+        "top": false
+      },
+      {
+        "id": "openalex:W2082506274",
+        "words": [
+          "impact",
+          "debt",
+          "maturity",
+          "systematic"
+        ],
+        "role": false,
+        "private": false,
+        "title": "THE IMPACT OF DEBT MATURITY ON SYSTEMATIC RISK",
+        "top": false
+      },
+      {
+        "id": "openalex:W1993032657",
+        "words": [
+          "logit",
+          "analysis",
+          "selection",
+          "acquisition"
+        ],
+        "role": false,
+        "private": false,
+        "title": "A LOGIT ANALYSIS OF THE SELECTION OF ACQUISITION CANDIDATES",
+        "top": false
+      },
+      {
+        "id": "openalex:W2076675121",
+        "words": [
+          "equilibrium",
+          "lognormal",
+          "securities",
+          "market"
+        ],
+        "role": false,
+        "private": false,
+        "title": "EQUILIBRIUM IN A LOGNORMAL SECURITIES MARKET: EMPIRICAL TESTS",
+        "top": false
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W2097571405"
+      },
+      {
+        "id": "openalex:W1787929695"
+      },
+      {
+        "id": "openalex:W3110648930"
+      },
+      {
+        "id": "openalex:W4328049044"
+      },
+      {
+        "id": "openalex:W1652437284"
+      },
+      {
+        "id": "openalex:W2146570277"
+      },
+      {
+        "id": "openalex:W2107951961"
+      },
+      {
+        "id": "openalex:W1533419692"
+      },
+      {
+        "id": "openalex:W2004539915"
+      },
+      {
+        "id": "openalex:W2030463632"
+      },
+      {
+        "id": "openalex:W1527462214"
+      },
+      {
+        "id": "openalex:W128702411"
+      },
+      {
+        "id": "openalex:W3132397641"
+      },
+      {
+        "id": "openalex:W2098564776"
+      },
+      {
+        "id": "openalex:W3159725918"
+      },
+      {
+        "id": "openalex:W1542036844"
+      },
+      {
+        "id": "openalex:W2154986159"
+      },
+      {
+        "id": "openalex:W4365445794"
+      },
+      {
+        "id": "openalex:W1588334983"
+      },
+      {
+        "id": "openalex:W4376632417"
+      },
+      {
+        "id": "openalex:W4319992063"
+      },
+      {
+        "id": "openalex:W1496040402"
+      },
+      {
+        "id": "openalex:W1490687823"
+      },
+      {
+        "id": "openalex:W1593727427"
+      },
+      {
+        "id": "openalex:W1481272997"
+      },
+      {
+        "id": "openalex:W66521670"
+      },
+      {
+        "id": "openalex:W2150330842"
+      },
+      {
+        "id": "openalex:W4322720178"
+      },
+      {
+        "id": "openalex:W4393036073"
+      },
+      {
+        "id": "openalex:W2056151032"
+      },
+      {
+        "id": "openalex:W4388787315"
+      },
+      {
+        "id": "openalex:W2230609785"
+      },
+      {
+        "id": "openalex:W2912710844"
+      },
+      {
+        "id": "openalex:W4384154861"
+      },
+      {
+        "id": "openalex:W2007325101"
+      },
+      {
+        "id": "openalex:W2098242442"
+      },
+      {
+        "id": "openalex:W1965290411"
+      },
+      {
+        "id": "openalex:W4401606958"
+      },
+      {
+        "id": "openalex:W2105788412"
+      },
+      {
+        "id": "openalex:W2032625163"
+      },
+      {
+        "id": "openalex:W1978794797"
+      },
+      {
+        "id": "openalex:W4404652870"
+      },
+      {
+        "id": "openalex:W2118432627"
+      },
+      {
+        "id": "openalex:W4388520388"
+      },
+      {
+        "id": "openalex:W2264557603"
+      },
+      {
+        "id": "openalex:W4404349940"
+      },
+      {
+        "id": "openalex:W72459145"
+      },
+      {
+        "id": "openalex:W1568788513"
+      },
+      {
+        "id": "openalex:W92610725"
+      },
+      {
+        "id": "openalex:W4415068117"
+      },
+      {
+        "id": "openalex:W3167308918"
+      },
+      {
+        "id": "openalex:W2003323133"
+      },
+      {
+        "id": "openalex:W4408704155"
+      },
+      {
+        "id": "openalex:W3039049025"
+      },
+      {
+        "id": "openalex:W2160450627"
+      },
+      {
+        "id": "openalex:W4285606041"
+      },
+      {
+        "id": "openalex:W1564048588"
+      },
+      {
+        "id": "openalex:W2018104819"
+      },
+      {
+        "id": "openalex:W2098765373"
+      },
+      {
+        "id": "openalex:W4301914497"
+      },
+      {
+        "id": "openalex:W1591803887"
+      },
+      {
+        "id": "openalex:W139356917"
+      },
+      {
+        "id": "openalex:W1628223215"
+      },
+      {
+        "id": "openalex:W1982697626"
+      },
+      {
+        "id": "openalex:W4414820878"
+      },
+      {
+        "id": "openalex:W4412622923"
+      },
+      {
+        "id": "openalex:W3125086463"
+      },
+      {
+        "id": "openalex:W4283733941"
+      },
+      {
+        "id": "openalex:W2502347793"
+      },
+      {
+        "id": "openalex:W1563666742"
+      },
+      {
+        "id": "openalex:W1606553119"
+      },
+      {
+        "id": "openalex:W3128086538"
+      },
+      {
+        "id": "openalex:W3159783455"
+      },
+      {
+        "id": "openalex:W2912722696"
+      },
+      {
+        "id": "openalex:W4400952545"
+      },
+      {
+        "id": "openalex:W2767128461"
+      },
+      {
+        "id": "openalex:W4389911419"
+      },
+      {
+        "id": "openalex:W1493108175"
+      },
+      {
+        "id": "openalex:W2475773632"
+      },
+      {
+        "id": "openalex:W1499668768"
+      },
+      {
+        "id": "openalex:W2963389003"
+      },
+      {
+        "id": "openalex:W2137176465"
+      },
+      {
+        "id": "openalex:W4362521979"
+      },
+      {
+        "id": "openalex:W3112858098"
+      },
+      {
+        "id": "openalex:W2552381313"
+      },
+      {
+        "id": "openalex:W4307415402"
+      },
+      {
+        "id": "openalex:W4225690991"
+      },
+      {
+        "id": "openalex:W2618622944"
+      },
+      {
+        "id": "openalex:W2460402606"
+      },
+      {
+        "id": "openalex:W1837781131"
+      },
+      {
+        "id": "openalex:W2159119390"
+      },
+      {
+        "id": "openalex:W1992648060"
+      },
+      {
+        "id": "openalex:W196242732"
+      },
+      {
+        "id": "openalex:W24713097"
+      },
+      {
+        "id": "openalex:W4388360686"
+      },
+      {
+        "id": "openalex:W2061974309"
+      },
+      {
+        "id": "openalex:W2490228412"
+      },
+      {
+        "id": "openalex:W3185413394"
+      },
+      {
+        "id": "openalex:W3043582175"
+      },
+      {
+        "id": "openalex:W2929088353"
+      },
+      {
+        "id": "openalex:W4254287380"
+      },
+      {
+        "id": "openalex:W2032158225"
+      },
+      {
+        "id": "openalex:W2911538769"
+      },
+      {
+        "id": "openalex:W1534977626"
+      },
+      {
+        "id": "openalex:W2160796235"
+      },
+      {
+        "id": "openalex:W4214950547"
+      },
+      {
+        "id": "openalex:W4390511589"
+      },
+      {
+        "id": "openalex:W4253602030"
+      },
+      {
+        "id": "openalex:W2756886214"
+      },
+      {
+        "id": "openalex:W4388332017"
+      },
+      {
+        "id": "openalex:W4388332150"
+      },
+      {
+        "id": "openalex:W3206634356"
+      },
+      {
+        "id": "openalex:W2605136137"
+      },
+      {
+        "id": "openalex:W4388332020"
+      },
+      {
+        "id": "openalex:W4396909756"
+      },
+      {
+        "id": "openalex:W2902164690"
+      },
+      {
+        "id": "openalex:W3009969696"
+      },
+      {
+        "id": "openalex:W4388331985"
+      },
+      {
+        "id": "openalex:W4388332037"
+      },
+      {
+        "id": "openalex:W4388332058"
+      },
+      {
+        "id": "openalex:W4388332063"
+      },
+      {
+        "id": "openalex:W4388332068"
+      },
+      {
+        "id": "openalex:W4388332098"
+      },
+      {
+        "id": "openalex:W4388332152"
+      },
+      {
+        "id": "openalex:W4388332193"
+      },
+      {
+        "id": "openalex:W4388332285"
+      },
+      {
+        "id": "openalex:W4388360827"
+      },
+      {
+        "id": "openalex:W4388360864"
+      },
+      {
+        "id": "openalex:W2072944371"
+      },
+      {
+        "id": "openalex:W2158746117"
+      },
+      {
+        "id": "openalex:W2492576006"
+      }
+    ]
+  },
+  "sealed_findings": {
+    "count": 1,
+    "until": "2027-03-15T00:00:00+00:00",
+    "why": "a namesake's own page"
+  }
+}

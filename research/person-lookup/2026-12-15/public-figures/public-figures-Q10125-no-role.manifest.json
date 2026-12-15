@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q10125-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:44+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "British tennis player",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Andy Murray\" tennis player",
+      "at": "2026-12-15T17:58:39+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.britannica.com/biography/Andy-Murray",
+          "sha256": "a9234a42e2a973a90d2fe35417b2896b6b383bb36ae56cc0daa62dfc41092b94"
+        },
+        {
+          "url": "https://sportsdna.ai/athletes/andy-murray",
+          "sha256": "590b490f5d160f5d93fe7324116287753e64fe66c98fd16fa86a45829aee80d5"
+        },
+        {
+          "url": "https://www.biography.com/athletes/andy-murray",
+          "sha256": "d2bedb62f59703b460573def8b6ef15a39ce7ae6fdf19438cdef24ab7b65839f"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Andrew_Murray_(tennis_player)",
+          "sha256": "26b141087a92fea714b1856def998cadb5fa775094d26a5aece9567b330100ea"
+        },
+        {
+          "url": "https://simple.wikipedia.org/wiki/Andy_Murray",
+          "sha256": "5db5831cd40e86a55e8871d230a89c9ba181b2aae2fe4c718bf08ccf2b5d1354"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Andy_Murray",
+          "sha256": "eae9209c6e3da29833b876313b4ee8551333cb59c39adb4893f628f78c980321"
+        },
+        {
+          "url": "https://sportspundit.com/tennis/players/875-andy-murray",
+          "sha256": "718ff19c457521f8f06e84b38cfd06c713df8c2a832555ed74670bac93aa7005"
+        },
+        {
+          "url": "https://www.app.tankersinternational.com/8797285/biography-tennis-player-wimbledon-champion",
+          "sha256": "a3cf88696de798f941d423633aaf9854cb354888ecbdc67f7dc0c034ecf808f5"
+        }
+      ]
+    },
+    {
+      "query": "\"Andy Murray\" about me",
+      "at": "2026-12-15T17:58:42+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.leadingauthorities.com/uk/speakers/andy-murray",
+          "sha256": "20b5bd31e76942c1c84228e5bd26c7b3a3ea1fa5f1d260ca5ca2d749f95fff3d"
+        },
+        {
+          "url": "https://www.atptour.com/en/players/andy-murray/mc10/bio",
+          "sha256": "4f001cea1803adbf39293770b9e91c2aabb858c5dc1d87521ab14cb01925f1f4"
+        },
+        {
+          "url": "https://www.tennisnerd.net/gear/racquets/pro-player-racquets/andy-murrays-racquet-player-profile/58155",
+          "sha256": "2d29e1c4a55edda65effd7921e2fd129d5d4e8b4eb48b550540636b662621172"
+        },
+        {
+          "url": "https://www.biyografiler.com/en/biography/andy-murray",
+          "sha256": "df923c317df2ea5752ec49161fc456ba24ec13d49832f45ca6f161e56671be83"
+        },
+        {
+          "url": "https://about.me/andrewlmurray",
+          "sha256": "e6b0ac8a05a672b5463e09a975325d8761a0af67f2e42700c2fa40689b911283"
+        },
+        {
+          "url": "https://about.amazingpeopleschools.com/ap-library/andy-murray",
+          "sha256": "6304d8ac14d862935f2cc9e31a2d3f0d05a3ac25d213c14e2783d0b77877d066"
+        },
+        {
+          "url": "https://www.britannica.com/biography/Andy-Murray",
+          "sha256": "5d1aca50608387a1ecc22c1e805ed18c65342fbd904320fdcf25bee0493e46ab"
+        },
+        {
+          "url": "https://www.mouratoglou.com/en/Professionals/andy-murray",
+          "sha256": "a33ffe0a15351be19a9d321420989295618ecf37218be8ffbcc22b3f1caacbcd"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Andy Murray (Q10125)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 1,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Andy Murray"
+}

@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q313381-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:40+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American football player",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Tom Brady\" football player",
+      "at": "2026-12-15T17:59:33+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://fullbios.com/a/Tom_Brady",
+          "sha256": "1e2f0694e63dcffe62fc1c37c31b341092e24c71bd167582131498fd2d55705f"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+          "sha256": "d0f52b1de68fae5f9cb7b372df2fac59b1941e54001ef8a7aee7cdd900e2f733"
+        },
+        {
+          "url": "https://www.famousbirthdays.com/people/tom-brady.html",
+          "sha256": "51b118e7019fc618dcb38ce5539f6f4119e39aec1fdec470ca5f40d4c5bdb724"
+        },
+        {
+          "url": "https://www.instagram.com/popular/testimonial-match-2023-retired-football-player",
+          "sha256": "2047b187ff915e5c55335c5bd82af5edf672bfc7bb5d0a62b237930ef6201d20"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tom_Brady_(quarterback)",
+          "sha256": "0756e2e29654e82f1fe5dba241713c5d203c7cec28c60220dc2b31205c839174"
+        },
+        {
+          "url": "https://bigdonsboys.com/football/tom_brady/index.htm",
+          "sha256": "3a1b3575be619ef507245bfaba9bd4c8bba7bd8b275b74d4cdeb8e47d3404cb0"
+        },
+        {
+          "url": "https://biographs.org/tom-brady",
+          "sha256": "3dfb9f6795c21d48a42eb093cf8a8e6498f84634f86591aa036ba8d80955222c"
+        },
+        {
+          "url": "https://www.biography.com/athletes/tom-brady",
+          "sha256": "a79948a888a1c18067b5ccdddd1d6f7a43ff5a983cd605d5d0fe87b5065b1f45"
+        }
+      ]
+    },
+    {
+      "query": "\"Tom Brady\" about me",
+      "at": "2026-12-15T17:59:36+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://learnglory.com/tom-brady-biography",
+          "sha256": "3e2d9215e2fea6e2f106ef61f110f3d0f5ebb0641e7382f9c8336c994656aef0"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=e8sQLbeFwtI",
+          "sha256": "e3928589e497e780743eebae878400754dff9a0982cdede6ef382331df33ded1"
+        },
+        {
+          "url": "https://www.diy.org/article/tom_brady",
+          "sha256": "15c7c71a042f38d6ab8b0bc917c1b159eceffe4ed4cfc4bb927a6b666bf93d30"
+        },
+        {
+          "url": "https://www.encyclopedia.com/people/sports-and-games/sports-biographies/tom-brady",
+          "sha256": "05f0cbeea48584e616d73ba429d038cd5b744918bcf6814fe38dabf50fa66a50"
+        },
+        {
+          "url": "https://www.si.com/nfl/2012/08/05/05tom-brady-at-35",
+          "sha256": "6e800220c58eec089ce7437673c53efce171e2bfe4684aa7488087e902592f1a"
+        },
+        {
+          "url": "https://www.answers.com/t/tom-brady",
+          "sha256": "346b3ef62ca3b961a5b71172001e273adecd3ae1fe8170f5c2b9fc8d99ce535d"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tom_Brady",
+          "sha256": "bb69f2e0b65fdcc8d1cb9f986f1c94dd9c67372a1e9ff06e7ab3767249cfcf38"
+        },
+        {
+          "url": "https://ha.wikipedia.org/wiki/Tom_Brady",
+          "sha256": "1f68be929310a47c0051aa7f3a8d8e18ab417dbb5827e4a4f607ca2e1281a01d"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Tom Brady (Q313381)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 5,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Tom Brady"
+}

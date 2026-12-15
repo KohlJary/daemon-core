@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q312385-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:20+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "English actor",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Matt Smith\" actor",
+      "at": "2026-12-15T17:59:15+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://biographs.org/matt-smith",
+          "sha256": "a0becccaa2768133c3759fd1bcc3f641d66c821db850c66ab9337d719359998b"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Matt_Smith",
+          "sha256": "e0944128d0e329f32e81722735419d3ae21406efe19cfb366bfa5e4a3de6f806"
+        },
+        {
+          "url": "https://kids.kiddle.co/Matt_Smith",
+          "sha256": "c3cde44597e87d59a8d3023bcbfabff21989c2ddf5dfe23154b5cb5f3d30fff9"
+        },
+        {
+          "url": "https://biographyhost.com/p/matt-smith-biography.html",
+          "sha256": "17d57a96710cc156bd291b9900c19c87aac4eb9e5e0db697e6b095a536db143b"
+        },
+        {
+          "url": "https://whoniverse.miraheze.org/wiki/Matt_Smith",
+          "sha256": "285308a563ff4a7128c6a0e5ba07054cd84722c4162926b0a2a83e1960502054"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Matt_Smith_(British_actor)",
+          "sha256": "fef43b68a1cff68cf39f4e8139cefcb2b14f3deb7a6499831f11715d3621c4da"
+        },
+        {
+          "url": "https://kureansiklopedi.com/en/detay/matt-smith-57409",
+          "sha256": "91420d6933626aae417fd1176c378add142b7a1484ca4c78f1deab9a5b5bab2f"
+        },
+        {
+          "url": "https://culture.fandom.com/wiki/Matt_Smith_(actor)",
+          "sha256": "92a1341014b3b9bc17b034c60be78b120910c13c4b0edd01a5524fdfe893856b"
+        }
+      ]
+    },
+    {
+      "query": "\"Matt Smith\" about me",
+      "at": "2026-12-15T17:59:18+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://kureansiklopedi.com/tr/detay/matt-smith-57409",
+          "sha256": "b83da03552b3adc69b3f170a92f85ce5eaa8637eee022665e3e6690be73c7397"
+        },
+        {
+          "url": "https://matt-smith.fandom.com/wiki/All_About_Matt_Smith",
+          "sha256": "2cf053d10e3eee377f6b7a339405babb32f18b33e625bb217b38739033f7d25c"
+        },
+        {
+          "url": "https://www.app.tankersinternational.com/matt-smith-doctor-who-the-crown-age/8797130.html",
+          "sha256": "bc47efb764c42a0189d4edcf4474cc1198cf17ddda0ad1fe443ba15a14d83898"
+        },
+        {
+          "url": "https://kids.kiddle.co/Matt_Smith",
+          "sha256": "6ca012e10c58ce4d29ca2119f7ed63233e1c7e9389c81d8dcf4ab17f79019f96"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Matt_Smith_(duathlete)",
+          "sha256": "00e14fbed96483323617bc2ef38a233d5c81785b15bce55d9994db8e8f4c19e8"
+        },
+        {
+          "url": "https://www.promiflash.de/thema/matt-smith",
+          "sha256": "9ee9ce42ec3d5a65881123410bffa9c96fda04ea767b9caba92584b3ced5a814"
+        },
+        {
+          "url": "https://www.empireonline.com/people/matt-smith",
+          "sha256": "f79202c8c4b86d9eb82d0fce1753daa0d8c117d3f2466c6e3bdb6b7da57fc531"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=V0PaI4VipWY",
+          "sha256": "4b83cb793de32d887e24c3c056e1f77ac5ed10f28bb12ed73b1f1565c1f182d7"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Matt Smith (Q312385)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 5,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Matt Smith"
+}

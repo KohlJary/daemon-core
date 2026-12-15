@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-moore-pain-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:47+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "medical researcher, pain and analgesia",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Andrew Moore\" medical researcher pain",
+      "at": "2026-12-15T17:59:44+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://theconversation.com/profiles/andrew-moore-307090",
+          "sha256": "5c3eb6dedda8eb2add934b90f4333758be5c5b3c9b4a1fed94a02ac10dd8767a"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=7Fr4HYXtexg",
+          "sha256": "575c40279cc3cc213c5443a4873f87f0103546c36b6c27d00603b221e91cfa59"
+        },
+        {
+          "url": "https://sciprofiles.com/profile/author/TlZCbGFqcCtBeDVPUTVud3NYbFJ4T3ZWSVNrZDNSZEQrZldxTG9vK3Nubz0=",
+          "sha256": "6584eb2470973e6f1a33afea26e394f95baea0e63f9f0edd27f35667728bff22"
+        },
+        {
+          "url": "https://whatisseries.co.uk/andrew-moore",
+          "sha256": "77b9169323c21a283073763085e3bdbf72fcd77cd5a6890be204d367ae4f03bf"
+        },
+        {
+          "url": "https://theconversation.com/profiles/andrew-moore-307090/articles",
+          "sha256": "0a62d086b35be6cc50faea687677a557de65c89eb5b32cbb88b43dc1b3f4f728"
+        },
+        {
+          "url": "https://orcid.org/0000-0003-3185-1599",
+          "sha256": "594d409418d165c511d92ed2c5a2310ead303145f77f1700694dc059a9d3b463"
+        },
+        {
+          "url": "https://www.bristol.ac.uk/people/person/Andrew-Moore-0396b6da-d39d-41eb-9040-056c9063e121",
+          "sha256": "55f936c2bac9d613a02a9e6731b1c42963485f838dca38adadda23cd879fc3fc"
+        },
+        {
+          "url": "https://scholar.google.com/citations?user=GRujrEQAAAAJ&hl=en",
+          "sha256": "d18d28cc6ba71759cbfebc7da9b04f2d80956c1d805d9a934dbbc8d0a4c0c044"
+        }
+      ]
+    },
+    {
+      "query": "\"Andrew Moore\" about me",
+      "at": "2026-12-15T17:59:47+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://andrew-moore.online/about",
+          "sha256": "dea814b1349439c025a10347de2e19084f45b6c39fe02652081aceb7a9905470"
+        },
+        {
+          "url": "https://streeteasy.com/profile/854136-andrew-moore",
+          "sha256": "b11993eb43a87f4630eb7e2631bca175528ed95f9967524be0d9ed46bd374405"
+        },
+        {
+          "url": "https://www.lensculture.com/amoore",
+          "sha256": "53ffc2e8a0a14288b84cc40407a42c3d2b20f4edd8bfcad047f25e9a86c8f5be"
+        },
+        {
+          "url": "https://imgartists.com/roster/andrew-moore",
+          "sha256": "db49be3f5bee0c3618fe96c47a5908e93b4a23492929cbffb687f330deb865ab"
+        },
+        {
+          "url": "https://www.andrewmoorewriter.com/about",
+          "sha256": "22817b3021cf5890ac3df1b3bb92845e4bfeda22b9192e43d03425fca291063c"
+        },
+        {
+          "url": "https://hotvox.co.uk/artist/andrew-moore-5",
+          "sha256": "18de6c5741f56a6ddf97b2bf8dd8556a326cefd0ac63367b381e6100b006c4f4"
+        },
+        {
+          "url": "https://www.weforum.org/stories/authors/andrew-moore",
+          "sha256": "a5298ae22e4744308953c5ff3677cfbc8b1f9eb6d93994d5d330ef785346c4f4"
+        },
+        {
+          "url": "https://www.andrewmooremusic.com/about-andrew-moore",
+          "sha256": "b8ac1862db5eb274ce743c206f6e3957d91bdc1f4512766ecf7095693bad20ed"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Andrew Moore (pain research)",
+    "variant": "strict",
+    "role": "",
+    "kept": 3,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 3,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Andrew Moore"
+}

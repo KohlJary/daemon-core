@@ -1,0 +1,535 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "David Wagner",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "David Wagner",
+    "slug": "wagner-entomology",
+    "label": "David Wagner (entomology)",
+    "pair": "david-wagner",
+    "openalex": "A5036224704",
+    "description": "entomologist, moths and insect decline",
+    "category": "academic",
+    "hints": {
+      "description": "entomologist, moths and insect decline"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W3121036262",
+        "words": [
+          "insect",
+          "decline",
+          "anthropocene",
+          "death"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Insect decline in the Anthropocene: Death by a thousand cuts",
+        "top": true
+      },
+      {
+        "id": "openalex:W2981103490",
+        "words": [
+          "insect",
+          "declines",
+          "anthropocene"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Insect Declines in the Anthropocene",
+        "top": true
+      },
+      {
+        "id": "openalex:W2119831027",
+        "words": [
+          "climate",
+          "change",
+          "impacts",
+          "bumblebees"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Climate change impacts on bumblebees converge across continents",
+        "top": true
+      },
+      {
+        "id": "openalex:W3119348960",
+        "words": [
+          "agricultural",
+          "intensification",
+          "climate",
+          "change"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Agricultural intensification and climate change are rapidly decreasing insect biodiversity",
+        "top": true
+      },
+      {
+        "id": "openalex:W2132921217",
+        "words": [
+          "global",
+          "distribution",
+          "diet",
+          "breadth"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The global distribution of diet breadth in insect herbivores",
+        "top": true
+      },
+      {
+        "id": "openalex:W4308325267",
+        "words": [
+          "scientists'",
+          "warning",
+          "climate",
+          "change"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Scientists' warning on climate change and insects",
+        "top": true
+      },
+      {
+        "id": "openalex:W2104930680",
+        "words": [
+          "climate-associated",
+          "phenological",
+          "advances",
+          "bee"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Climate-associated phenological advances in bee pollinators and bee-pollinated plants",
+        "top": true
+      },
+      {
+        "id": "openalex:W2064071430",
+        "words": [
+          "historical",
+          "changes",
+          "northeastern",
+          "us"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Historical changes in northeastern US bee pollinators related to shared ecological traits",
+        "top": true
+      },
+      {
+        "id": "openalex:W2117508427",
+        "words": [
+          "autumn",
+          "neglected",
+          "season",
+          "climate"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Autumn, the neglected season in climate change research",
+        "top": true
+      },
+      {
+        "id": "openalex:W2123299731",
+        "words": [
+          "host",
+          "specificity",
+          "lepidoptera",
+          "tropical"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Host specificity of Lepidoptera in tropical and temperate forests",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W2147929033"
+      },
+      {
+        "id": "openalex:W2128381560"
+      },
+      {
+        "id": "openalex:W2114495437"
+      },
+      {
+        "id": "openalex:W2148922257"
+      },
+      {
+        "id": "openalex:W2114566185"
+      },
+      {
+        "id": "openalex:W2134011023"
+      },
+      {
+        "id": "openalex:W52191336"
+      },
+      {
+        "id": "openalex:W2164947865"
+      },
+      {
+        "id": "openalex:W1548701190"
+      },
+      {
+        "id": "openalex:W2912272895"
+      },
+      {
+        "id": "openalex:W1544956979"
+      },
+      {
+        "id": "openalex:W1594668186"
+      },
+      {
+        "id": "openalex:W189766157"
+      },
+      {
+        "id": "openalex:W1655844021"
+      },
+      {
+        "id": "openalex:W1587120902"
+      },
+      {
+        "id": "openalex:W2106129384"
+      },
+      {
+        "id": "openalex:W2913212653"
+      },
+      {
+        "id": "openalex:W2144576616"
+      },
+      {
+        "id": "openalex:W24839522"
+      },
+      {
+        "id": "openalex:W1564219727"
+      },
+      {
+        "id": "openalex:W1546907539"
+      },
+      {
+        "id": "openalex:W1485497075"
+      },
+      {
+        "id": "openalex:W1537849967"
+      },
+      {
+        "id": "openalex:W1516699468"
+      },
+      {
+        "id": "openalex:W2163466490"
+      },
+      {
+        "id": "openalex:W1566796882"
+      },
+      {
+        "id": "openalex:W1493649314"
+      },
+      {
+        "id": "openalex:W1506510492"
+      },
+      {
+        "id": "openalex:W2072234079"
+      },
+      {
+        "id": "openalex:W1870923733"
+      },
+      {
+        "id": "openalex:W1551843303"
+      },
+      {
+        "id": "openalex:W2125578272"
+      },
+      {
+        "id": "openalex:W1908897196"
+      },
+      {
+        "id": "openalex:W1498060530"
+      },
+      {
+        "id": "openalex:W110458095"
+      },
+      {
+        "id": "openalex:W2404785830"
+      },
+      {
+        "id": "openalex:W2735704859"
+      },
+      {
+        "id": "openalex:W2167446192"
+      },
+      {
+        "id": "openalex:W2026436569"
+      },
+      {
+        "id": "openalex:W1546849562"
+      },
+      {
+        "id": "openalex:W2913879733"
+      },
+      {
+        "id": "openalex:W1481782694"
+      },
+      {
+        "id": "openalex:W2026579498"
+      },
+      {
+        "id": "openalex:W2063480543"
+      },
+      {
+        "id": "openalex:W2020693149"
+      },
+      {
+        "id": "openalex:W160083575"
+      },
+      {
+        "id": "openalex:W2134716394"
+      },
+      {
+        "id": "openalex:W1972543456"
+      },
+      {
+        "id": "openalex:W1492016609"
+      },
+      {
+        "id": "openalex:W2161571881"
+      },
+      {
+        "id": "openalex:W2075179448"
+      },
+      {
+        "id": "openalex:W2063524091"
+      },
+      {
+        "id": "openalex:W1587731328"
+      },
+      {
+        "id": "openalex:W2139960707"
+      },
+      {
+        "id": "openalex:W1542256670"
+      },
+      {
+        "id": "openalex:W2152693711"
+      },
+      {
+        "id": "openalex:W2114837491"
+      },
+      {
+        "id": "openalex:W1585213850"
+      },
+      {
+        "id": "openalex:W2134898048"
+      },
+      {
+        "id": "openalex:W4210796472"
+      },
+      {
+        "id": "openalex:W2147160559"
+      },
+      {
+        "id": "openalex:W1599684279"
+      },
+      {
+        "id": "openalex:W2137122127"
+      },
+      {
+        "id": "openalex:W1523346313"
+      },
+      {
+        "id": "openalex:W2263176624"
+      },
+      {
+        "id": "openalex:W1496386159"
+      },
+      {
+        "id": "openalex:W2087387431"
+      },
+      {
+        "id": "openalex:W1590880421"
+      },
+      {
+        "id": "openalex:W1602160782"
+      },
+      {
+        "id": "openalex:W2588744140"
+      },
+      {
+        "id": "openalex:W1534808093"
+      },
+      {
+        "id": "openalex:W1976428521"
+      },
+      {
+        "id": "openalex:W1975308373"
+      },
+      {
+        "id": "openalex:W1586689125"
+      },
+      {
+        "id": "openalex:W1506300917"
+      },
+      {
+        "id": "openalex:W344253679"
+      },
+      {
+        "id": "openalex:W3014920811"
+      },
+      {
+        "id": "openalex:W2073055785"
+      },
+      {
+        "id": "openalex:W4245368193"
+      },
+      {
+        "id": "openalex:W1559005207"
+      },
+      {
+        "id": "openalex:W2495986504"
+      },
+      {
+        "id": "openalex:W2052531691"
+      },
+      {
+        "id": "openalex:W1995130312"
+      },
+      {
+        "id": "openalex:W117135838"
+      },
+      {
+        "id": "openalex:W1570195525"
+      },
+      {
+        "id": "openalex:W2208433722"
+      },
+      {
+        "id": "openalex:W1577712296"
+      },
+      {
+        "id": "openalex:W2056117870"
+      },
+      {
+        "id": "openalex:W3120692560"
+      },
+      {
+        "id": "openalex:W1965382209"
+      },
+      {
+        "id": "openalex:W2039204530"
+      },
+      {
+        "id": "openalex:W3092484566"
+      },
+      {
+        "id": "openalex:W4386140431"
+      },
+      {
+        "id": "openalex:W2114418805"
+      },
+      {
+        "id": "openalex:W2097861186"
+      },
+      {
+        "id": "openalex:W1911406845"
+      },
+      {
+        "id": "openalex:W1561924036"
+      },
+      {
+        "id": "openalex:W1550746246"
+      },
+      {
+        "id": "openalex:W3029157572"
+      },
+      {
+        "id": "openalex:W1505458073"
+      },
+      {
+        "id": "openalex:W1540426319"
+      },
+      {
+        "id": "openalex:W1713730743"
+      },
+      {
+        "id": "openalex:W2003762794"
+      },
+      {
+        "id": "openalex:W2005595628"
+      },
+      {
+        "id": "openalex:W2121506580"
+      },
+      {
+        "id": "openalex:W4256352363"
+      },
+      {
+        "id": "openalex:W2089775453"
+      },
+      {
+        "id": "openalex:W3118799367"
+      },
+      {
+        "id": "openalex:W2942133542"
+      },
+      {
+        "id": "openalex:W2907247284"
+      },
+      {
+        "id": "openalex:W2765532245"
+      },
+      {
+        "id": "openalex:W2767135202"
+      },
+      {
+        "id": "openalex:W2086262484"
+      },
+      {
+        "id": "openalex:W188301191"
+      },
+      {
+        "id": "openalex:W3213208102"
+      },
+      {
+        "id": "openalex:W2262992171"
+      },
+      {
+        "id": "openalex:W2054297338"
+      },
+      {
+        "id": "openalex:W1981810716"
+      },
+      {
+        "id": "openalex:W2089767928"
+      },
+      {
+        "id": "openalex:W2497218749"
+      },
+      {
+        "id": "openalex:W132265025"
+      },
+      {
+        "id": "openalex:W2034768654"
+      },
+      {
+        "id": "openalex:W3213438187"
+      },
+      {
+        "id": "openalex:W564035539"
+      }
+    ],
+    "truth_count": 171
+  }
+}

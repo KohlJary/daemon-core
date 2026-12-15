@@ -173,8 +173,8 @@ def tier_rows() -> List[Dict[str, Any]]:
 
 
 LABEL_ROWS = [
-    ("Kohl on their own Mirror", "not run: needs Kohl's broker records (right-to-know) and Kohl's labels",
-     "Kohl"),
+    ("Kohl on their own Mirror", "run 2026-12-15 (5 entries); waiting on Kohl's labels, and on broker records "
+     "(right-to-know) for the broker score", "Kohl"),
     ("RoboKohl's handwritten letter hooks vs the Toast, 17 outreach people",
      "not run: real people; strict Toast only", "Kohl"),
     ("volunteers label their own card", "not run: needs volunteers", "Kohl"),

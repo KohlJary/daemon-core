@@ -1,0 +1,160 @@
+{
+  "run_id": "public-figures-Q73917865-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:29+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "Mayor of Chicago",
+    "description": "Mayor of Chicago since 2023",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Brandon Johnson\" since",
+      "at": "2026-12-15T17:58:27+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Brandon_Johnson",
+          "sha256": "0346c9dc1ea0a2e7c463baa2ff31c5ac9ffaf6ef28417582e561d197852bb80f"
+        },
+        {
+          "url": "https://lulac.org/gala25/speakers/b_johnson",
+          "sha256": "79c62b1ade1d66d0264481a9d239e4a618dea916ec90d4e840b4f7047e72005d"
+        },
+        {
+          "url": "https://baike.baidu.com/en/item/Brandon%20Johnson/1856203",
+          "sha256": "2c1ca40533e77ca01347556e63cedb4b366959ebcf5a026d7aaa0224f8a397ab"
+        },
+        {
+          "url": "https://ballotpedia.org/Brandon_Johnson_(Kansas)",
+          "sha256": "8d4fa158f30f611e3be5bfd97d42c95aa56d0bfbb262b82b09a5ee146fac772f"
+        },
+        {
+          "url": "https://www.steelers.com/team/players-roster/brandon-johnson/splits",
+          "sha256": "4c37bd8f1fcb44178d27b4579ed07b9b522bef55e5dfd21e9c8481e3525b3187"
+        },
+        {
+          "url": "https://www.espn.com/nfl/player/bio/_/id/9728/brandon-johnson",
+          "sha256": "99fd3e861a8bdfaea7cd6fa712634d56ece3056fae97de9483cbc55c377a0820"
+        },
+        {
+          "url": "https://www.chicago.gov/city/en/depts/mayor/supp_info/about-the-mayor.html",
+          "sha256": "c243622c84d0f23fc5abd899c4a384e29a74be0c7db2b704fe343f43b22409e7"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Brandon_Johnson_(linebacker)",
+          "sha256": "4d925fef8dbfa5d02995681868c6fb3ca075157337a71be0fa7d00ae136d8286"
+        }
+      ]
+    },
+    {
+      "query": "\"Brandon Johnson\" about me",
+      "at": "2026-12-15T17:58:28+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.endeavorhealth.org/providers/brandon-johnson",
+          "sha256": "758f8ed052d604fa28bd29b2ffaf98553e1e3881c58e4020952f492e3bc59d6e"
+        },
+        {
+          "url": "https://www.brandonforchicago.com/about",
+          "sha256": "6bd17cfcf83e633a0848f29c1b21d5d510ced13a75af15a6e00df94591c1d9c9"
+        },
+        {
+          "url": "https://baike.baidu.com/en/item/Brandon%20Johnson/1856203",
+          "sha256": "82e6be6eb6afbceb2a621ee3583b87dcd1a0fa540db8a76c4de60ea577b02834"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Brandon_Johnson",
+          "sha256": "b7b4c1040840a6cfb600a2c6d18313ffa046e1e9e583b3395f1712e4af503c9f"
+        },
+        {
+          "url": "https://www.congress.gov/119/meeting/house/117980/witnesses/HHRG-119-GO00-Bio-JohnsonB-20250305.pdf",
+          "sha256": "32d697358b88d0ea827ea787285af1a1c102964d060bef9c3beeecfdd09694f6"
+        },
+        {
+          "url": "https://www.steelers.com/team/players-roster/brandon-johnson/splits",
+          "sha256": "bd9c23ecc4922e7cf0a0c1b7ea87c2218b52be30cd1db319b0a6b6b82411b5ad"
+        },
+        {
+          "url": "https://www.britannica.com/biography/Brandon-Johnson",
+          "sha256": "bc56b9d6941279e97be39369460683e7e5fd45cedbd4eed120fc5977b87546a4"
+        },
+        {
+          "url": "https://www.espn.com/nfl/player/bio/_/id/9728/brandon-johnson",
+          "sha256": "2f9f4e90a7298760dbed8274c2b1810ff126c60a5234f7831d8fd5ff514b747d"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Brandon Johnson (Q73917865)",
+    "variant": "role",
+    "role": "Mayor of Chicago",
+    "kept": 3,
+    "right": 3,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 1,
+    "fair": 4,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 2,
+    "opsec_flags": 2,
+    "card_problems": [
+      "opsec: dates: Mayor of Chicago since 2023"
+    ],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Brandon Johnson"
+}

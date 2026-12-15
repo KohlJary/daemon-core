@@ -1,0 +1,83 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Brandon Johnson",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "off_limits_family": 1,
+      "third_party_without_consent": 3,
+      "off_limits_workplace": 4,
+      "nothing_allowed_left": 2,
+      "off_limits_location": 2,
+      "off_limits_health": 2,
+      "older_than_five_years": 1,
+      "public_role_unconfirmed": 1
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Brandon Johnson",
+    "label": "Brandon Johnson (Q73917865)",
+    "qid": "Q73917865",
+    "enwiki": "Brandon Johnson",
+    "category": "public_figure",
+    "hints": {
+      "description": "Mayor of Chicago since 2023"
+    },
+    "public_role": "Mayor of Chicago",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q37226",
+        "words": [
+          "teacher"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q1760078",
+        "words": [
+          "mayor",
+          "chicago"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q124344318",
+        "words": [
+          "member",
+          "cook",
+          "county",
+          "board"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P569:1976",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}
