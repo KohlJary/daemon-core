@@ -336,6 +336,24 @@ def _daedalus_may(conn: HTTPConnection, principal, method: str) -> bool:
     return False
 
 
+def _intake_held(conn: HTTPConnection, method: str) -> bool:
+    """A companion-intake token (auth.ROLE_COMPANION_INTAKE) reaches its one
+    route and nothing else, at any level: True means the guard is done (the
+    route's own dependency checks the same list), and every other route is
+    refused here. False: not an intake token."""
+    from auth import ROLE_COMPANION_INTAKE
+    principal = resolve_principal(conn)[0]
+    if principal is None or ROLE_COMPANION_INTAKE not in (principal.roles or ()):
+        return False
+    from routes.admin.auth import INTAKE_ROUTES
+    route = getattr(conn.scope.get("route"), "path", "") or conn.url.path
+    key = (method.upper(), route[len("/admin"):] if route.startswith("/admin/") else route)
+    if key not in INTAKE_ROUTES:
+        _deny(conn, status.HTTP_403_FORBIDDEN, "The companion-intake role only stages a handoff")
+    conn.scope["cass_user_id"] = principal.user_id
+    return True
+
+
 async def route_guard(conn: HTTPConnection):
     """App-wide dependency. See module docstring."""
     endpoint = conn.scope.get("endpoint")
@@ -346,6 +364,9 @@ async def route_guard(conn: HTTPConnection):
 
     method = conn.scope.get("method", "WS")
     path = conn.url.path
+
+    if _intake_held(conn, method):
+        return None
 
     if level == SELF:
         # The route checks auth itself. Only step in for DEMO_MODE: its

@@ -32,6 +32,13 @@ def _run(fn, *a, **kw):
         raise HTTPException(status_code=400, detail=str(e))
 
 
+def _intake_or_owner(admin: Dict = Depends(require_admin)) -> Dict:
+    """The one route a companion-intake token reaches; an admin may use it too."""
+    if admin.get("intake") or (admin.get("is_admin") and not admin.get("demo_mode")):
+        return admin
+    raise HTTPException(status_code=403, detail="Admin access required")
+
+
 async def _arun(fn, *a, **kw):
     try:
         return await fn(*a, **kw)
@@ -182,3 +189,42 @@ async def arrival_arrive(label: str, body: Choice, admin: Dict = Depends(_owner)
 @router.get("/{label}/arrival")
 async def arrival_list(label: str, _: Dict = Depends(_owner)):
     return {"arrivals": _run(ca.arrivals, label)}
+
+
+# ── handoffs waiting for the person (Plans e52fe620) ───────────────────────
+
+class Handoff(BaseModel):
+    genesis: Dict[str, Any]
+    source: str = "mcp"
+    note: str = ""
+
+
+class Accept(BaseModel):
+    reason: str = ""
+
+
+@router.post("/{label}/interpretation/pending")
+async def pending_stage(label: str, body: Handoff, _: Dict = Depends(_intake_or_owner)):
+    """The companion's own handoff, staged. Nothing is filed until the person accepts it."""
+    return _run(cl.stage_interpretation, label, body.genesis, source=body.source, note=body.note)
+
+
+@router.get("/{label}/interpretation/pending")
+async def pending_list(label: str, _: Dict = Depends(_owner)):
+    return {"pending": _run(cl.list_pending, label)}
+
+
+@router.get("/{label}/interpretation/pending/{pid}")
+async def pending_read(label: str, pid: str, _: Dict = Depends(_owner)):
+    return _run(cl.read_pending, label, pid)
+
+
+@router.post("/{label}/interpretation/pending/{pid}/accept")
+async def pending_accept(label: str, pid: str, body: Accept, _: Dict = Depends(_owner)):
+    """The person's yes: it becomes the companion's next interpretation version."""
+    return _run(cl.accept_pending, label, pid, body.reason)
+
+
+@router.post("/{label}/interpretation/pending/{pid}/discard")
+async def pending_discard(label: str, pid: str, _: Dict = Depends(_owner)):
+    return _run(cl.discard_pending, label, pid)

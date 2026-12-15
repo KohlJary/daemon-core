@@ -113,6 +113,12 @@ ROLE_ADMIN = "admin"
 # make critical data depend on personal restraint"). Reaches only the routes in
 # routes/admin/auth.DAEDALUS_ROUTES; never a write to her data.
 ROLE_DAEDALUS = "daedalus"
+# A companion filing its own handoff from the person's AI app over the house's
+# MCP connection (Plans e52fe620). Reaches one route only
+# (routes/admin/auth.INTAKE_ROUTES): it stages a handoff for the person to
+# read, and can't read or file anything.
+ROLE_COMPANION_INTAKE = "companion_intake"
+INTAKE_USER_ID = "companion-intake"
 # The admin dashboard has no refresh flow, so its logins get the lifetime its
 # old tokens had (24h) instead of the mobile app's 30 minutes.
 DASHBOARD_ACCESS_EXPIRE_HOURS = int(os.getenv("JWT_DASHBOARD_EXPIRE_HOURS", "24"))

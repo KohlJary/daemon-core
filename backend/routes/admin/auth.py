@@ -211,6 +211,25 @@ def _log_daedalus(request: Request, key: tuple, allowed: bool) -> None:
         print(f"[admin] couldn't log a Daedalus call: {e}")
 
 
+# The companion-intake role (auth.ROLE_COMPANION_INTAKE): one route, a staged
+# handoff the person reads before anything is filed. A token carrying it is held
+# to this list whatever other roles it has.
+INTAKE_ROUTES = frozenset({
+    ("POST", "/companions/{label}/interpretation/pending"),
+})
+
+
+def intake_principal(payload: Dict, request: Request) -> Optional[Dict]:
+    """For a token with the companion-intake role: the payload if the route is on
+    INTAKE_ROUTES, else a 403. None for any other token."""
+    from auth import ROLE_COMPANION_INTAKE
+    if ROLE_COMPANION_INTAKE not in (payload.get("roles") or []):
+        return None
+    if _route_key(request) not in INTAKE_ROUTES:
+        raise HTTPException(status_code=403, detail="The companion-intake role only stages a handoff")
+    return {**payload, "is_admin": False, "intake": True}
+
+
 def daedalus_principal(payload: Dict, request: Request) -> Optional[Dict]:
     """For a token whose roles are Daedalus's (and not admin): the payload if the
     route is on DAEDALUS_ROUTES, else a 403. None for any other token."""
@@ -262,6 +281,10 @@ async def require_admin(
             detail="Invalid or expired token",
             headers={"WWW-Authenticate": "Bearer"}
         )
+
+    intake = intake_principal(payload, request)
+    if intake is not None:
+        return intake
 
     daedalus = daedalus_principal(payload, request)
     if daedalus is not None:
@@ -315,6 +338,10 @@ async def require_auth(
 
     # Daedalus's role is held to its routes here too: some routes that write to
     # her data (narrative threads and questions) only ask for a logged-in user.
+    intake = intake_principal(payload, request)
+    if intake is not None:
+        return intake
+
     daedalus = daedalus_principal(payload, request)
     if daedalus is not None:
         return daedalus

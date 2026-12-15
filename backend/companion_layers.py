@@ -471,3 +471,88 @@ def diff(label: str, a: int, b: int, data_dir: Optional[Path] = None) -> Dict[st
     return {"from": a, "to": b, "kept": len(ta & tb), "dropped": rows(ta - tb), "added": rows(tb - ta),
             "name": [(ra["genesis"].get("daemon") or {}).get("name"),
                      (rb["genesis"].get("daemon") or {}).get("name")]}
+
+
+# ── handoffs waiting for the person (Plans e52fe620) ────────────────────────
+#
+# A companion files its own handoff from the person's AI app, over the house's
+# MCP connection. It lands here, staged: nothing is an interpretation version
+# until the person has read it and accepted it. A discarded handoff is kept,
+# marked discarded, so the record shows it was offered.
+
+MAX_PENDING = 20
+MAX_HANDOFF_BYTES = 1024 * 1024
+
+
+def _pending_dir(label: str, data_dir: Optional[Path]) -> Path:
+    return _root(label, data_dir) / "interpretation" / "pending"
+
+
+def _pending_path(label: str, pid: str, data_dir: Optional[Path]) -> Path:
+    if not re.fullmatch(r"[0-9a-f]{12}", pid or ""):
+        raise CompanionError("no such handoff")
+    return _pending_dir(label, data_dir) / f"{pid}.json"
+
+
+def stage_interpretation(label: str, genesis: Dict[str, Any], *, source: str,
+                         note: str = "", data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """A handoff the companion sent, held for the person to read."""
+    import uuid
+    _validate(genesis)
+    if len(json.dumps(genesis)) > MAX_HANDOFF_BYTES:
+        raise CompanionError("handoff is too large")
+    d = _pending_dir(label, data_dir)
+    d.mkdir(parents=True, exist_ok=True)
+    if len([p for p in d.glob("*.json") if not p.name.endswith(".discarded.json")]) >= MAX_PENDING:
+        raise CompanionError("too many handoffs are waiting; the person needs to read them first")
+    pid = uuid.uuid4().hex[:12]
+    rec = {"id": pid, "at": _now(), "source": (source or "")[:80], "note": (note or "")[:2000],
+           "genesis": genesis, "status": "waiting"}
+    with open(d / f"{pid}.json", "x") as fh:
+        json.dump(rec, fh, ensure_ascii=False, indent=2)
+    return {"id": pid, "status": "waiting", "name": (genesis.get("daemon") or {}).get("name")}
+
+
+def list_pending(label: str, data_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
+    d = _pending_dir(label, data_dir)
+    out = []
+    for p in sorted(d.glob("*.json")) if d.exists() else []:
+        r = json.loads(p.read_text())
+        out.append({k: r.get(k) for k in ("id", "at", "source", "note", "status")}
+                   | {"name": (r["genesis"].get("daemon") or {}).get("name")})
+    return out
+
+
+def read_pending(label: str, pid: str, data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """The handoff in full, with its links and gap, for the person to read."""
+    p = _pending_path(label, pid, data_dir)
+    if not p.exists():
+        raise CompanionError("no such handoff")
+    r = json.loads(p.read_text())
+    return {**r, "preview": preview_interpretation(label, r["genesis"], data_dir)}
+
+
+def accept_pending(label: str, pid: str, reason: str = "",
+                   data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """The person's yes: the handoff becomes the companion's next interpretation version."""
+    p = _pending_path(label, pid, data_dir)
+    if not p.exists():
+        raise CompanionError("no such handoff (or it was already read)")
+    r = json.loads(p.read_text())
+    v = add_interpretation(label, r["genesis"], by="companion",
+                           reason=reason or f"filed by the companion over {r['source'] or 'MCP'}",
+                           data_dir=data_dir)
+    p.unlink()
+    return {**v, "from_handoff": pid}
+
+
+def discard_pending(label: str, pid: str, data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    p = _pending_path(label, pid, data_dir)
+    if not p.exists():
+        raise CompanionError("no such handoff")
+    r = json.loads(p.read_text())
+    r["status"] = "discarded"
+    r["discarded_at"] = _now()
+    (p.parent / f"{pid}.discarded.json").write_text(json.dumps(r, ensure_ascii=False, indent=2))
+    p.unlink()
+    return {"id": pid, "status": "discarded"}
