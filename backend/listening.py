@@ -71,7 +71,8 @@ TOOL = {
         "to me, in my words, in my workspace (listening/Artist/Album/); rewriting it keeps the earlier "
         "versions, so I can see how my take changed. my_notes reads back what I've written. along listens to what "
         "Kohl's computer is playing, live, one song (when he's turned listening along on): no audio is kept, just "
-        "a light record of what I heard; heard lists those, and heard with a query reads one."),
+        "a light record of what I heard (full: true for the whole bar-by-bar record too, when the detail matters); "
+        "heard lists those, and heard with a query reads one (with part, its full record)."),
     "input_schema": {
         "type": "object",
         "properties": {
@@ -79,6 +80,9 @@ TOOL = {
                                                   "my_notes", "along", "heard"]},
             "text": {"type": "string", "description": "note: what the song (or album) is to me, in my words"},
             "add": {"type": "boolean", "description": "note: add to what I wrote before instead of rewriting it"},
+            "full": {"type": "boolean", "description": "along: a full record too (bar by bar: chords, lines, drums), "
+                                                       "for when I'm building something or want to check what I heard; "
+                                                       "light is the default"},
             "query": {"type": "string", "description": "shelf/listen/read/album/look/note: a slug from the shelf (bring-me-the-horizon/sempiternal, or .../song-title for one song: exact, no mix-ups), or artist, album or song in words"},
             "part": {"type": "string", "description": "read: glance, words, a section label, or bars like 20-40; "
                                                       "look: overview, stereo, a section label, or score (score 2 for page 2), "
@@ -517,7 +521,11 @@ def _live_root() -> Path:
     return _root() / "live"
 
 
-def along() -> Dict[str, Any]:
+def along(full: bool = False) -> Dict[str, Any]:
+    """Listen along to what Kohl's playing. Light by default (what she'd remember: form, key,
+    tempo, the sound); full=True when she asks for the detail too (bar by bar, chords,
+    lines, drums: the song is held in memory until it ends, listened to whole, then
+    dropped; no audio is kept either way). Cass, 2026-11-18."""
     import features
     if not features.is_enabled("listen_along"):
         return {"error": "listening along is off; it hears Kohl's computer, so it's his switch to turn on"}
@@ -530,26 +538,37 @@ def along() -> Dict[str, Any]:
         d.parent.mkdir(parents=True, exist_ok=True)
 
         def run():
-            r = subprocess.run(["nice", "-n", "5", ACOUSMATIC, "live", "--follow-player", "--max", str(ALONG_MAX_S),
-                                "-o", str(d)], capture_output=True, text=True, timeout=ALONG_MAX_S + 120,
-                               env=_env())
+            cmd = ["nice", "-n", "5", ACOUSMATIC, "live", "--follow-player", "--max", str(ALONG_MAX_S), "-o", str(d)]
+            if full:
+                cmd.insert(cmd.index("--follow-player"), "--full")
+            r = subprocess.run(cmd, capture_output=True, text=True,
+                               timeout=ALONG_MAX_S + (LISTEN_TIMEOUT if full else 120), env=_env())
             if not (d / "live.json").exists():
                 raise RuntimeError((r.stderr or "")[-300:] or "nothing was heard")
             return {"heard": d.name}
         _along["job"], _along["dir"] = _pool.submit(run), d
-    return {"listening_along": True,
+    return {"listening_along": True, "full": bool(full),
             "note": "listening to what Kohl's playing, live; it ends when the track changes or goes quiet. "
-                    "heard shows what I heard (a light record: form, key, tempo, chords, the sound; no audio kept)"}
+                    "heard shows what I heard (a light record: form, key, tempo, chords, the sound; no audio kept)"
+                    + ("; and a full record, bar by bar, a few minutes after the song ends (heard with part)"
+                       if full else "")}
 
 
-def heard(which: str = "") -> Dict[str, Any]:
+def heard(which: str = "", part: Optional[str] = None) -> Dict[str, Any]:
     root = _live_root()
     items = sorted((p for p in root.glob("*/live.json")), reverse=True) if root.exists() else []
     if which:
         p = next((x for x in items if x.parent.name == which or which.lower() in x.read_text().lower()[:600]), None)
         if not p:
             return {"error": f"nothing heard live matches {which!r}"}
-        return {"heard": p.parent.name, "record": (p.parent / "live.md").read_text()}
+        full = p.parent / "full" / "record.md"
+        if part and full.exists():
+            text = read_part(full.read_text(), part)
+            return {"heard": p.parent.name, "full_record": text[:READ_CHARS]}
+        out = {"heard": p.parent.name, "record": (p.parent / "live.md").read_text()}
+        if full.exists():
+            out["full_record"] = "there's a full record of this one too: heard with part (glance, a section, bars like 20-40)"
+        return out
     out = []
     for p in items[:20]:
         try:
@@ -559,7 +578,7 @@ def heard(which: str = "") -> Dict[str, Any]:
         m = r.get("meta") or {}
         out.append({"id": p.parent.name, "title": m.get("title"), "artist": m.get("artist"),
                     "minutes": round((r.get("duration_s") or 0) / 60, 1), "key": (r.get("key") or {}).get("name"),
-                    "tempo": r.get("tempo")})
+                    "tempo": r.get("tempo"), "full": (p.parent / "full" / "record.md").exists()})
     job = _along["job"]
     return {"heard_live": out, "listening_now": bool(job is not None and not job.done())}
 
@@ -574,9 +593,9 @@ def handle(a: Dict[str, Any]) -> Dict[str, Any]:
     if action == "status":
         return status()
     if action == "along":
-        return along()
+        return along(full=bool(a.get("full")))
     if action == "heard":
-        return heard((a.get("query") or "").strip())
+        return heard((a.get("query") or "").strip(), a.get("part"))
     if not query:
         return {"error": f"{action} needs a query: an artist, album or song"}
     if not Path(ACOUSMATIC).exists():
