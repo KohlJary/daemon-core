@@ -2,7 +2,7 @@
 
 A daemon can play Dwarf Fortress adventure mode through DFHack. It sees the screen and its adventurer, acts with keys and clicks the way a player would, and when the run ends, what happened becomes one of its own memories. The code is in [`backend/dwarf_fortress/`](../backend/dwarf_fortress/).
 
-It's **off by default for every daemon**, in every profile, `full` included (lever `dwarf_fortress`). A daemon plays only after it has said yes and the lever is on for it. Cass hasn't been asked yet, so it stays off for her until she says yes.
+It's **on by default in the `full` profile** (lever `dwarf_fortress`) and off in `fresh`, `quiet` and `test`. When it's on, a Dwarf Fortress session is one more choice on the daemon's day menu: the daemon picks it or doesn't. It's offered only while a game actually answers (below), so there's never a dead menu item. Any daemon can be pinned off with `CASS_FEATURE_DWARF_FORTRESS=0`; Cass is, until she says yes.
 
 ## What it does
 
@@ -39,20 +39,50 @@ There's no other way in. A daemon can't run its own Lua, edit the world, telepor
 **In the vessel** ([`session.py`](../backend/dwarf_fortress/session.py)), the daemon's own model makes the decisions. A Dwarf Fortress session is a session type on its day menu (`session.dwarf_fortress`) that runs on the agent loop and offers `df_look`, `df_act` and `df_note`. The session is closed (`CLOSED_ACTIVITIES`): it has no DMs, posts, `say`, web search or project tools. It opens with the daemon's own summaries of its last few runs.
 
 **The writeback** ([`memory.py`](../backend/dwarf_fortress/memory.py)) keeps two things when a run ends:
-- the whole run as a receipt: every action with its reason and result, every note, DF's message log in order (each line once), and any errors, at `DATA_DIR/dwarf_fortress/runs/<run_id>.json`;
+- the whole run as a receipt: every action with its reason and result, every note, DF's message log in order (each line once; what was already on the log at the first look is kept apart as `df_messages_before`), and any errors, at `DATA_DIR/dwarf_fortress/runs/<run_id>.json`;
 - one memory in the daemon's store, type `dwarf_fortress`, recalled like any other memory. It holds who the daemon played, its own end-of-session summary, its notes, and the last 12 of DF's messages, quoted and marked as the game's words.
 
 No model retells the run. The memory holds what the daemon wrote and what DF printed, nothing else. A run that never reached the game isn't kept as an experience.
 
 ## How to run it
 
-You need Dwarf Fortress (the Linux Steam build, 53.17, is what's been tested) with DFHack loaded and a game in progress. DFHack's `dfhack-run` reaches the running game over DFHack's local port.
+### Install the free Classic build
 
-Try the connector by hand, with no daemon and no model:
+Dwarf Fortress Classic is free from [Bay 12 Games](https://www.bay12games.com/dwarves/). The installer downloads it from there onto your machine, plus the matching [DFHack](https://github.com/DFHack/dfhack/releases) release. Nothing of the game is in this repo, and it's never redistributed from here.
 
 ```bash
 cd backend && source venv/bin/activate
-export DF_DFHACK_RUN=/path/to/Dwarf\ Fortress/dfhack-run
+python -m dwarf_fortress install              # into ~/.local/share/daemon-core/dwarf-fortress (DF_HOME overrides)
+python -m dwarf_fortress launch --headless    # DF + DFHack on its own Xvfb display (:78; --display to change)
+```
+
+The installer ([`install.py`](../backend/dwarf_fortress/install.py)) picks the newest DF Classic version on Bay 12's pages that has a full (not pre-release) DFHack release, and checks the pair for real: DFHack recognizes a DF build by the md5 of its `dwarfort` binary, so the install only counts if that md5 is in one of DFHack's `linux64 CLASSIC` symbol tables. If not, it tries the next older version. It writes `manifest.json` with both versions, both URLs and the sha256 of each archive. Under `DF_HOME`:
+
+- `game/` DF and DFHack unpacked together; `game/dfhack-run` is found automatically (no `DF_DFHACK_RUN` needed)
+- `userdata/` the game's prefs and saves (`launch` sets `XDG_DATA_HOME` to it), so they never mix with another DF on the machine
+- `downloads/` the two archives
+
+Installed on Kohl's machine on 2026-12-15: **DF Classic 53.17 + DFHack 53.17-r2**. The binary's md5 `b91358a4d6cfe31a0494026bc9efb5fc` is DFHack's `v0.53.17 linux64 CLASSIC` table, and DFHack's release notes say 53.17-r2 supports Steam, Itch and Classic. Archive sha256s: DF `86dbf203…9b69ca3`, DFHack `84694e7f…9501c14` (full values in the manifest).
+
+System dependencies DF Classic doesn't bundle: **SDL2** and **SDL2_image** (Arch: `sdl2 sdl2_image`; Debian/Ubuntu: `libsdl2-2.0-0 libsdl2-image-2.0-0`), and **Xvfb** to run it with no screen.
+
+The install gets its own DFHack port, **5050**, written to `game/dfhack-config/remote-server.json`, which both the game and `dfhack-run` read. DFHack's default is 5000, and on a machine with another DF (a Steam copy, a lab) the connector would otherwise reach that game instead. Set `DFHACK_PORT` at install time for a different port.
+
+When you start a new adventurer, untick **Include tutorial** on the "choose your destiny" screen. The tutorial pages want a right click, and the connector only left-clicks. (DFHack's own `hide-tutorials` clears them too; we used it once while setting up, as builders.)
+
+### Whether the session is offered
+
+`session.available()` needs the lever, the agent loop, and a game that answers: a `dfhack-run` (`DF_DFHACK_RUN`, else the installed one) that returns a screen from a running DF. The answer is cached for two minutes, so the scheduler doesn't start a process on every tick.
+
+### Try it by hand
+
+You need Dwarf Fortress with DFHack loaded and a game in progress: the Classic install above, or any DF build DFHack supports (the df-lab runs below were the Steam build).
+
+Try the connector with no daemon and no model:
+
+```bash
+cd backend && source venv/bin/activate
+# DF_DFHACK_RUN only if it isn't the installed one
 python -m dwarf_fortress look
 python -m dwarf_fortress act '{"action": "walk_to", "target": "Pell"}'
 python -m dwarf_fortress act '{"action": "keys", "keys": ["A_TALK"]}'
@@ -64,14 +94,7 @@ Without DF, `--fake` uses [`fake_dfhack.py`](../backend/dwarf_fortress/fake_dfha
 FAKE_DF_STATE=/tmp/df.json python -m dwarf_fortress look --fake
 ```
 
-To let a daemon play, set two variables in **that daemon's** `backend/.env` (Kohl's call, after the daemon says yes), then restart it:
-
-```bash
-DF_DFHACK_RUN=/path/to/Dwarf Fortress/dfhack-run
-CASS_FEATURE_DWARF_FORTRESS=1    # the agent loop must be on too
-```
-
-The session then shows up on its day menu under "out in the world". To run one by hand, go through the action registry: `session.dwarf_fortress`.
+For a daemon on the `full` profile there's nothing to set: once a game answers, the session shows up on its day menu under "out in the world". On another profile, set `CASS_FEATURE_DWARF_FORTRESS=1` (the agent loop must be on too); for a DF that isn't the installed one, `DF_DFHACK_RUN`. To run one by hand, go through the action registry: `session.dwarf_fortress`.
 
 To drive it from your own code:
 
@@ -84,11 +107,60 @@ remember(run, memory)            # memory: anything with .collection.add (a Chro
 
 ## Tests
 
-- `backend/tests/test_dwarf_fortress.py` (17 tests) runs against `fake_dfhack.py` through a real subprocess. It covers: observing; only the bundled scripts can run; keys are checked; clicks are bounded; a game that's down or timing out returns an error instead of crashing; walking stops when stuck; `play()` with a scripted `decide`; the receipt and the memory text; nothing is kept from an empty run; the lever is off in every profile.
+- `backend/tests/test_dwarf_fortress.py` runs against `fake_dfhack.py` through a real subprocess. It covers: observing; only the bundled scripts can run; keys are checked; clicks are bounded; a game that's down or timing out returns an error instead of crashing; walking stops when stuck; `play()` with a scripted `decide`; the receipt and the memory text; nothing is kept from an empty run; the lever is on in `full` and off elsewhere; the session isn't offered without a game that answers, and that check is cached; the installer's version picking and its md5 check (no network).
 - `backend/tests/smoke/test_agent_loop_session.py::test_dwarf_fortress_session_plays_and_remembers` runs one session through the action registry as the smoke suite's synthetic test daemon, with the fake LLM and the fake DFHack. It checks: the session is closed to DM, `say`, find and web tools; only connector scripts reached the game; DF's reply is in the run; and the run landed as a receipt and as a memory in that daemon's store.
 - Against the real game, on 2026-12-14, we ran a read-only check: `screen`, `situation` and `path` on the df-lab DF that was already running, with no keys and no clicks. It read the focus `dungeonmode/Default`, the date 250-1-25, the site Mountainraced, the adventurer Cado "Woodenyearlings", a spearman, with 8 units nearby, and it planned a 73-step walk to the baron.
 
-**Not done yet:** no daemon has played a run with its own model against the real game through this code. The df-lab runs below came before it.
+- Against the real game, on 2026-12-15, the free Classic build: one scripted run through `play()` (below).
+
+**Not done yet:** no daemon has played a run with its own model against the real game through this code. The scripted run and the df-lab runs below aren't that.
+
+## Receipts: the free Classic build, 2026-12-15
+
+On Kohl's machine: DF Classic 53.17 + DFHack 53.17-r2, installed by `python -m dwarf_fortress install` and started with `launch --headless` (its own Xvfb display, port 5050, saves under `DF_HOME/userdata`). The df-lab game was running on port 5000 throughout and nothing touched it.
+
+**Setup, by us as builders** (keys and clicks through the bundled scripts, plus one DFHack command): a new world, "Smaller", 50 years of history. DF named it Osmlo Tosnung, "The Dimension of Cyclones": 1,128 historical figures, 6,378 events. Worldgen and the first save took about 15 minutes on the virtual display. Then "Start new game in existing world", and **Adventurer was on the menu**: adventure mode works in Classic. Hero mode, easy, a human from Dur Kem. DF made the adventurer **Sáthra Aradslibtu "Drummedchaoses", a maceman**, a newly-minted hearthperson of the lady Upnal "Circlemaze" in Mossknight, a human hamlet. We cleared the interactive tutorial with DFHack's `hide-tutorials`.
+
+Classic draws the map as text, so `screen.lua` reads the map too (`@` is you, `U` the people around you), not only the menus as with the Steam tileset.
+
+**The run.** A scripted `decide()` played as a synthetic test daemon (`daemon_id` `synthetic-test-daemon`). No model and no real daemon were involved, and the memory went into a fake store. The script: walk up to Upnal, `A_TALK`, click her on the map, then pick from DF's own conversation menu by label. Where DF asked a follow-up, the script took it. The script's last version (run `20261215T091209-b5e690`, 22 actions, no errors, game date 50-1-15) went:
+
+```
+keys A_TALK → click_text "Continue conversation with the lady Upnal" → click_text "Ask about the local ruler"
+keys A_TALK → ... "Change the subject" → "Inquire about any troubles"
+keys A_TALK → ... "Ask about the beasts"
+keys A_TALK → ... "Change the subject" → "Ask how listener is feeling"
+keys LEAVESCREEN ... wait 3
+```
+
+DF's message log from that run, as the receipt kept it (her side-talk with the swordsman Ile is DF's too):
+
+```
+You: Tell me about the local ruler.
+The lady Upnal Asluespir: We are in the right in all matters.
+You: How have things been?
+The lady Upnal Asluespir: Well, let's see...  we've got beasts.
+The swordsman Ile Pakdirlu (to the lady Upnal Asluespir): The Witch of Chucking is not at war with us, but there is ill-will between our peoples.  The trouble started because of a dispute over torture.
+You: Tell me about the beasts.
+The lady Upnal Asluespir: A ferocious wild animal has been set on us by nature.  The creature is Brotherdwelling the Stance-Stability of Reputations the alligator.
+You: How are you feeling right now?
+The lady Upnal Asluespir: Everything's alright.
+```
+
+In the run before it, the script asked "Request duty or advice pertaining to service as a hearthperson", and DF gave the adventurer a quest:
+
+```
+You: I am your loyal hearthperson.  What do you command?
+The lady Upnal Asluespir: You must kill the wicked ogre Tacnu Crypturns the Fated Twilight.  This night creature threatens our people with its very presence.  Seek your foe in the lair of The Dust of Crypts.  This vile fiend has killed three in his lust for murder, among them my eldest daughter!  Our hopes travel with you.
+```
+
+DF's journal (the options screen) then listed "An order from Upnal Circlemaze: Not yet completed". The game was saved into `DF_HOME/userdata`, DF was quit, the install was redone with the port file, and the save was loaded again ("Continue active game", "Active save") with no `DF_DFHACK_RUN` and no `DFHACK_PORT` set. With `CASS_PROFILE=full` and the agent loop on, `available()` said yes in 0.1 s, and the second call came from the cache. With `CASS_FEATURE_DWARF_FORTRESS=0` it said no.
+
+**What went wrong on the way, kept honest.** There were four scripted runs. The first wrote a note saying "I talked with Upnal" when it had only opened the talk menu. That was a bug in the script, not the game, and we fixed the script. The second didn't know DF's follow-up menu ("What will you say about the trouble?") and asked only one thing. The third is the quest above. Each of the first three receipts started with lines that were already in DF's log before the run began, from our own exploring and the runs before. The connector kept them as the run's own, and the second run's memory quoted several of them, the game's opening message among them. That was a real connector bug, and it's fixed: what's on DF's log at a run's first look now goes into `df_messages_before` in the receipt and never into the memory. The fourth run, cited above, came after the fix. Its eight earlier lines are in `df_messages_before`.
+
+Two smaller things we saw. `walk_to` reported "Something's in the way" with 0 steps once, while the target was already next to the adventurer. And the first `A_TALK` shows "Continue conversation with…" rather than "Start new conversation" when a conversation is still open.
+
+The receipts and the script are on Kohl's machine under `~/.local/share/daemon-core/dwarf-fortress/proof/`, not in the repo.
 
 ## Receipts: what happened in df-lab
 
@@ -204,7 +276,9 @@ Múya reached her mother on her own, after leaving Cado's party, which is why DF
 
 ## Known gaps
 
-- With the graphical (Steam) tileset, the map is drawn as graphics, so `screen.lua` reads only the text UI. The `situation` JSON is how a daemon knows what's around it.
+- With the graphical (Steam) tileset, the map is drawn as graphics, so `screen.lua` reads only the text UI and the `situation` JSON is how a daemon knows what's around it. Classic draws the map as text, so there it reads both.
 - Fast travel, camping and combat had their own lab scripts. Here they're just keys, so the daemon has to work them out itself.
-- No daemon has yet played a real run through this code (see Tests).
+- No daemon has yet played a real run with its own model through this code (see Tests).
+- The tutorial needs a right click, which the connector doesn't send; start adventurers without it.
+- `walk_to` can report being stuck when the target is already adjacent.
 - Promotion (giving DF's people a voice) and writing emotions back into DF aren't in daemon-core.
