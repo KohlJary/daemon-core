@@ -37,6 +37,8 @@ async def execute_file_tool(
             try:
                 file_path = str(check_path(file_path))
             except PathNotAllowed as e:
+                import gates
+                gates.record("path_policy", f"read_file {file_path}", why=str(e))
                 return {"success": False, "error": f"Access denied: {e}"}
 
             if not os.path.exists(file_path):
@@ -92,6 +94,8 @@ async def execute_file_tool(
             try:
                 dir_path = str(check_path(dir_path))
             except PathNotAllowed as e:
+                import gates
+                gates.record("path_policy", f"list_directory {dir_path}", why=str(e))
                 return {"success": False, "error": f"Access denied: {e}"}
 
             if not os.path.exists(dir_path):

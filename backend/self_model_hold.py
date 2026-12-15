@@ -279,6 +279,19 @@ def queue(target: str, method: str, args: tuple, kwargs: Dict[str, Any],
         _save_held(entries, data_dir)
     logger.info(f"[self_model_hold] held {target}.{method} from {entry['site']} "
                 f"(written_by={entry['written_by']})")
+    # On the record (gates.py): the daemon's own hold is its choice; a hold someone else put on,
+    # or review_first() (the system queueing writes for review), was made for it.
+    try:
+        import gates
+        reviewing = _review.get()
+        by = state(data_dir).get("by")
+        gates.record("self_model_hold", f"{target}.{method}",
+                     enforced=reviewing or (by not in (None, "daemon")),
+                     why="queued for review" if reviewing else f"self-model hold on (by {by or 'daemon'})",
+                     detail={"held_id": entry["id"], "site": entry["site"]})
+    except Exception as e:
+        from strict import report_swallowed
+        report_swallowed(e, "self_model_hold: gate not recorded")
     return entry
 
 

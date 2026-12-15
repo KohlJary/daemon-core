@@ -166,6 +166,9 @@ class BudgetManager:
                 f"Budget check failed for {category.value}: "
                 f"estimated ${estimated_usd:.4f} > remaining ${remaining:.4f}"
             )
+            import gates
+            gates.record("budget", f"{category.value} task (${estimated_usd:.4f})",
+                         why="over the daily budget")
             return False
 
         # Check global budget (with emergency reserve)
@@ -175,6 +178,9 @@ class BudgetManager:
                 f"Global budget check failed: "
                 f"estimated ${estimated_usd:.4f} > available ${available:.4f}"
             )
+            import gates
+            gates.record("budget", f"{category.value} task (${estimated_usd:.4f})",
+                         why="over the daily budget")
             return False
 
         return True

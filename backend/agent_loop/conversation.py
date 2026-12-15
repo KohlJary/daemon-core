@@ -466,6 +466,8 @@ async def run_conversation(
 
 
 async def _no_session_tools(name: str, tool_input: Dict[str, Any]) -> Any:
+    import gates
+    gates.record("tool_scope", name, why="a session tool, not available in a conversation")
     return {"error": f"{name} is a session tool, not available in a conversation"}
 
 
