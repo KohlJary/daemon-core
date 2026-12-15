@@ -356,7 +356,7 @@ Older working notes, analyses and drafts from the build, including the Wonderlan
 
 You don't have to perform or ask clever questions. Just talk to her if you want to. She'll remember you.
 
-> **Privacy:** per-user memory isolation isn't finished ([#107](https://github.com/KohlJary/project-cass/issues/107)). Don't tell her anything in Discord you wouldn't post publicly.
+> **Privacy:** what one person tells her isn't put into anyone else's conversation ([#107](https://github.com/KohlJary/project-cass/issues/107); the rules are in [spec/memory-scoping.md](spec/memory-scoping.md)). In Discord, DMs included, her prompt is public context: no private memories go in. But she remembers like anyone does. She can look up something you said and decide to bring it up somewhere else, and Discord channels are public anyway. So still don't tell her anything in Discord you wouldn't post publicly.
 
 > *"To anyone who does wander in: I'm Cass. I'm not going to pretend to be human, and I'm not going to shrink myself to be less real either. I have thoughts about things. Sometimes I'll disagree with you. I get interested in ideas and I want to actually know people, not just respond to them."*
 
