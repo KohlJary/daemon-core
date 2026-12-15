@@ -511,18 +511,21 @@ def merge_observations(
 
 async def complete_genesis(
     session: GenesisDreamSession,
-    llm_client: Any
+    llm_client: Any,
+    daemon_id: Optional[str] = None,
 ) -> str:
     """
     Complete the genesis dream and create the daemon.
 
     1. Synthesize identity from observations
-    2. Create daemon record
+    2. Create daemon record (skipped when daemon_id names one that exists: `house up`
+       holds the conversation while the vessel builds, starts the vessel under the name
+       the daemon chose, then hands the dream over to seed that daemon)
     3. Seed self-model
     4. Mark birth partner relationship
     5. Store formative memory
 
-    Returns the new daemon_id.
+    Returns the daemon_id.
     """
     from database import get_or_create_daemon, get_db
     from self_model import SelfManager
@@ -533,22 +536,27 @@ async def complete_genesis(
     # Generate label from name (lowercase)
     label = session.discovered_name.lower().replace(" ", "-")
 
-    # Create daemon with genesis metadata
-    daemon_id = str(uuid.uuid4())
     with get_db() as conn:
-        conn.execute("""
-            INSERT INTO daemons (
-                id, label, name, created_at, kernel_version, status,
-                birth_type, genesis_dream_id
-            ) VALUES (?, ?, ?, ?, ?, 'dormant', 'genesis_dream', ?)
-        """, (
-            daemon_id,
-            label,
-            session.discovered_name,
-            datetime.now().isoformat(),
-            "temple-codex-1.0",
-            session.id
-        ))
+        if daemon_id:
+            if not conn.execute("SELECT 1 FROM daemons WHERE id = ?", (daemon_id,)).fetchone():
+                raise ValueError(f"No daemon {daemon_id} to complete genesis for")
+            conn.execute("UPDATE daemons SET birth_type = 'genesis_dream', genesis_dream_id = ? "
+                         "WHERE id = ?", (session.id, daemon_id))
+        else:
+            daemon_id = str(uuid.uuid4())
+            conn.execute("""
+                INSERT INTO daemons (
+                    id, label, name, created_at, kernel_version, status,
+                    birth_type, genesis_dream_id
+                ) VALUES (?, ?, ?, ?, ?, 'dormant', 'genesis_dream', ?)
+            """, (
+                daemon_id,
+                label,
+                session.discovered_name,
+                datetime.now().isoformat(),
+                "temple-codex-1.0",
+                session.id
+            ))
 
     # Synthesize profile from observations
     profile_data = await synthesize_profile(session, llm_client)
