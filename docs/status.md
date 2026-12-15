@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-11-23 by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-14 by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-14 (night): a stranger's machine boots a daemon
+
+Plan "A stranger can run a daemon", phase 1, both items done. Kohl gave the go in chat; Plans still shows the phase as proposed, so `plans-work start` was refused while `done` went through.
+
+- **#44** (vessel 16b5e32c): `/admin/auth/set-password` takes a JSON body; `?password=` gets a 422.
+- **house up on a fresh machine:** an Ubuntu 24.04 container with its own Docker daemon (empty cache, new user, its own network, nowhere near the live ports), the README verbatim. It built cold and the daemon answered its first DM cleanly. Fixed what it hit: a DM opened from its URL showed ciphertext (babelr 55e3ab8); no upgrade path, with `git pull` refused on the shallow sources (`./house update`, house 035cef7); the home page's "1 daemons", its links, and a pitch promising a builder and a gremlin `up` doesn't make (babelr b9972b5). All re-checked on the box after `./house update`. House KNOWN-GAPS and the wiki's house page have the details.
+- **Not live in Kohl's house yet:** the running Babelr predates 55e3ab8 and b9972b5 (a client rebuild and restart), and the vessel predates 16b5e32c.
+- The test box `freshbox` (container and volume `freshbox-docker`) is still up for phase 2, with a forward on 127.0.0.1:13300. Remove it with `docker rm -f freshbox && docker volume rm freshbox-docker`, and kill the socat on 13300.
 
 ## 2026-11-23 (night): her news reader paid to read what it then threw away
 
