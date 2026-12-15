@@ -136,3 +136,21 @@ async def test_a_denied_file_read_is_on_the_record(records_dir):
     assert result["success"] is False
     g = gates.read()[-1]
     assert g["gate"] == "path_policy" and g["enforced"] and g["conversation_id"] == "conv-9"
+
+
+def test_a_held_reach_out_is_on_the_record(records_dir, daemon_id):
+    from reach_out import ReachOutManager
+    records_export.open_records("reviewers")
+    ok, why = ReachOutManager(daemon_id).can_send("are_you_there", "partner-1")
+    assert not ok
+    g = gates.read()[-1]
+    assert (g["gate"], g["why"], g["enforced"]) == ("reach_out", why, True)
+
+
+def test_a_workshop_secret_refused_is_on_the_record(records_dir, tmp_path):
+    import workshop as W
+    records_export.open_records("reviewers")
+    W.new("a", "other", "v", tmp_path / "ws")
+    assert "error" in W.handle({"action": "read", "project": "a", "path": ".env"}, tmp_path / "ws")
+    g = gates.read()[-1]
+    assert g["gate"] == "path_policy" and g["what"] == "workshop read .env" and "secret" in g["why"]

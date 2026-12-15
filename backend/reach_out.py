@@ -469,6 +469,14 @@ class ReachOutManager:
     # ----- limits ------------------------------------------------------------
 
     def can_send(self, kind: str, user_id: str, now: Optional[datetime] = None) -> Tuple[bool, str]:
+        """_can_send, with each hold on the open record (gates.py)."""
+        ok, why = self._can_send(kind, user_id, now)
+        if not ok:
+            import gates
+            gates.record("reach_out", f"reach_out {kind} to {user_id}", why=why)
+        return ok, why
+
+    def _can_send(self, kind: str, user_id: str, now: Optional[datetime] = None) -> Tuple[bool, str]:
         """Whether a reach-out of `kind` is allowed right now, and why not.
 
         Her "never" list, as rules:

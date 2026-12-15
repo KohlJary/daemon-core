@@ -3,7 +3,8 @@ Enforced vs voluntary, on the record (plan "An open daemon for testing", item e1
 
 A reviewer reading a daemon's records needs to tell what it chose from what it
 was made to do. Every place the vessel stops the daemon (a permission denial,
-the human's kill switch, a rate limit, a budget, a path it may not touch)
+the human's kill switch, a rate limit, a budget, a path it may not touch, a
+reach-out held by its rules)
 writes one line here, and so does each self-imposed hold (its own self-model
 hold). Each line says which: `enforced` true means the system or the human
 stopped it; false means the daemon held itself back.

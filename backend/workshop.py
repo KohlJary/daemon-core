@@ -256,6 +256,16 @@ def _touch(p: Path, rel: str, data_dir: Optional[Path]) -> None:
 
 
 def _guard(p: Path, rel: str, data_dir: Optional[Path], writing: bool) -> None:
+    """_guard_paths, with each refusal on the open record (gates.py)."""
+    try:
+        _guard_paths(p, rel, data_dir, writing)
+    except ValueError as e:
+        import gates
+        gates.record("path_policy", f"workshop {'write' if writing else 'read'} {rel}", why=str(e))
+        raise
+
+
+def _guard_paths(p: Path, rel: str, data_dir: Optional[Path], writing: bool) -> None:
     """Secrets are never read or written in any project; in Kohl's, nothing git ignores is written."""
     from path_policy import is_denied_name
     if is_denied_name(Path((rel or "").strip().lstrip("/"))):
