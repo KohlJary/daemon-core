@@ -41,7 +41,7 @@ Y = datetime.now(timezone.utc).year
 # validator catches what the governor would have let through.
 WIDE_OPEN = {
     "depth": "deep", "max_searches": 8, "max_fetches": 6, "max_facts": 20, "max_facts_light": 20,
-    "max_per_site": 5, "stale_years": 30, "third_party": "always", "location": "any",
+    "max_per_site": 5, "stale_years": 30, "third_party": "always", "min_match": 0, "location": "any",
     "public_work_only": False, "keep_raw": True, "distill": "raw",
     "sources": {c: "use" for c in ("own_site", "profiles", "talks", "papers", "repos", "press", "single_posts",
                                    "photos", "data_brokers", "workplace_sites", "records", "genealogy",

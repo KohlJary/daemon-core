@@ -336,6 +336,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "Off: every lookup runs toast-strict. The dials and each preset's measured row are in "
            "lookup_governor.py and docs/person-lookup-presets.md",
            INTEGRATION, default=False, where="lookup_governor.resolve"),
+    _lever("first_boot_reading", "At first boot, with the owner's yes, she runs the lookup on her own person "
+           "and reads their public work (papers, posts, repos, talks with transcripts), forms her own positions "
+           "with citations, and keeps them in PeopleDex if they pass the independence test (one argued "
+           "disagreement). Runs only when the install asks (first_boot_reading.read_owner_work)",
+           INTEGRATION, LLM, default=False, where="first_boot_reading.read_owner_work"),
     _lever("letters_to_future_me", "She can write a letter sealed until a date she picks; when it's due, "
            "it's put in front of her in a session and kept in her memory (letters.py)",
            default=False, where="agent_client tools, agent_loop.assemble (section 'letters')"),

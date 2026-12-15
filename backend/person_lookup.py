@@ -616,6 +616,63 @@ def add_declined(keys: Iterable[str]) -> List[str]:
     return names
 
 
+# ---------------------------------------------------------------------------
+# Their yes, kept (the consent model, Kohl 2026-12-15)
+# ---------------------------------------------------------------------------
+# "The point is *they have social proprioception*, they don't ask to use it
+# unless they want to go further, at which point normal consent ask." The
+# default preset is a sense: no ask, no approval per use. Anything deeper on
+# someone else (a wider preset, the mirror) needs their yes, asked in plain
+# words, kept here as a record. No yes, no deeper. A no (declined.json) and
+# the log hold throughout.
+
+def consents_path() -> Path:
+    return _dir() / "consents.jsonl"
+
+
+def record_consent(name: str, *, handles: Iterable[str] = (), their_words: str, asked: str = "",
+                   where: str = "") -> Dict[str, Any]:
+    """Keep someone's yes to going further than a light look. their_words is
+    what they said (their yes, quoted); asked is what you asked them. Returns
+    the record, whose id is what consent_record takes."""
+    import hashlib
+    words = (their_words or "").strip()
+    if not (name or "").strip() or not words:
+        raise ValueError("a consent record needs their name and what they said")
+    keys = [k for k in dict.fromkeys([(name or "").strip().lower(), *[_norm_handle(h) for h in handles]]) if k]
+    at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rid = "consent:" + hashlib.sha256(f"{at}|{keys}|{words}".encode()).hexdigest()[:12]
+    rec = {"id": rid, "at": at, "who": name.strip(), "keys": keys, "their_words": words[:500],
+           "asked": (asked or "").strip()[:500], "where": (where or "").strip()[:200]}
+    p = consents_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a") as f:
+        f.write(json.dumps(rec) + "\n")
+    return rec
+
+
+def find_consent(record_id: str, keys: Iterable[str]) -> Optional[Dict[str, Any]]:
+    """The kept yes with this id, if it's about one of these people (and they
+    haven't since said no)."""
+    rid = (record_id or "").strip()
+    if not rid.startswith("consent:"):
+        return None
+    keys = {k.lower() for k in keys if k}
+    try:
+        lines = consents_path().read_text().splitlines()
+    except FileNotFoundError:
+        return None
+    no = set(declined())
+    for line in lines:
+        try:
+            rec = json.loads(line)
+        except ValueError:
+            continue
+        if rec.get("id") == rid and set(rec.get("keys") or []) & keys and not set(rec.get("keys") or []) & no:
+            return rec
+    return None
+
+
 def _keys_for(hints: Hints) -> List[str]:
     keys = [hints.name.lower(), hints.name.lower().replace(" ", ""), hints.babelr_handle, *hints.social,
             *hints.handle_keys()]
@@ -831,26 +888,43 @@ def read_log(keys: Iterable[str]) -> List[Dict[str, Any]]:
     return out
 
 
+WORK_PAGE_CLASSES = ("papers", "talks", "repos")
+
+
 async def look_up(name: str, *, research_manager, session_manager=None, daemon_id: Optional[str] = None,
                   babelr_handle: str = "", website: str = "", social_handles: Iterable[str] = (),
                   description: str = "", introduced_by: str = "", introducer_note: str = "",
                   consented: bool = False, seeds: Iterable[Any] = (),
                   household_interests: Iterable[str] = (), preset: str = "", for_self: bool = False,
-                  consent_record: str = "", private_ok: bool = False) -> Dict[str, Any]:
+                  consent_record: str = "", private_ok: bool = False, public_role: str = "") -> Dict[str, Any]:
     """Look someone up through a governor (lookup_governor: a public preset,
     toast-strict by default, or with private_ok a private profile). Returns
-    what may reach her; writes only the log."""
+    what may reach her; writes only the log.
+
+    toast-strict is a sense: used on her own judgment, no ask. Anything
+    deeper on someone else needs consent_record: the id of their yes, kept
+    with record_consent. public_role ("Mayor of Port Ellery"): someone notable
+    for a public role, where the role facts are fair game once a reference
+    source confirms it (lookup_governor's public-figure tier)."""
     if not lever_on():
         return {"success": False, "error": "Public lookups are switched off (the person_lookup lever)."}
-    from lookup_governor import (LEFT_OUT_KEY, excluded_domains, govern_lines, mirror, resolve, source_class,
-                                 strip_inline, toast)
+    from lookup_governor import (DEFAULT_PRESET, LEFT_OUT_KEY, excluded_domains, govern_lines, mentions_role,
+                                 mirror, resolve, role_terms, source_class, strip_inline, toast)
     gov, gov_error = resolve(preset, private_ok=private_ok)
     if gov is None:
         return {"success": False, "error": gov_error}
-    if gov.distill == "mirror" and not gov.private and not (for_self or (consented and consent_record.strip())):
-        return {"success": False, "error": (
-            f"The {gov.name} preset shows what's exposed about someone, so it's only for yourself (for_self) "
-            "or with their yes on record (consented and consent_record). Nothing was searched.")}
+    consent_rec = None
+    if gov.name != DEFAULT_PRESET and not gov.private and not for_self:
+        # Going further than the sense: their yes, kept, or nothing.
+        consent_rec = find_consent(consent_record, [(name or "").strip().lower(), _norm_handle(babelr_handle),
+                                                    *[_norm_handle(h) for h in social_handles or []]])
+        if not (consented and consent_rec):
+            what = ("shows what's exposed about someone" if gov.distill == "mirror"
+                    else "goes further than a light look")
+            return {"success": False, "error": (
+                f"The {gov.name} preset {what}, so it's only for yourself (for_self) or with their yes on "
+                f"record: ask them in plain words, keep their answer with lookup_log_for_person (they_said_yes), "
+                f"and pass the record's id as consent_record. {DEFAULT_PRESET} needs no ask. Nothing was searched.")}
     seeds = sort_seeds(seeds)
     inviter = (introduced_by or "").strip() or "the person who invited them"
     ignored_inviter_seeds = 0
@@ -881,7 +955,8 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
     entry: Dict[str, Any] = {
         "at": now, "who": hints.name, "consented": bool(consented),
         "preset": gov.name, "parameters": gov.to_dict(), "for_self": bool(for_self),
-        "consent_record": consent_record.strip()[:200],
+        "consent_record": (consent_rec or {}).get("id") or consent_record.strip()[:200],
+        "public_role": (public_role or "").strip()[:120],
         "handles": [h for h in [hints.babelr_handle, *hints.social] if h],
         "hints_given": [k for k, v in (("babelr_handle", hints.babelr_handle), ("website", hints.website),
                                        ("social_handles", list(social_handles or [])),
@@ -927,6 +1002,11 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
     exposed_by_source: Dict[str, Dict[str, int]] = {}
     noted: Dict[str, List[str]] = {}
     raw_kept: List[Dict[str, Any]] = []
+    # The public-figure tier: the role's words, and whether a reference
+    # source (not press alone) has confirmed it.
+    role = role_terms(public_role) if gov.public_role_tier else []
+    role_confirmed: List[str] = []
+    work_pages: List[Dict[str, Any]] = []
 
     def consider(url: str, title: str, text: str, *, fetched: bool = False, seed_bio: Optional[str] = None):
         if not seed_bio:
@@ -950,12 +1030,24 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
             if mode == "off":
                 return leave(LEFT_OUT_KEY.get(cls, f"source_off_{cls}"))
         origin = "inviter" if seed_bio == "inviter" else (None if seed_bio else hints.origin_of(url))
+        whole = f"{title or ''}. {text or ''}"
+        about_role = bool(role) and (cls == "reference" or mentions_role(whole, role))
+        role_only = False
         if kind == "third-party" and (gov.third_party == "never"
                                       or (gov.third_party == "with_consent" and not consented)):
-            return leave("third_party_without_consent")
-        whole = f"{title or ''}. {text or ''}"
+            if not about_role:
+                return leave("third_party_without_consent")
+            role_only = True   # the role is fair game without their yes; nothing else on the page is
         if kind == "third-party" and not hints.names_them(whole):
             return leave("not_about_them")
+        if role and cls == "reference" and mentions_role(whole, role):
+            role_confirmed.append(url)
+        if for_self and url and cls in WORK_PAGE_CLASSES and not any(w["url"] == url for w in work_pages):
+            # Their own lookup: the pages of their work it saw, so the work
+            # itself can be read (first_boot_reading), whatever the snippet said.
+            w_strength, w_label = hints.match(url, whole) if kind == "third-party" else (2, "self-published")
+            work_pages.append({"url": url, "title": strip_inline(title or "", gov)[:120], "source_class": cls,
+                               "source_kind": kind, "match": w_label, "strength": w_strength})
         when, rank = recency(latest_year(url, title, text),
                              live_self_page=seed_bio or (kind == "self-published"
                                                          and _live_self_page(url, given_by, fetched)),
@@ -964,8 +1056,12 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
             return leave("older_than_five_years" if gov.stale_years == STALE_YEARS else "older_than_stale_years")
         if seed_bio:
             when = "current (offered at consent)"
+        role_lines: set = set()
         lines, dropped, exposed = govern_lines(text or "", gov, self_published=kind != "third-party",
-                                               max_lines=3 if fetched or seed_bio else 2)
+                                               max_lines=3 if fetched or seed_bio else 2,
+                                               role=role or None, role_lines=role_lines)
+        if role_only:
+            lines = [l for l in lines if l in role_lines]
         if exposed and gov.distill == "mirror":
             src = url or given_by
             exposed_by_source[src] = {**exposed_by_source.get(src, {}), **exposed}
@@ -989,6 +1085,8 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
             strength, label = 2, "this is them: their own words"
         else:
             strength, label = hints.match(url, whole)
+        if kind == "third-party" and strength < gov.min_match:
+            return leave("cant_tell_if_them")
         shared = shared_with(fact, household_interests)
         c = {"fact": fact, "source": url or given_by,
              "source_title": strip_inline(title or "", gov)[:120], "source_kind": kind, "source_class": cls,
@@ -998,6 +1096,8 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
                               f"{inviter} mentioned it, e.g. '{inviter} mentioned you ...'")
         if shared:
             c["shared_interests"] = shared
+        if role_lines & set(lines):
+            c["role_fact"] = True
         c["_rank"] = (not given_by, origin == "inviter", kind == "third-party", rank, -strength, not shared)
         candidates.append(c)
 
@@ -1055,6 +1155,14 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
                 content = " ".join((page.get("content") or "").split()[:1500])
                 consider(url, page.get("title") or "", content, fetched=True)
 
+    # Role facts stand only when a reference source confirmed the role.
+    if role and not role_confirmed:
+        n = len([c for c in candidates if c.get("role_fact")])
+        if n:
+            leave("public_role_unconfirmed", n)
+        candidates[:] = [c for c in candidates if not c.get("role_fact")]
+    entry["public_role_confirmed_by"] = role_confirmed[:3]
+
     # What they gave first, then self-published, newer, better matched,
     # shared with the house; at most two per site and `cap` in all.
     candidates.sort(key=lambda c: c["_rank"])
@@ -1091,6 +1199,10 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
         out["mirror"] = mirror(exposed_by_source, noted)
     if gov.keep_raw:
         out["raw"] = raw_kept
+    if for_self:
+        out["work_pages"] = work_pages
+    if role and role_confirmed:
+        out["public_role"] = public_role.strip()
     if errors:
         out["search_problems"] = errors
     if not findings:

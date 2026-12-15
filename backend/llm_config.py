@@ -275,6 +275,9 @@ CALL_SITES: dict[str, CallSite] = _sites(
              "The seed written from a companion interview, for the person to read first", "per interview"),
     CallSite("companion.arrival", claude(HAIKU), "Companion arrival",
              "A companion reads both layers and the person's seed, and chooses what it keeps", "per arrival"),
+    CallSite("first_boot.reading", claude(HAIKU), "First-boot reading",
+             "At first boot, she reads her owner's public work and forms her own positions (one argued "
+             "disagreement or nothing is kept)", "once per install, with the owner's yes"),
     CallSite("identity_snippet", claude(HAIKU), "Identity snippet",
              "Regenerate the identity snippet from the self-model", "on change", category="internal"),
     CallSite("reach_out.compose", claude(HAIKU), "Reach-out",

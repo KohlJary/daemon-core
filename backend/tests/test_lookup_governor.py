@@ -172,7 +172,7 @@ def test_a_class_that_is_off_is_excluded_from_the_search_and_never_read():
 
 def test_depth_adds_query_families():
     _, strict = run("Tamsin Reyes-Hollow", "toast-strict")
-    _, standard = run("Tamsin Reyes-Hollow", "toast-standard")
+    _, standard = run("Tamsin Reyes-Hollow", "toast-standard", for_self=True)
     assert not any("keynote" in q for q in strict.searches)
     assert any("keynote" in q for q in standard.searches) and any("arxiv" in q for q in standard.searches)
     _, deep = run("Moss Okafor", "mirror-self", for_self=True)
@@ -182,7 +182,7 @@ def test_depth_adds_query_families():
 # --- the toast and the mirror ----------------------------------------------
 
 def test_the_toast_puts_their_work_first_with_a_way_in_and_a_source():
-    out, _ = run("Tamsin Reyes-Hollow", "toast-standard")
+    out, _ = run("Tamsin Reyes-Hollow", "toast-standard", for_self=True)
     t = out["toast"]
     assert 1 <= len(t) <= lg.MAX_TOAST
     assert t[0]["angle"] == "talks" and "keynote" in t[0]["point"]
@@ -196,7 +196,10 @@ def test_the_mirror_needs_yourself_or_a_consent_record():
     assert not out["success"] and web.searches == []
     out, web = run("Brindle Ashe", "mirror-self", consented=True, consent_record="  ")
     assert not out["success"]
-    out, _ = run("Brindle Ashe", "mirror-self", consented=True, consent_record="QR join, get-to-know on")
+    out, web = run("Brindle Ashe", "mirror-self", consented=True, consent_record="QR join, get-to-know on")
+    assert not out["success"] and web.searches == [], "free text isn't a kept yes"
+    rec = pl.record_consent("Brindle Ashe", their_words="yes, show me what's out there", asked="May I look deeper?")
+    out, _ = run("Brindle Ashe", "mirror-self", consented=True, consent_record=rec["id"])
     assert out["success"]
     cats = {m["exposed"] for m in out["mirror"]}
     assert {"address", "phone"} <= cats
