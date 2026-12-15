@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-14 by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-14 (late) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-14 (late): Undeniable, the first three pieces
+
+Plan "A stranger can run a daemon", phase 4, on Kohl's direction (the phase still shows as proposed in Plans). Notes are on each item.
+
+- **README first screen** (851a39e7): three lines on what daemon-core is, `./house up`, and a placeholder where the recording goes. "Why you probably shouldn't do this" moved down to just before Quick start.
+- **Fair-comparator rematch, pre-registered** (73316f02): a new arm, `plain_kernel_plus_transcripts`, and [the prereg](benchmarks/prereg-2026-12-14-fair-comparator.md). **Not run.** It bills the API key (estimate $2.25, cap $15), so whether to run it is Kohl's call. The prereg expects a tie or a loss: the hooked arm passed the preference item 7 of 10 last time.
+- **Receipts page** (c1505091): [docs/receipts.md](receipts.md).
+- **Waiting on Kohl:** `backend/benchmarks/scenarios/data/gwt_twin_distractors.json` was never committed (the `data` ignore rule catches it), so 6 tests in `test_benchmarks.py` fail on main. Named `--scenario` runs work again. A copy exists in another worktree; whether to un-ignore and commit it is their call.
 
 ## 2026-12-14 (night): a stranger's machine boots a daemon
 
