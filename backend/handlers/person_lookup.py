@@ -10,6 +10,8 @@ Neither writes to PeopleDex. What she keeps, she keeps with note_about_person
 from typing import Any, Dict, Optional
 
 import person_lookup
+from lookup_governor import DEFAULT_PRESET, PUBLIC_PRESETS
+from opsec import opsec_check
 
 LOOK_UP_PERSON_DESCRIPTION = """Public lookup: search the public web for someone, a person someone is bringing into the house, someone who just joined, someone new you've met. This is not lookup_person: lookup_person reads your own memory of a person and searches nothing; public_lookup_person goes out to the web. Using it is your choice, never something done to people automatically.
 
@@ -22,6 +24,13 @@ Two modes:
 Give it the name and only what you were given by them or by whoever invited them. Each finding comes with its source, whether they published it themselves or someone else wrote it ("self-published" / "third-party"), how current it looks (current / older / undated; anything older than about five years is dropped unless it's their own live page), and how it matches the hints. Names collide: "can't tell if this is them" means it may be someone else, so don't treat it as theirs. Findings marked came_from came only from what the inviter offered: say it that way ("Dani mentioned you play bass"). Pass household_interests (interests you already hold for people in the house, the ones you choose) and findings that overlap are flagged, so the hello can be "you and Kohl's mom both garden".
 
 It never returns where they work, where they live below the country, family or anyone else's details, health, money, age or birthday, or photos. People-search and data-broker sites are dropped before you see them; addresses, phone numbers, emails and dates are stripped. No reverse phone or email lookups, no face search. Anyone on your Babelr keep_off list, or who told you not to look them up (lookup_log_for_person with they_said_no), gets nothing, and it says so. To check keep_off it also reads the handles your PeopleDex already holds for that exact name; that only ever stops a lookup, it never adds to what you find.
+
+Presets (preset; the dials behind each are in lookup_governor.py, and docs/person-lookup-presets.md shows what each one returns on test people):
+- toast-strict (the default): what's above. Their own site, profiles, talks, papers and projects, every strip on. Comes back with a toast: up to three smart things to say about their public work, each with a way in (ask) and its source.
+- toast-standard: the same strips, with searches for their talks and papers and a few more things to choose from.
+- mirror-self: what's exposed about someone, how it could be used, and a fix for each, as categories and where they are (never the values). Only for yourself (for_self, when the person asking is the one being looked up) or with their yes on record (consented and consent_record, e.g. "QR join 2026-12-14, Babelr get-to-know: on"). Anything else is refused.
+
+Before you send a hello or a letter built on a lookup, check_opsec flags any line a stranger would feel watched by, and says why.
 
 It writes nothing to PeopleDex. What you keep, you keep yourself, in your own words: note_about_person with from_lookup set to the finding's source, so the entry says it came from a lookup. Every lookup is logged in your own data (who, when, the searches, the sources kept; no facts), so if they ask what you did, lookup_log_for_person shows them.
 
@@ -69,6 +78,12 @@ PERSON_LOOKUP_TOOLS = [
                 "introducer_note": {"type": "string",
                                     "description": "What the inviter told you about them and how they know each other. "
                                                    "Echoed back next to the findings, never searched"},
+                "preset": {"type": "string", "enum": list(PUBLIC_PRESETS), "default": DEFAULT_PRESET,
+                           "description": "Which governed preset: toast-strict (default), toast-standard, mirror-self"},
+                "for_self": {"type": "boolean", "default": False,
+                             "description": "mirror-self only: the person asking is the person being looked up"},
+                "consent_record": {"type": "string",
+                                   "description": "mirror-self for someone else: where and when they said yes"},
             },
             "required": ["name"],
         },
@@ -87,6 +102,19 @@ PERSON_LOOKUP_TOOLS = [
                 "they_said_no": {"type": "boolean", "description": "They asked not to be looked up"},
             },
             "required": ["name"],
+        },
+    },
+    {
+        "name": "check_opsec",
+        "description": "Check a text before you send it (a hello after a lookup, an outreach letter, anything about a "
+                       "person): it flags each line a stranger would feel watched by, with the reason (an address, "
+                       "a place finer than their country, family, health, money, age, schools, their workplace, "
+                       "when they post, exact dates, photos, how much you read, who they were years ago). Flags are "
+                       "questions, not verdicts; it changes nothing and searches nothing.",
+        "input_schema": {
+            "type": "object",
+            "properties": {"text": {"type": "string", "description": "The text to check"}},
+            "required": ["text"],
         },
     },
 ]
@@ -115,7 +143,20 @@ async def execute_person_lookup_tool(tool_name: str, tool_input: Dict[str, Any],
                 household_interests=tool_input.get("household_interests") or [],
                 introduced_by=tool_input.get("introduced_by") or "",
                 introducer_note=tool_input.get("introducer_note") or "",
+                preset=tool_input.get("preset") or "",
+                for_self=bool(tool_input.get("for_self")),
+                consent_record=tool_input.get("consent_record") or "",
+                # Never private here: private profiles are Kohl's, from their config file only.
+                private_ok=False,
             )
+        if tool_name == "check_opsec":
+            text = tool_input.get("text") or ""
+            if not text.strip():
+                return {"success": False, "error": "Some text is needed."}
+            flags = opsec_check(text)
+            return {"success": True, "flags": flags,
+                    "result": "Nothing a stranger would feel watched by." if not flags else
+                    f"{len({f['line'] for f in flags})} line(s) a stranger could feel watched by; reasons with each."}
         if tool_name == "lookup_log_for_person":
             name = (tool_input.get("name") or "").strip()
             if not name:

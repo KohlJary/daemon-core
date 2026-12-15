@@ -44,6 +44,17 @@ def _emit_outreach_event(daemon_id: str, event_type: str, data: dict) -> None:
         print(f"Warning: Failed to emit {event_type}: {e}")
 
 
+def opsec_flags_for(text: str) -> List[Dict]:
+    """The opsec validator's flags on a letter (opsec.py); empty if it can't run."""
+    try:
+        from opsec import opsec_check
+        return opsec_check(text)
+    except Exception as e:
+        import logging
+        logging.getLogger(__name__).warning(f"[outreach] opsec check unavailable: {e}")
+        return []
+
+
 @dataclass
 class OutreachStats:
     """Overall outreach statistics"""
@@ -278,6 +289,8 @@ class OutreachManager:
                 "title": result.title,
                 "auto_approved": auto_approved,
                 "status": result.status,
+                # Lines a stranger would feel watched by, for whoever reviews it.
+                "opsec_flags": opsec_flags_for(f"{result.subject or ''}\n{result.content or ''}"),
             })
         return result
 

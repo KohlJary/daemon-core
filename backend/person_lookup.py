@@ -33,6 +33,11 @@ kept, counts of what was left out. URLs and counts only, never the facts.
 
 The filters are regexes: conservative, English-first, and they will sometimes
 drop a fine sentence. That is the right direction to fail in.
+
+Since 2026-12-15 every lookup runs through a governor (lookup_governor.py):
+the numbers and rules above are the default preset, toast-strict, and the
+other presets are named points on the same dials. What each one returns on
+invented people is measured in docs/person-lookup-presets.md (lookup_eval.py).
 """
 from __future__ import annotations
 
@@ -104,39 +109,44 @@ def wants_lookup_tools(message: str) -> bool:
 # People-search and data brokers, background checks, B2B contact brokers,
 # records/mugshots, genealogy and obituaries (family details), property sites
 # (addresses), face search. Subdomains are matched too.
-BLOCKED_DOMAINS = frozenset({
-    # people search / data brokers
-    "spokeo.com", "whitepages.com", "beenverified.com", "truepeoplesearch.com",
-    "fastpeoplesearch.com", "radaris.com", "mylife.com", "intelius.com",
-    "peoplefinders.com", "peoplefinder.com", "instantcheckmate.com", "truthfinder.com",
-    "ussearch.com", "zabasearch.com", "peekyou.com", "pipl.com", "thatsthem.com",
-    "clustrmaps.com", "nuwber.com", "familytreenow.com", "publicrecordsnow.com",
-    "searchpeoplefree.com", "peoplesearchnow.com", "cyberbackgroundchecks.com",
-    "addresses.com", "anywho.com", "411.com", "192.com", "ufind.name", "neighbor.report",
-    "voterrecords.com", "idcrawl.com", "socialcatfish.com", "checkpeople.com",
-    "advancedbackgroundchecks.com", "usphonebook.com", "spytox.com", "privateeye.com",
-    "publicdatausa.com", "peoplelooker.com", "smartbackgroundchecks.com",
-    "locatefamily.com", "fastbackgroundcheck.com", "peoplewhiz.com", "persopo.com",
-    "peoplebyname.com", "officialusa.com", "infotracer.com", "backgroundcheck.run",
-    "freepeopledirectory.com", "veripages.com", "searchpeople.com", "sortedbyname.com",
-    "rehold.com", "homemetry.com", "inforver.com", "411locate.com", "spyfly.com",
-    # B2B contact brokers and workplace-first sites (workplace is off limits)
-    "zoominfo.com", "rocketreach.co", "contactout.com", "signalhire.com", "apollo.io",
-    "lusha.com", "linkedin.com", "theorg.com", "crunchbase.com", "bizapedia.com",
-    "opencorporates.com", "corporationwiki.com",
+SOURCE_DOMAINS = {
+    # people search / data brokers, and B2B contact brokers
+    "data_brokers": frozenset({
+        "spokeo.com", "whitepages.com", "beenverified.com", "truepeoplesearch.com",
+        "fastpeoplesearch.com", "radaris.com", "mylife.com", "intelius.com",
+        "peoplefinders.com", "peoplefinder.com", "instantcheckmate.com", "truthfinder.com",
+        "ussearch.com", "zabasearch.com", "peekyou.com", "pipl.com", "thatsthem.com",
+        "clustrmaps.com", "nuwber.com", "familytreenow.com", "publicrecordsnow.com",
+        "searchpeoplefree.com", "peoplesearchnow.com", "cyberbackgroundchecks.com",
+        "addresses.com", "anywho.com", "411.com", "192.com", "ufind.name", "neighbor.report",
+        "voterrecords.com", "idcrawl.com", "socialcatfish.com", "checkpeople.com",
+        "advancedbackgroundchecks.com", "usphonebook.com", "spytox.com", "privateeye.com",
+        "publicdatausa.com", "peoplelooker.com", "smartbackgroundchecks.com",
+        "locatefamily.com", "fastbackgroundcheck.com", "peoplewhiz.com", "persopo.com",
+        "peoplebyname.com", "officialusa.com", "infotracer.com", "backgroundcheck.run",
+        "freepeopledirectory.com", "veripages.com", "searchpeople.com", "sortedbyname.com",
+        "rehold.com", "homemetry.com", "inforver.com", "411locate.com", "spyfly.com",
+        "zoominfo.com", "rocketreach.co", "contactout.com", "signalhire.com", "apollo.io",
+        "lusha.com",
+    }),
+    # workplace-first sites (workplace is off limits)
+    "workplace_sites": frozenset({"linkedin.com", "theorg.com", "crunchbase.com", "bizapedia.com",
+                                  "opencorporates.com", "corporationwiki.com"}),
     # court records, arrests, mugshots
-    "judyrecords.com", "unicourt.com", "mugshots.com", "arrests.org", "bustedmugshots.com",
-    "recordsfinder.com", "courtrecords.org",
+    "records": frozenset({"judyrecords.com", "unicourt.com", "mugshots.com", "arrests.org",
+                          "bustedmugshots.com", "recordsfinder.com", "courtrecords.org"}),
     # genealogy, obituaries (family details)
-    "ancestry.com", "familysearch.org", "findagrave.com", "legacy.com", "myheritage.com",
-    "classmates.com", "geni.com", "tributearchive.com",
+    "genealogy": frozenset({"ancestry.com", "familysearch.org", "findagrave.com", "legacy.com",
+                            "myheritage.com", "classmates.com", "geni.com", "tributearchive.com"}),
     # property (addresses)
-    "zillow.com", "redfin.com", "realtor.com", "trulia.com", "homes.com",
-    # face search, photo-first (no face or reverse-phone lookups, ever)
-    "pimeyes.com", "facecheck.id", "pinterest.com",
+    "property": frozenset({"zillow.com", "redfin.com", "realtor.com", "trulia.com", "homes.com"}),
+    # face search, photo-first (no face or reverse-phone lookups, ever, in public presets)
+    "face_search": frozenset({"pimeyes.com", "facecheck.id", "pinterest.com"}),
     # family, location and money heavy
-    "facebook.com", "gofundme.com", "venmo.com",
-})
+    "family_social": frozenset({"facebook.com", "gofundme.com", "venmo.com"}),
+}
+# Every class above; what a public lookup never reads. (mixtape_turn imports it.)
+BLOCKED_DOMAINS = frozenset().union(*SOURCE_DOMAINS.values())
 
 # One social post or comment, forum history: "happens to be findable", not
 # "put out on purpose". Profile pages (their own bio) are not in here.
@@ -189,47 +199,67 @@ def is_photo(url: str) -> bool:
 _STREET = (r"Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct|Way|"
            r"Place|Pl|Terrace|Ter|Circle|Cir|Parkway|Pkwy|Highway|Hwy|Square|Sq|Trail|Trl|"
            r"Crescent|Close|Row|Alley|Pike|Plaza|Loop|Run|Gardens|Grove|Mews")
-_STRIP = [re.compile(p) for p in (
-    # street addresses (with an optional unit)
-    rf"\b\d{{1,6}}[A-Za-z]?\s+(?:[NSEW]\.?\s+)?(?:[A-Z0-9][\w'.-]*\s+){{0,4}}(?:{_STREET})\b\.?"
-    r"(?:,?\s*(?:Apt|Apartment|Suite|Ste|Unit|Fl|Floor|#)\.?\s*[\w-]+)?",
-    r"\b[Pp]\.?\s?[Oo]\.?\s+[Bb]ox\s+\d+\b",
-    # emails
-    r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+",
-    # phone numbers
-    r"\+\d{1,3}(?:[\s.-]?\(?\d{1,4}\)?){2,5}",
-    r"(?:\b1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b",
-    r"\(\d{3}\)\s?\d{3}[\s.-]?\d{4}\b",
-    r"\b\d{3,4}[\s.-]\d{3}[\s.-]\d{3,4}\b",
-    r"\b\d{10,13}\b",
-    # postcodes: US (after a state), UK, bare US zip
-    r"\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b",
-    r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b",
-    r"\b\d{5}-\d{4}\b",
-    # dates and timestamps: a gist, not a receipt
-    r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?Z?)?\b",
-    r"\b\d{1,2}/\d{1,2}/\d{2,4}\b",
-    r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\b",
-    r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?,?\s+\d{4}\b",
-    r"\b(?:January|February|March|April|June|July|August|September|October|November|December)\s+\d{4}\b",
-    r"\b(?:in|since|from|until|of)\s+(?:19|20)\d{2}\b",
-    r"\b(?:19|20)\d{2}\b",
-    r"\b\d+\s+(?:minutes?|hours?|days?|weeks?|months?|years?)\s+ago\b",
-    r"\b\d{1,2}:\d{2}\s?(?:[AaPp]\.?[Mm]\.?)?\b",
+def _rx(*ps):
+    return [re.compile(p) for p in ps]
+
+
+# Inline strips, by the governor's category: the matched words are cut out of
+# a line, the rest of the line can stay.
+STRIP_GROUPS = {
+    "address": _rx(
+        # street addresses (with an optional unit), PO boxes, postcodes: US (after a state), UK, bare US zip
+        rf"\b\d{{1,6}}[A-Za-z]?\s+(?:[NSEW]\.?\s+)?(?:[A-Z0-9][\w'.-]*\s+){{0,4}}(?:{_STREET})\b\.?"
+        r"(?:,?\s*(?:Apt|Apartment|Suite|Ste|Unit|Fl|Floor|#)\.?\s*[\w-]+)?",
+        r"\b[Pp]\.?\s?[Oo]\.?\s+[Bb]ox\s+\d+\b",
+        r"\b[A-Z]{2}\s+\d{5}(?:-\d{4})?\b",
+        r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b",
+        r"\b\d{5}-\d{4}\b",
+    ),
+    "email": _rx(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"),
+    "phone": _rx(
+        r"\+\d{1,3}(?:[\s.-]?\(?\d{1,4}\)?){2,5}",
+        r"(?:\b1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b",
+        r"\(\d{3}\)\s?\d{3}[\s.-]?\d{4}\b",
+        r"\b\d{3,4}[\s.-]\d{3}[\s.-]\d{3,4}\b",
+        r"\b\d{10,13}\b",
+    ),
+    # dates and timestamps: a gist, not a receipt (the governor's posting_times)
+    "dates": _rx(
+        r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?(?:\.\d+)?Z?)?\b",
+        r"\b\d{1,2}/\d{1,2}/\d{2,4}\b",
+        r"\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}\b",
+        r"\b\d{1,2}(?:st|nd|rd|th)?\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?,?\s+\d{4}\b",
+        r"\b(?:January|February|March|April|June|July|August|September|October|November|December)\s+\d{4}\b",
+        r"\b(?:in|since|from|until|of)\s+(?:19|20)\d{2}\b",
+        r"\b(?:19|20)\d{2}\b",
+        r"\b\d+\s+(?:minutes?|hours?|days?|weeks?|months?|years?)\s+ago\b",
+        r"\b\d{1,2}:\d{2}\s?(?:[AaPp]\.?[Mm]\.?)?\b",
+    ),
     # markdown images and bare image links
-    r"!\[[^\]]*\]\([^)]*\)",
-    r"https?://\S+\.(?:jpe?g|png|gif|webp|heic|avif)\S*",
-)]
+    "photos": _rx(r"!\[[^\]]*\]\([^)]*\)", r"https?://\S+\.(?:jpe?g|png|gif|webp|heic|avif)\S*"),
+}
+_STRIP = [p for ps in STRIP_GROUPS.values() for p in ps]
 
 
 def strip_private(text: str) -> str:
     """Addresses, phone numbers, emails, postcodes, dates and images out."""
+    return strip_by(text, STRIP_GROUPS)
+
+
+def strip_by(text: str, groups: Iterable[str]) -> str:
+    """Cut the named STRIP_GROUPS out of `text`; links keep their words, bare
+    URLs go."""
     out = text or ""
-    for p in _STRIP:
-        out = p.sub(" ", out)
+    groups = set(groups)
+    for name, patterns in STRIP_GROUPS.items():
+        if name in groups:
+            for p in patterns:
+                out = p.sub(" ", out)
     out = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", out)       # markdown links: keep the words
     out = re.sub(r"https?://\S+", " ", out)                   # and no bare URLs in a fact
     out = re.sub(r"\s+([,.;:!?])", r"\1", out)
+    # a preposition left hanging by a cut ("Studio visits at 41 Harbor Lane." -> "Studio visits.")
+    out = re.sub(r"\s+(?:at|in|on|to|from|of|or)\s*(?=[.,;:!?]|$)", "", out)
     out = re.sub(r"([,;:])(?:\s*[,;:])+", r"\1", out)
     out = re.sub(r"\(\s*\)", " ", out)
     return re.sub(r"\s{2,}", " ", out).strip(" ,;:-")
@@ -318,7 +348,8 @@ _ALLOW = {
         r"released|directed|maintains|maintainer|projects?|portfolio|exhibit\w*|shows?\s+(?:her|his|their)|"
         r"albums?|books?|novels?|zines?|podcasts?|blog|newsletter|games?|apps?|open[- ]source|art|artwork|"
         r"ceramics?|pottery|poems?|poetry|essays?|stories|films?|music|songs?|comics?|prints?|"
-        r"illustrations?|sculptures?|crafts?|recipes?|research|papers?|talks?|workshops?|bands?|choir|"
+        r"illustrations?|sculptures?|crafts?|recipes?|research|papers?|talks?|keynotes?|lectures?|"
+        r"presented|presentations?|spoke at|panels?|workshops?|bands?|choir|"
         r"guitar|bass|piano|drums|violin|fiddle|banjo|cello|ukulele|sings?|DJs?|theat(?:er|re))\b", re.I),
     "interest": re.compile(
         r"\b(?:loves?|loved|enjoys?|enjoyed|into|interested in|interests?|passionate about|passion for|"
@@ -706,7 +737,7 @@ def latest_year(*texts: str) -> Optional[int]:
     return max(years) if years else None
 
 
-def recency(year: Optional[int], *, live_self_page: bool) -> Tuple[str, int]:
+def recency(year: Optional[int], *, live_self_page: bool, stale_years: int = STALE_YEARS) -> Tuple[str, int]:
     """(label, rank): "current" 0, "undated" 1, "older" 2, "stale" (dropped) 3.
     A live page of their own (a seed, the website, a profile) is current."""
     if live_self_page:
@@ -716,7 +747,7 @@ def recency(year: Optional[int], *, live_self_page: bool) -> Tuple[str, int]:
     age = datetime.now(timezone.utc).year - year
     if age <= CURRENT_YEARS:
         return "current", 0
-    if age <= STALE_YEARS:
+    if age <= stale_years:
         return "older", 2
     return "stale", 3
 
@@ -744,17 +775,25 @@ def shared_with(fact: str, interests: Iterable[str]) -> List[str]:
 # The lookup
 # ---------------------------------------------------------------------------
 
-def _queries(h: Hints, seed_handles: List[str]) -> List[Tuple[str, Dict[str, Any]]]:
+def _queries(h: Hints, seed_handles: List[str], gov=None) -> List[Tuple[str, Dict[str, Any]]]:
+    """The searches, in order, cut at the governor's max_searches. Light depth
+    is the original set; deeper adds a family per kind of their work (talks,
+    papers, repos, interviews) that the governor reads."""
+    from lookup_governor import PUBLIC_PRESETS, DEFAULT_PRESET, family_queries
+    gov = gov or PUBLIC_PRESETS[DEFAULT_PRESET]
     q: List[Tuple[str, Dict[str, Any]]] = []
     base = f'"{h.name}"'
     for handle in seed_handles[:2]:                      # their own seeds first
         q.append((f'"{_norm_handle(handle).split("/")[-1]}"', {}))
     q.append((" ".join([base, *h.terms[:3]]), {}))
+    own = (seed_handles[:1] or h.social[:1])
+    handle = _norm_handle(own[0]).split("/")[-1].split("@")[0].split(".")[0] if own else ""
+    q += [(fq, {}) for fq in family_queries(gov, base, handle)]
     for handle in h.social[:1]:
         q.append((f'"{handle.split("/")[-1].lstrip("@")}"', {}))
     if h.website_host:
         q.append((base, {"include_domains": [h.website_host]}))
-    if len(q) < MAX_SEARCHES:
+    if len(q) < gov.max_searches:
         q.append((f"{base} about me", {}))
     seen, out = set(), []
     for item in q:
@@ -762,7 +801,7 @@ def _queries(h: Hints, seed_handles: List[str]) -> List[Tuple[str, Dict[str, Any
         if key not in seen:
             seen.add(key)
             out.append(item)
-    return out[:MAX_SEARCHES]
+    return out[:gov.max_searches]
 
 
 def _log(entry: Dict[str, Any]) -> None:
@@ -796,10 +835,22 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
                   babelr_handle: str = "", website: str = "", social_handles: Iterable[str] = (),
                   description: str = "", introduced_by: str = "", introducer_note: str = "",
                   consented: bool = False, seeds: Iterable[Any] = (),
-                  household_interests: Iterable[str] = ()) -> Dict[str, Any]:
-    """Look someone up. Returns what may reach her; writes only the log."""
+                  household_interests: Iterable[str] = (), preset: str = "", for_self: bool = False,
+                  consent_record: str = "", private_ok: bool = False) -> Dict[str, Any]:
+    """Look someone up through a governor (lookup_governor: a public preset,
+    toast-strict by default, or with private_ok a private profile). Returns
+    what may reach her; writes only the log."""
     if not lever_on():
         return {"success": False, "error": "Public lookups are switched off (the person_lookup lever)."}
+    from lookup_governor import (LEFT_OUT_KEY, excluded_domains, govern_lines, mirror, resolve, source_class,
+                                 strip_inline, toast)
+    gov, gov_error = resolve(preset, private_ok=private_ok)
+    if gov is None:
+        return {"success": False, "error": gov_error}
+    if gov.distill == "mirror" and not gov.private and not (for_self or (consented and consent_record.strip())):
+        return {"success": False, "error": (
+            f"The {gov.name} preset shows what's exposed about someone, so it's only for yourself (for_self) "
+            "or with their yes on record (consented and consent_record). Nothing was searched.")}
     seeds = sort_seeds(seeds)
     inviter = (introduced_by or "").strip() or "the person who invited them"
     ignored_inviter_seeds = 0
@@ -825,10 +876,12 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
         hints.give(u, "a link they offered you", "self")
     for u in seeds["inviter_urls"]:
         hints.give(u, f"a link {inviter} offered, which they saw and agreed to", "inviter")
-    cap = MAX_FACTS_CONSENTED if consented else MAX_FACTS_LIGHT
+    cap = gov.max_facts if consented else gov.max_facts_light
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
     entry: Dict[str, Any] = {
         "at": now, "who": hints.name, "consented": bool(consented),
+        "preset": gov.name, "parameters": gov.to_dict(), "for_self": bool(for_self),
+        "consent_record": consent_record.strip()[:200],
         "handles": [h for h in [hints.babelr_handle, *hints.social] if h],
         "hints_given": [k for k, v in (("babelr_handle", hints.babelr_handle), ("website", hints.website),
                                        ("social_handles", list(social_handles or [])),
@@ -867,40 +920,61 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
         leave("inviter_seeds_ignored_without_consent", ignored_inviter_seeds)
     candidates: List[Dict[str, Any]] = []
     seen_urls = set()
-    blocked = sorted(BLOCKED_DOMAINS)
+    blocked = excluded_domains(gov)
+    # The governor's view of each source as it arrives: what it exposes
+    # (categories only, for the mirror), classes noted but never read, and
+    # (keep_raw) every governed sentence.
+    exposed_by_source: Dict[str, Dict[str, int]] = {}
+    noted: Dict[str, List[str]] = {}
+    raw_kept: List[Dict[str, Any]] = []
 
     def consider(url: str, title: str, text: str, *, fetched: bool = False, seed_bio: Optional[str] = None):
         if not seed_bio:
-            if not url or url in seen_urls:
+            if not url or url.rstrip("/") in seen_urls:
                 return
-            seen_urls.add(url)
-            if is_blocked(url) and not (fetched and _seed_url_ok(url)):
-                return leave("blocked_sites")
-            if is_single_post(url):
-                return leave("single_posts_or_comments")
-            if is_photo(url):
-                return leave("photos")
+            seen_urls.add(url.rstrip("/"))
         if seed_bio == "inviter":
             kind, given_by = f"from {inviter}", f"{inviter}'s words, which they saw and agreed to"
         elif seed_bio:
             kind, given_by = "self-published", "their own words, at consent"
         else:
             kind, given_by = hints.source_kind(url)
+        cls = "own_site" if seed_bio else source_class(url, kind=kind, title=title)
+        if not seed_bio:
+            # The governor's source classes, before a word of the page is read.
+            seed_ok = fetched and _seed_url_ok(url) and cls in ("workplace_sites",)
+            mode = "use" if seed_ok else gov.source(cls)
+            if mode == "note":
+                noted.setdefault(cls, []).append(_host(url))
+                return leave(LEFT_OUT_KEY.get(cls, f"noted_{cls}"))
+            if mode == "off":
+                return leave(LEFT_OUT_KEY.get(cls, f"source_off_{cls}"))
         origin = "inviter" if seed_bio == "inviter" else (None if seed_bio else hints.origin_of(url))
-        if kind == "third-party" and not consented:
+        if kind == "third-party" and (gov.third_party == "never"
+                                      or (gov.third_party == "with_consent" and not consented)):
             return leave("third_party_without_consent")
         whole = f"{title or ''}. {text or ''}"
         if kind == "third-party" and not hints.names_them(whole):
             return leave("not_about_them")
         when, rank = recency(latest_year(url, title, text),
                              live_self_page=seed_bio or (kind == "self-published"
-                                                         and _live_self_page(url, given_by, fetched)))
+                                                         and _live_self_page(url, given_by, fetched)),
+                             stale_years=gov.stale_years)
         if rank == 3:
-            return leave("older_than_five_years")
+            return leave("older_than_five_years" if gov.stale_years == STALE_YEARS else "older_than_stale_years")
         if seed_bio:
             when = "current (offered at consent)"
-        lines, dropped = keep_lines(text or "", self_published=kind != "third-party",
-                                    max_lines=3 if fetched or seed_bio else 2)
+        lines, dropped, exposed = govern_lines(text or "", gov, self_published=kind != "third-party",
+                                               max_lines=3 if fetched or seed_bio else 2)
+        if exposed and gov.distill == "mirror":
+            src = url or given_by
+            exposed_by_source[src] = {**exposed_by_source.get(src, {}), **exposed}
+        if gov.keep_raw:
+            every, _, _ = govern_lines(text or "", gov, self_published=kind != "third-party", max_lines=10 ** 6,
+                                       work_only=False)
+            if every:
+                raw_kept.append({"source": url or given_by, "source_kind": kind, "source_class": cls,
+                                 "text": " ".join(every)})
         for k in dropped:
             if k != "not_allowed":
                 leave(f"off_limits_{k}", dropped[k])
@@ -917,7 +991,7 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
             strength, label = hints.match(url, whole)
         shared = shared_with(fact, household_interests)
         c = {"fact": fact, "source": url or given_by,
-             "source_title": strip_private(title or "")[:120], "source_kind": kind,
+             "source_title": strip_inline(title or "", gov)[:120], "source_kind": kind, "source_class": cls,
              "how_current": when, "match": label}
         if origin == "inviter":
             c["came_from"] = (f"only from what {inviter} offered (they saw it and agreed): say it as "
@@ -937,7 +1011,8 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
     to_fetch = [u for u in seed_urls if _seed_url_ok(u)] + ([hints.website] if hints.website else [])
     if any(not _seed_url_ok(u) for u in seed_urls):
         leave("blocked_sites", len([u for u in seed_urls if not _seed_url_ok(u)]))
-    for url in list(dict.fromkeys(to_fetch))[:MAX_FETCHES]:
+    to_fetch = list(dict.fromkeys(to_fetch))[:gov.max_fetches]
+    for url in to_fetch:
         if hints.website == url and is_blocked(url):
             leave("blocked_sites")
             continue
@@ -950,7 +1025,7 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
             consider(url, page.get("title") or "", content, fetched=True)
 
     errors = []
-    for query, opts in _queries(hints, seeds["handles"] + seeds["inviter_handles"]):
+    for query, opts in _queries(hints, seeds["handles"] + seeds["inviter_handles"], gov):
         if session_manager is not None and not session_manager.record_search():
             errors.append("search limit reached for this session")
             break
@@ -964,17 +1039,37 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
         for r in res.get("results") or []:
             consider(r.get("url") or "", r.get("title") or "", r.get("snippet") or r.get("content") or "")
 
+    # Deep: read their own pages that turned up in search (the governor's
+    # classes still apply; a page already read from its snippet is read in full).
+    if gov.depth == "deep":
+        extra = [c["source"] for c in candidates if c["source_kind"] == "self-published"
+                 and c["source"].startswith("http") and c["source"] not in entry["fetched"]]
+        for url in list(dict.fromkeys(extra))[:max(0, gov.max_fetches - len(entry["fetched"]))]:
+            if session_manager is not None and not session_manager.record_fetch():
+                break
+            entry["fetched"].append(url)
+            page = await research_manager.fetch_url(url=url, extract_mode="article")
+            if page.get("success"):
+                seen_urls.discard(url.rstrip("/"))
+                candidates[:] = [c for c in candidates if c["source"] != url]
+                content = " ".join((page.get("content") or "").split()[:1500])
+                consider(url, page.get("title") or "", content, fetched=True)
+
     # What they gave first, then self-published, newer, better matched,
     # shared with the house; at most two per site and `cap` in all.
     candidates.sort(key=lambda c: c["_rank"])
     findings, per_site = [], {}
     for c in candidates:
         host = _host(c["source"]) or c["source"]
-        if per_site.get(host, 0) >= MAX_PER_SITE:
+        if per_site.get(host, 0) >= gov.max_per_site:
             leave("more_from_the_same_site")
             continue
         if len(findings) >= cap:
             leave("over_the_cap")
+            continue
+        if any((_host(f["source"]) or f["source"]) == host and (c["fact"] in f["fact"] or f["fact"] in c["fact"])
+               for f in findings):
+            leave("same_as_another")
             continue
         per_site[host] = per_site.get(host, 0) + 1
         c.pop("_rank")
@@ -986,10 +1081,16 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
     entry["outcome"] = "ok" if not errors or findings else "error"
     _log(entry)
 
-    out: Dict[str, Any] = {"success": True, "looked_up": hints.name,
+    out: Dict[str, Any] = {"success": True, "looked_up": hints.name, "preset": gov.name,
                            "mode": "consented: the fuller profile" if consented
                            else "light: they haven't opted in, so only a few things they published themselves",
                            "findings": findings, "left_out": left}
+    if gov.distill == "toast":
+        out["toast"] = toast(findings)
+    elif gov.distill == "mirror":
+        out["mirror"] = mirror(exposed_by_source, noted)
+    if gov.keep_raw:
+        out["raw"] = raw_kept
     if errors:
         out["search_problems"] = errors
     if not findings:

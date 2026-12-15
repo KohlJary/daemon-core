@@ -344,7 +344,8 @@ def test_every_lookup_is_logged_with_counts_and_urls_only(lookup_dir, monkeypatc
     assert [e["outcome"] for e in lines] == ["ok", "declined"]
     e = lines[0]
     assert set(e) == {"at", "who", "consented", "handles", "hints_given", "queries", "fetched",
-                      "sources_kept", "left_out", "outcome"}
+                      "sources_kept", "left_out", "outcome", "preset", "parameters", "for_self", "consent_record"}
+    assert e["preset"] == "toast-strict" and e["parameters"]["strips"]["address"] is True
     assert e["who"] == "Wren Alder" and e["sources_kept"] == ["https://a.example.org/1"]
     assert e["left_out"] == {"blocked_sites": 1}
     assert "potter" not in json.dumps(lines), "no facts in the log"
@@ -390,7 +391,7 @@ def test_the_lever_is_a_kill_switch(levers):
     with levers(person_lookup=False):
         out = look(web)
         assert not out["success"] and "switched off" in out["error"] and web.searches == []
-        assert [t["name"] for t in lookup_tools_offered()] == ["lookup_log_for_person"]
+        assert [t["name"] for t in lookup_tools_offered()] == ["lookup_log_for_person", "check_opsec"]
         catalog = router_catalog()
         assert "public_lookup_person" not in catalog and "lookup_log_for_person" in catalog
         r = asyncio.run(execute_person_lookup_tool("lookup_log_for_person",
@@ -402,7 +403,7 @@ def test_the_lever_is_a_kill_switch(levers):
 
 def test_its_name_cant_be_mistaken_for_her_memory():
     names = {t["name"] for t in PERSON_LOOKUP_TOOLS}
-    assert names == {"public_lookup_person", "lookup_log_for_person"}
+    assert names == {"public_lookup_person", "lookup_log_for_person", "check_opsec"}
     desc = next(t for t in PERSON_LOOKUP_TOOLS if t["name"] == "public_lookup_person")["description"]
     assert desc.startswith("Public lookup:") and "This is not lookup_person" in desc.split("\n")[0]
     assert "keep_off" in desc and "reads the handles your PeopleDex already holds" in desc
