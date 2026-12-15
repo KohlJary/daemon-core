@@ -112,7 +112,13 @@ def test_since_an_earlier_bundle_the_changes_are_listed(records_dir, daemon_id, 
     assert "memory.jsonl" not in changes
 
 
+def test_nothing_is_written_for_a_daemon_whose_records_arent_open(records_dir):
+    gates.record("path_policy", "read_file /etc/shadow")
+    assert gates.read() == [] and not gates.path().exists()
+
+
 def test_its_own_hold_is_voluntary_and_a_hold_put_on_it_is_enforced(records_dir, self_model_hold_dir):
+    records_export.open_records("reviewers")
     import self_model_hold
     self_model_hold.hold_on("thinking it over", by="daemon")
     self_model_hold.queue("self_manager", "add_opinion", ("x",), {})
@@ -124,6 +130,7 @@ def test_its_own_hold_is_voluntary_and_a_hold_put_on_it_is_enforced(records_dir,
 
 async def test_a_denied_file_read_is_on_the_record(records_dir):
     from handlers.documents import execute_file_tool
+    records_export.open_records("reviewers")
     with gates.turn("conv-9", "babelr"):
         result = await execute_file_tool("read_file", {"file_path": "/etc/shadow"})
     assert result["success"] is False
