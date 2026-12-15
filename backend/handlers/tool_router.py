@@ -347,6 +347,7 @@ TOOL_REGISTRY = {
     # A light public lookup of a person (handlers/person_lookup.py)
     "public_lookup_person": "person_lookup",
     "lookup_log_for_person": "person_lookup",
+    "check_opsec": "person_lookup",
 
     # Stakeholder tools (link people to goals)
     "link_stakeholder": "stakeholder",

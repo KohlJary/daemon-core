@@ -331,6 +331,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "Kohl's kill switch. lookup_log_for_person (the log, and 'please don't') stays on",
            INTEGRATION, where="person_lookup.look_up, handlers/person_lookup.lookup_tools_offered "
            "(agent_client tools, agent_loop/tools.router_catalog)"),
+    _lever("person_lookup_presets", "Public lookup presets past the default toast-strict (toast-standard: "
+           "searches for talks and papers; mirror-self: what's exposed, for yourself or with a consent record). "
+           "Off: every lookup runs toast-strict. The dials and each preset's measured row are in "
+           "lookup_governor.py and docs/person-lookup-presets.md",
+           INTEGRATION, default=False, where="lookup_governor.resolve"),
     _lever("letters_to_future_me", "She can write a letter sealed until a date she picks; when it's due, "
            "it's put in front of her in a session and kept in her memory (letters.py)",
            default=False, where="agent_client tools, agent_loop.assemble (section 'letters')"),

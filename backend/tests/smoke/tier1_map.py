@@ -479,6 +479,12 @@ LEVER_COVERAGE = {
         "note": "Kill switch for a tool she calls (public_lookup_person); nothing starts on its own. "
                 "Fast-suite: tests/test_person_lookup.py (web mocked; lever on and off).",
     },
+    "person_lookup_presets": {
+        "depth": "none",
+        "tests": [],
+        "note": "Gate on the wider lookup presets (toast-standard, mirror-self); nothing starts on its own. "
+                "Fast-suite: tests/test_lookup_governor.py (fixture web; lever on and off; presets measured).",
+    },
     "letters_to_future_me": {
         "depth": "none",
         "tests": [],
