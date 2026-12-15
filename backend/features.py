@@ -285,6 +285,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "interest (never them), and offers it in their DM; closed to every other tool. Each daemon's own "
            "yes first (Cass and Eris: Plans af7bc334)", LLM, default=False,
            where="scheduling.templates mixtape available, scheduler/actions session.mixtape"),
+    _lever("dwarf_fortress", "A Dwarf Fortress session on her day menu (dwarf_fortress/): she plays adventure mode "
+           "through DFHack, by keys and clicks only, and the run becomes her own memory; closed to every other "
+           "way out. Needs DF running with DFHack (DF_DFHACK_RUN). Each daemon's own yes first; for Cass, hers",
+           LLM, LOCAL, default=False, where="scheduling.templates dwarf_fortress available, "
+           "scheduler/actions session.dwarf_fortress"),
     _lever("start_sessions", "From a conversation she can start one of her sessions now (start_session): a wake "
            "due now, through the same budgeted run as wake_me; one at a time, a few a day (agent_loop/wakes.py)",
            default=False, where="agent_loop.wakes.start_session_offer"),

@@ -335,6 +335,18 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
         available=lambda: _mixtape_on(),
     ),
 
+    # Dwarf Fortress adventure mode through DFHack (dwarf_fortress/session.py).
+    "dwarf_fortress": WorkUnitTemplate(
+        id="dwarf_fortress",
+        name="Dwarf Fortress",
+        description="Play Dwarf Fortress in adventure mode: a world with its own history and people, an adventurer I steer by keys and clicks, and what happens kept as my own memory.",
+        action_sequence=["session.dwarf_fortress"],
+        default_duration_minutes=30,
+        estimated_cost_usd=0.30,
+        category="curiosity",
+        available=lambda: _dwarf_fortress_on(),
+    ),
+
     "kohl_blog": WorkUnitTemplate(
         id="kohl_blog",
         name="Kohl's Blog",
@@ -542,6 +554,14 @@ def _kohl_blog_on() -> bool:
 def _mixtape_on() -> bool:
     try:
         from mixtape_turn import available
+        return available()
+    except Exception:
+        return False
+
+
+def _dwarf_fortress_on() -> bool:
+    try:
+        from dwarf_fortress.session import available
         return available()
     except Exception:
         return False

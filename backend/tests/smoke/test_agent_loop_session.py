@@ -7,6 +7,7 @@ Checks the Turn did its work: her prompt carries the seam block, the tools
 it names are the tools offered, and what she observed was kept.
 """
 import pytest
+from pathlib import Path
 
 from tests.smoke.conftest import module_app
 
@@ -445,6 +446,53 @@ def test_mixtape_session_offers_only_to_someone_who_said_yes(app, fake_llm, leve
     assert not {"babelr_dm", "say", "use_tool", "web_search", "project"} & set(first.tool_names)
     assert "## MAKING SOMETHING FOR SOMEONE" in first.system_text
     assert organ.sent == [("wren", "I heard you like sashiko...")]
+
+
+def test_dwarf_fortress_session_plays_and_remembers(app, fake_llm, levers, monkeypatch, tmp_path):
+    """dwarf_fortress: one session through the registry as the synthetic test daemon, with
+    fake_dfhack.py for the game. Closed to every other way out; it acts only by keys and
+    clicks; the run lands as a receipt and as one memory in the daemon's own store."""
+    import json
+    import sys
+    from dwarf_fortress import DFHack, session as df_session
+    from dwarf_fortress import connector as C
+    from scheduler.actions import get_action_registry
+
+    monkeypatch.setenv("FAKE_DF_STATE", str(tmp_path / "world.json"))
+    made = []
+
+    class TestSession(df_session.Session):
+        def __init__(self, **kw):
+            super().__init__(daemon_id=kw.get("daemon_id"),
+                             df=DFHack([sys.executable, str(Path(C.__file__).parent / "fake_dfhack.py")]),
+                             data_dir=tmp_path)
+            made.append(self)
+    monkeypatch.setattr(df_session, "Session", TestSession)
+    kept = []
+    real_remember = df_session.remember
+    monkeypatch.setattr(df_session, "remember",
+                        lambda run, memory, base=None: kept.append(real_remember(run, memory, base=base)) or kept[-1])
+
+    fake_llm.queue_tool_use("df_look", {})
+    fake_llm.queue_tool_use("df_act", {"action": "walk_to", "target": "Pell", "why": "meet the trader"})
+    fake_llm.queue_tool_use("df_act", {"action": "keys", "keys": ["A_TALK"]})
+    fake_llm.queue_tool_use("df_act", {"action": "click_text", "label": "Ask about the road"})
+    fake_llm.queue_tool_use("df_note", {"text": "Nobody has come from the east in a week."})
+    fake_llm.queue_tool_use("session_complete", {"summary": "I asked the trader about the road east."})
+    with levers(agent_loop=True, dwarf_fortress=True):
+        result = app.portal.call(lambda: get_action_registry().execute("session.dwarf_fortress", duration_minutes=5))
+    assert result.success, result.message
+    first = fake_llm.calls[0]
+    assert {"df_look", "df_act", "df_note"} <= set(first.tool_names)
+    assert not {"babelr_dm", "say", "use_tool", "web_search", "project"} & set(first.tool_names)
+    assert "## DWARF FORTRESS" in first.system_text
+    run = made[0].game.run
+    assert [a["action"]["action"] for a in run["actions"]] == ["walk_to", "keys", "click_text"]
+    world = json.loads((tmp_path / "world.json").read_text())
+    assert {c[0] for c in world["calls"]} <= C.SCRIPTS
+    assert "The trader Pell Ashcombe: Nobody has come from the east in a week." in run["df_messages"]
+    assert kept and Path(kept[0]["receipt"]).exists()
+    assert kept[0]["remembered"], kept[0]
 
 
 def test_gremlin_notes_hold_a_draft_once_then_it_goes(app, fake_llm, levers, monkeypatch, tmp_path):
