@@ -896,7 +896,7 @@ def test_reference_cast_is_complete_and_labelled():
     for name, d in c["daemons"].items():
         missing = [k for k in need if not d.get(k)]
         assert not missing, (name, missing)
-    assert not {"cass", "eris", "daedalus", "robokohl"} & set(c["daemons"])
+    assert not {"cass", "eris", "daedalus", "robokohl", "momus"} & set(c["daemons"])
 
 
 def test_reference_journals_are_deterministic():
