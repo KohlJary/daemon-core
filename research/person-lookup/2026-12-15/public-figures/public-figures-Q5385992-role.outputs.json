@@ -1,0 +1,114 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Eric Adams",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "off_limits_age": 7,
+      "off_limits_family": 3,
+      "cant_tell_if_them": 7,
+      "off_limits_money": 1,
+      "nothing_allowed_left": 2,
+      "off_limits_workplace": 1,
+      "older_than_five_years": 3,
+      "off_limits_school": 1,
+      "third_party_without_consent": 2
+    },
+    "toast": [],
+    "public_role": "Mayor of New York City",
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Eric Adams",
+    "label": "Eric Adams (Q5385992)",
+    "qid": "Q5385992",
+    "enwiki": "Eric Adams",
+    "category": "public_figure",
+    "hints": {
+      "description": "Mayor of New York City from 2022\u20132026"
+    },
+    "public_role": "Mayor of New York City",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q384593",
+        "words": [
+          "police",
+          "officer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q30185",
+        "words": [
+          "mayor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q18691526",
+        "words": [
+          "member",
+          "state",
+          "senate",
+          "new"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q785304",
+        "words": [
+          "mayor",
+          "new",
+          "york",
+          "city"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q2403469",
+        "words": [
+          "new",
+          "york",
+          "city",
+          "transit"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P551:Q1013261",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1960",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

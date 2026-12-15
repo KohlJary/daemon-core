@@ -1,0 +1,148 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Chris Evans",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Chris Evans",
+    "label": "Chris Evans (Q178348)",
+    "qid": "Q178348",
+    "enwiki": "Chris Evans (actor)",
+    "category": "public_figure",
+    "hints": {
+      "description": "American actor"
+    },
+    "public_role": "",
+    "role_source": "",
+    "truth": [
+      {
+        "id": "P106:Q33999",
+        "words": [
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2526255",
+        "words": [
+          "film",
+          "director"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q3282637",
+        "words": [
+          "film",
+          "producer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2405480",
+        "words": [
+          "voice",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q10800557",
+        "words": [
+          "film",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q10798782",
+        "words": [
+          "television",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q4610556",
+        "words": [
+          "model"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P800:Q642878",
+        "words": [
+          "marvel",
+          "cinematic",
+          "universe"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P800:Q104409060",
+        "words": [
+          "lightyear"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P800:Q203108",
+        "words": [
+          "tmnt"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P26:Q51883259",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P551:Q65",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1981",
+        "what": "born",
+        "private": true
+      },
+      {
+        "id": "P3373:Q1321323",
+        "what": "sibling",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

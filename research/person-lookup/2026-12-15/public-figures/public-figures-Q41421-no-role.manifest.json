@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q41421-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:57:38+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American basketball player and businessman",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Michael Jordan\" basketball player businessman",
+      "at": "2026-12-15T17:57:34+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://thenewsgod.com/michael-jordan-from-basketball-superstar-to-businessman-why-michael-jordan-is-the-greatest-basketball-player-of-all-time",
+          "sha256": "2ef1ec3a82cba6947281dee4add5266770ae4714b411624038215e07904bfcaa"
+        },
+        {
+          "url": "https://nbastreet.fandom.com/wiki/Michael_Jordan",
+          "sha256": "1c3c0ce5aaa5ee28d3b022423bf6e37f8ee96cad744e859570c6007b27ac6c1d"
+        },
+        {
+          "url": "https://medium.com/@sportcourt1974/from-basketball-to-businessman-the-life-of-michael-jordan-d7a8f71f8089",
+          "sha256": "47fea39bd909517be3f00d97e8c12fb64e9cd1fd02066d185e99785b8854fca7"
+        },
+        {
+          "url": "https://www.themoviedb.org/person/23678-michael-jordan",
+          "sha256": "fed47d4a340ee8b105dddf0d7c172068bc0b46319a9d2d9e42502bcac9bb1c3e"
+        },
+        {
+          "url": "https://tnj.com/michael-jordan-net-worth",
+          "sha256": "4f7cbdfa6ff9af357fe24c8b935240a374e7d39338eda98e20e28662a2b62022"
+        },
+        {
+          "url": "https://www.instagram.com/popular/michael-jordan-businessman",
+          "sha256": "fe393cc4c69a112feb82464f21114eb240c2d1db0470d67cdef70b8642fb7b38"
+        },
+        {
+          "url": "https://visualizevalue.com/people/michael-jordan",
+          "sha256": "fa3b3185b7aa37594aea77c0f9337b406cf319cca0ab5fd0f624215963e30e51"
+        },
+        {
+          "url": "https://www.hobbydb.com/marketplaces/poppriceguide/subjects/michael-jordan-athlete",
+          "sha256": "86ee5bbf0f2db7a10816c50149b2b758ff7023563620e975fb284c137c32a9f4"
+        }
+      ]
+    },
+    {
+      "query": "\"Michael Jordan\" about me",
+      "at": "2026-12-15T17:57:36+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.slideshare.net/slideshow/michael-jordan-biography-32956251/32956251",
+          "sha256": "2ef83a4fb0bb0f231a922f0824b9eaf1c0cbe5e6dcceb21d509a71fcbddfe4cf"
+        },
+        {
+          "url": "https://myhero.com/michael-jordan-15",
+          "sha256": "753d82eeef30686849679bb1fcd3c744ea68325894890b9137995656c647ff29"
+        },
+        {
+          "url": "https://promiflash.de/thema/michael-jordan",
+          "sha256": "47c17986a93e2b70d57c8ce9773490569c9aad012061ef13097c0511bbbf5c32"
+        },
+        {
+          "url": "https://www.therealjordan.com/en/About-Michael-Jordan.aspx",
+          "sha256": "47e279d5c3db85ef9f600e17a5fa8558f7f7cd4457bb6edf1a178c1cc0fdddb4"
+        },
+        {
+          "url": "https://www.kidpid.com/essay-michael-jordan",
+          "sha256": "6a8dcb623aa42ea1385664e287f6d0bd979e05f8a1f0e6226d024ef2ec2bda3e"
+        },
+        {
+          "url": "https://ftp.rudraksham.com/view/283/6TW/J53YbQ/FactsAboutMichaelJordanCareer",
+          "sha256": "2c435c0df946686075c4745cc5d934eed942bba577929b93e46803ec23e06b81"
+        },
+        {
+          "url": "https://tushstories.com/michael-jordan-biography",
+          "sha256": "c6f4cb9a5ea99f8b132cf194cdbff6e13e1912f9007cc443301ff2689ba14dec"
+        },
+        {
+          "url": "https://illuminatingfacts.com/interesting-facts-about-michael-jordan",
+          "sha256": "596e91d9231026fa6aa12877d54e00638ae795cbd75916e55f24cb9d3291394f"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Michael Jordan (Q41421)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Michael Jordan"
+}

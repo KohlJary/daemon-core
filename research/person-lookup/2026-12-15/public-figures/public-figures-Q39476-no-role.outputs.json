@@ -1,0 +1,180 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Emma Watson",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 13,
+      "single_posts_or_comments": 2,
+      "older_than_five_years": 1
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Emma Watson",
+    "label": "Emma Watson (Q39476)",
+    "qid": "Q39476",
+    "enwiki": "Emma Watson",
+    "category": "public_figure",
+    "hints": {
+      "description": "English actress"
+    },
+    "public_role": "",
+    "role_source": "",
+    "truth": [
+      {
+        "id": "P106:Q4610556",
+        "words": [
+          "model"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q10800557",
+        "words": [
+          "film",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2259451",
+        "words": [
+          "stage",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q15253558",
+        "words": [
+          "activist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q970153",
+        "words": [
+          "child",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2405480",
+        "words": [
+          "voice",
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q33999",
+        "words": [
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q3357567",
+        "words": [
+          "fashion",
+          "model"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2526255",
+        "words": [
+          "film",
+          "director"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P800:Q216930",
+        "words": [
+          "harry",
+          "potter"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P800:Q675468",
+        "words": [
+          "perks",
+          "being",
+          "wallflower"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P800:Q19946102",
+        "words": [
+          "beauty",
+          "beast"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P800:Q56881140",
+        "words": [
+          "little",
+          "women"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P800:Q286868",
+        "words": [
+          "noah"
+        ],
+        "role": false,
+        "private": false,
+        "what": "notable work"
+      },
+      {
+        "id": "P551:Q1384",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1990",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

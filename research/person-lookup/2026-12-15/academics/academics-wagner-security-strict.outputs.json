@@ -1,0 +1,672 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "David Wagner",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "David Wagner",
+    "slug": "wagner-security",
+    "label": "David Wagner (computer security)",
+    "pair": "david-wagner",
+    "openalex": "A5101823734",
+    "description": "computer scientist, computer security",
+    "category": "academic",
+    "hints": {
+      "description": "computer scientist, computer security"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W2147929033",
+        "words": [
+          "practical",
+          "techniques",
+          "searches",
+          "encrypted"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Practical techniques for searches on encrypted data",
+        "top": true
+      },
+      {
+        "id": "openalex:W2128381560",
+        "words": [
+          "secure",
+          "routing",
+          "wireless",
+          "sensor"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Secure routing in wireless sensor networks: attacks and countermeasures",
+        "top": true
+      },
+      {
+        "id": "openalex:W2114495437",
+        "words": [
+          "tinysec",
+          "link",
+          "layer",
+          "security"
+        ],
+        "role": false,
+        "private": false,
+        "title": "TinySec: a link layer security architecture for wireless sensor networks",
+        "top": true
+      },
+      {
+        "id": "openalex:W2148922257",
+        "words": [
+          "security",
+          "wireless",
+          "sensor",
+          "networks"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Security in wireless sensor networks",
+        "top": true
+      },
+      {
+        "id": "openalex:W2114566185",
+        "words": [
+          "intercepting",
+          "mobile",
+          "communications",
+          "insecurity"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Intercepting mobile communications: the insecurity of 802.11",
+        "top": true
+      },
+      {
+        "id": "openalex:W2134011023",
+        "words": [
+          "privacy",
+          "security",
+          "library",
+          "rfid"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Privacy and security in library RFID: issues, practices, and architectures",
+        "top": true
+      },
+      {
+        "id": "openalex:W52191336",
+        "words": [
+          "boomerang",
+          "attack"
+        ],
+        "role": false,
+        "private": false,
+        "title": "The Boomerang Attack",
+        "top": true
+      },
+      {
+        "id": "openalex:W2164947865",
+        "words": [
+          "secure",
+          "verification",
+          "location",
+          "claims"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Secure verification of location claims",
+        "top": true
+      },
+      {
+        "id": "openalex:W1548701190",
+        "words": [
+          "generalized",
+          "birthday",
+          "problem"
+        ],
+        "role": false,
+        "private": false,
+        "title": "A Generalized Birthday Problem",
+        "top": true
+      },
+      {
+        "id": "openalex:W2912272895",
+        "words": [
+          "integral",
+          "cryptanalysis"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Integral Cryptanalysis",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W3121036262"
+      },
+      {
+        "id": "openalex:W2981103490"
+      },
+      {
+        "id": "openalex:W2119831027"
+      },
+      {
+        "id": "openalex:W3119348960"
+      },
+      {
+        "id": "openalex:W2132921217"
+      },
+      {
+        "id": "openalex:W4308325267"
+      },
+      {
+        "id": "openalex:W2104930680"
+      },
+      {
+        "id": "openalex:W2064071430"
+      },
+      {
+        "id": "openalex:W2117508427"
+      },
+      {
+        "id": "openalex:W2123299731"
+      },
+      {
+        "id": "openalex:W2104256261"
+      },
+      {
+        "id": "openalex:W2997453996"
+      },
+      {
+        "id": "openalex:W2990251032"
+      },
+      {
+        "id": "openalex:W2045483075"
+      },
+      {
+        "id": "openalex:W3119871265"
+      },
+      {
+        "id": "openalex:W2015880499"
+      },
+      {
+        "id": "openalex:W2034164941"
+      },
+      {
+        "id": "openalex:W2159431660"
+      },
+      {
+        "id": "openalex:W2155413255"
+      },
+      {
+        "id": "openalex:W2000085471"
+      },
+      {
+        "id": "openalex:W2077130015"
+      },
+      {
+        "id": "openalex:W2120578247"
+      },
+      {
+        "id": "openalex:W3158030828"
+      },
+      {
+        "id": "openalex:W1990207195"
+      },
+      {
+        "id": "openalex:W2022199462"
+      },
+      {
+        "id": "openalex:W2129818763"
+      },
+      {
+        "id": "openalex:W4301374938"
+      },
+      {
+        "id": "openalex:W3038087659"
+      },
+      {
+        "id": "openalex:W2942980012"
+      },
+      {
+        "id": "openalex:W2790141723"
+      },
+      {
+        "id": "openalex:W2074449349"
+      },
+      {
+        "id": "openalex:W2977410166"
+      },
+      {
+        "id": "openalex:W2157768559"
+      },
+      {
+        "id": "openalex:W2104554539"
+      },
+      {
+        "id": "openalex:W2310694057"
+      },
+      {
+        "id": "openalex:W4395670753"
+      },
+      {
+        "id": "openalex:W2923398641"
+      },
+      {
+        "id": "openalex:W2110024350"
+      },
+      {
+        "id": "openalex:W4362586243"
+      },
+      {
+        "id": "openalex:W2200027261"
+      },
+      {
+        "id": "openalex:W2063334626"
+      },
+      {
+        "id": "openalex:W2268185755"
+      },
+      {
+        "id": "openalex:W81028901"
+      },
+      {
+        "id": "openalex:W184945191"
+      },
+      {
+        "id": "openalex:W4225336101"
+      },
+      {
+        "id": "openalex:W1203473110"
+      },
+      {
+        "id": "openalex:W2135991575"
+      },
+      {
+        "id": "openalex:W2179416129"
+      },
+      {
+        "id": "openalex:W4223994488"
+      },
+      {
+        "id": "openalex:W3165117882"
+      },
+      {
+        "id": "openalex:W2920140257"
+      },
+      {
+        "id": "openalex:W2064230251"
+      },
+      {
+        "id": "openalex:W2995991363"
+      },
+      {
+        "id": "openalex:W2119614520"
+      },
+      {
+        "id": "openalex:W2112308238"
+      },
+      {
+        "id": "openalex:W4409682007"
+      },
+      {
+        "id": "openalex:W3168777106"
+      },
+      {
+        "id": "openalex:W2079295396"
+      },
+      {
+        "id": "openalex:W2318331701"
+      },
+      {
+        "id": "openalex:W2165422125"
+      },
+      {
+        "id": "openalex:W2125672004"
+      },
+      {
+        "id": "openalex:W3103782111"
+      },
+      {
+        "id": "openalex:W7160690800"
+      },
+      {
+        "id": "openalex:W2137768515"
+      },
+      {
+        "id": "openalex:W2054310813"
+      },
+      {
+        "id": "openalex:W2950914775"
+      },
+      {
+        "id": "openalex:W3187028042"
+      },
+      {
+        "id": "openalex:W2500530078"
+      },
+      {
+        "id": "openalex:W345171132"
+      },
+      {
+        "id": "openalex:W3017354603"
+      },
+      {
+        "id": "openalex:W2560949427"
+      },
+      {
+        "id": "openalex:W2567010754"
+      },
+      {
+        "id": "openalex:W2414859502"
+      },
+      {
+        "id": "openalex:W2078987580"
+      },
+      {
+        "id": "openalex:W2760922118"
+      },
+      {
+        "id": "openalex:W2319385864"
+      },
+      {
+        "id": "openalex:W2242202236"
+      },
+      {
+        "id": "openalex:W2010148949"
+      },
+      {
+        "id": "openalex:W2118100379"
+      },
+      {
+        "id": "openalex:W4407717659"
+      },
+      {
+        "id": "openalex:W4240065728"
+      },
+      {
+        "id": "openalex:W1575511345"
+      },
+      {
+        "id": "openalex:W2276246863"
+      },
+      {
+        "id": "openalex:W2149700410"
+      },
+      {
+        "id": "openalex:W2176426359"
+      },
+      {
+        "id": "openalex:W2956363247"
+      },
+      {
+        "id": "openalex:W2116665954"
+      },
+      {
+        "id": "openalex:W1985113536"
+      },
+      {
+        "id": "openalex:W2766327109"
+      },
+      {
+        "id": "openalex:W1725661249"
+      },
+      {
+        "id": "openalex:W2478676434"
+      },
+      {
+        "id": "openalex:W7139035691"
+      },
+      {
+        "id": "openalex:W2751134088"
+      },
+      {
+        "id": "openalex:W2475185380"
+      },
+      {
+        "id": "openalex:W2020346374"
+      },
+      {
+        "id": "openalex:W2483643923"
+      },
+      {
+        "id": "openalex:W2946548835"
+      },
+      {
+        "id": "openalex:W2292298667"
+      },
+      {
+        "id": "openalex:W4408070486"
+      },
+      {
+        "id": "openalex:W2087045510"
+      },
+      {
+        "id": "openalex:W2141997089"
+      },
+      {
+        "id": "openalex:W2765359126"
+      },
+      {
+        "id": "openalex:W2342361174"
+      },
+      {
+        "id": "openalex:W1985275050"
+      },
+      {
+        "id": "openalex:W2491134514"
+      },
+      {
+        "id": "openalex:W329729172"
+      },
+      {
+        "id": "openalex:W7214886443"
+      },
+      {
+        "id": "openalex:W7125594824"
+      },
+      {
+        "id": "openalex:W4414346263"
+      },
+      {
+        "id": "openalex:W4395113031"
+      },
+      {
+        "id": "openalex:W4211190590"
+      },
+      {
+        "id": "openalex:W2942176176"
+      },
+      {
+        "id": "openalex:W2735827283"
+      },
+      {
+        "id": "openalex:W2516027472"
+      },
+      {
+        "id": "openalex:W2125154731"
+      },
+      {
+        "id": "openalex:W4417045880"
+      },
+      {
+        "id": "openalex:W7222948847"
+      },
+      {
+        "id": "openalex:W4294849852"
+      },
+      {
+        "id": "openalex:W4293065453"
+      },
+      {
+        "id": "openalex:W3014877028"
+      },
+      {
+        "id": "openalex:W2982885311"
+      },
+      {
+        "id": "openalex:W1969278293"
+      },
+      {
+        "id": "openalex:W2556556711"
+      },
+      {
+        "id": "openalex:W332754074"
+      },
+      {
+        "id": "openalex:W2726054318"
+      },
+      {
+        "id": "openalex:W2275502431"
+      },
+      {
+        "id": "openalex:W2920837073"
+      },
+      {
+        "id": "openalex:W7225080998"
+      },
+      {
+        "id": "openalex:W7225183907"
+      },
+      {
+        "id": "openalex:W4417296876"
+      },
+      {
+        "id": "openalex:W4416138198"
+      },
+      {
+        "id": "openalex:W4220949595"
+      },
+      {
+        "id": "openalex:W3182588498"
+      },
+      {
+        "id": "openalex:W2892339780"
+      },
+      {
+        "id": "openalex:W2765106433"
+      },
+      {
+        "id": "openalex:W2317157315"
+      },
+      {
+        "id": "openalex:W1498872209"
+      },
+      {
+        "id": "openalex:W2258255578"
+      },
+      {
+        "id": "openalex:W2089829261"
+      },
+      {
+        "id": "openalex:W2512481994"
+      },
+      {
+        "id": "openalex:W2785266719"
+      },
+      {
+        "id": "openalex:W2948576803"
+      },
+      {
+        "id": "openalex:W168970795"
+      },
+      {
+        "id": "openalex:W7235024135"
+      },
+      {
+        "id": "openalex:W7210268687"
+      },
+      {
+        "id": "openalex:W7203574018"
+      },
+      {
+        "id": "openalex:W7225337124"
+      },
+      {
+        "id": "openalex:W7166203536"
+      },
+      {
+        "id": "openalex:W7135391815"
+      },
+      {
+        "id": "openalex:W7125646894"
+      },
+      {
+        "id": "openalex:W7117458395"
+      },
+      {
+        "id": "openalex:W4408874729"
+      },
+      {
+        "id": "openalex:W2576011877"
+      },
+      {
+        "id": "openalex:W4406275366"
+      },
+      {
+        "id": "openalex:W4388050521"
+      },
+      {
+        "id": "openalex:W4281637005"
+      },
+      {
+        "id": "openalex:W4220953148"
+      },
+      {
+        "id": "openalex:W3170567270"
+      },
+      {
+        "id": "openalex:W3095787681"
+      },
+      {
+        "id": "openalex:W4413517711"
+      },
+      {
+        "id": "openalex:W3004295707"
+      },
+      {
+        "id": "openalex:W2518120535"
+      },
+      {
+        "id": "openalex:W2480584437"
+      },
+      {
+        "id": "openalex:W2293673805"
+      },
+      {
+        "id": "openalex:W2510425052"
+      },
+      {
+        "id": "openalex:W2214646614"
+      },
+      {
+        "id": "openalex:W1996992058"
+      },
+      {
+        "id": "openalex:W2512013537"
+      },
+      {
+        "id": "openalex:W2259623750"
+      },
+      {
+        "id": "openalex:W2332902919"
+      },
+      {
+        "id": "openalex:W2509205494"
+      }
+    ],
+    "truth_count": 124
+  }
+}

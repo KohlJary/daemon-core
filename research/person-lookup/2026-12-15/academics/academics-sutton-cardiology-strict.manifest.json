@@ -1,0 +1,161 @@
+{
+  "run_id": "academics-sutton-cardiology-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:58+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "cardiologist, syncope and cardiac pacing",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Richard Sutton\" cardiologist syncope cardiac",
+      "at": "2026-12-15T17:58:56+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://blogs.imperial.ac.uk/imperial-medicine/author/rsutton",
+          "sha256": "8f94dee80df702d719455ee399401b7bc5434d365fedadf75e1f613633fbf7aa"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=uC7W7SObxc0",
+          "sha256": "020a4e84b564cd345360ebe0ba0a2b290204e2c7229b1037db20c613d9191863"
+        },
+        {
+          "url": "https://esc365.escardio.org/person/274",
+          "sha256": "d0c4f8b456534c6ca110c2f31739fa4ff58ca428e25555374cf854f9ecfd463f"
+        },
+        {
+          "url": "https://esc365.escardio.org/person/274-prof-sutton-richard",
+          "sha256": "10d5cf323459e41f3fb64652ae98b6241a4aea4d87719d517621ce1107c83c93"
+        },
+        {
+          "url": "https://blogs.imperial.ac.uk/imperial-medicine/2023/11/09/tackling-syncope-a-significant-diagnostic-challenge-for-many",
+          "sha256": "b77b4455eeaab133ea5f02d0616fa74b9ae9896d5ea32398f9e7c873b7b0b2fa"
+        },
+        {
+          "url": "https://anatoljcardiol.com/article/AJC-13262/pdf",
+          "sha256": "10501f7987cf2726b0d1df03fec075eb39339eaa7ba07abcc86a53f093b04cbc"
+        },
+        {
+          "url": "https://www.wsarrhythmia.org/prof-richard-sutton",
+          "sha256": "38a43d9ec56798e7095889c2b22d1f4b4798f2fa319fdee8f59cb2c28012b55d"
+        },
+        {
+          "url": "https://www.radcliffecardiology.com/video-index/treating-syncope-interview?language_content_entity=en",
+          "sha256": "628afc943c312b272d3ce6584a57c4acfe2fd0c8d77e3af69f9d4d9f45cc8e29"
+        }
+      ]
+    },
+    {
+      "query": "\"Richard Sutton\" about me",
+      "at": "2026-12-15T17:58:57+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://deeprlcourse.github.io/guests/richard_sutton",
+          "sha256": "0227dde2874a562b926cba492fd392e104f5a86d436cccb86d8aa030f493a630"
+        },
+        {
+          "url": "https://richardsutton.info/about",
+          "sha256": "7683705d57802abd39b66ef70fdf79c7b2b1ee6e8fa2e6dc4855bcfd1697a247"
+        },
+        {
+          "url": "https://richardsutton.info/books/thrive",
+          "sha256": "fecd95017303f954bcec8077819a3e389753503e0327b20fa56e264b1bcf4d3c"
+        },
+        {
+          "url": "https://cifar.ca/bios/richard-sutton",
+          "sha256": "fa7c4375dbc88aee385857b9a849d460909f0666858f2be78a47483c041a9323"
+        },
+        {
+          "url": "https://www.intrepidgp.com/team/richard-sutton",
+          "sha256": "8e6289080d40cb34174f19eedaff7ff0395ac62160aa4d87650b476f00abc70c"
+        },
+        {
+          "url": "https://glacier.mba/museum/hall/richard-sutton",
+          "sha256": "775664e95d88dbb51e851acafe9bd19436240888cb067b2a27c314fc2e1e9d05"
+        },
+        {
+          "url": "https://handwiki.org/wiki/Biography:Richard_S._Sutton",
+          "sha256": "edb8bf16cc448081b96dbaa6b654966d1ea12e097a2ec280227dd3b716f01fd5"
+        },
+        {
+          "url": "https://www.aerjournal.com/authors/richard-sutton",
+          "sha256": "e3ad30f198b056f62b340572cbfedabbe55036a693681ab62ab23306ab98208c"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Richard Sutton (cardiology)",
+    "variant": "strict",
+    "role": "",
+    "kept": 2,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [
+      "does is too long"
+    ],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Richard Sutton"
+}

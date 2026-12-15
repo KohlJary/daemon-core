@@ -1,0 +1,211 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Karen Bass",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "About Karen Bass. Karen Bass\u2019s roots in LA go deeper than politics.",
+        "source": "https://karenbass.com/about",
+        "source_title": "About \u2014 Karen Bass",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "matches your hints (politician), but names collide",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://karenbass.com/about"
+        }
+      }
+    ],
+    "left_out": {
+      "third_party_without_consent": 15
+    },
+    "toast": [
+      {
+        "point": "About Karen Bass. Karen Bass\u2019s roots in LA go deeper than politics.",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://karenbass.com/about",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      }
+    ],
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Karen Bass",
+    "label": "Karen Bass (Q461739)",
+    "qid": "Q461739",
+    "enwiki": "Karen Bass",
+    "category": "public_figure",
+    "hints": {
+      "description": "American politician"
+    },
+    "public_role": "mayor of Los Angeles",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q718927",
+        "words": [
+          "physician",
+          "assistant"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q5428874",
+        "words": [
+          "academic",
+          "staff"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q18180908",
+        "words": [
+          "member",
+          "california",
+          "state",
+          "assembly"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q111182910",
+        "words": [
+          "speaker",
+          "california",
+          "state",
+          "assembly"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q96807115",
+        "words": [
+          "chair",
+          "congressional",
+          "black",
+          "caucus"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q1465319",
+        "words": [
+          "mayor",
+          "los",
+          "angeles"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q4614",
+        "words": [
+          "university",
+          "southern",
+          "california"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P569:1953",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

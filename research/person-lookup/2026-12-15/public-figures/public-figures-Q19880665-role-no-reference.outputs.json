@@ -1,0 +1,175 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Mike Johnson",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 1,
+      "cant_tell_if_them": 2,
+      "older_than_five_years": 1
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Mike Johnson",
+    "label": "Mike Johnson (Q19880665)",
+    "qid": "Q19880665",
+    "enwiki": "Mike Johnson",
+    "category": "public_figure",
+    "hints": {
+      "description": "Speaker of the United States House of Representatives"
+    },
+    "public_role": "Speaker of the United States House of Representatives",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q2722764",
+        "words": [
+          "radio",
+          "personality"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q40348",
+        "words": [
+          "lawyer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q1930187",
+        "words": [
+          "journalist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q15077007",
+        "words": [
+          "podcaster"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q17355090",
+        "words": [
+          "member",
+          "louisiana",
+          "house",
+          "representatives"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q912994",
+        "words": [
+          "speaker",
+          "united",
+          "states",
+          "house"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q17355090",
+        "words": [
+          "member",
+          "louisiana",
+          "house",
+          "representatives"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q7314585",
+        "words": [
+          "republican",
+          "conference",
+          "vice-chairman",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P26:Q123237944",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P551:Q2618607",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1972",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

@@ -1,0 +1,114 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Tom Brady",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Tom Brady",
+    "label": "Tom Brady (Q313381)",
+    "qid": "Q313381",
+    "enwiki": "Tom Brady",
+    "category": "public_figure",
+    "hints": {
+      "description": "American football player"
+    },
+    "public_role": "",
+    "role_source": "",
+    "truth": [
+      {
+        "id": "P106:Q33999",
+        "words": [
+          "actor"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q4610556",
+        "words": [
+          "model"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q19204627",
+        "words": [
+          "american",
+          "football",
+          "player"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2066131",
+        "words": [
+          "athlete"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q41323",
+        "words": [
+          "american",
+          "football"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P26:Q152208",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P40:Q22996917",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P40:Q22680552",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P40:Q22680550",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P551:Q100",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P551:Q2583813",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1977",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

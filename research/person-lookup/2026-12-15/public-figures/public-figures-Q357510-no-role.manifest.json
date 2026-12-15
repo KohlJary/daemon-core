@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q357510-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:57:43+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American politician, astronaut, and naval officer",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Mark Kelly\" politician astronaut naval",
+      "at": "2026-12-15T17:57:41+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Mark_Kelly",
+          "sha256": "ec7c94583584eee4d5d0e029b96b3c68ace567bccd351069a4adb3e0ed122af0"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Mark_Kelly_(politician)",
+          "sha256": "f3605de889b2623a99401200a119770af50b2fab94350d2ba98cbcc654974aea"
+        },
+        {
+          "url": "https://browvopetshop.com/mark-kelly-biography",
+          "sha256": "ce97b3ecd5941870199a5910ea6d5e9186b972af55f5af7b6bec5809af7fd856"
+        },
+        {
+          "url": "https://www.usatoday.com/story/tech/science/space/2026/01/07/mark-kelly-censured-nasa-astronaut-twin-brother-scott/88064729007",
+          "sha256": "2d2dfd2a1bc26396fa2a274f615d70d2d6e6d53c4151307520724de654872c41"
+        },
+        {
+          "url": "https://me.sh/profile/mark-kelly-4d2d027c",
+          "sha256": "3d77100e996f8562375d54ed3bc6ba7acef796f4a8d991fe8b629ac383ceed9e"
+        },
+        {
+          "url": "https://www.mccaininstitute.org/the-sedona-forum/speaker/sen-mark-kelly",
+          "sha256": "9b12c233e2e66e59e7f712e263cdb05a3dedfe228573bf5e973092bb7ecfff18"
+        },
+        {
+          "url": "https://ca.news.yahoo.com/mark-kelly-know-astronaut-career-191145042.html",
+          "sha256": "5fed8c3fc168c37a4ba03a25622a04e0d22c7dd774223c0b50b5d9177b4647ed"
+        },
+        {
+          "url": "https://humansofhistory.com/person/mark-kelly",
+          "sha256": "192ab90b9e9de383ad6afa8e380f8ce4eafdf5dfcdaff9d25358b5dbde1c9529"
+        }
+      ]
+    },
+    {
+      "query": "\"Mark Kelly\" about me",
+      "at": "2026-12-15T17:57:42+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.kelly.senate.gov/about",
+          "sha256": "e4a256e9e8dca8f268b7b164717c654b6e1c393d24e47c5c636e61df90b04d8a"
+        },
+        {
+          "url": "https://www.kelly.senate.gov?p=64445",
+          "sha256": "d75aff9e45e024957e33fb93381b02c0a6dfa3c5e305b2724c0ebb812f3e6514"
+        },
+        {
+          "url": "https://me.sh/profile/mark-kelly-4d2d027c",
+          "sha256": "47b739dba10290047148590b1632f68971af22a9ec3d7d5d64648ed250ed6dcf"
+        },
+        {
+          "url": "https://www.leehealth.org/find-a-doctor/mark-j-kelly",
+          "sha256": "a33cc23371573f588e974bf8786f4b55e40d7076fa944c0a1bc8d2392183dbc6"
+        },
+        {
+          "url": "https://providence.elsevierpure.com/en/persons/mark-kelly",
+          "sha256": "69e1dea8166dbf3f915263a352e3cd3aa7f73d52b3387390243d91c5e6a746c8"
+        },
+        {
+          "url": "https://securityexecutivecouncil.com/our-team/mark-kelly-1970",
+          "sha256": "3dbd9f3282f7cf4d1488a1f78c4c9d79bb2c1588817951d97dd3a68816e44fc7"
+        },
+        {
+          "url": "https://markkellyai.com/about-mark-kelly",
+          "sha256": "fbf3a026a2081e202b32e9c9e0707a21855d15df0796795a77d756e8421c6aff"
+        },
+        {
+          "url": "https://www.localcandidates.org/politicians/mark-kelly/about",
+          "sha256": "8932d46cefbb13773a2cdfbd57e5cf2d6995a7f1a8ed5333c734ebd3cdb7b4b3"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Mark Kelly (Q357510)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 6,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 4,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Mark Kelly"
+}

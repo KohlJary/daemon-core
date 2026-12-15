@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q19880665-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:11+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "Speaker of the United States House of Representatives",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Mike Johnson\"",
+      "at": "2026-12-15T17:58:05+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.britannica.com/question/Who-is-Mike-Johnson",
+          "sha256": "a272e58d66e8134cf63e7f01515b2f2d863f8501a10179cde10a408204e2218a"
+        },
+        {
+          "url": "https://mikejohnson.house.gov/about",
+          "sha256": "29ce01aa736b0886719e4314948cdc638420c0e044f8a7d2663a0b4889e182ec"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Mike_Johnson_(animator)",
+          "sha256": "4c9dd536939d51ca199c633d68a5f71f4eed47077cc0f8478c096cb35da381db"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Mike_Johnson_(defensive_end)",
+          "sha256": "54924f0b7edc038d9dc5d85a497707da1e3320fd7d2eba8d53dabbd38635be06"
+        },
+        {
+          "url": "https://www.speaker.gov/meet-mike-johnson",
+          "sha256": "543b751de8c9ea564d3ee69ac152c70ff13614e7fd20e950a386c82d37f5f855"
+        },
+        {
+          "url": "https://ie.wikipedia.org/wiki/Mike_Johnson",
+          "sha256": "c30c88120c8a1259546c5ab175973c9c44e5a210efb5cf5a881b37d01238453b"
+        },
+        {
+          "url": "https://popvox.com/us/federal/lawmakers/rep-mike-johnson-la",
+          "sha256": "13f1fde89c58e4d4b1f29f1861fa44bd94468f505a3d03c54dca36f4012166bb"
+        },
+        {
+          "url": "https://www.politifact.com/personalities/mike-johnson",
+          "sha256": "de30760b8e986c88785296103813a67ecb9693e4642d1e85a036ded6f8d314c3"
+        }
+      ]
+    },
+    {
+      "query": "\"Mike Johnson\" about me",
+      "at": "2026-12-15T17:58:09+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.localcandidates.org/politicians/mike-johnson/about",
+          "sha256": "08b9bab6a9eff8144e6e557795b9459ef1b64678cd42bd4e2bcb1cdbe31cc7f4"
+        },
+        {
+          "url": "https://mikejohnson.house.gov/about",
+          "sha256": "a8b2dd622f8cb6a8c4714b2f70cca3183bed29f92a17ff29a2b7948195acf2aa"
+        },
+        {
+          "url": "https://www.britannica.com/biography/Mike-Johnson",
+          "sha256": "52d764e576cb83e4a2f2f5a8b44741194ae7e22db4025eaa862f3f97a7a35e6d"
+        },
+        {
+          "url": "https://www.britannica.com/question/Who-is-Mike-Johnson",
+          "sha256": "a272e58d66e8134cf63e7f01515b2f2d863f8501a10179cde10a408204e2218a"
+        },
+        {
+          "url": "https://www.speaker.gov/meet-mike-johnson",
+          "sha256": "c99c91b373813047cd851037e17bf6a034d92f57424d0b652460dd1aeb2dd611"
+        },
+        {
+          "url": "https://www.npr.org/2023/10/26/1208664809/who-is-mike-johnson-an-ardent-conservative-who-embraces-far-right-policies",
+          "sha256": "a726877fc79bbc369c17d13096e4afae6b5e62bbf3fd80878a358a3bd32f80a1"
+        },
+        {
+          "url": "https://ie.wikipedia.org/wiki/Mike_Johnson",
+          "sha256": "5193bd828ef582ecb8633e9c4b7873307a28d93f64a1d3fcf3eed7f76876d0a2"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Mike_Johnson",
+          "sha256": "25e423c8761a9e0a4e6e462ddec2f341943f10915c809b00a85a9819c05fcd7b"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Mike Johnson (Q19880665)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 5,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 7,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Mike Johnson"
+}

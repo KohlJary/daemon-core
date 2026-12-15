@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-hansen-climate-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:27+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "climate scientist",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"James Hansen\" climate scientist",
+      "at": "2026-12-15T17:59:23+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.quora.com/Who-is-James-Hansen-and-what-do-climate-scientists-think-about-him",
+          "sha256": "70622c527880d0e63326d77e2851af05c5725fcae86a11a1c8a4f6afcc6efa20"
+        },
+        {
+          "url": "https://lifenotlabs.com/the-life-and-work-of-scientist-james-hansen",
+          "sha256": "b11caceea31b5160f257f7b4d7b380f885209402dde0e5b3a05ba377e1d54eaf"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/James_Hansen",
+          "sha256": "bfb55a86ab7fceb8e41cc365a395c85b748e6ba590e6ba203a444d57ab2366a8"
+        },
+        {
+          "url": "http://www.tang-prize.org/en/owner_detail.php?cat=10&id=902",
+          "sha256": "717862666c3438ce307a002d3af8a127a36a83bf133a355d4d4ccc1625d417fd"
+        },
+        {
+          "url": "https://content.time.com/time/specials/2007/article/0,28804,1663317_1663323_1669904,00.html",
+          "sha256": "9c73ef0939227b798430581d76c15d41641e6f1fd936ccc5a4a4ea59bc67e34b"
+        },
+        {
+          "url": "https://archania.org/p/individuals/scientists/climate-scientists/james-hansen",
+          "sha256": "4b05aa1f8f0fa35751bdc72fdb11375f11f2b6720a23c103b14e8b49799400e9"
+        },
+        {
+          "url": "https://biographycheck.com/james-hansen-biography-the-life-of-a-climate-scientist",
+          "sha256": "60a3b9e0f6aeaa8350c226d83e5c973f8ba393da8bd1369c5c45e02403c5dcf3"
+        },
+        {
+          "url": "https://news.vt.edu/articles/2017/02/021317-fralin-hansen.html",
+          "sha256": "bb6bc9a2fb0fe1848b03f848b0dc6847baf5f00d272a5aaca4fcb54e3b4e80a0"
+        }
+      ]
+    },
+    {
+      "query": "\"James Hansen\" about me",
+      "at": "2026-12-15T17:59:25+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://pl.wikipedia.org/wiki/James_Hansen",
+          "sha256": "c4e53229c940353cbc9d8399fb1469e78ba896d826e102e77d85b81a904c7b18"
+        },
+        {
+          "url": "https://www.npr.org/2017/04/07/522856713/james-hansen-what-makes-a-scientist-take-a-stand",
+          "sha256": "a22ef9c19181151cae477428cde96cf8e0b31bac0bbde69a8b991f0cfa3b27e4"
+        },
+        {
+          "url": "https://kids.kiddle.co/James_Hansen",
+          "sha256": "142a16f224452f31de5871b7764395f360f00e56bc1e750150e370fcdfa7e1f7"
+        },
+        {
+          "url": "https://americanswhotellthetruth.org/portraits/james-hansen",
+          "sha256": "32f0e6cd0c6112bea9be9df9086f6220334b4f0919e47523745f6eaa2d06a405"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/James_Hansen",
+          "sha256": "aed5bd19bad6f8a58eddd17a3d996d2b9e5927a27779522f2005ebca4401166f"
+        },
+        {
+          "url": "https://theconversation.com/profiles/james-hansen-210146",
+          "sha256": "7c026951354991087513031d9a82e18a1a9466d056bc1be136fc97699e1b61d0"
+        },
+        {
+          "url": "https://www.compassion.com/about-us/leadership/james-hansen",
+          "sha256": "a466920b9dfa046f1b9e9c1f44164bb2166e20816780bee21fb3b31bdfea1157"
+        },
+        {
+          "url": "https://www.wgbh.org/people/james-hansen",
+          "sha256": "6664dd2956f82b0ec9b1e62d30d21fa6304a800cce52ac67cb6186e7b023b118"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "James Hansen (climate)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "James Hansen"
+}

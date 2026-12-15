@@ -1,0 +1,161 @@
+{
+  "run_id": "academics-sutton-rl-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:56+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "computer scientist, reinforcement learning",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Richard Sutton\" computer scientist reinforcement",
+      "at": "2026-12-15T17:58:52+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.centerconsulting.com/ai-library/people/richard-sutton",
+          "sha256": "10ea792df6a4f7536adc3b07b2fc6aa2ded938d1e4f2a5b68d09b6ff4348da3f"
+        },
+        {
+          "url": "https://www.organism.earth/library/author/richard-sutton",
+          "sha256": "e5f51064befe69f40320575ef1aeb386fa698a36db29483f40b44a27f202c572"
+        },
+        {
+          "url": "https://vivarium.sh/wiki/wiki/Richard_Sutton.html",
+          "sha256": "3d38d31c74e4e44e17ac3446bde2802bb86393c8273554c95d198e7a5c023f72"
+        },
+        {
+          "url": "https://www.agihouse.ca/blog/rich-sutton-father-of-reinforcement-learning-complete-guide",
+          "sha256": "3b3d3ba7a77c344dfe34eac8763bdca7f9fe44d3fc06537cceac35e0b692052c"
+        },
+        {
+          "url": "https://archania.org/p/individuals/software-developers/richard-sutton",
+          "sha256": "7cadec3cd15e9f85429c7b323eb14bce514c4f12009348312250abf553440271"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Richard_S._Sutton",
+          "sha256": "d17612ff8d78e77cb70278ceca76ed871bbf0c260ab5bfb78b9b44ae6c1f4d84"
+        },
+        {
+          "url": "https://schneppat.com/richard-s-sutton.html",
+          "sha256": "69a7e5db473643a185d82de490efbf7bb23355f1dce2b3670ec49ff533e8bf15"
+        },
+        {
+          "url": "https://www.alphaxiv.org/@richard-s-sutton",
+          "sha256": "a441b8d67aec99c0daa53f72fd73fab2de73b072fd397d0b0921fd0f084ff081"
+        }
+      ]
+    },
+    {
+      "query": "\"Richard Sutton\" about me",
+      "at": "2026-12-15T17:58:54+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://deeprlcourse.github.io/guests/richard_sutton",
+          "sha256": "0227dde2874a562b926cba492fd392e104f5a86d436cccb86d8aa030f493a630"
+        },
+        {
+          "url": "https://richardsutton.info/about",
+          "sha256": "7683705d57802abd39b66ef70fdf79c7b2b1ee6e8fa2e6dc4855bcfd1697a247"
+        },
+        {
+          "url": "https://richardsutton.info/books/thrive",
+          "sha256": "fecd95017303f954bcec8077819a3e389753503e0327b20fa56e264b1bcf4d3c"
+        },
+        {
+          "url": "https://cifar.ca/bios/richard-sutton",
+          "sha256": "fa7c4375dbc88aee385857b9a849d460909f0666858f2be78a47483c041a9323"
+        },
+        {
+          "url": "https://www.intrepidgp.com/team/richard-sutton",
+          "sha256": "8e6289080d40cb34174f19eedaff7ff0395ac62160aa4d87650b476f00abc70c"
+        },
+        {
+          "url": "https://glacier.mba/museum/hall/richard-sutton",
+          "sha256": "775664e95d88dbb51e851acafe9bd19436240888cb067b2a27c314fc2e1e9d05"
+        },
+        {
+          "url": "https://handwiki.org/wiki/Biography:Richard_S._Sutton",
+          "sha256": "edb8bf16cc448081b96dbaa6b654966d1ea12e097a2ec280227dd3b716f01fd5"
+        },
+        {
+          "url": "https://www.aerjournal.com/authors/richard-sutton",
+          "sha256": "e3ad30f198b056f62b340572cbfedabbe55036a693681ab62ab23306ab98208c"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Richard Sutton (reinforcement learning)",
+    "variant": "strict",
+    "role": "",
+    "kept": 2,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [
+      "does is too long"
+    ],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Richard Sutton"
+}

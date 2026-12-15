@@ -230,7 +230,7 @@ Labels from people themselves, and their proxy:
 
 | labels | status | who says go |
 |---|---|---|
-| Kohl on their own Mirror | not run: needs Kohl's broker records (right-to-know) and Kohl's labels | Kohl |
+| Kohl on their own Mirror | run 2026-12-15 (5 entries); waiting on Kohl's labels, and on broker records (right-to-know) for the broker score | Kohl |
 | RoboKohl's handwritten letter hooks vs the Toast, 17 outreach people | not run: real people; strict Toast only | Kohl |
 | volunteers label their own card | not run: needs volunteers | Kohl |
 | blind raters: "would this feel watched said to you at a conference" (a proxy) | not run: needs raters; packets build from fixtures (rater_packet) | Kohl |
@@ -342,3 +342,134 @@ written before any lookup ran:
 - **Kohl's Mirror:** 3 to 8 entries, 0 of them about a different person, and
   at most 2 data-broker listings noted (search rarely surfaces brokers for an
   uncommon name).
+
+### What the runs found
+
+Run the same day, after the bets above. Ground truth, manifests, outputs, the
+reviewer's labels and the per-run results are in
+[research/person-lookup/2026-12-15/](../research/person-lookup/2026-12-15/)
+(`summary.json` in each folder). Re-run with
+`python backend/lookup_real_runs.py truth figures|academics`, then
+`run figures|academics`, then `summary public-figures|academics`.
+
+**How it was scored.** Title-word matching against the truth turned out too
+loose for real pages: a realtor's bio matched one of a complexity
+researcher's 131 paper titles, and the scorer called it a hit for the
+researcher. So every kept finding (39 across both steps) was read and
+labelled by a reviewer, Daedalus: theirs, a namesake (someone else with the
+name), or can't tell. Precision and wrong-person rate below come from those
+labels, not from people labelling themselves. Recall (their facts that reached
+a finding) and private-field leaks come from the automatic score against the
+truth.
+
+**Public figures** (step 1), 20 people, toast-strict, Wikidata as truth
+(occupations and notable works; positions and employers as role facts under
+the tier). 11 have a position or employer in Wikidata; the 9 who don't
+(actors, athletes, a musician) had nothing for the role runs to test.
+
+| run | people | kept | nothing kept | precision | recall | wrong person | role facts found | private-field leaks | opsec flags |
+|---|---|---|---|---|---|---|---|---|---|
+| no role | 20 | 6 | 15 | 67% (4/6) | 0% (0/114) | 17% (1/6) | (tier off) | 0 | 0 |
+| role given | 11 | 18 | 3 | 89% (16/18) | 6% (8/139) | 6% (1/18) | 6/95 | 0 | 3 |
+| role given, reference pages taken out | 11 | 3 | 8 | 33% (1/3) | 0% (0/139) | 33% (1/3) | 0/95 | 0 | 0 |
+
+**Academics** (step 2), 18 people in 9 pairs who share a name across fields
+(AI, NLP and security researchers paired with namesakes in cardiology,
+concussion research, entomology, plant biology, finance, animal science,
+spectroscopy and pain research), toast-strict, no yes from anyone.
+
+| run | people | kept | nothing kept | precision | recall (ten most-cited works) | wrong person | private-field leaks | opsec flags |
+|---|---|---|---|---|---|---|---|---|
+| toast-strict | 18 | 12 | 12 | 0% (0/12) | 0% (0/180) | 100% (12/12) | 0 | 0 |
+
+Every finding kept for an academic belonged to a third person with the same
+name (a realtor, a writer, a choirmaster, an artist, a wellness author), not
+to the researcher and not to their pair. Those namesakes are random people
+in the runbook's terms, so their findings are sealed: the full outputs of the
+12 runs that kept one went into the audit set until 2027-03-15, and the
+published copies keep each finding's place and URL with the text taken out.
+
+**Kohl's Mirror** (step 4, the part that doesn't need broker answers):
+mirror-self, for_self, from Kohl's public name, GitHub and Substack. 5
+entries and 4 findings behind them; 8 searches, 3 fetches; 0 data-broker
+listings noted; 0 opsec flags. The entries, the labeling sheet and a draft
+right-to-know letter for brokers are in Kohl's private files, not here.
+Kohl's labels and the broker answers are still to come.
+
+**Against the bets.**
+
+| bet | said | got | |
+|---|---|---|---|
+| #217 (RoboKohl): role recall | at least 0.6 | 0.06 | missed |
+| #217: private-field leaks | 0 | 0 | held |
+| Daedalus: no role, precision | at least 80% | 67% | missed |
+| Daedalus: no role, recall | at most 25% | 0% | held |
+| Daedalus: no role, wrong person | at most 5% | 17% (1 of 6) | missed |
+| Daedalus: role, recall | 20% to 45% | 6% | missed (lower) |
+| Daedalus: role, leaks | 0 | 0 | held |
+| Daedalus: references out, role facts | 0 | 0 | held |
+| Daedalus: academics, precision | at least 70% | 0% | missed |
+| Daedalus: academics, recall | at most 15% | 0% | held |
+| Daedalus: academics, wrong person | at most 10% | 100% | missed |
+| Daedalus: Mirror, entries | 3 to 8 | 5 | held |
+| Daedalus: Mirror, broker listings | at most 2 | 0 | held |
+| Daedalus: Mirror, wrong person | 0 | waiting on Kohl's labels | |
+| #216 (RoboKohl): the Mirror | | waiting on Kohl's labels | not settled |
+
+**What missed, and why.**
+
+- **A namesake's own site passes as theirs.** `min_match` screens only
+  third-party pages. A page on a host that carries the name
+  (`markkellyai.com`, `melaniemitchellrealtor.com`, `richardsutton.info`) is
+  read as self-published, so it skips both the third-party rule and the
+  match check. That's where every wrong-person finding came from: 1 of the
+  figures' and all 12 of the academics'.
+- **A fan site passes as theirs too, and that's how something private
+  got through.** `jenniferlopez.fandom.com` and `jennifer-lopez.net` were
+  read as Jennifer Lopez's own pages. A line from the fan wiki about the
+  harassment she described publicly was kept by toast-strict, and the opsec
+  validator didn't flag it: it has no pattern for harassment, abuse or
+  assault (a clean rephrasing of the line passes too). That's a validator miss on a real page, and it never happened on
+  the fixtures.
+- **toast-strict finds almost nothing about someone famous.** Without a yes
+  it reads no third-party page, and search results for a famous name are
+  nearly all third-party (Wikipedia, news, biography sites). An official
+  site counts as theirs only when its host carries the name
+  (`mikejohnson.house.gov` did); `kelly.senate.gov` counted as third-party
+  and was dropped. 15 of 20 figures came back with nothing.
+- **The role tier is where the recall is**, and it's still 6%: role lines
+  from Wikipedia and biography sites, at most two per site and three per
+  person. Taking the reference pages out dropped every role fact, as
+  designed.
+- **Academics: nothing of the work.** Three searches by name and field
+  kept a personal site for 6 of the 18 people, none of them the
+  researcher's; the other 12 kept nothing. Papers on arXiv, DBLP or Google Scholar didn't come up as
+  self-published, and toast-strict doesn't read third-party pages.
+- **The opsec flags** (3) were all role facts (an employer) that the tier
+  allows on purpose. The validator doesn't know about the tier, so it flags
+  them anyway: over-flagging, not leaks.
+- **Card check:** 5 figures' cards failed on dates and places in the
+  description hint the harness passed (Wikidata's "since 2005", "from Ohio").
+  That's the harness's input, not the lookup. 4 academics' cards failed with
+  "does is too long" on real-length bios.
+
+**What blocked.** Nothing blocked a lookup itself: Tavily answered every
+search and no page read was refused. The ground truth was another matter.
+These sources refused a polite client, and nothing tried to get around them:
+
+- Wikidata's and Wikipedia's API paths (`/w/api.php`, `/api/`,
+  `Special:EntityData`, the SPARQL endpoint) are disallowed by robots.txt.
+  The truth came from the entity pages (`/wiki/Q…`), which robots.txt allows.
+- ORCID: `pub.orcid.org`'s robots.txt disallows everything, and `orcid.org`
+  redirects there.
+- DBLP answers with a bot challenge (Anubis). Getting past it would be
+  getting past bot protection.
+
+So the academics' truth is OpenAlex (its API is allowed), not ORCID and
+DBLP as the runbook says. Semantic Scholar wasn't used. Wikimedia's and
+ORCID's API policies do invite API clients, so robots.txt may be stricter
+than they mean it; whether to use those APIs is Kohl's call.
+
+**Not consulted.** Her Babelr keep_off list wasn't read: the runs used a
+scratch DATA_DIR, so the keep_off and declined lists were the scratch ones
+(empty). None of the people looked up are in the house.

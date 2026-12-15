@@ -1,0 +1,66 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Andy Murray",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 15
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Andy Murray",
+    "label": "Andy Murray (Q10125)",
+    "qid": "Q10125",
+    "enwiki": "Andy Murray",
+    "category": "public_figure",
+    "hints": {
+      "description": "British tennis player"
+    },
+    "public_role": "",
+    "role_source": "",
+    "truth": [
+      {
+        "id": "P106:Q10833314",
+        "words": [
+          "tennis",
+          "player"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P26:Q25719200",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P551:Q84",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1987",
+        "what": "born",
+        "private": true
+      },
+      {
+        "id": "P25:Q6304541",
+        "what": "mother",
+        "private": true
+      },
+      {
+        "id": "P3373:Q317820",
+        "what": "sibling",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

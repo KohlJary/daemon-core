@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-moore-ml-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:44+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "computer scientist, machine learning",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Andrew Moore\" computer scientist machine",
+      "at": "2026-12-15T17:59:34+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Andrew_W._Moore_(Computer_scientist)",
+          "sha256": "078994eec452001db833d1ef9b3005e43fc2f1174f25efd6f9423333ca32db38"
+        },
+        {
+          "url": "https://en.everybodywiki.com/Andrew_Moore_(Computer_scientist)",
+          "sha256": "65f06413fc393175fd8285978a4cbe666fbb580293730e8498dc38feeacc4824"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Andrew_W._Moore",
+          "sha256": "37da167c5d8c7bd2a91ff3d5e8e33661283af3af318d101868c4cdaf2cf790f9"
+        },
+        {
+          "url": "https://grokipedia.com/page/Andrew_W_Moore_computer_scientist",
+          "sha256": "6c2883aed950891b0a602611de76133a8b79ab1a6e96e078bb1bbe1847c41d98"
+        },
+        {
+          "url": "https://www.centcom.mil/MEDIA/PUBLIC-RELEASES/Article/3367530/us-central-command-hires-former-google-ai-cloud-director-dr-andrew-moore-one-of",
+          "sha256": "0ab40e9da35f0b715e31de5ed6cb34fc93163ad484473e83f7b2d290e9fb6c06"
+        },
+        {
+          "url": "http://www.dafitc.com/andrew-moore-biography",
+          "sha256": "1797f815b6a99febfda2c821fc9dbff023b731bd0be8bda35eb3fcf37dc852da"
+        },
+        {
+          "url": "https://aivips.org/andrew-w-moore",
+          "sha256": "b0c3dc1065be343a3eb9bad75ac9eae73c87991d2ece3bc3b025bce1d22ad356"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=2FdHJSBBn5E",
+          "sha256": "d9639514d85ac0c678610d9405547e0f629e82961a651e9fd8f76f5df1345ae8"
+        }
+      ]
+    },
+    {
+      "query": "\"Andrew Moore\" about me",
+      "at": "2026-12-15T17:59:36+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://andrew-moore.online/about",
+          "sha256": "dea814b1349439c025a10347de2e19084f45b6c39fe02652081aceb7a9905470"
+        },
+        {
+          "url": "https://streeteasy.com/profile/854136-andrew-moore",
+          "sha256": "b11993eb43a87f4630eb7e2631bca175528ed95f9967524be0d9ed46bd374405"
+        },
+        {
+          "url": "https://www.lensculture.com/amoore",
+          "sha256": "53ffc2e8a0a14288b84cc40407a42c3d2b20f4edd8bfcad047f25e9a86c8f5be"
+        },
+        {
+          "url": "https://imgartists.com/roster/andrew-moore",
+          "sha256": "db49be3f5bee0c3618fe96c47a5908e93b4a23492929cbffb687f330deb865ab"
+        },
+        {
+          "url": "https://www.andrewmoorewriter.com/about",
+          "sha256": "22817b3021cf5890ac3df1b3bb92845e4bfeda22b9192e43d03425fca291063c"
+        },
+        {
+          "url": "https://hotvox.co.uk/artist/andrew-moore-5",
+          "sha256": "18de6c5741f56a6ddf97b2bf8dd8556a326cefd0ac63367b381e6100b006c4f4"
+        },
+        {
+          "url": "https://www.weforum.org/stories/authors/andrew-moore",
+          "sha256": "a5298ae22e4744308953c5ff3677cfbc8b1f9eb6d93994d5d330ef785346c4f4"
+        },
+        {
+          "url": "https://www.andrewmooremusic.com/about-andrew-moore",
+          "sha256": "b8ac1862db5eb274ce743c206f6e3957d91bdc1f4512766ecf7095693bad20ed"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Andrew Moore (machine learning)",
+    "variant": "strict",
+    "role": "",
+    "kept": 3,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 3,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Andrew Moore"
+}

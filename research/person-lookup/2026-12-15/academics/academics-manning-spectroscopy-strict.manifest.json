@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-manning-spectroscopy-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:34+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "chemist, infrared spectroscopy",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Christopher Manning\" chemist infrared spectroscopy",
+      "at": "2026-12-15T17:59:32+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://scholar.google.com/citations?user=DYiNAzYAAAAJ&hl=en",
+          "sha256": "051937d75e57be8a0eb6a4396d04323ef814ebb1ca1fde34eabcc5c8f07b698a"
+        },
+        {
+          "url": "https://patents.google.com/patent/US6178822B1/en",
+          "sha256": "2a7cf44beec5479d69355fc384da8e976d67b34ea9fea745cd10267e897fd728"
+        },
+        {
+          "url": "https://arbuckle.camden.rutgers.edu/bibliography/ir",
+          "sha256": "378d97af538cce60ceb8f7fff8e5fe4f93f061bf31a91152d3233547523ccbbf"
+        },
+        {
+          "url": "http://www.appl-tech.com/Bibliography.htm",
+          "sha256": "e00f1490c58ef418c3454883f8a3c36c10788fccd7b41528a875aedc377f79db"
+        },
+        {
+          "url": "https://www.semanticscholar.org/paper/The-use-and-misuse-of-FTIR-spectroscopy-in-the-of-Jackson-Mantsch/9bd743214ade1654e3764f5f1cbde3aeb541554f",
+          "sha256": "2a3a7af70c73280278f4394fcda9b747eeda0be45404d036f34c1cbde38eae23"
+        },
+        {
+          "url": "https://www.slideshare.net/slideshow/ftir-spectroscopy-ppt-for-analytical-chemist/287433538",
+          "sha256": "5dd113a28ec1b8c4ccdc63aa52076d4e74c07b0117abf6f763b6e0e8a0d7c8fc"
+        },
+        {
+          "url": "https://thecalculatedchemist.com/blogs/news/the-historical-development-of-chemical-spectroscopy",
+          "sha256": "8af010a97b25a77f3460158511e55fbc3254f596fc491aee803255fbc589178d"
+        },
+        {
+          "url": "https://digital.sciencehistory.org/works/pz50gx11n",
+          "sha256": "6b90a5e26ff149708c27a20b32fee955adc29a93e1c96653fb8b5f5a05ebfe3d"
+        }
+      ]
+    },
+    {
+      "query": "\"Christopher Manning\" about me",
+      "at": "2026-12-15T17:59:34+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://startupintros.com/people/christopher-manning",
+          "sha256": "1bedfa2f020d346e737dc67d00aea35583155d2344aa9938734cff4313936bed"
+        },
+        {
+          "url": "https://venkatapagadala.com/ai-contributors/manning",
+          "sha256": "af0f880a78254aa92c34c521c17dab1981e241beb5c697db90f1965eee2d33d0"
+        },
+        {
+          "url": "https://www.eventible.com/speakers/profile/christopher-manning-7583",
+          "sha256": "3bde1784f7aa4ca65693450d62e9b000567d34e33d7894e98fd3f00d24b9384e"
+        },
+        {
+          "url": "https://nlp.stanford.edu/~manning/bio.html",
+          "sha256": "b87591f23366a3a656a2bf9a414943d3ae721df28b483d607ca5090bb596180d"
+        },
+        {
+          "url": "https://www.constellationr.com/user/christopher-manning",
+          "sha256": "4075e8833839c8d6bcfec9a1a189a64dfafc1bed3517f5f18070caabd6aa7be8"
+        },
+        {
+          "url": "https://wagner.nyu.edu/community/faculty/christopher-manning",
+          "sha256": "a0fb1e7f8b24f852a747680bbfa845387af91bec39818afba7593051f49bcc56"
+        },
+        {
+          "url": "https://hai.stanford.edu/people/christopher-manning",
+          "sha256": "837b6fb9b715c52461755dca1add2d6ab8a4d59fd5ceb62836b6a10e74cad197"
+        },
+        {
+          "url": "https://www.ballotready.org/people/christopher-manning",
+          "sha256": "6a96e27c78f0f41d7d04c356bb84c76e6674fcd59a2db35b41e4889a503de731"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Christopher Manning (spectroscopy)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Christopher Manning"
+}

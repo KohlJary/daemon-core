@@ -1,0 +1,132 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Chris Martin",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 15,
+      "single_posts_or_comments": 1
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Chris Martin",
+    "label": "Chris Martin (Q712860)",
+    "qid": "Q712860",
+    "enwiki": "Chris Martin",
+    "category": "public_figure",
+    "hints": {
+      "description": "English singer-songwriter"
+    },
+    "public_role": "",
+    "role_source": "",
+    "truth": [
+      {
+        "id": "P106:Q639669",
+        "words": [
+          "musician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q753110",
+        "words": [
+          "songwriter"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q177220",
+        "words": [
+          "singer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q855091",
+        "words": [
+          "guitarist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q183945",
+        "words": [
+          "record",
+          "producer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q486748",
+        "words": [
+          "pianist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P26:Q34460",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P40:Q47493349",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P40:Q46504025",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P551:Q65",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P551:Q1384",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P551:Q113671635",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1977",
+        "what": "born",
+        "private": true
+      },
+      {
+        "id": "P22:Q96080596",
+        "what": "father",
+        "private": true
+      },
+      {
+        "id": "P25:Q96080597",
+        "what": "mother",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

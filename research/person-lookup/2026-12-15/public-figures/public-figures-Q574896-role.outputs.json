@@ -1,0 +1,285 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Rachel Reeves",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "She held various shadow ministerial and shadow cabinet portfolios between and and until Labour entered government following its victory in the election.",
+        "source": "https://en.wikipedia.org/wiki/Rachel_Reeves",
+        "source_title": "Rachel Reeves",
+        "source_kind": "third-party",
+        "source_class": "reference",
+        "how_current": "current",
+        "match": "matches your hints (politician), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://en.wikipedia.org/wiki/Rachel_Reeves"
+        }
+      },
+      {
+        "fact": "Shadow portfolios.",
+        "source": "https://en.wikipedia.org/wiki/Rachel_Reeves#Career_and_political_life",
+        "source_title": "Rachel Reeves - Wikipedia",
+        "source_kind": "third-party",
+        "source_class": "reference",
+        "how_current": "current",
+        "match": "matches your hints (politician), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://en.wikipedia.org/wiki/Rachel_Reeves#Career_and_political_life"
+        }
+      },
+      {
+        "fact": "From -, she also served as the Shadow Chief Secretary to the Treasury.",
+        "source": "https://birthdaydbs.com/rachel-reeves-birthday.html",
+        "source_title": "Rachel Reeves (Politician) Age, Birthday, Birthplace, Bio, Facts, Family & Social Media ~ BirthdayDBs.com",
+        "source_kind": "third-party",
+        "source_class": "press",
+        "how_current": "current",
+        "match": "matches your hints (politician), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://birthdaydbs.com/rachel-reeves-birthday.html"
+        }
+      }
+    ],
+    "left_out": {
+      "off_limits_age": 14,
+      "off_limits_family": 10,
+      "off_limits_workplace": 14,
+      "nothing_allowed_left": 2,
+      "third_party_without_consent": 5,
+      "off_limits_location": 1,
+      "off_limits_money": 1,
+      "cant_tell_if_them": 1,
+      "over_the_cap": 3,
+      "more_from_the_same_site": 1
+    },
+    "toast": [
+      {
+        "point": "She held various shadow ministerial and shadow cabinet portfolios between and and until Labour entered government following its victory in the election.",
+        "angle": "reference",
+        "ask": "Ask about the work of the role, or something they've said in it; not the person behind it.",
+        "source": "https://en.wikipedia.org/wiki/Rachel_Reeves",
+        "source_kind": "third-party",
+        "source_class": "reference"
+      },
+      {
+        "point": "Shadow portfolios.",
+        "angle": "reference",
+        "ask": "Ask about the work of the role, or something they've said in it; not the person behind it.",
+        "source": "https://en.wikipedia.org/wiki/Rachel_Reeves#Career_and_political_life",
+        "source_kind": "third-party",
+        "source_class": "reference"
+      },
+      {
+        "point": "From -, she also served as the Shadow Chief Secretary to the Treasury.",
+        "angle": "press",
+        "ask": "Say where you read it ('I saw the interview where...'), then ask what they'd add.",
+        "source": "https://birthdaydbs.com/rachel-reeves-birthday.html",
+        "source_kind": "third-party",
+        "source_class": "press"
+      }
+    ],
+    "public_role": "Shadow Chancellor of the Duchy of Lancaster",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Rachel Reeves",
+    "label": "Rachel Reeves (Q574896)",
+    "qid": "Q574896",
+    "enwiki": "Rachel Reeves",
+    "category": "public_figure",
+    "hints": {
+      "description": "British politician and Chancellor of the Exchequer from 2024 to 2026"
+    },
+    "public_role": "Shadow Chancellor of the Duchy of Lancaster",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q188094",
+        "words": [
+          "economist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q30524710",
+        "words": [
+          "member",
+          "57th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q30524718",
+        "words": [
+          "member",
+          "56th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q35494253",
+        "words": [
+          "member",
+          "55th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q77685926",
+        "words": [
+          "member",
+          "58th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q16321336",
+        "words": [
+          "shadow",
+          "secretary",
+          "state",
+          "work"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q16324556",
+        "words": [
+          "shadow",
+          "chief",
+          "secretary",
+          "treasury"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q25906187",
+        "words": [
+          "shadow",
+          "chancellor",
+          "duchy",
+          "lancaster"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q25360154",
+        "words": [
+          "shadow",
+          "minister",
+          "cabinet",
+          "office"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q11013932",
+        "words": [
+          "shadow",
+          "chancellor",
+          "exchequer"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q126063447",
+        "words": [
+          "member",
+          "59th",
+          "parliament",
+          "united"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q531471",
+        "words": [
+          "chancellor",
+          "exchequer"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q183231",
+        "words": [
+          "bank",
+          "england"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P26:Q15070064",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P551:Q6537297",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1979",
+        "what": "born",
+        "private": true
+      },
+      {
+        "id": "P3373:Q30234240",
+        "what": "sibling",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

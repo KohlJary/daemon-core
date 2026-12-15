@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q461739-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:18+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American politician",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Karen Bass\" politician",
+      "at": "2026-12-15T17:58:14+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Karen_Bass",
+          "sha256": "6fc13001f335e93728bb655f770c4f4732a78e583e3ce5a6d5ff89d55e2b1307"
+        },
+        {
+          "url": "http://en.wikipedia.org/wiki/Karen_Bass",
+          "sha256": "d66fe683cf47b4056b6cd609d08cc124ad19b241d772eab4262f69082c5a0f13"
+        },
+        {
+          "url": "https://fullbios.com/a/Karen_Bass",
+          "sha256": "0f17c6256528cf4143dfd577be49ce8021aad56afb02877b91a487ece02ec1b1"
+        },
+        {
+          "url": "https://wikipedia.nucleos.com/viewer/wikipedia_en_all_maxi_2025-08/Karen_Bass",
+          "sha256": "9617009ac489135b6619487b2010ebd6894bc3cc66af5228644cbb0b2fc15151"
+        },
+        {
+          "url": "https://en.wikipedia.org?curid=8722536",
+          "sha256": "9deb2b06744264dcd777462818f450e24dda4ecb5c5a18d7ae405286c6ee67a7"
+        },
+        {
+          "url": "https://thebiographybytes.com/karen-bass",
+          "sha256": "c7b6dd7db9833bf035f1260a9f5c4a3e7741243151fb4b4c63c3f623f9b010ca"
+        },
+        {
+          "url": "https://kids.kiddle.co/Karen_Bass",
+          "sha256": "d11aa0ca04ebc3d72716a59627bdc55072aee704130c80a1e637583c33c9c3dc"
+        },
+        {
+          "url": "https://www.slideshare.net/slideshow/karen-bass-wikipedia-highlighted/73228408",
+          "sha256": "b15fe9b25bd7524d32afbfa894adbe04878872958f4099ba9bdfb1980a880b5a"
+        }
+      ]
+    },
+    {
+      "query": "\"Karen Bass\" about me",
+      "at": "2026-12-15T17:58:16+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://karenbass.com/about",
+          "sha256": "7554792305d1dc96fce461d3c2e16e13259d15e17e03dac8d60ee30dff222ca7"
+        },
+        {
+          "url": "https://www.advancedclientcare.org/therapist/karen-bass",
+          "sha256": "5808b7d6d66e127c445f1a557a51073e11fc707c4b45d1cbb815e7e46340bd65"
+        },
+        {
+          "url": "https://biography.wiki/a/Karen_Bass",
+          "sha256": "238aed1184d3228f236c6ff9497cdd50c5a8de490b5d7fc0506ee58becddb1dc"
+        },
+        {
+          "url": "https://intellectinsider.com/2019/02/23/who-is-karen-bass",
+          "sha256": "24d78cb3a1cb8fcbcb242f24d92a36fa338060e720b7d8c184e3af27a3b9d84b"
+        },
+        {
+          "url": "http://mayor.lacity.gov/about-mayor-karen-bass",
+          "sha256": "9d45db487b81682a4b05e4fed452eba5bf043d0b81672bd6172c3811563fc5b8"
+        },
+        {
+          "url": "https://facts.net/history/people/40-facts-about-karen-bass",
+          "sha256": "a11da127cc8e665523eacb0c7f48592f395bb953447ccfbf533192ca528af5ca"
+        },
+        {
+          "url": "https://www.thehistorymakers.org/biography/honorable-karen-bass",
+          "sha256": "2271f9473edadbca8be34c3e0720161947d8398e43637267bf613a36837a38b8"
+        },
+        {
+          "url": "https://pahx.org/assistants/bass-karen",
+          "sha256": "4399b7e4255f2cc288eba806e1a567fc6769ca01d4dccee25adb1df09b53a0de"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Karen Bass (Q461739)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 1,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 1,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 11,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Karen Bass"
+}

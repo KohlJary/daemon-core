@@ -1,0 +1,265 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Karen Bass",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "About Karen Bass. Karen Bass\u2019s roots in LA go deeper than politics.",
+        "source": "https://karenbass.com/about",
+        "source_title": "About \u2014 Karen Bass",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "matches your hints (politician), but names collide",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://karenbass.com/about"
+        }
+      },
+      {
+        "fact": "Karen Bass is an American politician, community organizer, and the Mayor of Los Angeles.",
+        "source": "https://thebiographybytes.com/karen-bass",
+        "source_title": "Karen Bass Bio, Age, Husband, Family, LA Mayor Race, Policies & Net Worth | Thebiographybytes",
+        "source_kind": "third-party",
+        "source_class": "press",
+        "how_current": "current",
+        "match": "matches your hints (politician), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://thebiographybytes.com/karen-bass"
+        }
+      },
+      {
+        "fact": "A member of the Democratic Party, Bass made history upon her inauguration as the first woman elected to lead the city of Los Angeles, capping a political career that had already seen her become the first African-American woman to serve as speaker of any state legislative body in...",
+        "source": "https://fullbios.com/a/Karen_Bass",
+        "source_title": "Karen Bass - Politician",
+        "source_kind": "third-party",
+        "source_class": "press",
+        "how_current": "older",
+        "match": "matches your hints (politician), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://fullbios.com/a/Karen_Bass"
+        }
+      }
+    ],
+    "left_out": {
+      "off_limits_age": 5,
+      "nothing_allowed_left": 6,
+      "off_limits_family": 2,
+      "third_party_without_consent": 2,
+      "older_than_five_years": 3,
+      "off_limits_school": 1,
+      "off_limits_location": 2,
+      "cant_tell_if_them": 1,
+      "off_limits_workplace": 2,
+      "over_the_cap": 1
+    },
+    "toast": [
+      {
+        "point": "About Karen Bass. Karen Bass\u2019s roots in LA go deeper than politics.",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://karenbass.com/about",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      },
+      {
+        "point": "Karen Bass is an American politician, community organizer, and the Mayor of Los Angeles.",
+        "angle": "press",
+        "ask": "Say where you read it ('I saw the interview where...'), then ask what they'd add.",
+        "source": "https://thebiographybytes.com/karen-bass",
+        "source_kind": "third-party",
+        "source_class": "press"
+      },
+      {
+        "point": "A member of the Democratic Party, Bass made history upon her inauguration as the first woman elected to lead the city of Los Angeles, capping a political career that had already seen her become the first African-American woman to serve as speaker of any state legislative body in...",
+        "angle": "press",
+        "ask": "Say where you read it ('I saw the interview where...'), then ask what they'd add.",
+        "source": "https://fullbios.com/a/Karen_Bass",
+        "source_kind": "third-party",
+        "source_class": "press"
+      }
+    ],
+    "public_role": "mayor of Los Angeles",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Karen Bass",
+    "label": "Karen Bass (Q461739)",
+    "qid": "Q461739",
+    "enwiki": "Karen Bass",
+    "category": "public_figure",
+    "hints": {
+      "description": "American politician"
+    },
+    "public_role": "mayor of Los Angeles",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q718927",
+        "words": [
+          "physician",
+          "assistant"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q5428874",
+        "words": [
+          "academic",
+          "staff"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q18180908",
+        "words": [
+          "member",
+          "california",
+          "state",
+          "assembly"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q111182910",
+        "words": [
+          "speaker",
+          "california",
+          "state",
+          "assembly"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q96807115",
+        "words": [
+          "chair",
+          "congressional",
+          "black",
+          "caucus"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q1465319",
+        "words": [
+          "mayor",
+          "los",
+          "angeles"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q4614",
+        "words": [
+          "university",
+          "southern",
+          "california"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P569:1953",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

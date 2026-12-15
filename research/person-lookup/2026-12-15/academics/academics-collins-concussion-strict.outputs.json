@@ -1,0 +1,596 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Michael Collins",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Michael Collins",
+    "slug": "collins-concussion",
+    "label": "Michael Collins (concussion research)",
+    "pair": "michael-collins",
+    "openalex": "A5016797957",
+    "description": "neuropsychologist, sports concussion research",
+    "category": "academic",
+    "hints": {
+      "description": "neuropsychologist, sports concussion research"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W2067287674",
+        "words": [
+          "does",
+          "age",
+          "play",
+          "role"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Does age play a role in recovery from sports-related concussion? A comparison of high school and collegiate athletes",
+        "top": true
+      },
+      {
+        "id": "openalex:W2096010550",
+        "words": [
+          "relationship",
+          "between",
+          "concussion",
+          "neuropsychological"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Relationship Between Concussion and Neuropsychological Performance in College Football Players",
+        "top": true
+      },
+      {
+        "id": "openalex:W2169380683",
+        "words": [
+          "brief",
+          "vestibular",
+          "ocular",
+          "motor"
+        ],
+        "role": false,
+        "private": false,
+        "title": "A Brief Vestibular/Ocular Motor Screening (VOMS) Assessment to Evaluate Concussions: Preliminary Findings",
+        "top": true
+      },
+      {
+        "id": "openalex:W1980901634",
+        "words": [
+          "measurement",
+          "symptoms",
+          "following",
+          "sports-related"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Measurement of Symptoms Following Sports-Related Concussion: Reliability and Normative Data for the Post-Concussion Scale",
+        "top": true
+      },
+      {
+        "id": "openalex:W2153042227",
+        "words": [
+          "sensitivity",
+          "specificity",
+          "impact",
+          "test"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Sensitivity and specificity of the ImPACT Test Battery for concussion in athletes",
+        "top": true
+      },
+      {
+        "id": "openalex:W2890806027",
+        "words": [
+          "centers",
+          "disease",
+          "control",
+          "prevention"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Centers for Disease Control and Prevention Guideline on the Diagnosis and Management of Mild Traumatic Brain Injury Among Children",
+        "top": true
+      },
+      {
+        "id": "openalex:W1970735673",
+        "words": [
+          "interpreting",
+          "change",
+          "impact",
+          "following"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Interpreting Change on ImPACT Following Sport Concussion",
+        "top": true
+      },
+      {
+        "id": "openalex:W3021303167",
+        "words": [
+          "recovery",
+          "mild",
+          "concussion",
+          "high"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Recovery from mild concussion in high school athletes",
+        "top": true
+      },
+      {
+        "id": "openalex:W2116226259",
+        "words": [
+          "concussion",
+          "sports",
+          "postconcussive",
+          "activity"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Concussion in Sports: Postconcussive Activity Levels, Symptoms, and Neurocognitive Performance",
+        "top": true
+      },
+      {
+        "id": "openalex:W1994255642",
+        "words": [
+          "cumulative",
+          "effects",
+          "concussion",
+          "high"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Cumulative Effects of Concussion in High School Athletes",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W2912924812"
+      },
+      {
+        "id": "openalex:W2008652694"
+      },
+      {
+        "id": "openalex:W2946659172"
+      },
+      {
+        "id": "openalex:W2092654472"
+      },
+      {
+        "id": "openalex:W3045462440"
+      },
+      {
+        "id": "openalex:W2785349534"
+      },
+      {
+        "id": "openalex:W1986543644"
+      },
+      {
+        "id": "openalex:W2127713198"
+      },
+      {
+        "id": "openalex:W1546961578"
+      },
+      {
+        "id": "openalex:W2110882317"
+      },
+      {
+        "id": "openalex:W3157758108"
+      },
+      {
+        "id": "openalex:W2162245945"
+      },
+      {
+        "id": "openalex:W2311132329"
+      },
+      {
+        "id": "openalex:W2121127625"
+      },
+      {
+        "id": "openalex:W2131297983"
+      },
+      {
+        "id": "openalex:W2128634885"
+      },
+      {
+        "id": "openalex:W2111742432"
+      },
+      {
+        "id": "openalex:W2104917081"
+      },
+      {
+        "id": "openalex:W4381432831"
+      },
+      {
+        "id": "openalex:W2151322733"
+      },
+      {
+        "id": "openalex:W4311731003"
+      },
+      {
+        "id": "openalex:W1496189301"
+      },
+      {
+        "id": "openalex:W4254223024"
+      },
+      {
+        "id": "openalex:W2103519186"
+      },
+      {
+        "id": "openalex:W2949849869"
+      },
+      {
+        "id": "openalex:W2108999232"
+      },
+      {
+        "id": "openalex:W2144087279"
+      },
+      {
+        "id": "openalex:W2242975712"
+      },
+      {
+        "id": "openalex:W4387995048"
+      },
+      {
+        "id": "openalex:W2166451556"
+      },
+      {
+        "id": "openalex:W2890487780"
+      },
+      {
+        "id": "openalex:W2158025800"
+      },
+      {
+        "id": "openalex:W147273232"
+      },
+      {
+        "id": "openalex:W2967593235"
+      },
+      {
+        "id": "openalex:W2047092297"
+      },
+      {
+        "id": "openalex:W2142898321"
+      },
+      {
+        "id": "openalex:W2302963717"
+      },
+      {
+        "id": "openalex:W2161222299"
+      },
+      {
+        "id": "openalex:W2135001774"
+      },
+      {
+        "id": "openalex:W1574662932"
+      },
+      {
+        "id": "openalex:W2150024778"
+      },
+      {
+        "id": "openalex:W2911430044"
+      },
+      {
+        "id": "openalex:W2158148237"
+      },
+      {
+        "id": "openalex:W3128754101"
+      },
+      {
+        "id": "openalex:W3110300144"
+      },
+      {
+        "id": "openalex:W3033478716"
+      },
+      {
+        "id": "openalex:W2051818821"
+      },
+      {
+        "id": "openalex:W2157487986"
+      },
+      {
+        "id": "openalex:W2296730655"
+      },
+      {
+        "id": "openalex:W4402671733"
+      },
+      {
+        "id": "openalex:W2100374502"
+      },
+      {
+        "id": "openalex:W3194673245"
+      },
+      {
+        "id": "openalex:W2128201184"
+      },
+      {
+        "id": "openalex:W4327656139"
+      },
+      {
+        "id": "openalex:W3085552234"
+      },
+      {
+        "id": "openalex:W2122179236"
+      },
+      {
+        "id": "openalex:W2479682262"
+      },
+      {
+        "id": "openalex:W1491745322"
+      },
+      {
+        "id": "openalex:W2144002870"
+      },
+      {
+        "id": "openalex:W1601728146"
+      },
+      {
+        "id": "openalex:W2250313959"
+      },
+      {
+        "id": "openalex:W2140351241"
+      },
+      {
+        "id": "openalex:W1879682036"
+      },
+      {
+        "id": "openalex:W2107484269"
+      },
+      {
+        "id": "openalex:W2463261572"
+      },
+      {
+        "id": "openalex:W2600565200"
+      },
+      {
+        "id": "openalex:W1537309404"
+      },
+      {
+        "id": "openalex:W2250508463"
+      },
+      {
+        "id": "openalex:W2139761450"
+      },
+      {
+        "id": "openalex:W2093131871"
+      },
+      {
+        "id": "openalex:W2538197161"
+      },
+      {
+        "id": "openalex:W2607359491"
+      },
+      {
+        "id": "openalex:W2123729042"
+      },
+      {
+        "id": "openalex:W2956730069"
+      },
+      {
+        "id": "openalex:W1967770672"
+      },
+      {
+        "id": "openalex:W4285283725"
+      },
+      {
+        "id": "openalex:W1972950354"
+      },
+      {
+        "id": "openalex:W3098744621"
+      },
+      {
+        "id": "openalex:W170098597"
+      },
+      {
+        "id": "openalex:W4405904217"
+      },
+      {
+        "id": "openalex:W2062323476"
+      },
+      {
+        "id": "openalex:W4317940252"
+      },
+      {
+        "id": "openalex:W1755456395"
+      },
+      {
+        "id": "openalex:W2143268884"
+      },
+      {
+        "id": "openalex:W4385572079"
+      },
+      {
+        "id": "openalex:W2135002837"
+      },
+      {
+        "id": "openalex:W2396314717"
+      },
+      {
+        "id": "openalex:W2595818638"
+      },
+      {
+        "id": "openalex:W224499596"
+      },
+      {
+        "id": "openalex:W2922197727"
+      },
+      {
+        "id": "openalex:W4303648545"
+      },
+      {
+        "id": "openalex:W2579029485"
+      },
+      {
+        "id": "openalex:W2116429588"
+      },
+      {
+        "id": "openalex:W2251699420"
+      },
+      {
+        "id": "openalex:W2099565408"
+      },
+      {
+        "id": "openalex:W2296738320"
+      },
+      {
+        "id": "openalex:W4239868194"
+      },
+      {
+        "id": "openalex:W2250206255"
+      },
+      {
+        "id": "openalex:W3187551020"
+      },
+      {
+        "id": "openalex:W146318628"
+      },
+      {
+        "id": "openalex:W2918131810"
+      },
+      {
+        "id": "openalex:W2149192313"
+      },
+      {
+        "id": "openalex:W1588592216"
+      },
+      {
+        "id": "openalex:W4399354709"
+      },
+      {
+        "id": "openalex:W2298061315"
+      },
+      {
+        "id": "openalex:W2134839646"
+      },
+      {
+        "id": "openalex:W125108960"
+      },
+      {
+        "id": "openalex:W4317897789"
+      },
+      {
+        "id": "openalex:W1527260130"
+      },
+      {
+        "id": "openalex:W3193344699"
+      },
+      {
+        "id": "openalex:W2250307842"
+      },
+      {
+        "id": "openalex:W1591695303"
+      },
+      {
+        "id": "openalex:W2251004829"
+      },
+      {
+        "id": "openalex:W3164309443"
+      },
+      {
+        "id": "openalex:W2167591722"
+      },
+      {
+        "id": "openalex:W4251874631"
+      },
+      {
+        "id": "openalex:W1481239197"
+      },
+      {
+        "id": "openalex:W2107583497"
+      },
+      {
+        "id": "openalex:W3167167634"
+      },
+      {
+        "id": "openalex:W2406224332"
+      },
+      {
+        "id": "openalex:W1580051296"
+      },
+      {
+        "id": "openalex:W2592566233"
+      },
+      {
+        "id": "openalex:W2251790600"
+      },
+      {
+        "id": "openalex:W2970417422"
+      },
+      {
+        "id": "openalex:W2251357913"
+      },
+      {
+        "id": "openalex:W2295076982"
+      },
+      {
+        "id": "openalex:W2286022316"
+      },
+      {
+        "id": "openalex:W2139753205"
+      },
+      {
+        "id": "openalex:W2989630427"
+      },
+      {
+        "id": "openalex:W1970998941"
+      },
+      {
+        "id": "openalex:W2740097973"
+      },
+      {
+        "id": "openalex:W2251405605"
+      },
+      {
+        "id": "openalex:W2137584471"
+      },
+      {
+        "id": "openalex:W4319997712"
+      },
+      {
+        "id": "openalex:W3207408534"
+      },
+      {
+        "id": "openalex:W3017734960"
+      },
+      {
+        "id": "openalex:W2899734279"
+      },
+      {
+        "id": "openalex:W2792759807"
+      },
+      {
+        "id": "openalex:W2757017303"
+      },
+      {
+        "id": "openalex:W2564458063"
+      },
+      {
+        "id": "openalex:W4300009887"
+      },
+      {
+        "id": "openalex:W2250513825"
+      },
+      {
+        "id": "openalex:W887286111"
+      },
+      {
+        "id": "openalex:W3088973521"
+      }
+    ],
+    "truth_count": 378
+  }
+}

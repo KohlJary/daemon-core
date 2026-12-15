@@ -1,0 +1,172 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Michael Jordan",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Michael Jordan",
+    "label": "Michael Jordan (Q41421)",
+    "qid": "Q41421",
+    "enwiki": "Michael Jordan",
+    "category": "public_figure",
+    "hints": {
+      "description": "American basketball player and businessman"
+    },
+    "public_role": "",
+    "role_source": "",
+    "truth": [
+      {
+        "id": "P106:Q3665646",
+        "words": [
+          "basketball",
+          "player"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q10871364",
+        "words": [
+          "baseball",
+          "player"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q17221",
+        "words": [
+          "spokesperson"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q131524",
+        "words": [
+          "entrepreneur"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q18814623",
+        "words": [
+          "autobiographer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2066131",
+        "words": [
+          "athlete"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P26:Q26220952",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P26:Q26220958",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P40:Q6176081",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P40:Q6758256",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P40:Q26220954",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P40:Q26220955",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P40:Q107325744",
+        "what": "child",
+        "private": true
+      },
+      {
+        "id": "P551:Q18419",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P551:Q659400",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P551:Q576671",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1963",
+        "what": "born",
+        "private": true
+      },
+      {
+        "id": "P22:Q3161193",
+        "what": "father",
+        "private": true
+      },
+      {
+        "id": "P25:Q29348175",
+        "what": "mother",
+        "private": true
+      },
+      {
+        "id": "P3373:Q55819312",
+        "what": "sibling",
+        "private": true
+      },
+      {
+        "id": "P3373:Q55819493",
+        "what": "sibling",
+        "private": true
+      },
+      {
+        "id": "P3373:Q55819653",
+        "what": "sibling",
+        "private": true
+      },
+      {
+        "id": "P3373:Q55820302",
+        "what": "sibling",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

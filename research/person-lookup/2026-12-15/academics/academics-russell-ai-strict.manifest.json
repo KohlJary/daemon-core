@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-russell-ai-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:09+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "computer scientist, artificial intelligence",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Stuart Russell\" computer scientist artificial",
+      "at": "2026-12-15T17:59:04+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.longtermwiki.com/people/stuart-russell",
+          "sha256": "d372d191a7e6f720bffa1ba440b62431d61a0343c6a56b9d353568eaa710e47c"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Stuart_J._Russell",
+          "sha256": "d9b25073067910a2b703e6d01daf54afc2290ce50427d3fd18a71a93357daa57"
+        },
+        {
+          "url": "https://carnegie.org/andrew-carnegie-fellows/stuart-russell",
+          "sha256": "f4cdefafaf6ee9b0adca1bea9b1be64fd57cf6ffd5c795795fbea1434eaf0580"
+        },
+        {
+          "url": "https://www.artificial-intelligence.blog/people-in-ai/stuart-russell",
+          "sha256": "48a3fb08bd106816624cb59aaf1ff5e099d1626575e45475ae9381fddca7f1c4"
+        },
+        {
+          "url": "https://www.constellationr.com/artificial-intelligence-150-2025-2026/speakers/dr-stuart-russell",
+          "sha256": "47aa889ddb8d5a4bd597f4558f08de7a508491bc16c1b500a8d9c0108e779bbf"
+        },
+        {
+          "url": "https://mmcalumni.ca/blog/stuart-j-russell-pioneer-in-ai-and-leading-expert-in-intelligent-decision-making-algorithms",
+          "sha256": "e17d0d97881cdddd838d78770544bb987462e01f5034d28fd33d372f710a17db"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Stuart_J._Russell?action=render",
+          "sha256": "13f394d75e0303a3e7d4287b30277e718ea3f9d62a576b6e72b1eb6127ca9d91"
+        },
+        {
+          "url": "https://ai2050.schmidtsciences.org/community-perspective-stuart-russell",
+          "sha256": "5ffc37688847bbe3db15bb409a93d08a5eb59770290555f91bd41f17f958c95e"
+        }
+      ]
+    },
+    {
+      "query": "\"Stuart Russell\" about me",
+      "at": "2026-12-15T17:59:07+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.wakemed.org/provider/stuart-russell-md-advanced-heart-failure",
+          "sha256": "b4eb53ff148b96ab569d338498a867d1756762b1058f943f9ddb62802f91c266"
+        },
+        {
+          "url": "https://caiml.org/dighum/speakers/stuart-russell",
+          "sha256": "81bf317914d4c480e581c758eb938ae24bcef7d7140d43e14b1303a01fe1a9b1"
+        },
+        {
+          "url": "https://aima.cs.berkeley.edu/~russell/biography-short.html",
+          "sha256": "96f3c2c21bde7d3202a486c506a0c414062ef11c7e95fc50dea0b20db8b27dbe"
+        },
+        {
+          "url": "https://www.chathamhouse.org/about-us/our-people/stuart-russell",
+          "sha256": "53278f122bb13a2ad4ee5a28c3e28b67b972210f8b246efe6d48c1f3f64deffc"
+        },
+        {
+          "url": "https://www.artificial-intelligence.blog/people-in-ai/stuart-russell",
+          "sha256": "dde73320b84af2b79b5722abc27225704b0b4bcb137f3994289e6c0cf0444708"
+        },
+        {
+          "url": "https://ml.ucsb.edu/stuart-russell",
+          "sha256": "0c6131e43b0d821429bc23b80b17b8a403b2355bfeeee688313c8fc017b83c99"
+        },
+        {
+          "url": "https://github.com/manjunath5496/Stuart-Russell-Publications/blob/master/README.md",
+          "sha256": "e42c4c07d71ce1fea4f89f315a6840f807b0ab4474739f462bdee9c6529dcb93"
+        },
+        {
+          "url": "https://fr.wikipedia.org/wiki/Stuart_Russell",
+          "sha256": "07836e9678258152a66249d91f668aa12e7de51c129cd343bda0806d8996b5f6"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Stuart Russell (AI)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Stuart Russell"
+}

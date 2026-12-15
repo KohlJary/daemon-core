@@ -1,0 +1,262 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "John Lewis",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 16
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "John Lewis",
+    "label": "John Lewis (Q45380)",
+    "qid": "Q45380",
+    "enwiki": "John Lewis",
+    "category": "public_figure",
+    "hints": {
+      "description": "American politician and civil rights leader"
+    },
+    "public_role": "United States representative",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q140686",
+        "words": [
+          "chairperson"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q1476215",
+        "words": [
+          "human",
+          "rights",
+          "defender"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q708492",
+        "words": [
+          "council",
+          "member"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P569:1940",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

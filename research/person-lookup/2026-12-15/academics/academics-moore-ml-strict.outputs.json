@@ -1,0 +1,763 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Andrew Moore",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://andrew-moore.online/about",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "can't tell if this is them",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://andrew-moore.online/about"
+        }
+      },
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://www.andrewmoorewriter.com/about",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "can't tell if this is them",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://www.andrewmoorewriter.com/about"
+        }
+      },
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://www.andrewmooremusic.com/about-andrew-moore",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "older",
+        "match": "can't tell if this is them",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://www.andrewmooremusic.com/about-andrew-moore"
+        }
+      }
+    ],
+    "left_out": {
+      "third_party_without_consent": 13,
+      "off_limits_location": 2,
+      "off_limits_age": 2,
+      "off_limits_school": 1,
+      "off_limits_workplace": 4
+    },
+    "toast": [
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://andrew-moore.online/about",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      },
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://www.andrewmoorewriter.com/about",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      },
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://www.andrewmooremusic.com/about-andrew-moore",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      }
+    ],
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Andrew Moore",
+    "slug": "moore-ml",
+    "label": "Andrew Moore (machine learning)",
+    "pair": "andrew-moore",
+    "openalex": "A5101927521",
+    "description": "computer scientist, machine learning",
+    "category": "academic",
+    "hints": {
+      "description": "computer scientist, machine learning"
+    },
+    "public_role": "",
+    "truth": [
+      {
+        "id": "openalex:W2107726111",
+        "words": [
+          "reinforcement",
+          "learning",
+          "survey"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Reinforcement Learning: A Survey",
+        "top": true
+      },
+      {
+        "id": "openalex:W1585610988",
+        "words": [
+          "x-means",
+          "extending",
+          "k-means",
+          "efficient"
+        ],
+        "role": false,
+        "private": false,
+        "title": "X-means: Extending K-means with Efficient Estimation of the Number of Clusters",
+        "top": true
+      },
+      {
+        "id": "openalex:W1689445748",
+        "words": [
+          "locally",
+          "weighted",
+          "learning"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Locally Weighted Learning",
+        "top": true
+      },
+      {
+        "id": "openalex:W2048226872",
+        "words": [
+          "prioritized",
+          "sweeping",
+          "reinforcement",
+          "learning"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Prioritized Sweeping: Reinforcement Learning with Less Data and Less Time",
+        "top": true
+      },
+      {
+        "id": "openalex:W2125074935",
+        "words": [
+          "generalization",
+          "reinforcement",
+          "learning",
+          "safely"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Generalization in Reinforcement Learning: Safely Approximating the Value Function",
+        "top": true
+      },
+      {
+        "id": "openalex:W2170605888",
+        "words": [
+          "investigation",
+          "practical",
+          "approximate",
+          "nearest"
+        ],
+        "role": false,
+        "private": false,
+        "title": "An Investigation of Practical Approximate Nearest Neighbor Algorithms",
+        "top": true
+      },
+      {
+        "id": "openalex:W1597173708",
+        "words": [
+          "locally",
+          "weighted",
+          "learning",
+          "control"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Locally Weighted Learning for Control",
+        "top": true
+      },
+      {
+        "id": "openalex:W2039750798",
+        "words": [
+          "dynamic",
+          "social",
+          "network",
+          "analysis"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Dynamic social network analysis using latent space models",
+        "top": true
+      },
+      {
+        "id": "openalex:W1999668761",
+        "words": [
+          "accelerating",
+          "exact",
+          "means",
+          "algorithms"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Accelerating exact k -means algorithms with geometric reasoning",
+        "top": true
+      },
+      {
+        "id": "openalex:W1552830313",
+        "words": [
+          "variable",
+          "resolution",
+          "discretization",
+          "optimal"
+        ],
+        "role": false,
+        "private": false,
+        "title": "Variable Resolution Discretization in Optimal Control",
+        "top": true
+      }
+    ],
+    "others": [
+      {
+        "id": "openalex:W1986215651"
+      },
+      {
+        "id": "openalex:W2038075430"
+      },
+      {
+        "id": "openalex:W2592597011"
+      },
+      {
+        "id": "openalex:W2005625267"
+      },
+      {
+        "id": "openalex:W1995021873"
+      },
+      {
+        "id": "openalex:W2110651249"
+      },
+      {
+        "id": "openalex:W2132667520"
+      },
+      {
+        "id": "openalex:W4234814399"
+      },
+      {
+        "id": "openalex:W2127741681"
+      },
+      {
+        "id": "openalex:W2146447031"
+      },
+      {
+        "id": "openalex:W2156033130"
+      },
+      {
+        "id": "openalex:W2142451706"
+      },
+      {
+        "id": "openalex:W2128840214"
+      },
+      {
+        "id": "openalex:W3180965843"
+      },
+      {
+        "id": "openalex:W1557057763"
+      },
+      {
+        "id": "openalex:W2088859406"
+      },
+      {
+        "id": "openalex:W1999315296"
+      },
+      {
+        "id": "openalex:W2038176274"
+      },
+      {
+        "id": "openalex:W2011914532"
+      },
+      {
+        "id": "openalex:W2145612300"
+      },
+      {
+        "id": "openalex:W2167121809"
+      },
+      {
+        "id": "openalex:W1890638053"
+      },
+      {
+        "id": "openalex:W1483114350"
+      },
+      {
+        "id": "openalex:W2142684327"
+      },
+      {
+        "id": "openalex:W2618712452"
+      },
+      {
+        "id": "openalex:W2122833449"
+      },
+      {
+        "id": "openalex:W1610497957"
+      },
+      {
+        "id": "openalex:W4248696971"
+      },
+      {
+        "id": "openalex:W1974967703"
+      },
+      {
+        "id": "openalex:W4322703438"
+      },
+      {
+        "id": "openalex:W1860372585"
+      },
+      {
+        "id": "openalex:W1967128261"
+      },
+      {
+        "id": "openalex:W1841567784"
+      },
+      {
+        "id": "openalex:W4211171127"
+      },
+      {
+        "id": "openalex:W2072024693"
+      },
+      {
+        "id": "openalex:W2070284980"
+      },
+      {
+        "id": "openalex:W1964065290"
+      },
+      {
+        "id": "openalex:W2049385562"
+      },
+      {
+        "id": "openalex:W1481128086"
+      },
+      {
+        "id": "openalex:W1965859008"
+      },
+      {
+        "id": "openalex:W2079224342"
+      },
+      {
+        "id": "openalex:W2579134619"
+      },
+      {
+        "id": "openalex:W2141557615"
+      },
+      {
+        "id": "openalex:W2342611112"
+      },
+      {
+        "id": "openalex:W1769725882"
+      },
+      {
+        "id": "openalex:W2123154503"
+      },
+      {
+        "id": "openalex:W1911657479"
+      },
+      {
+        "id": "openalex:W1976204482"
+      },
+      {
+        "id": "openalex:W1989002205"
+      },
+      {
+        "id": "openalex:W2322720491"
+      },
+      {
+        "id": "openalex:W4237938050"
+      },
+      {
+        "id": "openalex:W2416536917"
+      },
+      {
+        "id": "openalex:W4233871637"
+      },
+      {
+        "id": "openalex:W1914796391"
+      },
+      {
+        "id": "openalex:W2078167475"
+      },
+      {
+        "id": "openalex:W2124878187"
+      },
+      {
+        "id": "openalex:W2320677717"
+      },
+      {
+        "id": "openalex:W1584043970"
+      },
+      {
+        "id": "openalex:W2773902414"
+      },
+      {
+        "id": "openalex:W4234029457"
+      },
+      {
+        "id": "openalex:W1489220976"
+      },
+      {
+        "id": "openalex:W2266327968"
+      },
+      {
+        "id": "openalex:W2161656247"
+      },
+      {
+        "id": "openalex:W1600174947"
+      },
+      {
+        "id": "openalex:W2044460402"
+      },
+      {
+        "id": "openalex:W1953814989"
+      },
+      {
+        "id": "openalex:W2103097043"
+      },
+      {
+        "id": "openalex:W2021767709"
+      },
+      {
+        "id": "openalex:W2095520899"
+      },
+      {
+        "id": "openalex:W2141486538"
+      },
+      {
+        "id": "openalex:W1985455137"
+      },
+      {
+        "id": "openalex:W2344656189"
+      },
+      {
+        "id": "openalex:W4239223689"
+      },
+      {
+        "id": "openalex:W1802133245"
+      },
+      {
+        "id": "openalex:W2016155923"
+      },
+      {
+        "id": "openalex:W2319704058"
+      },
+      {
+        "id": "openalex:W1516000609"
+      },
+      {
+        "id": "openalex:W1885061550"
+      },
+      {
+        "id": "openalex:W4247599629"
+      },
+      {
+        "id": "openalex:W4244045485"
+      },
+      {
+        "id": "openalex:W2131925302"
+      },
+      {
+        "id": "openalex:W1949206337"
+      },
+      {
+        "id": "openalex:W2032923151"
+      },
+      {
+        "id": "openalex:W178231796"
+      },
+      {
+        "id": "openalex:W2095277000"
+      },
+      {
+        "id": "openalex:W4249032765"
+      },
+      {
+        "id": "openalex:W4253537523"
+      },
+      {
+        "id": "openalex:W1967231557"
+      },
+      {
+        "id": "openalex:W2113709332"
+      },
+      {
+        "id": "openalex:W2886828166"
+      },
+      {
+        "id": "openalex:W2121476072"
+      },
+      {
+        "id": "openalex:W1530558393"
+      },
+      {
+        "id": "openalex:W2330033695"
+      },
+      {
+        "id": "openalex:W4239536960"
+      },
+      {
+        "id": "openalex:W2008034011"
+      },
+      {
+        "id": "openalex:W1965685191"
+      },
+      {
+        "id": "openalex:W1667968113"
+      },
+      {
+        "id": "openalex:W2121589750"
+      },
+      {
+        "id": "openalex:W2062760850"
+      },
+      {
+        "id": "openalex:W1897316572"
+      },
+      {
+        "id": "openalex:W1785305858"
+      },
+      {
+        "id": "openalex:W4389452391"
+      },
+      {
+        "id": "openalex:W2168649181"
+      },
+      {
+        "id": "openalex:W1966201222"
+      },
+      {
+        "id": "openalex:W2314325019"
+      },
+      {
+        "id": "openalex:W1591155495"
+      },
+      {
+        "id": "openalex:W4238748928"
+      },
+      {
+        "id": "openalex:W2113969327"
+      },
+      {
+        "id": "openalex:W2168627837"
+      },
+      {
+        "id": "openalex:W2155422790"
+      },
+      {
+        "id": "openalex:W2061399270"
+      },
+      {
+        "id": "openalex:W2032416644"
+      },
+      {
+        "id": "openalex:W2152137551"
+      },
+      {
+        "id": "openalex:W2050484624"
+      },
+      {
+        "id": "openalex:W2001047349"
+      },
+      {
+        "id": "openalex:W2079797950"
+      },
+      {
+        "id": "openalex:W2110436248"
+      },
+      {
+        "id": "openalex:W2033831008"
+      },
+      {
+        "id": "openalex:W1551179314"
+      },
+      {
+        "id": "openalex:W2148955784"
+      },
+      {
+        "id": "openalex:W2079144561"
+      },
+      {
+        "id": "openalex:W2182885256"
+      },
+      {
+        "id": "openalex:W1995604880"
+      },
+      {
+        "id": "openalex:W2129479164"
+      },
+      {
+        "id": "openalex:W2785557395"
+      },
+      {
+        "id": "openalex:W4249216736"
+      },
+      {
+        "id": "openalex:W3023534908"
+      },
+      {
+        "id": "openalex:W2134124021"
+      },
+      {
+        "id": "openalex:W1983824416"
+      },
+      {
+        "id": "openalex:W2489701077"
+      },
+      {
+        "id": "openalex:W2024446913"
+      },
+      {
+        "id": "openalex:W2162682538"
+      },
+      {
+        "id": "openalex:W4367481079"
+      },
+      {
+        "id": "openalex:W1773377384"
+      },
+      {
+        "id": "openalex:W4231879980"
+      },
+      {
+        "id": "openalex:W4210513276"
+      },
+      {
+        "id": "openalex:W2593820434"
+      },
+      {
+        "id": "openalex:W1960994582"
+      },
+      {
+        "id": "openalex:W4234851035"
+      },
+      {
+        "id": "openalex:W2025659961"
+      },
+      {
+        "id": "openalex:W1527332169"
+      },
+      {
+        "id": "openalex:W4254992548"
+      },
+      {
+        "id": "openalex:W2089594259"
+      },
+      {
+        "id": "openalex:W2771330196"
+      },
+      {
+        "id": "openalex:W1972126423"
+      },
+      {
+        "id": "openalex:W4253721256"
+      },
+      {
+        "id": "openalex:W4253743398"
+      },
+      {
+        "id": "openalex:W1599459934"
+      },
+      {
+        "id": "openalex:W4253633445"
+      },
+      {
+        "id": "openalex:W4255829407"
+      },
+      {
+        "id": "openalex:W2030510722"
+      },
+      {
+        "id": "openalex:W4245627291"
+      },
+      {
+        "id": "openalex:W2125973515"
+      },
+      {
+        "id": "openalex:W2055543193"
+      },
+      {
+        "id": "openalex:W1936012402"
+      },
+      {
+        "id": "openalex:W4237028105"
+      },
+      {
+        "id": "openalex:W2069835836"
+      },
+      {
+        "id": "openalex:W4232053680"
+      },
+      {
+        "id": "openalex:W2164073786"
+      },
+      {
+        "id": "openalex:W1996288520"
+      },
+      {
+        "id": "openalex:W1970749232"
+      },
+      {
+        "id": "openalex:W2010836922"
+      },
+      {
+        "id": "openalex:W1951347703"
+      },
+      {
+        "id": "openalex:W4248827440"
+      },
+      {
+        "id": "openalex:W4231205546"
+      },
+      {
+        "id": "openalex:W2375357962"
+      },
+      {
+        "id": "openalex:W2002757761"
+      },
+      {
+        "id": "openalex:W3163085106"
+      },
+      {
+        "id": "openalex:W2157025402"
+      },
+      {
+        "id": "openalex:W1481354942"
+      },
+      {
+        "id": "openalex:W4247762973"
+      },
+      {
+        "id": "openalex:W4256441749"
+      },
+      {
+        "id": "openalex:W2186333607"
+      },
+      {
+        "id": "openalex:W2321240372"
+      },
+      {
+        "id": "openalex:W2075332420"
+      },
+      {
+        "id": "openalex:W2059629309"
+      }
+    ],
+    "truth_count": 167
+  },
+  "sealed_findings": {
+    "count": 3,
+    "until": "2027-03-15T00:00:00+00:00",
+    "why": "a namesake's own page"
+  }
+}

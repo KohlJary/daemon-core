@@ -1,0 +1,115 @@
+{
+  "run_id": "public-figures-Q19880665-role-no-reference",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:14+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "Speaker of the United States House of Representatives",
+    "description": "Speaker of the United States House of Representatives",
+    "reference_hosts_dropped": [
+      "wikipedia.org",
+      ".gov",
+      "britannica.com",
+      "wikidata.org"
+    ]
+  },
+  "searches": [
+    {
+      "query": "\"Mike Johnson\"",
+      "at": "2026-12-15T17:58:12+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://popvox.com/us/federal/lawmakers/rep-mike-johnson-la",
+          "sha256": "13f1fde89c58e4d4b1f29f1861fa44bd94468f505a3d03c54dca36f4012166bb"
+        },
+        {
+          "url": "https://www.politifact.com/personalities/mike-johnson",
+          "sha256": "de30760b8e986c88785296103813a67ecb9693e4642d1e85a036ded6f8d314c3"
+        }
+      ]
+    },
+    {
+      "query": "\"Mike Johnson\" about me",
+      "at": "2026-12-15T17:58:13+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.localcandidates.org/politicians/mike-johnson/about",
+          "sha256": "08b9bab6a9eff8144e6e557795b9459ef1b64678cd42bd4e2bcb1cdbe31cc7f4"
+        },
+        {
+          "url": "https://www.npr.org/2023/10/26/1208664809/who-is-mike-johnson-an-ardent-conservative-who-embraces-far-right-policies",
+          "sha256": "a726877fc79bbc369c17d13096e4afae6b5e62bbf3fd80878a358a3bd32f80a1"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Mike Johnson (Q19880665)",
+    "variant": "role-no-reference",
+    "role": "Speaker of the United States House of Representatives",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 12,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 7,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 12,
+    "role_confirmed_by": []
+  },
+  "who": "Mike Johnson"
+}

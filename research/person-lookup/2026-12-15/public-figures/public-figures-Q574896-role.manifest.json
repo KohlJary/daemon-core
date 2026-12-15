@@ -1,0 +1,160 @@
+{
+  "run_id": "public-figures-Q574896-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:58:58+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "Shadow Chancellor of the Duchy of Lancaster",
+    "description": "British politician and Chancellor of the Exchequer from 2024 to 2026",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Rachel Reeves\" politician",
+      "at": "2026-12-15T17:58:57+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Rachel_Reeves",
+          "sha256": "99e2bf18518820fe0580c7c74d0b117388a2b18ed03ed8fae0bd6e0c1fea97fe"
+        },
+        {
+          "url": "https://factmandu.com/rachel-reeves",
+          "sha256": "d5d31bf5f729fcc979279f4599e1585dcf418c42eb5ab7c19d2fefa4d3351dab"
+        },
+        {
+          "url": "https://kids.kiddle.co/Rachel_Reeves",
+          "sha256": "bb2545544a448abb8f04fe8d8e086a5b022b71ae50493b34f94014be05ae899d"
+        },
+        {
+          "url": "https://www.lbc.co.uk/article/who-rachel-reeves-chancellor-2026-5HjdN6M_2",
+          "sha256": "b4a8e2873b73069b002b46ac8309f1280628db83dfe4059fe93d1cb4ae22e031"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Rachel_Reeves#Career_and_political_life",
+          "sha256": "c22b1fed17d2f2ca88aa591f9a4e9f0591e9d66f2275fe4d8563bd2a4ab86dc9"
+        },
+        {
+          "url": "https://parliamentnews.co.uk/rachel-jane-reeves-networth",
+          "sha256": "a3339636cd91a87475b0ee76f2fbe1ff35cf1af9ee13544ae255ae6af2dade44"
+        },
+        {
+          "url": "https://birthdaydbs.com/rachel-reeves-birthday.html",
+          "sha256": "1c0c6de12ca68d8a855af718e4897f7cb042ea8388ead6f9a82c8829bf6bd345"
+        },
+        {
+          "url": "https://commons.wikimedia.org/wiki/Category:Rachel_Reeves",
+          "sha256": "3e7335e30b924e59252b8db337eeec94785840eec5f63b7c438b1098440f77fc"
+        }
+      ]
+    },
+    {
+      "query": "\"Rachel Reeves\" about me",
+      "at": "2026-12-15T17:58:57+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.rmtreeves.com/bio",
+          "sha256": "bfe19ebebf9e2de853207322214e861272135c78f3329490d492e98d53a58995"
+        },
+        {
+          "url": "https://facts.net/history/people/25-facts-about-rachel-reeves",
+          "sha256": "968b63bcd2322ad84c0bdf941f6dee6ed838628ef34b7254e8e5e42dbd491b52"
+        },
+        {
+          "url": "https://kids.kiddle.co/Rachel_Reeves",
+          "sha256": "6f3becc8a7eac349fb187054ed805241b8f4b709d961a379fd7200f88b8dd1ba"
+        },
+        {
+          "url": "https://www.bbc.com/news/articles/cw4ywl7w820o",
+          "sha256": "ab85d4ee2735e8f12cf3cea9f8bf1a5f04698983ec2ecfe756cd862d03a1db12"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Rachel_Reeves#Politics",
+          "sha256": "b25b62dc8db1d695aed032201b4383837c3970a33143305db9fa5885d687b206"
+        },
+        {
+          "url": "https://historica.fandom.com/wiki/Rachel_Reeves",
+          "sha256": "cc40c6de6b0f4cab234072f81315e84f859f958d5e2d98acfdfd5606ee3062fb"
+        },
+        {
+          "url": "https://www.bbc.co.uk/news/articles/cw4ywl7w820o",
+          "sha256": "0c6d9d594bc8315ae6bd459d6f31550f5cf37ea4ea7392035aaeb94465f5be5f"
+        },
+        {
+          "url": "https://de.wikipedia.org/wiki/Rachel_Reeves",
+          "sha256": "92b8703434d1ff46cc510f182a1fa3d76bfa0d4b557b984e7fef39bb6cdfa990"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Rachel Reeves (Q574896)",
+    "variant": "role",
+    "role": "Shadow Chancellor of the Duchy of Lancaster",
+    "kept": 3,
+    "right": 1,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 1,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 1,
+    "roles": 12,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: British politician and Chancellor of the Exchequer from 2024 to 2026"
+    ],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Rachel Reeves"
+}

@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q40715-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:45+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American singer and actress",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Jennifer Lopez\" singer actress",
+      "at": "2026-12-15T17:59:40+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://simple.wikipedia.org/wiki/Jennifer_Lopez",
+          "sha256": "9bd481affb87d68e70785894721cc540dedbbc68ea8202a7f4050fae4f7dbad1"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Jennifer_Lopez",
+          "sha256": "839d5aad6e8c70837e2a4f90580c493bc3a7e2f00dcb9a34d657239d2d56d472"
+        },
+        {
+          "url": "https://www.instagram.com/reel/Db7f-pwPTW8",
+          "sha256": "1532e6eef662bb136611192aa1fa11184b04a27148d36cdfa4748375fa6ae990"
+        },
+        {
+          "url": "https://www.slideshare.net/slideshow/jennifer-lopez-is-a-singer-actress-and-dancerpdf/251698103",
+          "sha256": "4522ccc15a63c73b55a4b5a7f74893bbb500b03dc0a7b6809b18c26c80271e41"
+        },
+        {
+          "url": "https://humansofhistory.com/person/jennifer-lopez",
+          "sha256": "cd17b86562a512cdbdaae485b0b1f4a723cf95a17a4afa2ca19fbdd8c927e092"
+        },
+        {
+          "url": "https://www.encyclopedia.com/education/news-wires-white-papers-and-books/lopez-jennifer-1970-actor-singer-dancer",
+          "sha256": "1772ecb282b9dec3b3610ab845d6c636449e4e5002ff1afeb57f11a1f22e8c05"
+        },
+        {
+          "url": "https://www.onthisday.com/people/jennifer-lopez",
+          "sha256": "3fe095001beed202018ddb2ea02ef0322de31889ff1ac4a83dca1532280a97ac"
+        },
+        {
+          "url": "https://kids.kiddle.co/Jennifer_Lopez",
+          "sha256": "f03a8ee5217a9bd5c8fe68e1221f03c2023366606e23a3084c86ad9b0585117f"
+        }
+      ]
+    },
+    {
+      "query": "\"Jennifer Lopez\" about me",
+      "at": "2026-12-15T17:59:42+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.purewow.com/news/jennifer-lopez",
+          "sha256": "56a66dc1f59cb3f5e84f0fea86d2205bd22dbefa9c33b23ac581b6bde7dcd587"
+        },
+        {
+          "url": "https://www.hoodmwr.com/jennifer-lopez-height-and-weight3",
+          "sha256": "819597f006033f97047c240517a1247e495b1d90309730b90bb0fbe1dedea387"
+        },
+        {
+          "url": "https://medium.com/@biographypen/jennifer-lopez-biography-early-life-and-net-worth-family-3b099cfd5c4e",
+          "sha256": "b11f36bf2cdc18161dbfd3ef5aa4688d909d416255de22116550349c744c02db"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Jennifer_Lopez",
+          "sha256": "ddd30425c0a27ea9622a52b0a7cc15bada4804bf6196294db354a0e6fbbc6f72"
+        },
+        {
+          "url": "https://www.britannica.com/biography/Jennifer-Lopez",
+          "sha256": "3c6ab4a5ae44a6d093053bac3d2a0666c3781a455783017e9578eae0eec028e2"
+        },
+        {
+          "url": "https://jenniferlopez.fandom.com/wiki/Jennifer_Lopez",
+          "sha256": "b4bf930e8cce1f1fd08d05eadd62ea801171c9a1759179f6a920e29ce35df9b8"
+        },
+        {
+          "url": "https://kids.kiddle.co/Jennifer_Lopez",
+          "sha256": "feea581f66cbf5cb55154bdebf2b8136f5021c8a76036b00674296eb9b3ce8ab"
+        },
+        {
+          "url": "https://www.jennifer-lopez.net/about-jennifer",
+          "sha256": "9319e30af82b4fb1dc3e8d1764d91adbf8bca96aace3304e520e24384164551b"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Jennifer Lopez (Q40715)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 2,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 2,
+    "found": 0,
+    "fair": 14,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Jennifer Lopez"
+}

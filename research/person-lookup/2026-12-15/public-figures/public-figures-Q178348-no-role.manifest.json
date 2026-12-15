@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q178348-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:57:41+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American actor",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Chris Evans\" actor",
+      "at": "2026-12-15T17:57:38+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://britainnow.uk/features/chris-evans-actor-presenter-guide",
+          "sha256": "092af44556b0ff24ca7ea95bbea322a2ac007530555013c02b2ea0b881b9a63d"
+        },
+        {
+          "url": "https://www.britannica.com/biography/Chris-Evans-American-actor",
+          "sha256": "38e6bcf8602a3624ec092fb9e8e911d03e086979ad4db1c2d3abff15ba5c7752"
+        },
+        {
+          "url": "https://www.threads.com/@aesthetic_9flix/post/DgwDaq2FZHq/chris-evans-is-an-american-actor-best-known-for-playing-captain-america-steve",
+          "sha256": "eea66186f9d92d3eb8b274907b57d4172a83761dee1ce01179b6ab0b92de0655"
+        },
+        {
+          "url": "https://www.biography.com/actor/chris-evans",
+          "sha256": "69b58f6c6099a60b2498f4aade834c5d36e1dbb2e89a14fd37bac7b52c448a90"
+        },
+        {
+          "url": "https://arisepedia.org/wiki/Chris_Evans",
+          "sha256": "c9be4f34117ff1f7864b439409901512a6991c1948a53a0902131acb07278cdd"
+        },
+        {
+          "url": "https://jhmovie.fandom.com/wiki/Chris_Evans_(actor)",
+          "sha256": "0c4106c3ec71df13eeab1ffcfd37fbd9394b9fef0331a7f4d554af9e7dd6c289"
+        },
+        {
+          "url": "https://variety.com/t/chris-evans",
+          "sha256": "a33df91da91adae3841a7fb35540c3b80d046ea2801a8e10f942ae716fca9f79"
+        },
+        {
+          "url": "https://kids.kiddle.co/Chris_Evans_(actor)",
+          "sha256": "6e710ea27ce646ee2b1177214c1ef30fdb03fe330b6f4e6f45697a32f10ff58e"
+        }
+      ]
+    },
+    {
+      "query": "\"Chris Evans\" about me",
+      "at": "2026-12-15T17:57:40+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://celebinvestigator.com/chris-evans",
+          "sha256": "da1ee9617962dd099914a0b1a03258793663155c5548574b94b59c763c0fbeeb"
+        },
+        {
+          "url": "https://www.biyografiler.com/en/biography/chris-evans",
+          "sha256": "f06a1445d0f8614ead2f13ba3aecf4c908380e00209f0979f496fdd4c8e94ed3"
+        },
+        {
+          "url": "https://m.imdb.com/name/nm0262635/bio",
+          "sha256": "0262638233f1244eefef7084b2a4a2bc9946e5ac5cc6032a7efb46a7ef5a3014"
+        },
+        {
+          "url": "https://www.theurduclub.com/2025/12/chris-evans-biography-age-movies-net-worth.html",
+          "sha256": "8aa640cc41fb5c39a9357626e15a3d5412b82fbe01db46c15248fcd894aa78fb"
+        },
+        {
+          "url": "https://www.thethings.com/celebrity/chris-evans",
+          "sha256": "081993d384d2139d6eedbfba1f2873a3b3389de4eea3eb2e849089dc25e0cc3b"
+        },
+        {
+          "url": "https://arisepedia.org/wiki/Chris_Evans",
+          "sha256": "02beed15252a318ed9895826506a46c8b1aa2dcbde2fbbe68d051ae964adac48"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=DhNK2uSXtSQ&xstg=CAMSBhUDze3xHw%3D%3D",
+          "sha256": "5da9c353bf4b295e7eedc8c6ce2108222641fbba5af95a43011a203db277b324"
+        },
+        {
+          "url": "https://online.visual-paradigm.com/community/book/chris-evans-biography-148c5gzpc6",
+          "sha256": "e0b41046d0df32cf94ebaaf4da56e057f04e477d98f1dd9a0a41168f3b0c977d"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Chris Evans (Q178348)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Chris Evans"
+}

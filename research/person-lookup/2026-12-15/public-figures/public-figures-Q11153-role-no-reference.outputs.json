@@ -1,0 +1,193 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "John Roberts",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "older_than_five_years": 7,
+      "off_limits_workplace": 5,
+      "off_limits_school": 2,
+      "cant_tell_if_them": 1,
+      "third_party_without_consent": 2
+    },
+    "toast": [],
+    "public_role": "Chief Justice of the United States",
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "John Roberts",
+    "label": "John Roberts (Q11153)",
+    "qid": "Q11153",
+    "enwiki": "John Roberts",
+    "category": "public_figure",
+    "hints": {
+      "description": "Chief Justice of the Supreme Court of the United States since 2005"
+    },
+    "public_role": "Chief Justice of the United States",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q185351",
+        "words": [
+          "jurist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q16533",
+        "words": [
+          "judge"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q40348",
+        "words": [
+          "lawyer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q1792450",
+        "words": [
+          "art",
+          "historian"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q17391638",
+        "words": [
+          "art",
+          "theorist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q37226",
+        "words": [
+          "teacher"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q3400985",
+        "words": [
+          "academic"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q11147",
+        "words": [
+          "chief",
+          "justice",
+          "united",
+          "states"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q23930080",
+        "words": [
+          "judge",
+          "united",
+          "states",
+          "court"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q333886",
+        "words": [
+          "georgetown",
+          "university"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P108:Q11201",
+        "words": [
+          "supreme",
+          "court",
+          "united",
+          "states"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P108:Q846101",
+        "words": [
+          "georgetown",
+          "university",
+          "law",
+          "center"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P26:Q21551954",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P551:Q40435",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P551:Q1972897",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P551:Q61",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1955",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

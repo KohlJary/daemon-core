@@ -1,0 +1,161 @@
+{
+  "run_id": "public-figures-Q186215-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:23+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "United States Representative from Ohio since 2007",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Jim Jordan\" since",
+      "at": "2026-12-15T17:59:20+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.britannica.com/question/Who-is-Jim-Jordan",
+          "sha256": "4c23e070f5adaa3113a30c7d20e7034baf842a08e9df4fe8177ed73556e538ed"
+        },
+        {
+          "url": "https://populartimelines.com/timeline/Jim-Jordan/full",
+          "sha256": "c635d5766e7feb3a5d41c6b8d9c85e658084e2234c44d1314f62bedd58538b83"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Jim_Jordan",
+          "sha256": "657f1ea46558e731d2820aeb398289204169b38d69012be62d416a54336736d2"
+        },
+        {
+          "url": "https://simple.wikipedia.org/wiki/Jim_Jordan",
+          "sha256": "8a5703745df289f918f73e26ec4b8aa762acbd9f7ba353eaeb0a39d8e5cc9685"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Jim_Jordan_(American_politician)",
+          "sha256": "c484a573bf2d457d668e19ef4255745a38c6dff72424c01f5c262efed16b93fa"
+        },
+        {
+          "url": "https://encyclopedia.thefreedictionary.com/Jim+Jordan+(political+consultant)",
+          "sha256": "7c4de1105cef3b34d6f734b8b7d9784d9129e25df85ea4e274a433e2bfb804f8"
+        },
+        {
+          "url": "https://www.dispatch.com/story/news/politics/2026/11/11/jim-jordan-house-republican-leader-career-bio-ohio-washington-dc/92723318007",
+          "sha256": "0699e6aeb6aedaf2ec78e472883358ab9b95bb0a6a6624944d7cf26babfa40fe"
+        },
+        {
+          "url": "https://fizara.com/jim-jordan",
+          "sha256": "7e0ddf5f4a7af57125dd16b63999e2eb69359076faba68a64eacd6f043d28e12"
+        }
+      ]
+    },
+    {
+      "query": "\"Jim Jordan\" about me",
+      "at": "2026-12-15T17:59:22+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://www.localcandidates.org/politicians/jim-jordan/about",
+          "sha256": "1a21c520d9c62f18bfd644459d5e9e2fd074f10846f3ec7c4410ebef05663854"
+        },
+        {
+          "url": "https://fullbios.com/a/Jim_Jordan",
+          "sha256": "8eb1ccc57a6f8ac3d380c3a346d0e748a4165a8a3b7b1bfd1d9b4d2aed652deb"
+        },
+        {
+          "url": "https://jordan.house.gov/about",
+          "sha256": "8683521c4385cc84b21cf4b136cf82feb553348d2fdd602aeb06927c17276c2a"
+        },
+        {
+          "url": "https://facts.net/history/people/40-facts-about-jim-jordan",
+          "sha256": "1d50fdfbd437638357804d55a68d114d54ae70a6be707c9090bd03cd43d28ae8"
+        },
+        {
+          "url": "https://www.localcandidates.org/politicians/jim-jordan/about/9643d699-e7a2-4696-a510-2bf9581afae0",
+          "sha256": "a9ae8c450fcaf26362b5f9bab6fa052249d7670a803c839e75c240652d8cb554"
+        },
+        {
+          "url": "https://www.yahoo.com/news/politics/articles/jim-jordan-career-bio-wrestling-155029064.html",
+          "sha256": "e2467ee0d9381c65b6afc3d5350da237d210273cd3bd999bf394d59f220cd66e"
+        },
+        {
+          "url": "https://naijabiography.com/biography/jim-jordan-biography?PageSpeed=noscript",
+          "sha256": "4c45ba6a2bd6e92e705cadee0faa02a80187fe401d5018364e69242e12ddcada"
+        },
+        {
+          "url": "https://fresherpost.com/jim-jordan",
+          "sha256": "e723468aab1356ef2d43d686999fd869505823ceb6feada3cc2e987943c18490"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Jim Jordan (Q186215)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 3,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 13,
+    "opsec_flags": 0,
+    "card_problems": [
+      "opsec: dates: United States Representative from Ohio since 2007",
+      "opsec: location: United States Representative from Ohio since 2007"
+    ],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Jim Jordan"
+}

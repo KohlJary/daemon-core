@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-mitchell-ml-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:02+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "computer scientist, machine learning",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Tom Mitchell\" computer scientist machine",
+      "at": "2026-12-15T17:58:58+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://ihris.health.gov.mw/fetch.php/mL1236/600431/Machine%20Learning%20Tom%20Mitchell.pdf",
+          "sha256": "099e432629ae4e1a97a50cd66effc00067efe17199c8b879c24f9ab8c6ab829f"
+        },
+        {
+          "url": "https://hub.williams.edu/csci/tom-mitchell",
+          "sha256": "d608a44745d2eb20eae587d02feab5f01703cf3ebfbf2ef97730ad17b6f38264"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tom_Mitchell_(computer_scientist)?action=render",
+          "sha256": "5aa81566e64dba7a796e713e5746729da9d8092ed35f648c4f20a068b50faee3"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tom_M._Mitchell",
+          "sha256": "f636f5d76baa7256a34b96aba2e2115b74f5098330211d9860c85bf7f74c96e5"
+        },
+        {
+          "url": "https://prabook.com/web/tom.mitchell/1790160",
+          "sha256": "241b00572411d367f51d03583fe04afeaefbdff1d0f13172e3f6d739e64c5744"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Tom_Mitchell_(computer_scientist)",
+          "sha256": "07346a2f5d3c9eedbef127aad6f89ed8cd89438559a794976d099624d91ca2f2"
+        },
+        {
+          "url": "https://kic.kdheks.gov/ProductPdf/TC7Lke/702336/Machine%20Learning%20Tom%20Mitchell.pdf",
+          "sha256": "7fc062ea5d8bd634f0b9955f6c8f9a0e82644af152b9e1c90976e28e002c1bef"
+        },
+        {
+          "url": "https://profile.lessie.ai/tom-mitchell",
+          "sha256": "5ee3243715a748d34367a25036f7e19ea7a5046a2929772031e4d893612c3b64"
+        }
+      ]
+    },
+    {
+      "query": "\"Tom Mitchell\" about me",
+      "at": "2026-12-15T17:59:01+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://tom.nz",
+          "sha256": "9fe45fb4dc1fdbaa31158b47ee7fb541253051535eef2dde34f9ea0a12cc21e1"
+        },
+        {
+          "url": "https://digitaleconomy.stanford.edu/event/tom-mitchell-four-trends-in-generative-ai",
+          "sha256": "2572cfc4d7751a677cabe903821b59f9ec68cc70ed2e5a3b599663f0e36d89ff"
+        },
+        {
+          "url": "https://baike.baidu.com/item/Tom%20Mitchell/68660011",
+          "sha256": "d937ee459a27355cd97b90335943621ae1c057c6724cb0a5bd4a6987fe1dfe36"
+        },
+        {
+          "url": "https://www.saas-hackers.com/de/expert/tom-mitchell",
+          "sha256": "02343552f9c6c2e8f5d1b63529109014af3c0d57e30b37f84f30c3e33bd594fc"
+        },
+        {
+          "url": "https://tom.kiwi/about",
+          "sha256": "7e3a8566bda099fbed17053dc79a946494781f4ddb394e751f9383754f9ca25d"
+        },
+        {
+          "url": "https://www.mmu.ac.uk/staff/profile/dr-tom-mitchell",
+          "sha256": "dc53fe2b6d8e27c60ffb2984204a1d36b4da287009175faa354b895af35ffb58"
+        },
+        {
+          "url": "https://www.sheehan.com/management-team/thomas-mitchell",
+          "sha256": "42e3a4abbf038df816a7c8c33220f3f703c9fa91929a7f3b13347abcbe0c3832"
+        },
+        {
+          "url": "https://d2454.cms.socastsrm.com/shows-tom-mitchell",
+          "sha256": "6656d43492bf7668f085bd454d84c31c169a9d299070d2da9a1b78d986cf1253"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Tom Mitchell (machine learning)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Tom Mitchell"
+}

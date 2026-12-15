@@ -1,0 +1,209 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Jim Jordan",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [],
+    "left_out": {
+      "third_party_without_consent": 9,
+      "older_than_five_years": 2
+    },
+    "toast": [],
+    "note": "Nothing public that passes. That's an answer too: ask them about themselves when you meet.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Jim Jordan",
+    "label": "Jim Jordan (Q186215)",
+    "qid": "Q186215",
+    "enwiki": "Jim Jordan",
+    "category": "public_figure",
+    "hints": {
+      "description": "United States Representative from Ohio since 2007"
+    },
+    "public_role": "United States representative",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q40348",
+        "words": [
+          "lawyer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q486839",
+        "words": [
+          "member",
+          "parliament"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q17502533",
+        "words": [
+          "ohio",
+          "state",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q20065429",
+        "words": [
+          "member",
+          "state",
+          "senate",
+          "ohio"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q13218630",
+        "words": [
+          "united",
+          "states",
+          "representative"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q309331",
+        "words": [
+          "ohio",
+          "state",
+          "university"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P569:1964",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  }
+}

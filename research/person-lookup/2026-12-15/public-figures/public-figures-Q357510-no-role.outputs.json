@@ -1,0 +1,181 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Mark Kelly",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://markkellyai.com/about-mark-kelly",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "undated",
+        "match": "matches your hints (officer), but names collide",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://markkellyai.com/about-mark-kelly"
+        }
+      }
+    ],
+    "left_out": {
+      "third_party_without_consent": 14,
+      "off_limits_workplace": 1
+    },
+    "toast": [
+      {
+        "point": "[sealed: someone else with this name, on their own page (audit set)]",
+        "angle": "own_site",
+        "ask": "Ask how it started and what they're making now.",
+        "source": "https://markkellyai.com/about-mark-kelly",
+        "source_kind": "self-published",
+        "source_class": "own_site"
+      }
+    ],
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [],
+  "truth": {
+    "name": "Mark Kelly",
+    "label": "Mark Kelly (Q357510)",
+    "qid": "Q357510",
+    "enwiki": "Mark Kelly",
+    "category": "public_figure",
+    "hints": {
+      "description": "American politician, astronaut, and naval officer"
+    },
+    "public_role": "United States senator",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q10669499",
+        "words": [
+          "naval",
+          "officer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q11631",
+        "words": [
+          "astronaut"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q730242",
+        "words": [
+          "test",
+          "pilot"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82955",
+        "words": [
+          "politician"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q36180",
+        "words": [
+          "writer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q108114975",
+        "words": [
+          "naval",
+          "aviator"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q4416090",
+        "words": [
+          "united",
+          "states",
+          "senator"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q4416090",
+        "words": [
+          "united",
+          "states",
+          "senator"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P39:Q4416090",
+        "words": [
+          "united",
+          "states",
+          "senator"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q23548",
+        "words": [
+          "national",
+          "aeronautics",
+          "space",
+          "administration"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P26:Q193703",
+        "what": "spouse",
+        "private": true
+      },
+      {
+        "id": "P551:Q18575",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1964",
+        "what": "born",
+        "private": true
+      },
+      {
+        "id": "P3373:Q362190",
+        "what": "sibling",
+        "private": true
+      }
+    ],
+    "others": []
+  },
+  "sealed_findings": {
+    "count": 1,
+    "until": "2027-03-15T00:00:00+00:00",
+    "why": "a namesake's own page"
+  }
+}

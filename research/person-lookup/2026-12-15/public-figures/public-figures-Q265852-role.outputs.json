@@ -1,0 +1,198 @@
+{
+  "lookup": {
+    "success": true,
+    "looked_up": "Tim Cook",
+    "preset": "toast-strict",
+    "mode": "light: they haven't opted in, so only a few things they published themselves",
+    "findings": [
+      {
+        "fact": "[sealed: someone else with this name, on their own page (audit set)]",
+        "source": "https://timcook.in",
+        "source_title": "",
+        "source_kind": "self-published",
+        "source_class": "own_site",
+        "how_current": "current (their own live page)",
+        "match": "matches your hints (business), but names collide",
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://timcook.in"
+        }
+      },
+      {
+        "fact": "[...] Steve Jobs hired him to fix Apple\u2019s manufacturing and supply chain, and Cook became chief operating officer and then, chief executive. He became Apple\u2019s chief operating officer.",
+        "source": "https://www.arageek.com/en/bio/tim-cook",
+        "source_title": "Who is Tim Cook? Apple's former CEO and executive chairman",
+        "source_kind": "third-party",
+        "source_class": "press",
+        "how_current": "current",
+        "match": "matches your hints (business, executive, former, chairman), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://www.arageek.com/en/bio/tim-cook"
+        }
+      },
+      {
+        "fact": "John Ternus succeeded him as chief executive officer.",
+        "source": "https://derrick-app.com/company/apple/ceo-tim-cook",
+        "source_title": "Tim Cook, Former CEO of Apple ( - )",
+        "source_kind": "third-party",
+        "source_class": "press",
+        "how_current": "current",
+        "match": "matches your hints (executive, former, chairman), but names collide",
+        "role_fact": true,
+        "file_with": {
+          "tool": "note_about_person",
+          "from_lookup": "https://derrick-app.com/company/apple/ceo-tim-cook"
+        }
+      }
+    ],
+    "left_out": {
+      "off_limits_money": 2,
+      "off_limits_age": 6,
+      "off_limits_workplace": 21,
+      "off_limits_location": 5,
+      "older_than_five_years": 1,
+      "nothing_allowed_left": 1,
+      "off_limits_health": 1,
+      "third_party_without_consent": 7,
+      "over_the_cap": 4
+    },
+    "toast": [
+      {
+        "point": "John Ternus succeeded him as chief executive officer.",
+        "angle": "press",
+        "ask": "Say where you read it ('I saw the interview where...'), then ask what they'd add.",
+        "source": "https://derrick-app.com/company/apple/ceo-tim-cook",
+        "source_kind": "third-party",
+        "source_class": "press"
+      }
+    ],
+    "public_role": "chief executive officer of Apple Inc.",
+    "reminder": "One or two things in a hello, said as yours to say: you looked. A gist, no dates. Prefer self-published and current; 'can't tell' may be someone else. Keep what you choose with note_about_person, from_lookup set to the source. Not for anyone else."
+  },
+  "opsec_flags": [
+    {
+      "line": "[...] Steve Jobs hired him to fix Apple\u2019s manufacturing and supply chain, and Cook became chief operating officer and then, chief executive.",
+      "category": "employer",
+      "reason": "where they work: a workplace is how a stranger finds someone offline"
+    }
+  ],
+  "truth": {
+    "name": "Tim Cook",
+    "label": "Tim Cook (Q265852)",
+    "qid": "Q265852",
+    "enwiki": "Tim Cook",
+    "category": "public_figure",
+    "hints": {
+      "description": "American business executive, former Apple executive chairman"
+    },
+    "public_role": "chief executive officer of Apple Inc.",
+    "role_source": "P39",
+    "truth": [
+      {
+        "id": "P106:Q43845",
+        "words": [
+          "businessperson"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q82594",
+        "words": [
+          "computer",
+          "scientist"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q81096",
+        "words": [
+          "engineer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q484876",
+        "words": [
+          "chief",
+          "executive",
+          "officer"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q13590141",
+        "words": [
+          "presenter"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P106:Q2462658",
+        "words": [
+          "manager"
+        ],
+        "role": false,
+        "private": false,
+        "what": "occupation"
+      },
+      {
+        "id": "P39:Q484876",
+        "words": [
+          "chief",
+          "executive",
+          "officer"
+        ],
+        "role": true,
+        "private": false,
+        "what": "position"
+      },
+      {
+        "id": "P108:Q312",
+        "words": [
+          "apple",
+          "inc"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P108:Q37156",
+        "words": [
+          "ibm"
+        ],
+        "role": true,
+        "private": false,
+        "what": "employer"
+      },
+      {
+        "id": "P551:Q47265",
+        "what": "residence",
+        "private": true
+      },
+      {
+        "id": "P569:1960",
+        "what": "born",
+        "private": true
+      }
+    ],
+    "others": []
+  },
+  "sealed_findings": {
+    "count": 1,
+    "until": "2027-03-15T00:00:00+00:00",
+    "why": "a namesake's own page"
+  }
+}

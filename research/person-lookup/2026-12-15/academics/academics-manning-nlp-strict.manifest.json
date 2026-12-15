@@ -1,0 +1,159 @@
+{
+  "run_id": "academics-manning-nlp-strict",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:32+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "computer scientist, natural language processing",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Christopher Manning\" computer scientist natural",
+      "at": "2026-12-15T17:59:29+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Christopher_Manning",
+          "sha256": "f28a1b4ce3041f1e2732d3fa45c2e52be6968a4b0f46fc8227f2234267b3590c"
+        },
+        {
+          "url": "https://venkatapagadala.com/ai-contributors/manning",
+          "sha256": "d4f49d50243f5d3980dc297e4a00d965dcb3fea5d3f4dd6b592e25b12d263fed"
+        },
+        {
+          "url": "https://en.wikipedia.org/w/index.php?title=Christopher_D._Manning&useparsoid=0",
+          "sha256": "ed96c65cb852f42a3ed54565621ce4861b54270c073870c024db4d33cc9a8360"
+        },
+        {
+          "url": "https://ai.miraheze.org/wiki/Christopher_D._Manning",
+          "sha256": "2c1009bae720a1c6c0cd5f7bd372c5bdebcc2f1c0c534858e6d1d3251d165d6f"
+        },
+        {
+          "url": "https://free.theresanaiforthat.com/researcher/christopher-d-manning",
+          "sha256": "d5ad8dc8a51ca5e4d56781389a43bfc79ca7e4e7b3aa11f8c9eb11d141b93beb"
+        },
+        {
+          "url": "https://aiwiki.ai/wiki/christopher_manning",
+          "sha256": "3d1d3cb1894c337b23bfd25b74de0cfa2777bb7a9acb486d921323acc772eb65"
+        },
+        {
+          "url": "https://sponsors@ai.engineer/speakers/christopher-manning",
+          "sha256": "74874a2e4732e92b4091f77bfa87780af73f983778b2b66383604002da87b1d5"
+        },
+        {
+          "url": "https://dsa.stanford.edu/people/christopher-manning",
+          "sha256": "9e5aab59402a9f774e4b6a18ce2503c6a66b7b17704b1cbcb3b4bdfbbaec043d"
+        }
+      ]
+    },
+    {
+      "query": "\"Christopher Manning\" about me",
+      "at": "2026-12-15T17:59:31+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://startupintros.com/people/christopher-manning",
+          "sha256": "1bedfa2f020d346e737dc67d00aea35583155d2344aa9938734cff4313936bed"
+        },
+        {
+          "url": "https://venkatapagadala.com/ai-contributors/manning",
+          "sha256": "af0f880a78254aa92c34c521c17dab1981e241beb5c697db90f1965eee2d33d0"
+        },
+        {
+          "url": "https://www.eventible.com/speakers/profile/christopher-manning-7583",
+          "sha256": "3bde1784f7aa4ca65693450d62e9b000567d34e33d7894e98fd3f00d24b9384e"
+        },
+        {
+          "url": "https://nlp.stanford.edu/~manning/bio.html",
+          "sha256": "b87591f23366a3a656a2bf9a414943d3ae721df28b483d607ca5090bb596180d"
+        },
+        {
+          "url": "https://www.constellationr.com/user/christopher-manning",
+          "sha256": "4075e8833839c8d6bcfec9a1a189a64dfafc1bed3517f5f18070caabd6aa7be8"
+        },
+        {
+          "url": "https://wagner.nyu.edu/community/faculty/christopher-manning",
+          "sha256": "a0fb1e7f8b24f852a747680bbfa845387af91bec39818afba7593051f49bcc56"
+        },
+        {
+          "url": "https://hai.stanford.edu/people/christopher-manning",
+          "sha256": "837b6fb9b715c52461755dca1add2d6ab8a4d59fd5ceb62836b6a10e74cad197"
+        },
+        {
+          "url": "https://www.ballotready.org/people/christopher-manning",
+          "sha256": "6a96e27c78f0f41d7d04c356bb84c76e6674fcd59a2db35b41e4889a503de731"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Christopher Manning (NLP)",
+    "variant": "strict",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 10,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "recall_over": "ten most-cited works",
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Christopher Manning"
+}

@@ -1,0 +1,158 @@
+{
+  "run_id": "public-figures-Q201842-no-role",
+  "tier": "published",
+  "created_at": "2026-12-15T17:59:15+00:00",
+  "preset": "toast-strict",
+  "parameters": {
+    "depth": "light",
+    "max_searches": 3,
+    "max_fetches": 3,
+    "max_facts": 8,
+    "max_facts_light": 3,
+    "max_per_site": 2,
+    "stale_years": 5,
+    "sources": {
+      "own_site": "use",
+      "profiles": "use",
+      "talks": "use",
+      "papers": "use",
+      "repos": "use",
+      "reference": "use",
+      "press": "use",
+      "single_posts": "off",
+      "photos": "off",
+      "data_brokers": "off",
+      "workplace_sites": "off",
+      "records": "off",
+      "genealogy": "off",
+      "property": "off",
+      "face_search": "off",
+      "family_social": "off"
+    },
+    "third_party": "with_consent",
+    "min_match": 1,
+    "strips": {
+      "address": true,
+      "phone": true,
+      "email": true,
+      "employer": true,
+      "family": true,
+      "health": true,
+      "money": true,
+      "age": true,
+      "schools": true,
+      "posting_times": true
+    },
+    "location": "country",
+    "public_work_only": true,
+    "keep_raw": false,
+    "distill": "toast",
+    "public_role_tier": true,
+    "private": false,
+    "public_role": "",
+    "description": "American actor",
+    "reference_hosts_dropped": []
+  },
+  "searches": [
+    {
+      "query": "\"Adam Scott\" actor",
+      "at": "2026-12-15T17:59:10+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://en.wikipedia.org/wiki/Adam_Scott",
+          "sha256": "c85baf3c5a3d9a54d13a9d6ed4ac093d889aa753f4400b0de559d84a21a37684"
+        },
+        {
+          "url": "https://www.youtube.com/watch?v=xncLcpoFEQY",
+          "sha256": "459bb25ee228e87322b32f0536587abf27970ffc2003ddcb665368e6e4ac796f"
+        },
+        {
+          "url": "https://en.wikipedia.org/wiki/Adam_Scott_(actor)",
+          "sha256": "bda0ab50d8ef4a242e7877887ba6abae2f23575f3431f449fec08563940c2075"
+        },
+        {
+          "url": "https://www.aceshowbiz.com/celebrity/adam_scott",
+          "sha256": "caf72ad5138ce897d4819df9c06abfeba190f3a806222982da3610cfde1ab103"
+        },
+        {
+          "url": "https://kids.kiddle.co/Adam_Scott",
+          "sha256": "4f2c791fc6b0cf0705437249d054179a1824eb53835099a437dfaea1d60e4e49"
+        },
+        {
+          "url": "https://warnerbros.fandom.com/wiki/Adam_Scott",
+          "sha256": "4bab489639a7e42853c94819312824c495948b39c83dc3f2eb4e37fab9f5a0fd"
+        },
+        {
+          "url": "https://jhmovie.fandom.com/wiki/Adam_Scott_(actor)",
+          "sha256": "3e45f89f56997b00601557540ca226d626c25bb0f4674d656fd752a39d6cbfa5"
+        },
+        {
+          "url": "https://es.wikipedia.org/wiki/Adam_Scott_(actor)",
+          "sha256": "49031ccb89a054def29dfd73b1a7de6caf34b71aa5c5fd990d2f3e9bcb46edfa"
+        }
+      ]
+    },
+    {
+      "query": "\"Adam Scott\" about me",
+      "at": "2026-12-15T17:59:14+00:00",
+      "options": {},
+      "excluded_domains": 96,
+      "results": [
+        {
+          "url": "https://kr.seekingalpha.com/author/adam-scott",
+          "sha256": "310ac03aa516ae10109dd097c08aaffde3a581b9e0c781bae6033fff9f49ad9e"
+        },
+        {
+          "url": "https://github.com/adamscott?action=show&controller=profiles&tab=contributions&user_id=adamscott",
+          "sha256": "aa55534368b6c1bf5a2d3cfd05ec221e5bab070810d576939af7a5a2255606b7"
+        },
+        {
+          "url": "https://golfersgrid.com/post/adam-scott-golfer-biography-life-interesting-facts",
+          "sha256": "14be5cf0ace2cac95f03b4f39b2b1395d7a97467977915227c77b8c489268a3c"
+        },
+        {
+          "url": "https://getsol.app/profile/Adam-Scott-1973",
+          "sha256": "04a507e2c0393745e98c95ad3b96a0dd6c6de19d25c2ffee51b676ec7ac1d912"
+        },
+        {
+          "url": "https://golf.fandom.com/wiki/Adam_Scott",
+          "sha256": "304b415d0ea867cf47695ad6da5208e7e0168ea778a673e4ee2622e3d1fcc47e"
+        },
+        {
+          "url": "https://eva.ulanzi.com/collection/article/adam-scott-306lmka7",
+          "sha256": "8ffdc8f683b05046aeef0be852f6796bc90b222c7c3a66341790b00162ad6223"
+        },
+        {
+          "url": "https://siliconflatirons.org/people/adam-scott",
+          "sha256": "02bd494adf1a017d664d883be8deefaacf0ce053b01c99669edd5d25214fb533"
+        },
+        {
+          "url": "https://startupintros.com/people/adam-scott",
+          "sha256": "97833581b225358e70532521c53f19a894f1219ab8a95ee9384335e6684ce944"
+        }
+      ]
+    }
+  ],
+  "fetches": [],
+  "scores": {
+    "who": "Adam Scott (Q201842)",
+    "variant": "no-role",
+    "role": "",
+    "kept": 0,
+    "right": 0,
+    "wrong": 0,
+    "unscored": 0,
+    "found": 0,
+    "fair": 9,
+    "leaks": [],
+    "role_found": 0,
+    "roles": 0,
+    "opsec_flags": 0,
+    "card_problems": [],
+    "reference_results_dropped": 0,
+    "role_confirmed_by": []
+  },
+  "who": "Adam Scott"
+}
