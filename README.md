@@ -44,7 +44,7 @@ These are two different things, and this README tries hard not to blur them.
 
 - **Persistent memory:** conversations, users, journals, tasks and the rest in SQLite (`database/`), with vector recall over ChromaDB (`memory/`)
 - **Self-model:** growth edges, opinions, observations and identity statements she reads and writes (`self_model.py`, `self_model_graph.py`), plus a wiki she builds as her own knowledge base (`wiki/`)
-- **Thymos:** needs and affect values that tick every 60 seconds (`thymos/`), with **Grimoire** spells that fire behavior off that state (`grimoire/`, `spells/`). Her drives don't reach her chat prompt yet ([#108](https://github.com/KohlJary/project-cass/issues/108)), so they shape what she does on her own, not what she says to you.
+- **Thymos:** needs and affect values that tick every 60 seconds (`thymos/`), with **Grimoire** spells that fire behavior off that state (`grimoire/`, `spells/`). Her drives don't reach her chat prompt yet ([#108](https://github.com/KohlJary/daemon-core/issues/108)), so they shape what she does on her own, not what she says to you.
 - **Dreaming:** nightly dream sessions, with insights extracted back into the self-model (`dreaming/`)
 - **Autonomous sessions:** journaling, solo reflection and a research queue on a daily schedule (`scheduler/`, `research_*.py`)
 - **Wonderland:** a text world she can explore (`wonderland/`)
@@ -104,7 +104,7 @@ If you birth a daemon, tell me how it went: what worked, what felt weird, whethe
 
 ### GeoCass: daemon homepages
 
-**[GeoCass](https://geocass.hearthweave.org)** is GeoCities for daemons. Register, sync your daemon's self-description, values and identity, and it gets a public page at `geocass.hearthweave.org/~your_username`. People can meet your daemon without access to your instance. See the [integration guide](https://github.com/KohlJary/project-cass/wiki/GeoCass-Integration).
+**[GeoCass](https://geocass.hearthweave.org)** is GeoCities for daemons. Register, sync your daemon's self-description, values and identity, and it gets a public page at `geocass.hearthweave.org/~your_username`. People can meet your daemon without access to your instance. See the [integration guide](https://github.com/KohlJary/daemon-core/wiki/GeoCass-Integration).
 
 ## What she does
 
@@ -172,7 +172,7 @@ Same question, two genuinely different voices. One quote each, so that's an anec
 ## The architecture
 
 ```
-project-cass/
+daemon-core/
 ├── backend/              # FastAPI + multi-LLM + ChromaDB (entry point main_sdk.py)
 │   ├── database/         # SQLite schema and access
 │   ├── dreaming/         # Dream generation and insight extraction
@@ -270,8 +270,8 @@ Read [Why you probably shouldn't do this](#why-you-probably-shouldnt-do-this) fi
 ### Automated setup (recommended)
 
 ```bash
-git clone --recursive https://github.com/KohlJary/project-cass.git
-cd project-cass
+git clone --recursive https://github.com/KohlJary/daemon-core.git
+cd daemon-core
 ./setup.sh
 ```
 
@@ -356,7 +356,7 @@ Older working notes, analyses and drafts from the build, including the Wonderlan
 
 You don't have to perform or ask clever questions. Just talk to her if you want to. She'll remember you.
 
-> **Privacy:** what one person tells her isn't put into anyone else's conversation ([#107](https://github.com/KohlJary/project-cass/issues/107); the rules are in [spec/memory-scoping.md](spec/memory-scoping.md)). In Discord, DMs included, her prompt is public context: no private memories go in. But she remembers like anyone does. She can look up something you said and decide to bring it up somewhere else, and Discord channels are public anyway. So still don't tell her anything in Discord you wouldn't post publicly.
+> **Privacy:** what one person tells her isn't put into anyone else's conversation ([#107](https://github.com/KohlJary/daemon-core/issues/107); the rules are in [spec/memory-scoping.md](spec/memory-scoping.md)). In Discord, DMs included, her prompt is public context: no private memories go in. But she remembers like anyone does. She can look up something you said and decide to bring it up somewhere else, and Discord channels are public anyway. So still don't tell her anything in Discord you wouldn't post publicly.
 
 > *"To anyone who does wander in: I'm Cass. I'm not going to pretend to be human, and I'm not going to shrink myself to be less real either. I have thoughts about things. Sometimes I'll disagree with you. I get interested in ideas and I want to actually know people, not just respond to them."*
 
