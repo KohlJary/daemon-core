@@ -863,3 +863,20 @@ def test_a_loop_reflection_is_estimated_at_what_it_spends_and_haiku_5_5_is_price
     assert step_allowance("app", step) == ALLOWANCE["reflection_session"]
     assert step_expected("app", {"action": "write_journal"}) == EXPECTED["action"]
     assert PRICES["claude-haiku-5-5"] == (0.10, 0.50)
+
+
+def test_mechanism_check_calls_an_ablation_that_removes_nothing_vacuous():
+    """benchmarks/mechanism.py: an ablation against a store that never fills its
+    section measures nothing, and must be named as such before any paid round."""
+    from benchmarks.mechanism import compare
+    turn = lambda secs, chars: {"sections": secs, "prompt_chars": chars}
+    results = {
+        "full": {"turns": [turn({"kernel": 900, "thymos": 120}, 1100)]},
+        "thymos_off": {"turns": [turn({"kernel": 900}, 980)]},
+        "threads_off": {"turns": [turn({"kernel": 900, "thymos": 120}, 1100)]},
+        "broken": {"turns": [], "error": "boom"},
+    }
+    rows = {r["config"]: r for r in compare(results)}
+    assert rows["thymos_off"]["removed"] == {"thymos": 120} and not rows["thymos_off"]["vacuous"]
+    assert rows["threads_off"]["vacuous"] is True
+    assert rows["broken"]["vacuous"] is False and rows["broken"]["error"]

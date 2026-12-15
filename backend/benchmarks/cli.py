@@ -127,6 +127,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("memory", help="suite D: probe her memory rules on a synthetic world, write the page")
 
+    sub.add_parser("mechanism", help="does each ablation remove anything? fake model, nothing spent",
+                   add_help=False)
     sub.add_parser("cell", help="(internal) run one cell in this process", add_help=False)
     return p
 
@@ -352,6 +354,12 @@ def main(argv=None) -> int:
     if argv[:1] == ["cell"]:
         from .cell import main as cell_main
         return cell_main(argv[1:])
+    if argv[:1] == ["mechanism"]:
+        from .mechanism import main as mechanism_main
+        return mechanism_main(argv[1:])
+    if argv[:1] == ["mechanism-cell"]:
+        from .mechanism import _cell_main
+        return _cell_main(argv[1:])
     args = build_parser().parse_args(argv)
     if args.cmd == "run":
         return cmd_run(args)
