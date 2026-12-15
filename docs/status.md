@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-15 by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15 (early morning): an unattended shift, mostly outside this repo
+
+The stranger plan is waiting on Kohl's calls (the private-fork questions, the relay, keys and caps, a tester), so the shift took the buildable approved items elsewhere. Each Plans item has its own note.
+
+- **Babelr:** read-only `list_plans`/`read_plan` in babelr-mcp (e06fa8f), and `./house connect` mints `plugins:read` (house 5db1876). A plan page now uses the plan's own thread, not the RoboKohl DM pane (eeb8a78, closes 61201de1). Babelr was restarted twice (04:56, 04:57 EST). The second restart fixed CSS from 90314c2 that a rebuild had nested inside `.plans-work code` (a4b6c36); it was live broken for about a minute. Closed 17813c57 and 1f62b675 on 90314c2.
+- **Pushed what was waiting on a timed-out push prompt:** house 313da13, Babelr 90314c2, and Chapter-House's five Monday Action Movie commits.
+- **Her ears and studio (tools only, nothing in the vessel calls them yet):** Acousmatic `style` (73ebbac), the rhythm part in records (8724a8a), `close` (fff7c76), `clips` (c49b5e2) and `reference` (0adaffc). Orphic `tone --against` (76a11e8). Her vessel runs Acousmatic from its checkout, so her next listens carry the rhythm part (it only adds). Two items closed as already built: 9a80f2e1 and a88bceff.
+- **meatbag (gremlincore):** distill's build-order steps 1-5 and 7, from turn schema v2 to a real `meatbag distill` (b1afcba). It hasn't been run on anyone's corpus.
+- **Waiting on someone:** `backend/studio.py` and its test have uncommitted work in this checkout from 04:33. That's the vessel side of Orphic's engrave and LV2 chains, and it isn't this shift's; the vessel wiring for all the new tools waits behind it. Kohl: whether the packing protocol's reader prompt goes public (distill uses a fresh one), what the public said/landed ledgers look like (meatbag step 6), and whether an outside app may read a daemon's memory (a1d5baeb). Cass: the studio items that are hers (see the plan's comment).
 
 ## 2026-12-15: person lookup, round two (built on invented people only)
 
