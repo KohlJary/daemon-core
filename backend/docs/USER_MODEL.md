@@ -154,8 +154,8 @@ Works as a software engineer building AI systems.
 </record_user_fact>
 
 <!-- Fact with date (for birthdays, anniversaries, etc.) -->
-<record_user_fact user="Kohl" type="birthday" date="1990-03-15" recurring="true">
-Kohl's birthday is March 15th.
+<record_user_fact user="Sam" type="birthday" date="2000-01-01" recurring="true">
+Sam's birthday is January 1st.
 </record_user_fact>
 
 <!-- Other fact types -->
