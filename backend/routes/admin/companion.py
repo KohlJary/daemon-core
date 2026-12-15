@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+import companion_arrival as ca
 import companion_interview as ci
 import companion_layers as cl
 from .auth import require_admin
@@ -152,3 +153,32 @@ async def interview_seed_preview(label: str, sid: str, _: Dict = Depends(_owner)
 async def interview_seed_accept(label: str, sid: str, body: Seed, _: Dict = Depends(_owner)):
     """The person's yes on the seed as they read it."""
     return _run(ci.accept_seed, label, sid, body.seed)
+
+
+# ── arrival (companion_arrival.py) ─────────────────────────────────────────
+
+class Choice(BaseModel):
+    choice: Dict[str, Any]
+
+
+@router.get("/{label}/arrival/packet")
+async def arrival_packet(label: str, _: Dict = Depends(_owner)):
+    """What the companion reads before it chooses."""
+    return _run(ca.packet, label)
+
+
+@router.post("/{label}/arrival/choose")
+async def arrival_choose(label: str, _: Dict = Depends(_owner)):
+    """The companion's choices, for the person to read. Writes nothing."""
+    return await _arun(ca.choose, label)
+
+
+@router.post("/{label}/arrival")
+async def arrival_arrive(label: str, body: Choice, admin: Dict = Depends(_owner)):
+    """The person's yes on the companion's choices. Creates the daemon unless it said no."""
+    return _run(ca.arrive, label, body.choice, admin["user_id"])
+
+
+@router.get("/{label}/arrival")
+async def arrival_list(label: str, _: Dict = Depends(_owner)):
+    return {"arrivals": _run(ca.arrivals, label)}
