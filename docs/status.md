@@ -1,6 +1,14 @@
 # Status
 
-*Updated 2026-12-14 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15: person lookup, round two (built on invented people only)
+
+Kohl's decisions of 12-15, queued by RoboKohl, built and tested without the network or real people. What it is and what it measured: [docs/person-lookup-presets.md](person-lookup-presets.md), round two section.
+
+- **Changed for her:** public presets now drop third-party pages that can't be told apart from a namesake (every wrong-person hit in the first scoring run was one). Deeper presets on someone else need their kept yes (`lookup_log_for_person` with `they_said_yes`); free text no longer counts. A public role confirmed by a reference page makes the role facts fair game. These reach her at the vessel's next restart.
+- **New, behind code only:** the card (`person_card.py`), reading from a handle (`handle_reading.py`, no feed fetcher yet), tiered retention (`lookup_retention.py`), first-boot reading (`first_boot_reading.py`, lever `first_boot_reading`, off; tested with a fake LLM only).
+- **Waiting on Kohl:** every real-data step in [docs/person-lookup-runbooks.md](person-lookup-runbooks.md) (public figures, academics, planted pages on our domains, their own Mirror, the 17 outreach people, random people, raters, volunteers), each marked with who says go. The audit set (keyring, reviewers, window) has to be set up before any random-people run.
 
 ## 2026-12-14 (night shift): two collisions, one small addition
 

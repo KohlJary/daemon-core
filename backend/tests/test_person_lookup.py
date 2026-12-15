@@ -74,7 +74,7 @@ def test_blocklisted_domains_are_dropped_and_excluded_from_the_search():
         hit("https://www.linkedin.com/in/wren", "Wren Alder is a potter who loves birds."),
         hit("https://fine.example.org/a", "Wren Alder is a potter who loves birds."),
     ])
-    out = look(web, consented=True)
+    out = look(web, consented=True, description="potter")
     assert [f["source"] for f in out["findings"]] == ["https://fine.example.org/a"]
     assert out["left_out"]["blocked_sites"] == 4
     assert all("spokeo.com" in s["exclude"] and "truepeoplesearch.com" in s["exclude"] for s in web.searches)
@@ -125,7 +125,7 @@ def test_workplace_dropped_occupation_kept():
         hit("https://b.example.org/2", "Wren Alder is a nurse at St Mary's Hospital."),
         hit("https://c.example.org/3", "Wren Alder is employed by Initech."),
     ])
-    out = look(web, consented=True)
+    out = look(web, consented=True, description="nurse")
     assert facts(out) == ["Wren Alder is a nurse."]
     blob = json.dumps(out)
     assert "Acme" not in blob and "Mary" not in blob and "Initech" not in blob
@@ -146,7 +146,8 @@ def test_off_limits_kinds_never_reach_her(sentence):
 
 
 def test_a_country_is_fine():
-    out = look(FakeWeb([hit("https://a.example.org/1", "Wren Alder is a potter based in Canada.")]), consented=True)
+    out = look(FakeWeb([hit("https://a.example.org/1", "Wren Alder is a potter based in Canada.")]), consented=True,
+               description="potter")
     assert facts(out) == ["Wren Alder is a potter based in Canada."]
 
 
@@ -217,7 +218,8 @@ def test_results_that_dont_match_the_hints_are_labelled():
     out = look(web, description="she's a nurse in her 60s", consented=True)
     by = {f["source"]: f["match"] for f in out["findings"]}
     assert by["https://a.example.org/1"].startswith("matches your hints (nurse)")
-    assert by["https://b.example.org/2"] == "can't tell if this is them"
+    # Round two (min_match): a page that can't be told apart from a namesake isn't kept as theirs.
+    assert "https://b.example.org/2" not in by and out["left_out"]["cant_tell_if_them"] == 1
     assert "https://c.example.org/3" not in by and out["left_out"]["not_about_them"] == 1
     assert out["findings"][0]["source"] == "https://a.example.org/1"
 
@@ -225,7 +227,7 @@ def test_results_that_dont_match_the_hints_are_labelled():
 def test_their_own_site_is_self_published_and_first():
     web = FakeWeb([hit("https://a.example.org/1", "Wren Alder is a potter.")],
                   pages={"https://wrenalder.com": ("Wren", "Hi, I'm Wren. I throw pots and teach workshops.")})
-    out = look(web, website="wrenalder.com", consented=True)
+    out = look(web, website="wrenalder.com", consented=True, description="potter")
     first = out["findings"][0]
     assert first["source"] == "https://wrenalder.com" and first["source_kind"] == "self-published"
     assert first["match"].startswith("this is them")
@@ -248,7 +250,7 @@ def test_newer_ranks_above_older_and_stale_is_dropped():
         hit(f"https://c.example.org/{THIS_YEAR - 12}/05/hs", "Wren Alder won the school art prize."),
         hit("https://d.example.org/x", "Wren Alder makes zines."),
     ])
-    out = look(web, consented=True)
+    out = look(web, consented=True, description="quilts, ceramics and zines")
     order = [(f["source"].split("/")[2], f["how_current"]) for f in out["findings"]]
     assert order == [("b.example.org", "current"), ("d.example.org", "undated"), ("a.example.org", "older")]
     assert out["left_out"]["older_than_five_years"] == 1
@@ -269,7 +271,7 @@ def _many(n):
 
 
 def test_consented_gets_up_to_eight_unconsented_three_and_only_self_published():
-    out = look(FakeWeb(_many(12)), consented=True)
+    out = look(FakeWeb(_many(12)), consented=True, description="zines")
     assert len(out["findings"]) == pl.MAX_FACTS_CONSENTED == 8
 
     light = look(FakeWeb(_many(12)), consented=False)
@@ -326,7 +328,8 @@ def test_the_inviters_note_is_echoed_and_labelled_never_searched():
 def test_overlap_with_household_interests_is_flagged():
     web = FakeWeb([hit("https://a.example.org/1", "Wren Alder loves gardening and birdwatching."),
                    hit("https://b.example.org/2", "Wren Alder makes zines.")])
-    out = look(web, consented=True, household_interests=["gardening (Kohl's mom)", "chess"])
+    out = look(web, consented=True, household_interests=["gardening (Kohl's mom)", "chess"],
+               description="gardening, zines")
     by = {f["source"]: f for f in out["findings"]}
     assert by["https://a.example.org/1"]["shared_interests"] == ["gardening (Kohl's mom)"]
     assert "shared_interests" not in by["https://b.example.org/2"]
@@ -337,14 +340,15 @@ def test_overlap_with_household_interests_is_flagged():
 def test_every_lookup_is_logged_with_counts_and_urls_only(lookup_dir, monkeypatch):
     web = FakeWeb([hit("https://a.example.org/1", "Wren Alder is a potter who loves birds."),
                    hit("https://spokeo.com/w", "Wren Alder")])
-    look(web, consented=True, babelr_handle="wren")
+    look(web, consented=True, babelr_handle="wren", description="birds")
     monkeypatch.setattr(pl, "babelr_keep_off", lambda: ["wren"])
     look(web, babelr_handle="wren")
     lines = [json.loads(x) for x in (lookup_dir / "lookups.jsonl").read_text().splitlines()]
     assert [e["outcome"] for e in lines] == ["ok", "declined"]
     e = lines[0]
     assert set(e) == {"at", "who", "consented", "handles", "hints_given", "queries", "fetched",
-                      "sources_kept", "left_out", "outcome", "preset", "parameters", "for_self", "consent_record"}
+                      "sources_kept", "left_out", "outcome", "preset", "parameters", "for_self", "consent_record",
+                      "public_role", "public_role_confirmed_by"}
     assert e["preset"] == "toast-strict" and e["parameters"]["strips"]["address"] is True
     assert e["who"] == "Wren Alder" and e["sources_kept"] == ["https://a.example.org/1"]
     assert e["left_out"] == {"blocked_sites": 1}

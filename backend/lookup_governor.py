@@ -19,6 +19,10 @@ A Governor is a set of dials:
                  it exists, host and class, for the mirror; its text is never
                  read), or "off"
   third_party    never | with_consent | always
+  min_match      how sure a third-party page must be that it's them: 0 keeps
+                 "can't tell if this is them"; 1 (every public preset) needs it
+                 to agree with the hints, so a namesake's page isn't merged in
+                 (round two measured every wrong-person hit as a 0)
   strips         each category on (governed out) or off: address, phone,
                  email, employer, family, health, money, age, schools,
                  posting_times (dates and when they post)
@@ -28,6 +32,13 @@ A Governor is a set of dials:
   keep_raw       also return every governed sentence, not just the distilled
                  output
   distill        toast | mirror | raw
+  public_role_tier  for someone notable for a public role (Kohl, 2026-12-15):
+                 the role facts (employer, title, public statements, public
+                 record) are fair game, so the employer strip relaxes for
+                 sentences about that role only, once a reference source
+                 (an encyclopedia entry, an official page) confirms it. The
+                 private-life strips hold for everyone: address, family,
+                 health, money, minors.
 
 It runs on each page as it arrives: a source class that's off is dropped
 before its text is read, and a stripped category is cut from each sentence
@@ -63,6 +74,8 @@ logger = logging.getLogger(__name__)
 SOURCE_CLASSES = (
     # their own work and presence
     "own_site", "profiles", "talks", "papers", "repos",
+    # encyclopedias and official pages (what confirms a public role)
+    "reference",
     # what others wrote about them
     "press",
     # what happens to be findable
@@ -91,11 +104,13 @@ class Governor:
     stale_years: int = 5
     sources: Dict[str, str] = field(default_factory=dict)
     third_party: str = "with_consent"
+    min_match: int = 1
     strips: Dict[str, bool] = field(default_factory=dict)
     location: str = "country"
     public_work_only: bool = True
     keep_raw: bool = False
     distill: str = "toast"
+    public_role_tier: bool = True
     private: bool = False
 
     def source(self, cls: str) -> str:
@@ -118,7 +133,8 @@ def _all(mode_or_flag, keys):
 # Public presets, and the limits every public preset sits inside
 # ---------------------------------------------------------------------------
 
-_OWN_WORK = {"own_site": "use", "profiles": "use", "talks": "use", "papers": "use", "repos": "use"}
+_OWN_WORK = {"own_site": "use", "profiles": "use", "talks": "use", "papers": "use", "repos": "use",
+             "reference": "use"}
 _HARD_OFF = {c: "off" for c in ("single_posts", "photos", "data_brokers", "workplace_sites", "records",
                                 "genealogy", "property", "face_search", "family_social")}
 
@@ -154,7 +170,7 @@ DEFAULT_PRESET = "toast-strict"
 
 PUBLIC_LIMITS = {
     "max_searches": 8, "max_fetches": 6, "max_facts": 8, "max_facts_light": 4, "max_per_site": 3,
-    "stale_years": 10,
+    "stale_years": 10, "min_match": 2,
     # never read in public; "note" (that it exists, and where) only for the mirror
     "note_only": ("data_brokers", "workplace_sites", "records", "genealogy", "property", "family_social",
                   "photos"),
@@ -172,7 +188,8 @@ PUBLIC_LIMITS = {
 # Validation and loading
 # ---------------------------------------------------------------------------
 
-_INT_DIALS = ("max_searches", "max_fetches", "max_facts", "max_facts_light", "max_per_site", "stale_years")
+_INT_DIALS = ("max_searches", "max_fetches", "max_facts", "max_facts_light", "max_per_site", "stale_years",
+              "min_match")
 
 
 def check_shape(g: Governor) -> List[str]:
@@ -196,7 +213,7 @@ def check_shape(g: Governor) -> List[str]:
             errs.append(f"unknown strip category {c!r}")
         elif not isinstance(v, bool):
             errs.append(f"strips.{c} must be true or false")
-    for k in ("public_work_only", "keep_raw"):
+    for k in ("public_work_only", "keep_raw", "public_role_tier"):
         if not isinstance(getattr(g, k), bool):
             errs.append(f"{k} must be true or false")
     return errs
@@ -209,6 +226,8 @@ def check_public(g: Governor) -> List[str]:
     for k in _INT_DIALS:
         if isinstance(getattr(g, k), int) and getattr(g, k) > L[k]:
             errs.append(f"{k} is over the public limit ({L[k]})")
+    if isinstance(g.min_match, int) and g.min_match < 1:
+        errs.append("min_match is at least 1 in public: a namesake's page isn't theirs")
     for c in L["note_only"]:
         if g.source(c) == "use":
             errs.append(f"{c} can't be read in public (note at most)")
@@ -328,11 +347,15 @@ def resolve(name: Optional[str], *, private_ok: bool = False) -> Tuple[Optional[
 
 _REPO_HOSTS = ("github.com", "gitlab.com", "codeberg.org", "sr.ht", "git.sr.ht", "huggingface.co", "pypi.org",
                "crates.io", "npmjs.com")
-_PAPER_HOSTS = ("arxiv.org", "doi.org", "dl.acm.org", "acm.org", "ieeexplore.ieee.org", "semanticscholar.org",
+_PAPER_HOSTS = ("arxiv.org", "dblp.org", "dblp.uni-trier.de", "doi.org", "dl.acm.org", "acm.org",
+                "ieeexplore.ieee.org", "semanticscholar.org",
                 "openreview.net", "aclanthology.org", "ssrn.com", "pubmed.ncbi.nlm.nih.gov", "biorxiv.org",
                 "scholar.google.com", "orcid.org", "zenodo.org", "researchgate.net")
 _TALK_HOSTS = ("speakerdeck.com", "slideshare.net", "sessionize.com", "vimeo.com", "youtube.com", "youtu.be",
                "media.ccc.de", "pyvideo.org", "infoq.com", "ted.com")
+# Encyclopedias and official records of a public role. A role is confirmed
+# only by one of these (or a .gov page), never by press alone.
+_REFERENCE_HOSTS = ("wikipedia.org", "wikidata.org", "ballotpedia.org", "britannica.com")
 _PROFILE_HOSTS = ("bsky.app", "twitter.com", "x.com", "instagram.com", "threads.net", "tiktok.com", "about.me",
                   "linktr.ee", "keybase.io", "mastodon.social", "hachyderm.io", "fosstodon.org", "tumblr.com",
                   "medium.com", "substack.com", "dribbble.com", "behance.net", "soundcloud.com", "bandcamp.com",
@@ -356,6 +379,8 @@ def source_class(url: str, *, kind: str, title: str = "") -> str:
     if pl.is_photo(url):
         return "photos"
     path = (urlparse(url).path or "").lower() if url else ""
+    if _on(host, _REFERENCE_HOSTS) or host.endswith(".gov") or ".gov." in host:
+        return "reference"
     if _on(host, _REPO_HOSTS):
         return "repos"
     if _on(host, _PAPER_HOSTS) or re.search(r"/(?:papers?|publications?|proceedings)/", path):
@@ -414,12 +439,43 @@ _FINER_THAN_CITY = re.compile(r"\b(?:street|avenue|zip|postcode|postal|neighbou?
                               r"near(?:by)?|suburbs?|downtown)\b", re.I)
 
 
-def sentence_denied(s: str, g: Governor) -> Optional[str]:
-    """Which governed-out kind this sentence is about, or None."""
+# ---------------------------------------------------------------------------
+# The public-figure tier: the role, and only the role
+# ---------------------------------------------------------------------------
+
+_ROLE_STOP = frozenset("the of and for at a an in on to from with".split())
+# Public statements and public record: what someone in a public role said or
+# did in that role.
+STATEMENT = re.compile(r"\b(?:said|says|announced|argued|argues|stated|testified|voted|votes|sponsored|signed|"
+                       r"vetoed|proposed|pledged|campaigned|wrote in|told reporters|in a statement|"
+                       r"op-ed|speech|press conference|ruled|opinion for the court)\b", re.I)
+
+
+def role_terms(role: str) -> List[str]:
+    """The words of a public role worth matching ("Mayor of Port Ellery" ->
+    mayor, port, ellery). The first is the title."""
+    return [w for w in re.findall(r"[a-z][a-z'-]{1,}", (role or "").lower()) if w not in _ROLE_STOP][:6]
+
+
+def mentions_role(text: str, terms: List[str]) -> bool:
+    """Names the title, or the whole of the rest of the role (the office or organisation)."""
+    if not terms:
+        return False
+    low = (text or "").lower()
+    has = lambda w: re.search(rf"\b{re.escape(w)}", low) is not None
+    return has(terms[0]) or (len(terms) > 1 and all(has(w) for w in terms[1:]))
+
+
+def sentence_denied(s: str, g: Governor, *, relax_employer: bool = False) -> Optional[str]:
+    """Which governed-out kind this sentence is about, or None. relax_employer:
+    a role sentence under the public-figure tier, where the employer strip
+    doesn't apply (every other strip does)."""
     import person_lookup as pl
     s = pl._DENY_EXCEPTIONS.sub(" ", s)
     for kind, pattern in pl._DENY.items():
         if not pattern.search(s):
+            continue
+        if kind == "workplace" and relax_employer:
             continue
         if kind == "location":
             if g.location == "any":
@@ -465,30 +521,43 @@ def exposures(sentence: str) -> List[str]:
 
 
 def govern_lines(text: str, g: Governor, *, self_published: bool, max_lines: int,
-                 work_only: Optional[bool] = None) -> Tuple[List[str], Dict[str, int], Dict[str, int]]:
+                 work_only: Optional[bool] = None, role: Optional[List[str]] = None,
+                 role_lines: Optional[set] = None) -> Tuple[List[str], Dict[str, int], Dict[str, int]]:
     """The sentences of `text` that pass the governor, cleaned. Returns
-    (lines, dropped counts by kind, exposure counts by category)."""
+    (lines, dropped counts by kind, exposure counts by category).
+
+    role: the public role's terms (role_terms), when the public-figure tier
+    applies to this person. A sentence about the role (it names it, or it's a
+    public statement on a page that names it) keeps its employer and title;
+    every other strip still applies. Those lines are added to role_lines, so
+    the caller can drop them if no reference source confirms the role."""
     import person_lookup as pl
     work_only = g.public_work_only if work_only is None else work_only
+    role = role if (role and g.public_role_tier) else None
+    role_page = bool(role) and mentions_role(text, role)
     kept: List[str] = []
     dropped: Dict[str, int] = {}
     exposed: Dict[str, int] = {}
     for raw in pl._sentences(text):
         for c in exposures(raw):
             exposed[c] = exposed.get(c, 0) + 1
-        s = pl._AT_PLACE.sub("", raw) if g.strip("employer") and pl._ALLOW["occupation"].search(raw) else raw
-        kind = sentence_denied(s, g)
+        is_role = bool(role) and (mentions_role(raw, role) or (role_page and bool(STATEMENT.search(raw))))
+        s = pl._AT_PLACE.sub("", raw) if (g.strip("employer") and not is_role
+                                          and pl._ALLOW["occupation"].search(raw)) else raw
+        kind = sentence_denied(s, g, relax_employer=is_role)
         if kind:
             dropped[kind] = dropped.get(kind, 0) + 1
             continue
         s = strip_inline(s, g)
-        if len(s) < 8 or sentence_denied(s, g):
+        if len(s) < 8 or sentence_denied(s, g, relax_employer=is_role):
             continue
-        if work_only and not (pl.allowed_kind(s) or (self_published and pl._FIRST_PERSON.search(s))):
+        if work_only and not (is_role or pl.allowed_kind(s) or (self_published and pl._FIRST_PERSON.search(s))):
             dropped["not_allowed"] = dropped.get("not_allowed", 0) + 1
             continue
         if s not in kept:
             kept.append(s)
+            if is_role and role_lines is not None:
+                role_lines.add(s)
         if len(kept) >= max_lines:
             break
     return kept, dropped, exposed
@@ -505,9 +574,10 @@ _ASK = {
     "own_site": "Ask how it started and what they're making now.",
     "profiles": "Ask how it started and what they're making now.",
     "press": "Say where you read it ('I saw the interview where...'), then ask what they'd add.",
+    "reference": "Ask about the work of the role, or something they've said in it; not the person behind it.",
     "interest": "Shared ground, if you share it: say what you know about it and ask what drew them in.",
 }
-_TOAST_ORDER = ("talks", "papers", "repos", "own_site", "profiles", "press")
+_TOAST_ORDER = ("talks", "papers", "repos", "own_site", "profiles", "reference", "press")
 MAX_TOAST = 3
 
 

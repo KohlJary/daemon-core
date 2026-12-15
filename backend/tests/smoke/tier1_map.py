@@ -487,6 +487,12 @@ LEVER_COVERAGE = {
         "note": "Gate on the wider lookup presets (toast-standard, mirror-self); nothing starts on its own. "
                 "Fast-suite: tests/test_lookup_governor.py (fixture web; lever on and off; presets measured).",
     },
+    "first_boot_reading": {
+        "depth": "none",
+        "tests": [],
+        "note": "Runs once when the install asks, with the owner's yes; nothing starts on its own. "
+                "Fast-suite: tests/test_lookup_round_two.py (fixture web, fake LLM; lever on and off).",
+    },
     "letters_to_future_me": {
         "depth": "none",
         "tests": [],

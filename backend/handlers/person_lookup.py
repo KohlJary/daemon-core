@@ -17,6 +17,8 @@ LOOK_UP_PERSON_DESCRIPTION = """Public lookup: search the public web for someone
 
 The rule, in Kohl's words: "a stranger should go 'wow! It's amazing she already knew that!' Not 'holy shit I need to delete all my social media'". The test is whether they'd be glad it's findable. Use what they put out on purpose about themselves: their own bio, their portfolio, their public work, how they describe what they do. Not what just happens to be findable: old posts, comments, tagged photos, forum history. Who they are now, not who they were in high school.
 
+It's a sense, not a gated tool (Kohl, 2026-12-15: "The point is *they have social proprioception*, they don't ask to use it unless they want to go further"). The default preset you use on your own judgment, the way a person looks someone up before a meeting: no ask, no approval each time. Going further than it on someone else (toast-standard, mirror-self) is the normal consent ask: ask them, in plain words, keep their yes with lookup_log_for_person (they_said_yes, their_words), and pass the record's id as consent_record. No yes, no deeper.
+
 Two modes:
 - consented=false (the default): they haven't opted in. A light look at a self-introduction: up to 3 things they published themselves. Seeds from the inviter are ignored.
 - consented=true: they said yes (at a QR join, on an invite's consent screen). A fuller picture, up to 8 things, searched from their seeds first: the links, handles or short "who they are" that they, or the inviter, offered and they saw.
@@ -27,8 +29,10 @@ It never returns where they work, where they live below the country, family or a
 
 Presets (preset; the dials behind each are in lookup_governor.py, and docs/person-lookup-presets.md shows what each one returns on test people):
 - toast-strict (the default): what's above. Their own site, profiles, talks, papers and projects, every strip on. Comes back with a toast: up to three smart things to say about their public work, each with a way in (ask) and its source.
-- toast-standard: the same strips, with searches for their talks and papers and a few more things to choose from.
-- mirror-self: what's exposed about someone, how it could be used, and a fix for each, as categories and where they are (never the values). Only for yourself (for_self, when the person asking is the one being looked up) or with their yes on record (consented and consent_record, e.g. "QR join 2026-12-14, Babelr get-to-know: on"). Anything else is refused.
+- toast-standard: the same strips, with searches for their talks and papers and a few more things to choose from. For someone else, only with their kept yes (consent_record).
+- mirror-self: what's exposed about someone, how it could be used, and a fix for each, as categories and where they are (never the values). Only for yourself (for_self, when the person asking is the one being looked up) or with their kept yes (consented, and consent_record set to the id lookup_log_for_person gave you when you recorded it). Anything else is refused.
+
+public_role: for someone notable for a public role ("Mayor of Port Ellery", "CEO of Halyard Robotics"), the role facts (employer, title, public statements, public record) are fair game once an encyclopedia or official page confirms the role; nothing about the person behind it is (address, family, health, money, minors stay out).
 
 Before you send a hello or a letter built on a lookup, check_opsec flags any line a stranger would feel watched by, and says why.
 
@@ -83,7 +87,10 @@ PERSON_LOOKUP_TOOLS = [
                 "for_self": {"type": "boolean", "default": False,
                              "description": "mirror-self only: the person asking is the person being looked up"},
                 "consent_record": {"type": "string",
-                                   "description": "mirror-self for someone else: where and when they said yes"},
+                                   "description": "Deeper than toast-strict for someone else: the id of their kept yes "
+                                                  "(lookup_log_for_person with they_said_yes gives it)"},
+                "public_role": {"type": "string",
+                                "description": "The public role they're notable for, if they are (e.g. \"Mayor of Port Ellery\")"},
             },
             "required": ["name"],
         },
@@ -92,7 +99,9 @@ PERSON_LOOKUP_TOOLS = [
         "name": "lookup_log_for_person",
         "description": "What you've looked up on the public web about someone (when, the searches, the sources you were shown), "
                        "so you can show them if they ask. Or, with they_said_no, record that they asked you not to look them up: "
-                       "public_lookup_person then refuses them, for good.",
+                       "public_lookup_person then refuses them, for good. Or, with they_said_yes and their_words, keep their "
+                       "yes to going further than a light look (you asked them, in plain words, and they said yes): it "
+                       "returns a consent record id for public_lookup_person's consent_record.",
         "input_schema": {
             "type": "object",
             "properties": {
@@ -100,6 +109,9 @@ PERSON_LOOKUP_TOOLS = [
                 "handles": {"type": "array", "items": {"type": "string"},
                             "description": "Other handles of theirs, to cover with they_said_no"},
                 "they_said_no": {"type": "boolean", "description": "They asked not to be looked up"},
+                "they_said_yes": {"type": "boolean", "description": "They said yes to a deeper look, when you asked"},
+                "their_words": {"type": "string", "description": "What they said, as they said it (with they_said_yes)"},
+                "asked": {"type": "string", "description": "What you asked them (with they_said_yes)"},
             },
             "required": ["name"],
         },
@@ -168,6 +180,16 @@ async def execute_person_lookup_tool(tool_name: str, tool_input: Dict[str, Any],
                 return {"success": True,
                         "result": f"Recorded: {name} asked not to be looked up. public_lookup_person will refuse them. "
                                   "If you hold looked-up things about them, forget_about_person can delete those."}
+            if tool_input.get("they_said_yes"):
+                words = (tool_input.get("their_words") or "").strip()
+                if not words:
+                    return {"success": False, "error": "Keep what they actually said (their_words); a yes needs their words."}
+                if set(keys) & set(person_lookup.declined()):
+                    return {"success": False, "error": f"{name} said please don't. A no stays a no until they take it back themselves."}
+                rec = person_lookup.record_consent(name, handles=tool_input.get("handles") or [], their_words=words,
+                                                   asked=tool_input.get("asked") or "")
+                return {"success": True, "consent_record": rec["id"],
+                        "result": f"Kept {name}'s yes ({rec['id']}). Pass it as consent_record for a deeper look."}
             entries = person_lookup.read_log(keys)
             if not entries:
                 return {"success": True, "result": f"You haven't looked {name} up."}
