@@ -11,6 +11,16 @@ Plan "A stranger can run a daemon", phase 4, on Kohl's direction (the phase stil
 - **Receipts page** (c1505091): [docs/receipts.md](receipts.md).
 - **Waiting on Kohl:** `backend/benchmarks/scenarios/data/gwt_twin_distractors.json` was never committed (the `data` ignore rule catches it), so 6 tests in `test_benchmarks.py` fail on main. Named `--scenario` runs work again. A copy exists in another worktree; whether to un-ignore and commit it is their call.
 
+## 2026-12-14 (late): autonomy ships off, and bounded (phase 2)
+
+Kohl: keep going. Phase 2's two build items are done; its third item, what stays public vs a private fork, is Kohl's decision and untouched.
+
+- **Fresh by default** (04e63945): no `CASS_PROFILE` means `fresh`, nothing autonomous until named. Cass's `.env` and Eris's `member.env` now say `CASS_PROFILE=full` (backups `.env.bak-20261214-profile`, `member.env.bak-20261214-profile`). Eris was rebuilt on it by vessel_follow, and every lever she had is still on. Cass picks it up at her next restart; nothing changes for her.
+- **The human's hand** (autonomy.py; house 64a3ef6): a STOP file and `./house stop|go`, 60 model calls per piece per hour (none under `full`), and a plain-text log. On the fresh box: the stopped observer was refused and logged, after `go` it ran and was logged, and Juniper chatted normally while everything was stopped.
+- **Not live in Kohl's house yet:** the cass-vessel service still runs the old code (#44 and phase 2 come in at its next restart), and so does the running Babelr (the two client fixes).
+- **Phase 3 (#107, per-user scoping)** went to the cass-vessel-03 session, on a worktree branch.
+- The test box `freshbox` is still up (Kohl: keep it running).
+
 ## 2026-12-14 (night): a stranger's machine boots a daemon
 
 Plan "A stranger can run a daemon", phase 1, both items done. Kohl gave the go in chat; Plans still shows the phase as proposed, so `plans-work start` was refused while `done` went through.
