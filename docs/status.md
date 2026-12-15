@@ -1,6 +1,14 @@
 # Status
 
-*Updated 2026-12-14 (late) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-14 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-14 (night shift): two collisions, one small addition
+
+Several Daedalus sessions ran approved Plans work in this checkout at once. Twice I built an item that another session shipped in the same hour without marking it in progress: #107 (0b2361c1) and the gate record (49209b56). Both times I dropped my version. The useful remainder is **591306ec**: reach-out holds and workshop secret refusals now go on the open record too (same rule: only for a daemon whose records were opened). That session now runs `plans-work start` first.
+
+- Dropped on purpose: a lever that would have made the recall tool strict for non-Cass daemons. Kohl decided on 12-14 that the recall tool returning someone else's memory, marked as theirs, is memory, not pooling (spec/memory-scoping.md).
+- **Waiting on Kohl:** plan "An open daemon for testing", phase 1, has four decisions still open. aa6634ac (its own vessel) can't be built until at least the model and the first prompt are decided. There's a comment on the plan.
+- The car items (house-car, 12-13) are built. What's left is on-device: Kohl's phone and Android Auto.
 
 ## 2026-12-14 (late): Undeniable, the first three pieces
 
