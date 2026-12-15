@@ -117,7 +117,15 @@ def _record_cross_context_sample(clean_text, user_message, tool_names, conversat
         print(f"[ChatTurn] Cross-context sample failed: {e}")
 
 
-async def run_chat_turn(
+async def run_chat_turn(**kwargs) -> "ChatTurnResult":
+    """Run one chat turn (see _run_chat_turn). Gate events recorded during it
+    (gates.py) carry its conversation, channel and person."""
+    import gates
+    with gates.turn(kwargs.get("conversation_id"), kwargs.get("channel"), kwargs.get("user_id")):
+        return await _run_chat_turn(**kwargs)
+
+
+async def _run_chat_turn(
     *,
     user_message: str,
     conversation_id: Optional[str],
