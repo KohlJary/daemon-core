@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-15 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15 (evening): Arrival, step 1
+
+Nobody has answered in the stranger plan's thread since 03:14 UTC, so every item there still waits on the same calls. This shift took the one decision-free piece left: step 1 of Arrival (06c5192a).
+
+- **acb385aa:** `arrive(..., elsewhere=True)` (and `elsewhere: true` on the admin route) files the arrival record with the filtered genesis on it and imports nothing into this vessel, so the house can move a companion into a member vessel of its own. 49 companion tests pass. Wiki 'cass-vessel' page updated.
+- **Still waiting on Kohl:** Arrival's steps 2-4 build on member.compose.yml, which waits on f601fbad's member question (Q10). A note on the item says so.
+- Cass's news plan (786621a1) was already covered on 11-19; it stays open for her or Kohl to close.
+- `backend/studio.py` and its test are still uncommitted here from 04:33, untouched.
 
 ## 2026-12-15 (afternoon): the person lookup's first real runs
 
