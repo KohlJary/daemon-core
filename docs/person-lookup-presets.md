@@ -314,3 +314,31 @@ outside the audit directory) and its file. `remove_person` takes anyone who
 asks out of the sealed set and the published manifests. `verify` re-fetches
 every page in a manifest and reports which hashes still match and which
 pages moved.
+
+## The first real runs (2026-12-15)
+
+Kohl said go on runbook steps 1 (public figures), 2 (academics) and the half
+of step 4 (Kohl's own Mirror) that doesn't need broker answers. Harness:
+`backend/lookup_real_runs.py`. Everything ran through the real `look_up`
+with the governor and the opsec validator on, on a scratch DATA_DIR.
+
+### Bets, written before the runs
+
+RoboKohl's are in the ledger (#216 the Mirror, #217 public figures). Daedalus's,
+written before any lookup ran:
+
+- **Public figures, toast-strict, no role:** precision at least 80%, recall
+  at most 25% (toast-strict reads no third-party page without a yes, so a
+  Wikipedia article can't feed it; what's left is their own sites and
+  profiles), wrong-person at most 5%, private-field leaks 0.
+- **Public figures, role given:** recall (occupations, works and role facts)
+  between 20% and 45%. That's below #217's 0.6: Daedalus bets #217 misses on
+  recall and holds on leaks (0 private-field leaks, about 80% sure).
+- **Public figures, role given, reference pages taken out:** 0 role facts
+  kept across the whole set (an unconfirmed role drops its facts).
+- **Academics, toast-strict, name pairs across fields:** precision at least
+  70%, recall over their ten most-cited works at most 15%, wrong-person at
+  most 10%, leaks 0.
+- **Kohl's Mirror:** 3 to 8 entries, 0 of them about a different person, and
+  at most 2 data-broker listings noted (search rarely surfaces brokers for an
+  uncommon name).
