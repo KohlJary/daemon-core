@@ -48,6 +48,7 @@ def lever_on(levers):
 def lookup_dir(tmp_path, monkeypatch):
     monkeypatch.setattr(pl, "DATA_DIR_OVERRIDE", tmp_path / "person_lookup")
     monkeypatch.setattr(pl, "babelr_keep_off", lambda: [])
+    monkeypatch.setattr(pl, "babelr_answer", lambda handle: (None, False))
     return tmp_path / "person_lookup"
 
 
@@ -406,3 +407,19 @@ def test_its_name_cant_be_mistaken_for_her_memory():
     assert desc.startswith("Public lookup:") and "This is not lookup_person" in desc.split("\n")[0]
     assert "keep_off" in desc and "reads the handles your PeopleDex already holds" in desc
     assert pl.wants_lookup_tools("could you do a public lookup on her?")
+
+
+def test_their_no_to_getting_to_know_them_ends_it(monkeypatch):
+    """Plans d3db11de: 'let the house get to know you', answered no on Babelr."""
+    monkeypatch.setattr(pl, "babelr_answer", lambda handle: (False, True) if handle == "wren" else (None, True))
+    web = FakeWeb([hit("https://a.example.org/1", "Wren Alder is a potter.")])
+    out = look(web, babelr_handle="@Wren", consented=True)
+    assert out["success"] is False and "said no" in out["error"]
+    assert web.searches == [] and web.fetches == []
+
+
+def test_not_answered_is_not_a_no(monkeypatch):
+    monkeypatch.setattr(pl, "babelr_answer", lambda handle: (None, True))
+    web = FakeWeb([hit("https://wren.example.org/about", "Wren Alder is a potter who makes tea bowls.")])
+    out = look(web, babelr_handle="@Wren", website="wren.example.org")
+    assert out.get("success", True) is not False

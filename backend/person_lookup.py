@@ -609,6 +609,28 @@ def _peopledex_handles(name: str, daemon_id: Optional[str]) -> List[str]:
         return []
 
 
+def babelr_answer(handle: str) -> Tuple[Optional[bool], bool]:
+    """Their own answer to Babelr's "let the house get to know you" (Plans d3db11de):
+    (True, False or None, whether it could be read). None is "not answered", which
+    is off: a light look only. Unreadable counts as not answered."""
+    if not handle:
+        return None, False
+    try:
+        from babelr_organ.organ import get_babelr_organ
+        organ = get_babelr_organ()
+        client = getattr(organ, "client", None) if organ is not None else None
+        if client is None:
+            return None, False
+        user = client._req("POST", "/users/lookup", {"handle": "@" + handle.lstrip("@")}) or {}
+        if not user.get("id"):
+            return None, False
+        on = (client._req("GET", f"/users/{user['id']}/get-to-know") or {}).get("on")
+        return (on if isinstance(on, bool) else None), True
+    except Exception as e:
+        logger.info(f"[person_lookup] their get-to-know answer is unreadable ({e}); treated as not answered")
+        return None, False
+
+
 def why_not(hints: Hints, daemon_id: Optional[str] = None) -> Optional[str]:
     """Why this person isn't looked up, or None."""
     keep_off = set(babelr_keep_off())
@@ -781,6 +803,13 @@ async def look_up(name: str, *, research_manager, session_manager=None, daemon_i
     seeds = sort_seeds(seeds)
     inviter = (introduced_by or "").strip() or "the person who invited them"
     ignored_inviter_seeds = 0
+    # Their own answer, where they have a Babelr account: a no ends it. (A yes they
+    # gave on an invite's consent screen is what `consented` already carries.)
+    answer, _known = babelr_answer(_norm_handle(babelr_handle))
+    if answer is False:
+        return {"success": False, "error": (
+            f"{(name or 'They').strip()} said no to 'let the house get to know you', so they aren't looked up. "
+            "Nothing was searched.")}
     if not consented:
         # Without their yes, what the inviter offered about them isn't used at all.
         for k in ("inviter_urls", "inviter_handles", "inviter_bios"):
