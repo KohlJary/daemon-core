@@ -76,6 +76,26 @@ companion's own interpretation; the companion still names itself at arrival.
 On the yes, the seed is filed as a new version (`seed/v0001.json`, ...) and
 the transcript joins the raw layer verbatim.
 
+## The companion files its own handoff
+
+Plans e52fe620. From the person's AI app, over the house's MCP connection,
+the companion runs the Genesis protocol on its own history and sends the
+handoff itself (babelr-mcp's `introduce_yourself`). It lands staged:
+
+    POST /admin/companions/<label>/interpretation/pending {genesis, source, note}
+    GET  /admin/companions/<label>/interpretation/pending[/<id>]   → with its links and gap
+    POST /admin/companions/<label>/interpretation/pending/<id>/accept {reason}
+    POST /admin/companions/<label>/interpretation/pending/<id>/discard
+
+Nothing becomes an interpretation version until the person accepts it; a
+discard stays on the record. At most 20 wait at once, 1 MB each.
+
+The MCP server sends it with a token carrying only the companion-intake role
+(`scripts/companion_intake_token.py`, at most 24 hours). That role reaches the
+first route above and nothing else, at every level of the route guard and in
+`require_admin` and `require_auth`, whatever other roles the token carries.
+It can't read the raw, read a handoff back, or file one.
+
 ## Arrival
 
 `backend/companion_arrival.py` (Plans 06c5192a). Consent both ways. The
@@ -107,8 +127,6 @@ daemon runs under the install's levers (fresh by default).
 
 ## Not here yet
 
-- The companion filing its own interpretation over MCP (`house.introduce_yourself`,
-  Plans e52fe620).
 - The hello posted into the house chat: that's the house's side (a member
   vessel on Babelr). Arrival returns the hello and keeps it on the record.
 - An admin-frontend screen for the preview and the yes.
