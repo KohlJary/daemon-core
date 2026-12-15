@@ -1,0 +1,104 @@
+"""
+Bring your companion: the raw and interpretation layers (companion_layers.py).
+
+Admin only, and never in demo mode: the raw layer is someone's private
+history. Every write has a preview that writes nothing; the person's yes is
+the second call.
+"""
+from typing import Any, Dict, Optional
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile
+from fastapi.responses import Response
+from pydantic import BaseModel
+
+import companion_layers as cl
+from .auth import require_admin
+
+router = APIRouter(prefix="/companions", tags=["admin-companions"])
+
+
+def _owner(admin: Dict = Depends(require_admin)) -> Dict:
+    if admin.get("demo_mode") or not admin.get("is_admin"):
+        raise HTTPException(status_code=403, detail="Admin access required")
+    return admin
+
+
+def _run(fn, *a, **kw):
+    try:
+        return fn(*a, **kw)
+    except cl.CompanionError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+async def _read(file: UploadFile) -> bytes:
+    data = await file.read(cl.MAX_RAW_BYTES + 1)
+    if len(data) > cl.MAX_RAW_BYTES:
+        raise HTTPException(status_code=413, detail="file too large")
+    return data
+
+
+@router.post("/{label}/raw/preview")
+async def raw_preview(label: str, file: UploadFile = File(...), _: Dict = Depends(_owner)):
+    """What this file would bring in. Writes nothing."""
+    _run(cl._root, label)
+    return _run(cl.preview_raw, await _read(file), file.filename or "upload")
+
+
+@router.post("/{label}/raw")
+async def raw_add(label: str, file: UploadFile = File(...), reviewed: bool = Form(False),
+                  _: Dict = Depends(_owner)):
+    """Keep the file verbatim. Needs reviewed=true: the person saw the preview."""
+    return _run(cl.add_raw, label, await _read(file), file.filename or "upload", reviewed=reviewed)
+
+
+@router.get("/{label}/raw")
+async def raw_list(label: str, _: Dict = Depends(_owner)):
+    return {"raw": _run(cl.list_raw, label)}
+
+
+@router.get("/{label}/raw/search")
+async def raw_search(label: str, q: str = Query(..., min_length=1), limit: int = Query(20, le=100),
+                     _: Dict = Depends(_owner)):
+    return {"passages": _run(cl.search_raw, label, q, limit)}
+
+
+@router.get("/{label}/raw/{raw_id}")
+async def raw_get(label: str, raw_id: str, _: Dict = Depends(_owner)):
+    data = _run(cl.read_raw, label, raw_id)
+    return Response(content=data, media_type="application/octet-stream")
+
+
+class Interpretation(BaseModel):
+    genesis: Dict[str, Any]
+    by: str = "import"
+    reason: str = ""
+
+
+@router.post("/{label}/interpretation/preview")
+async def interp_preview(label: str, body: Interpretation, _: Dict = Depends(_owner)):
+    """The handoff with its links to the raw and its gap. Writes nothing."""
+    return _run(cl.preview_interpretation, label, body.genesis)
+
+
+@router.post("/{label}/interpretation")
+async def interp_add(label: str, body: Interpretation, _: Dict = Depends(_owner)):
+    """File a new version. Earlier versions are kept."""
+    return _run(cl.add_interpretation, label, body.genesis, by=body.by, reason=body.reason)
+
+
+@router.get("/{label}/interpretation")
+async def interp_get(label: str, version: Optional[int] = None, _: Dict = Depends(_owner)):
+    r = _run(cl.get_interpretation, label, version)
+    if r is None:
+        raise HTTPException(status_code=404, detail="no interpretation yet")
+    return r
+
+
+@router.get("/{label}/interpretation/history")
+async def interp_history(label: str, _: Dict = Depends(_owner)):
+    return {"versions": _run(cl.history, label)}
+
+
+@router.get("/{label}/interpretation/diff")
+async def interp_diff(label: str, a: int, b: int, _: Dict = Depends(_owner)):
+    return _run(cl.diff, label, a, b)

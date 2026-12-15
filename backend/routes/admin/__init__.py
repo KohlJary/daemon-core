@@ -17,6 +17,7 @@ from .auth import (
 )
 from .daemons import router as daemons_router
 from .genesis import router as genesis_router
+from .companion import router as companion_router
 from .memory import (
     router as memory_router,
     init_managers as _init_memory_managers,
@@ -97,6 +98,7 @@ router = APIRouter()
 router.include_router(auth_router)
 router.include_router(daemons_router)
 router.include_router(genesis_router)
+router.include_router(companion_router)
 router.include_router(memory_router)
 router.include_router(self_model_router)
 router.include_router(stats_router)
