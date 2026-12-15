@@ -183,6 +183,8 @@ LEVER_COVERAGE = {
         "tests": [f"{CYCLES}::test_need_spell_social_care_outreach"],
         "note": "Reaches outreach.draft; nothing is sent.",
     },
+    "outreach_auto_approve": {"depth": "none", "tests": [], "note": "A check inside ReviewQueue, not a "
+                              "loop: nothing to run in smoke. Fast-suite: tests/test_outreach_auto_approve.py."},
     "wonderland_actions": {
         "depth": "runs",
         "tests": [f"{CYCLES}::test_need_spell_novelty_care_wonderland"],
