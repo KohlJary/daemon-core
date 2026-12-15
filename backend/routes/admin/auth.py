@@ -523,17 +523,25 @@ async def register_user(request: RegisterRequest):
     )
 
 
+class AdminSetPasswordRequest(BaseModel):
+    user_id: str
+    password: str
+
+
 @router.post("/auth/set-password")
 async def set_admin_password(
-    user_id: str,
-    password: str,
+    request: AdminSetPasswordRequest,
     admin: Dict = Depends(require_admin)
 ):
-    """Set password for an admin user (requires existing admin)"""
+    """Set password for an admin user (requires existing admin).
+
+    The password comes in the JSON body only: a query string lands in server and
+    proxy logs (#44). A request with ?password=... gets a 422.
+    """
     if not _users:
         raise HTTPException(status_code=503, detail="User manager not initialized")
 
-    success = _users.set_admin_password(user_id, password)
+    success = _users.set_admin_password(request.user_id, request.password)
     if not success:
         raise HTTPException(status_code=404, detail="User not found")
 
