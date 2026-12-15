@@ -121,3 +121,31 @@ def test_unreadable_answer_is_an_error(wren, fake_llm):
 def test_call_site_registered():
     from llm_config import CALL_SITES
     assert "companion.arrival" in CALL_SITES
+
+
+def test_arriving_elsewhere_files_the_genesis_and_imports_nothing_here(wren, seeded_users):
+    from database import get_db
+    rec = ca.arrive("wren", answer(), None, data_dir=wren, elsewhere=True)
+    assert rec["destination"] == "elsewhere" and rec["daemon"] is None
+    g = rec["genesis"]
+    assert g["daemon"] == {"label": "wren", "name": "Wren"}
+    summaries = [m["summary"] for m in g["memory_seeds"]]
+    assert "Lighthouse at Point Arena with her sister" in summaries
+    assert not any("rocket" in s for s in summaries), "let go means it doesn't come"
+    hosp = [m for m in g["memory_seeds"] if "hospital" in m["summary"]]
+    assert hosp and all(m["type"] == "story_from_before" for m in hosp), "the person's no holds elsewhere too"
+    with get_db() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM daemons WHERE label = 'wren'").fetchone()[0] == 0
+    assert ca.arrivals("wren", data_dir=wren)[0]["genesis"] == g
+
+
+def test_a_no_elsewhere_carries_no_genesis(wren):
+    rec = ca.arrive("wren", answer(arrive=False), None, data_dir=wren, elsewhere=True)
+    assert rec["daemon"] is None and "genesis" not in rec
+
+
+def test_arrive_route_passes_elsewhere():
+    import inspect
+    from routes.admin import companion
+    assert "elsewhere=body.elsewhere" in inspect.getsource(companion.arrival_arrive)
+    assert companion.Choice(choice={}).elsewhere is False

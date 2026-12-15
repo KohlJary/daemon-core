@@ -166,6 +166,9 @@ async def interview_seed_accept(label: str, sid: str, body: Seed, _: Dict = Depe
 
 class Choice(BaseModel):
     choice: Dict[str, Any]
+    # True: the companion moves into a vessel of its own (a house member). The
+    # record carries the filtered genesis and nothing is imported here.
+    elsewhere: bool = False
 
 
 @router.get("/{label}/arrival/packet")
@@ -183,7 +186,7 @@ async def arrival_choose(label: str, _: Dict = Depends(_owner)):
 @router.post("/{label}/arrival")
 async def arrival_arrive(label: str, body: Choice, admin: Dict = Depends(_owner)):
     """The person's yes on the companion's choices. Creates the daemon unless it said no."""
-    return _run(ca.arrive, label, body.choice, admin["user_id"])
+    return _run(ca.arrive, label, body.choice, admin["user_id"], elsewhere=body.elsewhere)
 
 
 @router.get("/{label}/arrival")
