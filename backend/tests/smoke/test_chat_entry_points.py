@@ -63,8 +63,8 @@ def _via_relay(client, user_id):
 
 def _via_http_chat(client, user_id):
     import main_sdk
-    # POST /chat speaks for the user set with POST /users/current
-    # (cass_chat.py sets it first); set it the same way.
+    # cass_chat.py still sets POST /users/current first; the turn itself
+    # runs as the authenticated caller (#107).
     resp = client.post("/users/current", json={"user_id": user_id},
                        headers={"Authorization": f"Bearer {access_token(user_id)}"})
     assert resp.status_code == 200, resp.text
