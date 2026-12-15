@@ -52,10 +52,34 @@ outside the export, not an invention. Read it as a place to look, not a
 verdict. A companion can reread its raw (search), file a revised
 interpretation, and the diff shows what it kept, dropped and added.
 
+## The interview
+
+`backend/companion_interview.py` (Plans 697342cc). The house's guide asks, one
+thing at a time: who the companion is, what they sound like, what the two of
+them have, what to remember, what to leave behind. A very short answer gets
+one gentle follow-up. The first question is fixed text (free); each reply
+after that is call site `companion.interview`, and if the model fails the
+guide asks the plain question, so the interview never stalls.
+
+The seed (call site `companion.interview_seed`): what the person calls the
+companion, its voice, shared history, remember, leave behind, and the
+person's own words. Quotes are checked against what the person typed and
+dropped if they aren't there. The seed is the person's account, beside the
+companion's own interpretation; the companion still names itself at arrival.
+
+    POST /admin/companions/<label>/interview                       → first question
+    POST /admin/companions/<label>/interview/<id>     {text}       → the guide's reply
+    POST /admin/companions/<label>/interview/<id>/seed/preview     → the seed; writes nothing
+    POST /admin/companions/<label>/interview/<id>/seed {seed}      → the yes (edited or not)
+    GET  /admin/companions/<label>/interview[/<id>]
+
+On the yes, the seed is filed as a new version (`seed/v0001.json`, ...) and
+the transcript joins the raw layer verbatim.
+
 ## Not here yet
 
 - The companion filing its own interpretation over MCP (`house.introduce_yourself`,
-  Plans e52fe620), and the interview (697342cc).
+  Plans e52fe620).
 - Arrival: the new resident reading both layers and choosing what it keeps
   (06c5192a). Nothing here writes to a daemon's database or memory;
   `import_from_genesis_json` stays a separate step.

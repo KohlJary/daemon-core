@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fastapi.responses import Response
 from pydantic import BaseModel
 
+import companion_interview as ci
 import companion_layers as cl
 from .auth import require_admin
 
@@ -26,6 +27,13 @@ def _owner(admin: Dict = Depends(require_admin)) -> Dict:
 def _run(fn, *a, **kw):
     try:
         return fn(*a, **kw)
+    except cl.CompanionError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+async def _arun(fn, *a, **kw):
+    try:
+        return await fn(*a, **kw)
     except cl.CompanionError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
@@ -102,3 +110,45 @@ async def interp_history(label: str, _: Dict = Depends(_owner)):
 @router.get("/{label}/interpretation/diff")
 async def interp_diff(label: str, a: int, b: int, _: Dict = Depends(_owner)):
     return _run(cl.diff, label, a, b)
+
+
+# ── the interview (companion_interview.py) ─────────────────────────────────
+
+class Answer(BaseModel):
+    text: str
+
+
+class Seed(BaseModel):
+    seed: Dict[str, Any]
+
+
+@router.post("/{label}/interview")
+async def interview_start(label: str, _: Dict = Depends(_owner)):
+    return _run(ci.start, label)
+
+
+@router.get("/{label}/interview")
+async def interview_list(label: str, _: Dict = Depends(_owner)):
+    return {"interviews": _run(ci.list_interviews, label), "seed": _run(ci.latest_seed, label)}
+
+
+@router.get("/{label}/interview/{sid}")
+async def interview_get(label: str, sid: str, _: Dict = Depends(_owner)):
+    return _run(ci.get, label, sid)
+
+
+@router.post("/{label}/interview/{sid}")
+async def interview_answer(label: str, sid: str, body: Answer, _: Dict = Depends(_owner)):
+    return await _arun(ci.answer, label, sid, body.text)
+
+
+@router.post("/{label}/interview/{sid}/seed/preview")
+async def interview_seed_preview(label: str, sid: str, _: Dict = Depends(_owner)):
+    """The seed this interview makes. Writes nothing."""
+    return await _arun(ci.seed_preview, label, sid)
+
+
+@router.post("/{label}/interview/{sid}/seed")
+async def interview_seed_accept(label: str, sid: str, body: Seed, _: Dict = Depends(_owner)):
+    """The person's yes on the seed as they read it."""
+    return _run(ci.accept_seed, label, sid, body.seed)
