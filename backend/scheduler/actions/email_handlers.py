@@ -40,8 +40,10 @@ def _build_cass_context(
     self_manager = managers.get("self_manager")
     self_model_graph = managers.get("self_model_graph")
 
-    # Self-model context (identity, values, growth edges)
-    if include_self_model and self_manager:
+    # Self-model context (identity, values, growth edges); off with the lever
+    # prompt_self_model, like every other autonomous reader of it.
+    from features import is_enabled
+    if include_self_model and self_manager and is_enabled("prompt_self_model"):
         try:
             self_context = self_manager.get_self_context(
                 include_observations=False,

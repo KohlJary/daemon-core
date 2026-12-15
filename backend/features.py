@@ -186,7 +186,8 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     # --- What reaches her prompt (ablation switches for benchmark Tier 3) ---
     _lever("self_context", "Self-context section in her chat prompt: time since last contact, "
            "what she did meanwhile, latest dream/reflection, her own threads (epic #63)",
-           where="continuous_context.build_continuous_context"),
+           where="continuous_context.build_continuous_context, agent_loop.assemble._self_context, "
+                 "self_context.session_system_preamble (sessions, art choice, reach-out, generic runner)"),
     # Each section below is on by default (today's behavior) and off only where a
     # benchmark configuration or an env var says so (benchmark plan, phase 2).
     _lever("prompt_thymos", "Thymos section (needs, affect) in her chat prompt",
@@ -226,7 +227,9 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     _lever("prompt_self_model", "Her self-model profile (identity statements, values, growth edges, "
            "recent observations) where her own sessions and journal read it: solo reflection, "
            "research and generic session runners, and the nightly journal entry",
-           PROMPT, where="session_runner._build_self_context, journal_generation.write_daily_journal"),
+           PROMPT, where="session_runner._build_self_context, journal_generation.write_daily_journal, "
+           "agent_loop.assemble._self_model, scheduler/actions/email_handlers, "
+           "world/content_analyzer._get_self_context"),
     # Off by default: chat never read her stored self-model (epic #63). Benchmark cells turn
     # it on to measure it; it reaches her live chat only when she and Kohl agree.
     _lever("prompt_self_model_chat", "Her stored self-model (the text the stateless comparator "

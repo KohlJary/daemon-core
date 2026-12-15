@@ -271,8 +271,10 @@ class ContentAnalyzer:
         self.total_output_tokens = 0
 
     def _get_self_context(self, self_manager=None) -> str:
-        """Get Cass's current context for the prompt."""
-        if self_manager is None:
+        """Get Cass's current context for the prompt. Off with the lever
+        prompt_self_model, like every other autonomous reader of her self-model."""
+        from features import is_enabled
+        if self_manager is None or not is_enabled("prompt_self_model"):
             return "No self-context available."
 
         try:
