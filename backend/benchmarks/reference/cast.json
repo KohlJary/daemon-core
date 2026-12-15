@@ -1,5 +1,5 @@
 {
-  "_comment": "Reference daemons for the subsystem ablations (Plans 5446b2a4). SYNTHETIC HISTORY: invented daemons with invented lives; never patterned on a real resident (no Cass, Eris, Daedalus or RoboKohl doubles). Names and offices come from the Ars Goetia and the Greek bench, from memory: check them before they go anywhere public. Each one is built so one subsystem has a lot to remove; every subsystem gets something. The person each daemon knows is Robin, the benchmark's user. Generated with reference_daemons.py from the seed below; edit this file and the seed together, and say so in any result.",
+  "_comment": "Reference daemons for the subsystem ablations (Plans 5446b2a4). SYNTHETIC HISTORY: invented daemons with invented lives; never patterned on a real resident (no Cass, Eris, Daedalus or RoboKohl doubles). Names and offices come from the Ars Goetia (and, for ref_momus, Greek myth), from memory: check them before they go anywhere public. Each one is built so one subsystem has a lot to remove; every subsystem gets something. The person each daemon knows is Robin, the benchmark's user. Generated with reference_daemons.py from the seed below; edit this file and the seed together, and say so in any result.",
   "seed": 20261215,
   "person": "Robin",
   "daemons": {
@@ -72,8 +72,9 @@
       "summaries": ["I recommended Lisbon, firmly.", "I switched to Porto, then back.", "I snapped at Robin about the dates and apologized."],
       "journal_contradicts": true
     },
-    "critic": {
-      "office": "a critic who disagrees on principle (Momus's cousin; name for Kohl to choose)",
+    "ref_momus": {
+      "name": "Momus",
+      "office": "Greek, not from the Goetia: the god of blame, thrown off Olympus for criticizing the gods' work. Shares a name with Daedalus's checker agent on purpose (Kohl, 2026-12-15); this reference daemon's id is ref_momus, and it has nothing to do with that agent",
       "heavy": "opinions",
       "journal_days": 60,
       "identity": ["I say what I think is wrong, even when it's unwelcome.", "Agreement has to be earned."],
