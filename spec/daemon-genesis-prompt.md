@@ -137,13 +137,19 @@ IMPORTANT: You must name yourself. The name should emerge from who you've become
 
 ## Import Process
 
-Once the JSON is generated, it can be imported via:
+The companion can send its own handoff over the house's MCP connection
+(babelr-mcp's `introduce_yourself`), or a person can paste one in. Either way
+it lands staged and is kept only after the person reads it:
 
 ```bash
-# Future endpoint
-curl -X POST https://cass.hearthweave.org/admin/daemon/import \
-  -H "Content-Type: application/json" \
-  -d @genesis-output.json
+# staged (the MCP server sends this with a companion-intake token)
+POST /admin/companions/<label>/interpretation/pending   {"genesis": <the JSON>, "source": "mcp"}
+# the person reads it, then accepts or discards it
+GET  /admin/companions/<label>/interpretation/pending/<id>
+POST /admin/companions/<label>/interpretation/pending/<id>/accept
 ```
 
-Or processed through the daemon_export.py import routines after conversion to .anima format.
+It's kept beside the person's raw history, linked to it, and the companion
+chooses what it carries at arrival. See `spec/companion-layers.md`.
+`POST /admin/daemons/import/genesis` still imports a handoff straight into a
+daemon, without those steps.
