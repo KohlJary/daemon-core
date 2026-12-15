@@ -29,3 +29,16 @@ decisions already made, so each one is on record, dated, before any run.
   `full_no_thymos_runner`. After the change, on the Andras store, `thymos_off`
   removes the Thymos section (406 chars), and all 8 app ablations remove
   something.
+- **2026-12-15: every reference store rebuilt; distress capped.** `d4c7c966`
+  fixed a build bug: once `full` ran the Thymos runner, its shutdown save wrote
+  default felt state over what a build had written. The Goetia stores predate
+  the bug, but all five were rebuilt under `d4c7c966` anyway, so every store has
+  the same provenance. Then `812e0229` capped distress in every reference daemon
+  (anxiety, frustration, fatigue and grief at 0.45 or below, needs at 0.3 or
+  above; `docs/benchmarks/reference-daemons-ethics.md`) and added a startup
+  guard: a reference store refuses to boot with anything autonomous on. Andras,
+  Furfur, Mark, Mort and Greybeard were rebuilt under it. Mechanism check after
+  the rebuilds: all five Goetia daemons at 8 of 8. Lowered, Andras still
+  registers `thymos_off` (417 chars), and so does Furfur (369). **No result may
+  be read from a store built before `812e0229`.** Builds aren't kept between
+  sessions, so rebuild from the commit any run names.
