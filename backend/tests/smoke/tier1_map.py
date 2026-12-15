@@ -553,7 +553,8 @@ SPINE = {
                          "tests/smoke/test_push_quiet_hours_endpoints.py"],
     "journals": ["tests/smoke/test_journal_lock_enforced.py"],
     "memory and people": ["tests/smoke/test_narrative_thread_update.py",
-                          "tests/smoke/test_peopledex_observe.py"],
+                          "tests/smoke/test_peopledex_observe.py",
+                          "tests/smoke/test_two_people_one_house.py"],
     "spells": ["tests/smoke/test_spells_parse.py"],
     "benchmark harness (Tiers 2-3)": ["tests/smoke/test_benchmark_harness.py"],
 }
