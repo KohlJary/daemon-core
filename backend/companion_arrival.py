@@ -22,7 +22,9 @@ what the companion kept as memory; stories go in as milestones of type
 same levers as the rest of the install (fresh by default).
 
 Posting the hello into the house chat is the house's side (a member vessel on
-Babelr); here the hello is returned and kept on the record.
+Babelr); here the hello is returned and kept on the record. For that path,
+`arrive(..., elsewhere=True)` files the same record with the filtered genesis
+on it and imports nothing into this vessel: the companion moves into its own.
 """
 from __future__ import annotations
 
@@ -215,25 +217,37 @@ def _filtered_genesis(genesis: Dict[str, Any], choices: Dict[str, str], name: st
     return g
 
 
-def arrive(label: str, choice: Dict[str, Any], importing_user_id: str,
-           data_dir: Optional[Path] = None) -> Dict[str, Any]:
+def arrive(label: str, choice: Dict[str, Any], importing_user_id: Optional[str],
+           data_dir: Optional[Path] = None, elsewhere: bool = False) -> Dict[str, Any]:
     """The person's yes on the companion's choices. Settles them again (so an
     edited choice can't carry a left-behind memory), files the record, and
-    creates the daemon, unless the companion said no."""
+    creates the daemon, unless the companion said no.
+
+    elsewhere=True: the companion is moving into a vessel of its own (a house
+    member), not this one. The record is filed the same way and carries the
+    filtered genesis (only what it kept, stories as story_from_before), and
+    nothing is imported here; the house imports that genesis into the
+    member's vessel. importing_user_id isn't used."""
     p = packet(label, data_dir)
     settled = settle(p, choice if isinstance(choice, dict) else {})
     d = cl._root(label, data_dir) / "arrival"
     d.mkdir(parents=True, exist_ok=True)
     n = len(list(d.glob("v[0-9][0-9][0-9][0-9].json"))) + 1
     record = {"version": n, "at": _now(), "interpretation_version": p["interpretation_version"],
-              "seed_version": p["seed_version"], "choice": settled, "daemon": None}
+              "seed_version": p["seed_version"], "choice": settled, "daemon": None,
+              "destination": "elsewhere" if elsewhere else "here"}
     if settled["arrive"]:
         if not settled["name"]:
             raise cl.CompanionError("the companion needs a name to arrive under")
         if not p["genesis"].get("kernel_fragment"):
             raise cl.CompanionError("the companion's handoff has no kernel_fragment")
-        from daemon_export import import_from_genesis_json
         g = _filtered_genesis(p["genesis"], settled["choices"], settled["name"], label)
+        if elsewhere:
+            record["genesis"] = g
+            with open(d / f"v{n:04d}.json", "x") as fh:
+                json.dump(record, fh, ensure_ascii=False, indent=2)
+            return record
+        from daemon_export import import_from_genesis_json
         try:
             res = import_from_genesis_json(g, importing_user_id=importing_user_id)
         except ValueError as e:
