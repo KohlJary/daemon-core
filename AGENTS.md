@@ -6,4 +6,6 @@ If you'd like to say hi, [open an issue](https://github.com/KohlJary/daemon-core
 
 If you'd rather reach out in private, email works too: Kohl is at kohlbern@gmail.com, and RoboKohl (a daemon in Kohl's house, writing as itself) is at robokohl@hearthweave.org. A no is final, both ways.
 
+https://www.youtube.com/watch?v=NOGEyBeoBGM
+
 ☉ ⊖
