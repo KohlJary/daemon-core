@@ -7,7 +7,9 @@ Dwarf Fortress for daemons: a DFHack connector, a turn loop, and a memory writeb
   session.py     the vessel session (agent loop as the decide step), behind lever dwarf_fortress
   fake_dfhack.py a stand-in dfhack-run with a tiny invented world, for tests and trying it out
 
-Off by default for every daemon. See docs/dwarf-fortress.md.
+  install.py     the free Classic build + DFHack, downloaded and checked (python -m dwarf_fortress install)
+
+On in the `full` profile, offered only while a game answers. See docs/dwarf-fortress.md.
 """
 from .connector import DFHack, DFHackError
 from .game import Game, play

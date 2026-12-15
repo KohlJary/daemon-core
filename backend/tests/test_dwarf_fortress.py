@@ -13,9 +13,18 @@ import features
 from dwarf_fortress import DFHack, DFHackError, Game, play, remember
 from dwarf_fortress import connector as C
 from dwarf_fortress.memory import document, past_runs
-from dwarf_fortress.session import Session, available, opening
+from dwarf_fortress import install as I
+from dwarf_fortress import session as S
+from dwarf_fortress.session import Session, available, game_reachable, opening
 
 FAKE = Path(C.__file__).parent / "fake_dfhack.py"
+
+
+@pytest.fixture(autouse=True)
+def no_real_install(tmp_path, monkeypatch):
+    """Never find a DF installed on the machine running the tests."""
+    monkeypatch.setenv(I.ENV_HOME, str(tmp_path / "df-home"))
+    S._reachable_cache.update(at=0.0, key=None, ok=False)
 
 
 @pytest.fixture
@@ -112,6 +121,17 @@ def test_from_env(monkeypatch, tmp_path):
     assert DFHack.from_env().command == [str(exe)]
 
 
+def test_from_env_finds_the_installed_game(monkeypatch, tmp_path):
+    monkeypatch.delenv(C.ENV_DFHACK_RUN, raising=False)
+    home = tmp_path / "df-home"
+    (home / "game").mkdir(parents=True)
+    (home / "game" / "dfhack-run").write_text("")
+    assert DFHack.from_env().command == [str(home / "game" / "dfhack-run")]
+    # an explicit DF_DFHACK_RUN wins, even when it's missing
+    monkeypatch.setenv(C.ENV_DFHACK_RUN, str(tmp_path / "missing"))
+    assert DFHack.from_env() is None
+
+
 # -- the turn loop --------------------------------------------------------------
 
 def test_walk_talk_and_the_log_is_kept_once_each(df):
@@ -125,7 +145,10 @@ def test_walk_talk_and_the_log_is_kept_once_each(df):
     game.look()
     msgs = game.run["df_messages"]
     assert msgs.count("The trader Pell Ashcombe: Well met. The road east is quiet today.") == 1
-    assert msgs[0] == "You have arrived at the waystation."
+    # already on DF's log at the first look: before this run, kept apart
+    assert game.run["df_messages_before"] == ["You have arrived at the waystation."]
+    assert "You have arrived at the waystation." not in msgs
+    assert msgs[0].startswith("You: ")
     assert game.run["adventurer"] == "Ruth Tallowmere"
     assert game.run["actions"][0]["why"] == "say hello"
 
@@ -188,7 +211,8 @@ def test_remember_writes_a_receipt_and_one_memory(df, tmp_path):
     assert text.startswith("I played Dwarf Fortress in adventure mode as Ruth Tallowmere")
     assert "How it went, in my words: Met a trader." in text
     assert "- The waystation was quiet." in text
-    assert "> You have arrived at the waystation." in text
+    assert "You have arrived at the waystation." not in text   # it came before the run
+    assert receipt["df_messages_before"] == ["You have arrived at the waystation."]
     assert past_runs(base=tmp_path)[0]["summary"] == "Met a trader."
     assert "as Ruth Tallowmere: Met a trader." in opening(tmp_path)
 
@@ -209,12 +233,62 @@ def test_memory_quotes_only_what_was_written():
 
 # -- the session's gate and tools ----------------------------------------------------
 
-def test_off_by_default_in_every_profile(monkeypatch):
+def test_on_in_full_off_elsewhere(monkeypatch):
     monkeypatch.delenv("CASS_FEATURE_DWARF_FORTRESS", raising=False)
-    for profile in ("", "fresh", "full", "quiet", "test"):
+    for profile, on in (("full", True), ("", False), ("fresh", False), ("quiet", False), ("test", False)):
         monkeypatch.setenv("CASS_PROFILE", profile)
-        assert features.is_enabled("dwarf_fortress") is False, profile
-        assert available() is False
+        assert features.is_enabled("dwarf_fortress") is on, profile
+
+
+def test_not_on_the_menu_without_a_game(monkeypatch):
+    monkeypatch.setenv("CASS_PROFILE", "full")
+    monkeypatch.setenv("CASS_FEATURE_AGENT_LOOP", "1")
+    monkeypatch.delenv(C.ENV_DFHACK_RUN, raising=False)
+    assert features.is_enabled("dwarf_fortress") and available() is False
+
+
+def test_reachable_needs_an_answer_and_is_cached(df, monkeypatch):
+    assert game_reachable(df, now=1000.0) is True
+    n = len(calls(df))
+    assert game_reachable(df, now=1050.0) is True
+    assert len(calls(df)) == n                       # cached: no new dfhack-run
+    monkeypatch.setenv("FAKE_DF_DOWN", "1")
+    assert game_reachable(df, now=1060.0) is True    # still within the TTL
+    assert game_reachable(df, now=1000.0 + S.REACHABLE_TTL + 1) is False
+
+
+def test_available_with_a_running_game(df, monkeypatch):
+    monkeypatch.setenv("CASS_PROFILE", "full")
+    monkeypatch.setenv("CASS_FEATURE_AGENT_LOOP", "1")
+    monkeypatch.setattr(S.DFHack, "from_env", classmethod(lambda cls: df))
+    assert available() is True
+    monkeypatch.setenv("CASS_FEATURE_DWARF_FORTRESS", "0")
+    assert available() is False
+
+
+# -- the installer (no network) ------------------------------------------------------
+
+def test_installer_picks_versions_and_checks_the_classic_md5():
+    pages = ['<a href="df_53_17_linux.tar.bz2">', 'df_53_16_linux.tar.bz2 df_52_05_linux.tar.bz2 df_53_17_win.zip']
+    assert I.df_versions(pages) == [(53, 17), (53, 16), (52, 5)]
+    assert I.df_url((52, 5)).endswith("df_52_05_linux.tar.bz2")
+    asset = lambda tag: [{"name": f"dfhack-{tag}-Linux-64bit.tar.bz2", "browser_download_url": f"u/{tag}"},
+                         {"name": f"dfhack-{tag}-Windows-64bit.zip", "browser_download_url": "w"}]
+    releases = [
+        {"tag_name": "53.17-r2rc1", "prerelease": True, "published_at": "2026-12-11", "assets": asset("53.17-r2rc1")},
+        {"tag_name": "53.17-r2", "prerelease": False, "published_at": "2026-12-14", "assets": asset("53.17-r2")},
+        {"tag_name": "53.17-r1", "prerelease": False, "published_at": "2026-11-09", "assets": asset("53.17-r1")},
+    ]
+    assert I.dfhack_release((53, 17), releases)["tag"] == "53.17-r2"
+    assert I.dfhack_release((53, 16), releases) is None
+    xml = ("<symbol-table name='v0.53.17 linux64 STEAM' os-type='linux'>\n  <md5-hash value='" + "a" * 32 + "'/>"
+           "<symbol-table name='v0.53.17 linux64 CLASSIC' os-type='linux'>\n  <md5-hash value='" + "b" * 32 + "'/>")
+    assert I.classic_md5s(xml) == {"b" * 32: "v0.53.17 linux64 CLASSIC"}
+
+
+def test_game_env_keeps_saves_in_df_home(tmp_path):
+    env = I.game_env(tmp_path, ":99")
+    assert env["XDG_DATA_HOME"] == str(tmp_path / "userdata") and env["DISPLAY"] == ":99"
 
 
 def test_session_tools_without_a_game(monkeypatch):
@@ -233,3 +307,14 @@ def test_session_tools(df, tmp_path):
     assert s.note({"text": "Found the trader."}) == {"noted": True}
     mem = FakeMemory()
     assert s.finish("Walked to a trader.", mem)["remembered"]
+
+
+def test_install_pins_its_own_port(tmp_path, monkeypatch):
+    """game and dfhack-run both read dfhack-config/remote-server.json: not 5000, so the
+    connector never reaches another DF on the machine by accident."""
+    monkeypatch.delenv("DFHACK_PORT", raising=False)
+    assert I.write_port(tmp_path) == I.DEFAULT_PORT != 5000
+    assert json.loads((tmp_path / "dfhack-config" / "remote-server.json").read_text()) == {
+        "allow_remote": False, "port": I.DEFAULT_PORT}
+    monkeypatch.setenv("DFHACK_PORT", "5123")
+    assert I.write_port(tmp_path) == 5123

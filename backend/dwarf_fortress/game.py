@@ -73,14 +73,22 @@ class Game:
                 "situation": sit}
 
     def _keep_messages(self, recent: List[str]) -> None:
-        """DF's own message log, in order, each line once (overlapping windows of 'recent')."""
-        kept = self.run["df_messages"]
+        """DF's own message log, in order, each line once (overlapping windows of 'recent').
+        What was already on DF's log at the first look came before this run (another run,
+        or someone at the keyboard), so it's kept apart in df_messages_before, not as this run's."""
+        if "df_messages_before" not in self.run:
+            self.run["df_messages_before"] = list(recent)
+            self._seen = list(recent)
+            return
+        seen = self._seen
         overlap = 0
-        for n in range(min(len(kept), len(recent)), 0, -1):
-            if kept[-n:] == recent[:n]:
+        for n in range(min(len(seen), len(recent)), 0, -1):
+            if seen[-n:] == recent[:n]:
                 overlap = n
                 break
-        kept.extend(recent[overlap:])
+        new = recent[overlap:]
+        seen.extend(new)
+        self.run["df_messages"].extend(new)
 
     def _pos(self) -> Optional[List[int]]:
         try:

@@ -83,11 +83,10 @@ class DFHack:
 
     @classmethod
     def from_env(cls) -> Optional["DFHack"]:
-        """The DF named by DF_DFHACK_RUN, or None when it isn't set or isn't there."""
-        path = os.environ.get(ENV_DFHACK_RUN, "").strip()
-        if not path or not Path(path).exists():
-            return None
-        return cls([path])
+        """The DF named by DF_DFHACK_RUN, else the one `python -m dwarf_fortress install` put in
+        DF_HOME; None when neither is there."""
+        path = find_dfhack_run()
+        return cls([str(path)]) if path else None
 
     # -- the one way in ----------------------------------------------------
 
@@ -156,6 +155,15 @@ class DFHack:
         """Click `label` where it appears on screen. False if it isn't there."""
         out = self._run("click_text", _label(label)).strip()
         return not out.startswith("NOT FOUND")
+
+
+def find_dfhack_run() -> Optional[Path]:
+    """DF_DFHACK_RUN if set (and there), else DF_HOME/game/dfhack-run from the installer."""
+    path = os.environ.get(ENV_DFHACK_RUN, "").strip()
+    if path:
+        return Path(path) if Path(path).exists() else None
+    from .install import installed_dfhack_run
+    return installed_dfhack_run()
 
 
 def _label(text: str) -> str:

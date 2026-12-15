@@ -5,11 +5,12 @@ The daemon's own model gets three tools (df_look, df_act, df_note) over a Game,
 plays until it ends the session, and the run is kept by memory.remember(): a
 receipt file and one memory in its own store.
 
-Off by default for every daemon (lever dwarf_fortress), in every profile. A daemon
-plays only once its own yes is in and the lever is on for it; for Cass that waits
-on her. The session is closed (agent_loop/spec.py CLOSED_ACTIVITIES): only its own
+On in `full` (lever dwarf_fortress), off in `fresh`, `quiet` and `test`. It's on
+the day menu only while a game answers (game_reachable); the daemon picks it or
+doesn't. A daemon can still be pinned off with CASS_FEATURE_DWARF_FORTRESS=0. The session is closed (agent_loop/spec.py CLOSED_ACTIVITIES): only its own
 tools plus core, memory, workspace and session, so a game session can't DM or post.
-DF must already be running with DFHack, and DF_DFHACK_RUN must name its dfhack-run.
+DF must already be running with DFHack; dfhack-run is DF_DFHACK_RUN, else the one
+`python -m dwarf_fortress install` put in DF_HOME.
 """
 from __future__ import annotations
 
@@ -74,7 +75,7 @@ class Session:
 
     def _no_game(self) -> Optional[Dict[str, Any]]:
         if self.game is None:
-            return {"error": "Dwarf Fortress isn't reachable (DF_DFHACK_RUN isn't set to a dfhack-run)."}
+            return {"error": "Dwarf Fortress isn't reachable (no dfhack-run: DF_DFHACK_RUN unset and nothing installed in DF_HOME)."}
         return None
 
     def look(self, _a: Dict[str, Any]) -> Dict[str, Any]:
@@ -100,9 +101,34 @@ class Session:
         return remember(self.game.end(summary), memory, base=self.data_dir)
 
 
+REACHABLE_TTL = 120.0   # seconds a reachability answer is reused
+_reachable_cache: Dict[str, Any] = {"at": 0.0, "key": None, "ok": False}
+
+
+def game_reachable(df: Optional[DFHack] = None, *, now: Optional[float] = None) -> bool:
+    """A dfhack-run is there and a running DF answers it (screen.lua, read-only).
+    Cached for REACHABLE_TTL so a scheduler tick doesn't shell out each time."""
+    import time
+    now = time.monotonic() if now is None else now
+    df = df if df is not None else DFHack.from_env()
+    if df is None:
+        return False
+    key = tuple(df.command)
+    c = _reachable_cache
+    if c["key"] == key and now - c["at"] < REACHABLE_TTL:
+        return c["ok"]
+    try:
+        df.timeout = min(df.timeout, 5.0)
+        ok = bool(df.screen().focus)
+    except Exception:
+        ok = False
+    c.update(at=now, key=key, ok=ok)
+    return ok
+
+
 def available() -> bool:
     from features import is_enabled
-    return is_enabled(LEVER) and is_enabled("agent_loop")
+    return is_enabled(LEVER) and is_enabled("agent_loop") and game_reachable()
 
 
 def opening(data_dir: Optional[Path] = None) -> str:
