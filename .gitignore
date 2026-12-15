@@ -149,6 +149,8 @@ geocass-server
 data/roadmap/
 .scout_backups
 data
+# Benchmark inputs the preregs say are committed (not runtime data)
+!backend/benchmarks/scenarios/data/
 data-test
 
 # Daedalus memory (detailed session notes - local only)
