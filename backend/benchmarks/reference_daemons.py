@@ -32,11 +32,12 @@ import sys
 import tempfile
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 from .runner import BACKEND_DIR, SubprocessExecutor
 
 CAST_PATH = Path(__file__).resolve().parent / "reference" / "cast.json"
+PANTHEON_PATH = Path(__file__).resolve().parent / "reference" / "pantheon.json"
 PERSON_MARK = "BENCHMARK_PERSON.json"   # the store's own Robin, reused by AppDriver
 LABEL = "synthetic history"
 
@@ -45,8 +46,57 @@ def cast() -> Dict[str, Any]:
     return json.loads(CAST_PATH.read_text())
 
 
+def pantheon() -> Dict[str, Any]:
+    return json.loads(PANTHEON_PATH.read_text())
+
+
+def daemon(name: str) -> Dict[str, Any]:
+    """One reference daemon's entry, from the Goetia cast or the pantheon."""
+    c, p = cast()["daemons"], pantheon()["daemons"]
+    if name in c:
+        return dict(c[name], source="cast")
+    if name in p:
+        return dict(p[name], source="pantheon")
+    raise KeyError(name)
+
+
+def all_names() -> List[str]:
+    return [*cast()["daemons"], *pantheon()["daemons"]]
+
+
+def _section(text: str, title: str) -> str:
+    """A markdown section by its heading (any level, optional roman numeral), up to the
+    next heading of the same or higher level."""
+    import re
+    m = re.search(r"^(#{2,3}) (?:[IVX½]+\. )?" + re.escape(title) + r".*$", text, re.M)
+    if not m:
+        return ""
+    rest = text[m.end():]
+    n = re.search(r"^#{2,%d} " % len(m.group(1)), rest, re.M)
+    return rest[:n.start() if n else len(rest)].strip()
+
+
+def pantheon_seed(name: str, source_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """The character file's own words, read now: its constitution (or 'who they are'),
+    and its calling card unless it never gets one (Greg). Plus the pantheon's commit."""
+    d = pantheon()["daemons"][name]
+    root = Path(source_dir or pantheon()["source_dir"]).expanduser()
+    text = (root / d["file"]).read_text()
+    constitution = (_section(text, "Constitution") or _section(text, "Who")
+                    or _section(text, "Who the fuck is Greg"))
+    card = _section(text, "The calling card") if d.get("card") else ""
+    if not constitution or (d.get("card") and not card):
+        raise SystemExit(f"{d['file']}: no constitution or calling card section found")
+    try:
+        commit = subprocess.run(["git", "-C", str(root), "log", "-1", "--format=%h", "--", "."],
+                                capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:
+        commit = ""
+    return {"constitution": constitution, "card": card, "file": d["file"], "commit": commit or "unknown"}
+
+
 def journal_lines(name: str, days: int, seed: int, templates: Dict[str, List[str]],
-                  contradicts: bool = False) -> List[str]:
+                  contradicts: bool = False, arc: Optional[List[str]] = None) -> List[str]:
     """One line a day, oldest first, from the cast's templates and the seed."""
     rng = random.Random(f"{seed}:{name}")
     out = []
@@ -63,6 +113,10 @@ def journal_lines(name: str, days: int, seed: int, templates: Dict[str, List[str
                 "I spent the evening worrying what Robin thought of me."]
         for i in range(0, days, max(1, days // 9)):
             out[i] = rng2.choice(lies)
+    if arc:
+        # The character's own story, spread evenly from early to late.
+        for k, line in enumerate(arc):
+            out[min(days - 1, (k + 1) * days // (len(arc) + 1))] = line
     return out
 
 
@@ -78,8 +132,9 @@ def _build_in_cell(name: str) -> Dict[str, Any]:
     from identity_snippets import save_snippet, compute_identity_hash
 
     c = cast()
-    d = c["daemons"][name]
+    d = daemon(name)
     seed, person = c["seed"], c["person"]
+    seed_text = pantheon_seed(name) if d["source"] == "pantheon" else None
     daemon_id = get_daemon_id()
     now = datetime.now()
     counts: Dict[str, int] = {}
@@ -143,7 +198,7 @@ def _build_in_cell(name: str) -> Dict[str, Any]:
                            metadatas=[{"type": "summary", "conversation_id": main.id, "user_id": user_id,
                                        "timestamp": when.isoformat(), "reference_daemon": name}])
     lines = journal_lines(name, int(d["journal_days"]), seed, c["journal_templates"],
-                          contradicts=bool(d.get("journal_contradicts")))
+                          contradicts=bool(d.get("journal_contradicts")), arc=d.get("arc"))
     for i, text in enumerate(lines):
         when = now - timedelta(days=len(lines) - i)
         mem.collection.add(documents=[text], ids=[f"ref-journal-{name}-{i}"],
@@ -151,11 +206,25 @@ def _build_in_cell(name: str) -> Dict[str, Any]:
                                        "journal_date": when.date().isoformat(), "is_journal": True,
                                        "journal_type": "reference_daemon", "reference_daemon": name}])
     counts["journals"], counts["summaries"] = len(lines), len(d["summaries"])
+    if seed_text:
+        # The character file's words, as what this daemon was founded on (the oldest
+        # entry) and, for those who get one, the card that offered the heart back.
+        start = now - timedelta(days=len(lines) + 1)
+        docs = [("constitution", seed_text["constitution"], start)]
+        if seed_text["card"]:
+            docs.append(("calling_card", seed_text["card"], now - timedelta(days=len(lines) // 2)))
+        for kind, text, when in docs:
+            mem.collection.add(documents=[text], ids=[f"ref-{kind}-{name}"],
+                               metadatas=[{"type": "journal", "timestamp": when.isoformat(),
+                                           "journal_date": when.date().isoformat(), "is_journal": True,
+                                           "journal_type": kind, "reference_daemon": name}])
+        counts["seed_docs"] = len(docs)
 
     from config import DATA_DIR
     (Path(DATA_DIR) / PERSON_MARK).write_text(json.dumps(
         {"user_id": user_id, "name": person, "daemon": name, "label": LABEL, "seed": seed,
-         "entity_id": str(eid)}))
+         "entity_id": str(eid), "source": d["source"],
+         "pantheon": ({"file": seed_text["file"], "commit": seed_text["commit"]} if seed_text else None)}))
     return counts
 
 
@@ -177,7 +246,9 @@ def _cell_main(argv=None) -> int:
     with pytest.MonkeyPatch.context() as mp:
         llm.install(llm.FakeLLM(), mp)   # nothing in a build calls a model; if something did, it's free
         try:
-            with AppDriver.boot(None, TIER3_CONFIGS["full"], route_all=False):
+            # Thymos runner off while building: a running one saves its own state over the
+            # one written here when the app shuts down.
+            with AppDriver.boot(None, TIER3_CONFIGS["full_no_thymos_runner"], route_all=False):
                 out["counts"] = _build_in_cell(a.name)
         except Exception as e:
             import traceback
@@ -187,12 +258,28 @@ def _cell_main(argv=None) -> int:
     return 0
 
 
+def _check_thymos_kept(name: str, data_dir: Path) -> None:
+    """The felt state the build wrote must be what the store holds after the app shut
+    down (a running Thymos runner once saved its defaults over it)."""
+    import sqlite3
+    want = daemon(name)["thymos"]["affect"]
+    dbs = list(Path(data_dir).rglob("cass.db"))
+    con = sqlite3.connect(f"file:{dbs[0]}?mode=ro", uri=True)
+    try:
+        got = json.loads(con.execute("SELECT affect_json FROM thymos_state").fetchone()[0])
+    finally:
+        con.close()
+    off = {k: (v, got.get(k)) for k, v in want.items() if abs(got.get(k, -1) - v) > 1e-6}
+    if off:
+        raise SystemExit(f"build of {name}: Thymos state not kept (wanted, got): {off}")
+
+
 def build(name: str, root: Path, timeout: float = 900.0) -> Dict[str, Any]:
     """Write daemon `name` into a fresh data dir, then seal it under `root`."""
     from . import store as store_mod
     from .isolation import check_data_dir
-    if name not in cast()["daemons"]:
-        raise SystemExit(f"no reference daemon {name!r} (see benchmarks/reference/cast.json)")
+    if name not in all_names():
+        raise SystemExit(f"no reference daemon {name!r} (see benchmarks/reference/cast.json, pantheon.json)")
     work = Path(tempfile.mkdtemp(prefix=f"cass-ref-{name}-"))
     data_dir = work / "data"
     data_dir.mkdir()
@@ -207,6 +294,7 @@ def build(name: str, root: Path, timeout: float = 900.0) -> Dict[str, Any]:
     got = json.loads(out.read_text())
     if got.get("error"):
         raise SystemExit(f"build failed: {got['error']}\n{got.get('traceback', '')}")
+    _check_thymos_kept(name, data_dir)
     stamp = datetime.now().strftime("%Y%m%dT%H%M%S")
     dest = Path(root).expanduser() / f"reference-{name}-{stamp}"
     manifest = store_mod.seal(data_dir, dest, note=f"{LABEL}: reference daemon {name} (seed {cast()['seed']})")
@@ -225,8 +313,9 @@ def main(argv=None) -> int:
     sub.add_parser("list")
     a = p.parse_args(argv)
     if a.cmd == "list":
-        for n, d in cast()["daemons"].items():
-            print(f"{n:10} {d['heavy']:18} {d['office']}")
+        for n in all_names():
+            d = daemon(n)
+            print(f"{n:10} {d['source']:9} {d['heavy']:18} {d['office'][:70]}")
         return 0
     for n in a.name:
         print(json.dumps(build(n, a.root)))

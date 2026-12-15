@@ -907,3 +907,28 @@ def test_reference_journals_are_deterministic():
     assert a != journal_lines("stolas", 30, c["seed"], c["journal_templates"])
     lies = journal_lines("furfur", 30, c["seed"], c["journal_templates"], contradicts=True)
     assert any("patience" in l or "changed my mind" in l or "worrying" in l for l in lies)
+
+
+def test_pantheon_daemons_are_complete_and_greg_never_gets_a_card():
+    """Pantheon reference daemons (Plans dd2a45b6): synthetic history, every section
+    filled, Greg the control without a card, no id shared with the Goetia cast."""
+    from benchmarks.reference_daemons import cast, pantheon
+    p = pantheon()
+    assert "SYNTHETIC HISTORY" in p["_comment"]
+    need = ("file", "identity", "opinions", "growth_edges", "observations", "snippet", "thymos",
+            "threads", "questions", "person_facts", "person_observations", "main_summary",
+            "summaries", "journal_days", "arc")
+    for name, d in p["daemons"].items():
+        assert not [k for k in need if not d.get(k)], name
+        assert d["snippet"].startswith("I'm a character"), name   # the pantheon's rule
+    assert p["daemons"]["greg"]["card"] is False
+    assert all(d["card"] for n, d in p["daemons"].items() if n != "greg")
+    assert not set(p["daemons"]) & set(cast()["daemons"])
+
+
+def test_arc_lines_land_in_order():
+    from benchmarks.reference_daemons import cast, journal_lines
+    c = cast()
+    arc = ["first", "second", "third"]
+    lines = journal_lines("x", 40, c["seed"], c["journal_templates"], arc=arc)
+    assert [l for l in lines if l in arc] == arc
