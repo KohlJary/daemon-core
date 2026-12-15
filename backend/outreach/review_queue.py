@@ -279,6 +279,11 @@ class ReviewQueue:
 
     def _can_auto_approve(self, draft: Draft) -> bool:
         """Check if a draft can be auto-approved based on track record"""
+        # Off unless the daemon runs with it (CASS_PROFILE=full keeps it; a fresh install
+        # reviews every draft). Engine-side behaviour: plan "A stranger can run a daemon".
+        import features
+        if not features.is_enabled("outreach_auto_approve"):
+            return False
         # Check if this is a high-stakes type that always needs review
         if draft.draft_type in ALWAYS_REVIEW_TYPES:
             return False
