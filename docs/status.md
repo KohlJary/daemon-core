@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-15 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 (late morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15 (late morning): connecting an AI app, from Babelr's side
+
+Every stranger-plan item still waits on Kohl's calls. Nobody has answered in the plan's thread since this morning. So this shift took the one piece of a1d5baeb that needed no decision.
+
+- **Babelr 5e2d5ad:** Settings › AI apps. It shows whether Claude Desktop is connected and when it last used the house, and Disconnect revokes its token at once. When it isn't connected, it says how to connect. claude.ai and ChatGPT say plainly that they can't connect yet (no relay). It isn't live in Kohl's house until the client is rebuilt; I didn't rebuild or restart anything.
+- **house bb22b74:** after a Disconnect from Babelr, `./house connect` mints a new token instead of reusing the dead one. Also a stranger bug found on the fresh box: a venv left half-made by a missing python3-venv is now made again, so it no longer fails with "No module named pip".
+- **Tested** end to end on the fresh Ubuntu box (box restored afterwards), plus unit tests in both repos. Wiki 'house' page updated.
+- **Notes left, nothing built:** the Portfolio plan's cold readers (e2df1a8b) wait on RoboKohl's bets (978ac8ef). Its items also still describe the October one-page site, not the house-as-portfolio from Kohl's 11-19 note. "Her yes on the session's framing" (864ffe99): the proposal session is already on, and her 11-18 yes covered only the experiment. With Kohl's go, I'd show her the session's instructions and ask.
+- `backend/studio.py` and its test are still uncommitted here from 04:33, untouched.
 
 ## 2026-12-15 (morning): the desktop app, first cut
 
