@@ -880,3 +880,6 @@ def test_mechanism_check_calls_an_ablation_that_removes_nothing_vacuous():
     assert rows["thymos_off"]["removed"] == {"thymos": 120} and not rows["thymos_off"]["vacuous"]
     assert rows["threads_off"]["vacuous"] is True
     assert rows["broken"]["vacuous"] is False and rows["broken"]["error"]
+    adds = compare({"full": {"turns": [turn({"kernel": 900}, 900)]},
+                    "full_self_model": {"turns": [turn({"kernel": 900, "self_model": 400}, 1300)]}})[0]
+    assert adds["added"] == {"self_model": 400} and adds["vacuous"] is False

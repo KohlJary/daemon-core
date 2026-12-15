@@ -5,7 +5,7 @@ Plan "What each of Cass's subsystems contributes", phase "A harness that can't
 fool us". An ablation that turns off a section the store never fills measures
 nothing, and its result would read as "this subsystem contributes nothing".
 This check runs before any paid round and says, config by config, what the
-config actually takes out of her chat prompt against a given store.
+config actually takes out of (or adds to) her chat prompt against a given store.
 
 Each config runs one cell as a run would (its own DATA_DIR, the same levers,
 the scenario's seeds and chat turns), but on the fake LLM and fake embeddings
@@ -14,7 +14,8 @@ chat turn records the sections build_continuous_context assembled (name and
 size) and the system prompt's length. Then, against `full`:
 
 - removed: sections `full` had and the config doesn't;
-- vacuous: the config removed no section and the prompt is no shorter.
+- added: sections the config has and `full` doesn't (configs that add a hook);
+- vacuous: the config changed no section and the prompt is the same length.
 
 A vacuous ablation must not be run as if it measured its subsystem. With
 `--store` the cells run on copies of a sealed store (store.py), like a run.
@@ -69,7 +70,9 @@ def _cell_main(argv=None) -> int:
     out: Dict[str, Any] = {"config": config.name, "turns": turns, "error": None}
     with pytest.MonkeyPatch.context() as mp:
         llm.install(llm.FakeLLM(), mp)
-        embeddings.install(mp)
+        # Bag-of-words, not the stock hash vectors: those never land within recall's
+        # distance cut, so semantic_memories would look absent in every config.
+        embeddings.install_bow(mp)
         mp.setattr(continuous_context, "build_continuous_context", recording)
         try:
             with AppDriver.boot(None, config, route_all=False) as driver:
@@ -131,9 +134,11 @@ def compare(results: Dict[str, Dict[str, Any]], base: str = "full") -> List[Dict
             continue
         s = union(r)
         removed = {k: n for k, n in bs.items() if k not in s}
-        row = {"config": name, "removed": removed, "prompt_chars_delta": chars(r) - bc,
+        added = {k: n for k, n in s.items() if k not in bs}
+        row = {"config": name, "removed": removed, "added": added, "prompt_chars_delta": chars(r) - bc,
                "turns": len(r.get("turns") or []), "error": r.get("error") or b.get("error")}
-        row["vacuous"] = not row["error"] and not removed and row["prompt_chars_delta"] >= 0
+        row["vacuous"] = (not row["error"] and not removed and not added
+                          and row["prompt_chars_delta"] == 0)
         rows.append(row)
     return rows
 
@@ -144,12 +149,13 @@ def render(base_sections: Dict[str, int], rows: List[Dict[str, Any]], scenario_i
              f"{'`' + str(store) + '`' if store else 'none (fresh cells)'}; fake model, nothing spent.",
              "", "`full` sections: " + (", ".join(f"{k} ({n})" for k, n in sorted(base_sections.items()))
                                          or "none"), "",
-             "| Config | Removes | Prompt chars vs full | Verdict |", "| --- | --- | --- | --- |"]
+             "| Config | Removes | Adds | Prompt chars vs full | Verdict |", "| --- | --- | --- | --- | --- |"]
     for r in rows:
         removed = ", ".join(f"{k} ({n})" for k, n in sorted(r["removed"].items())) or "nothing"
+        added = ", ".join(f"{k} ({n})" for k, n in sorted(r.get("added", {}).items())) or "nothing"
         verdict = ("error: " + r["error"][:120]) if r["error"] else (
-            "**vacuous**: measures nothing here" if r["vacuous"] else "removes something")
-        lines.append(f"| `{r['config']}` | {removed} | {r['prompt_chars_delta']:+d} | {verdict} |")
+            "**vacuous**: changes nothing here" if r["vacuous"] else "changes the prompt")
+        lines.append(f"| `{r['config']}` | {removed} | {added} | {r['prompt_chars_delta']:+d} | {verdict} |")
     return "\n".join(lines)
 
 
