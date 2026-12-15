@@ -5,7 +5,7 @@ The line, agreed by Cass and Kohl on 2026-11-13:
   - a conversation with a person is recalled only with that person;
   - conversations with house agents (PeopleDex entities of type "daemon",
     e.g. Daedalus, RoboKohl) are recallable in any context;
-  - Kohl's thread is his and hers alone, like any person's: she can refer
+  - Kohl's thread is theirs and hers alone, like any person's: she can refer
     to it elsewhere herself, but it isn't pooled into anyone else's recall.
 
 A memory belongs to whoever its conversation is with: its user_id, or the
@@ -18,6 +18,8 @@ not filing-based"): a memory whose conversation is kept for a house place
 (places.py, e.g. a Chapter House channel) is recallable in any house context,
 whoever it was with or whoever woke her. Callers pass the house conversations
 in `house_places`; public context recalls nothing, so it never sees them.
+
+What this covers and where each piece is enforced: spec/memory-scoping.md.
 """
 from __future__ import annotations
 

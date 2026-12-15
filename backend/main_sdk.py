@@ -381,6 +381,15 @@ def get_current_user_id_value() -> Optional[str]:
     return current_user_id
 
 
+def caller_user_id(request: Request) -> Optional[str]:
+    """Who a request is from: the authenticated caller route_guard put in the
+    scope (a token's user, or the localhost bypass user), else the global
+    current user for a route that sets nobody (#107). A turn or a read for
+    one person must never run as another just because they were the last
+    one set with POST /users/current."""
+    return request.scope.get("cass_user_id") or current_user_id
+
+
 def set_current_user_id_value(user_id: str):
     """Set the current user ID."""
     global current_user_id
@@ -2769,9 +2778,10 @@ async def chat(request: ChatRequest, http_request: Request):
         result = await run_chat_turn(
             user_message=request.message,
             conversation_id=request.conversation_id,
-            # The user set with POST /users/current, as before (cass_chat.py
-            # sets it to the Daedalus user first).
-            user_id=current_user_id,
+            # The authenticated caller, not the global current user (#107):
+            # with two people in a house, POST /chat ran every turn as
+            # whoever was set last, with their memories and relational context.
+            user_id=caller_user_id(http_request),
             project_id=project_id,
             image=request.image,
             image_media_type=request.image_media_type,
@@ -2908,7 +2918,7 @@ async def backfill_development_data():
 # === Calendar Endpoints ===
 
 @app.get("/calendar/upcoming")
-async def get_upcoming_events(days: int = 7, limit: int = 20):
+async def get_upcoming_events(request: Request, days: int = 7, limit: int = 20):
     """
     Get upcoming calendar events for the current user.
 
@@ -2916,24 +2926,26 @@ async def get_upcoming_events(days: int = 7, limit: int = 20):
         days: Number of days to look ahead (default 7)
         limit: Maximum number of events to return (default 20)
     """
-    if not current_user_id:
+    user_id = caller_user_id(request)
+    if not user_id:
         return {"events": [], "message": "No user logged in"}
 
     events = calendar_manager.get_upcoming_events(
-        user_id=current_user_id,
+        user_id=user_id,
         days=days,
         limit=limit
     )
 
     return {
         "events": [e.to_dict() for e in events],
-        "user_id": current_user_id,
+        "user_id": user_id,
         "days": days
     }
 
 
 @app.get("/calendar/events")
 async def get_events_in_range(
+    request: Request,
     start: str,
     end: str,
     include_completed: bool = False
@@ -2946,7 +2958,8 @@ async def get_events_in_range(
         end: End date/time in ISO format
         include_completed: Include completed events (default False)
     """
-    if not current_user_id:
+    user_id = caller_user_id(request)
+    if not user_id:
         return {"events": [], "message": "No user logged in"}
 
     try:
@@ -2956,7 +2969,7 @@ async def get_events_in_range(
         raise HTTPException(status_code=400, detail=f"Invalid date format: {e}")
 
     events = calendar_manager.get_events_in_range(
-        user_id=current_user_id,
+        user_id=user_id,
         start=start_dt,
         end=end_dt,
         include_completed=include_completed
@@ -2964,7 +2977,7 @@ async def get_events_in_range(
 
     return {
         "events": [e.to_dict() for e in events],
-        "user_id": current_user_id,
+        "user_id": user_id,
         "start": start,
         "end": end
     }
@@ -2974,6 +2987,7 @@ async def get_events_in_range(
 
 @app.get("/tasks")
 async def get_tasks(
+    request: Request,
     filter: Optional[str] = None,
     include_completed: bool = False
 ):
@@ -2984,18 +2998,19 @@ async def get_tasks(
         filter: Optional Taskwarrior-style filter (e.g., "+work", "project:home")
         include_completed: Include completed tasks (default False)
     """
-    if not current_user_id:
+    user_id = caller_user_id(request)
+    if not user_id:
         return {"tasks": [], "message": "No user logged in"}
 
     tasks = task_manager.list_tasks(
-        user_id=current_user_id,
+        user_id=user_id,
         filter_str=filter,
         include_completed=include_completed
     )
 
     return {
         "tasks": [t.to_dict() for t in tasks],
-        "user_id": current_user_id,
+        "user_id": user_id,
         "filter": filter
     }
 
