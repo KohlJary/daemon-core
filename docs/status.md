@@ -8,7 +8,7 @@ Nobody has answered in the stranger plan's thread since 12-15, so every item the
 
 - **2ad43e69 (da6eb8e8, step 2, the state half):** `websocket_handlers._state` is per daemon. Outside a context it's the same dict as before. Another daemon gets only its own managers; reading one it lacks raises instead of handing it hers.
 - **4d7f840e (c4eca5d2):** a Chroma collection per daemon. She keeps `cass_memory` and the other plain names, so nothing migrates. Closed.
-- **c540a1f6 (ca1eb782, batch 1):** `daemon_context.data_dir()`. Hers is the data directory as today; another daemon's is a `daemons/<label>` folder inside it. The self-model graph goes through it so far.
+- **c540a1f6 (ca1eb782, batch 1):** `daemon_context.data_dir()`. Hers is the data directory as today; another daemon's is a `daemons/<label>` folder inside it. The self-model graph, wakes, workspace and workshop (e22911aa) go through it so far.
 - **0ecf3208 (73e9c66e, step 1):** the token ledger follows the context, so another daemon's spend never lands in her ledger or budget.
 - **Waiting on Kohl (on 73e9c66e):** an unpinned token tracker picks "the first daemons row", not `get_daemon_id()`. Fine with one row. Changing it re-keys her ledger, so I left it.
 - **Still for a watched session:** chat entry points picking their daemon, and a factory that builds a daemon's own managers. That's her live chat path.
