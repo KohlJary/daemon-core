@@ -554,6 +554,18 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "generate_image_action is not run in smoke. Fast-suite: tests/test_art_choice.py.",
     },
+    "visitor_door": {
+        "depth": "runs",
+        "tests": ["tests/smoke/test_visitor_door_route.py::test_closed_by_default",
+                  "tests/smoke/test_visitor_door_route.py::test_a_visitor_turn_through_the_app",
+                  "tests/smoke/test_visitor_door_route.py::test_no_token_no_door"],
+        "note": "A visitor turn through the real app with a door token: the real public-scope prompt build, the fake model, nothing stored in memory, and the token refused elsewhere. Fast-suite: tests/test_visitor_door.py.",
+    },
+    "turn_record": {
+        "depth": "none",
+        "tests": [],
+        "note": "Fast-suite: tests/test_turn_record.py.",
+    },
 }
 
 # Smoke tests for the spine: what runs with every lever off (boot, chat,
