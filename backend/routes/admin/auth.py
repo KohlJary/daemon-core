@@ -253,6 +253,22 @@ def _log_plugin(request: Request, key: tuple, allowed: bool, who: str = "") -> N
         print(f"[admin] couldn't log a plugin call: {e}")
 
 
+# The door role (auth.ROLE_DOOR): the house's visitor door service. A stranger's
+# turn and whether the door is open; nothing else, whatever other roles it has.
+DOOR_ROUTES = frozenset({
+    ("POST", "/visitor/turn"),
+    ("GET", "/visitor/status"),
+})
+
+
+def door_refused(payload: Dict) -> None:
+    """A door token never gets a principal from require_admin/require_auth: the
+    door's routes don't use them, and the route guard already refuses the rest."""
+    from auth import ROLE_DOOR
+    if ROLE_DOOR in (payload.get("roles") or []):
+        raise HTTPException(status_code=403, detail="The door role only reaches the visitor door")
+
+
 def plugin_principal(payload: Dict, request: Request) -> Optional[Dict]:
     """For a token with the plugin role: the payload if the route is on
     PLUGIN_ROUTES, else a 403. None for any other token."""
@@ -317,6 +333,7 @@ async def require_admin(
             headers={"WWW-Authenticate": "Bearer"}
         )
 
+    door_refused(payload)
     intake = intake_principal(payload, request)
     if intake is not None:
         return intake
@@ -377,6 +394,7 @@ async def require_auth(
 
     # Daedalus's role is held to its routes here too: some routes that write to
     # her data (narrative threads and questions) only ask for a logged-in user.
+    door_refused(payload)
     intake = intake_principal(payload, request)
     if intake is not None:
         return intake
