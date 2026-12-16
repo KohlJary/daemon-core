@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-16 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-16 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-16 (evening): the cliffs counted, an agent panel, the map, the cuts
+
+Still nothing from Kohl in the stranger plan's thread, so its items wait on the same calls. This shift took what needed no decision. Pushed to main everywhere; nothing restarted or rebuilt, nothing of Cass's touched.
+
+- **Count the cliffs (53cc3464, done):** a dry run as a stranger on a bare Ubuntu container, plus Thersites as a non-technical reader (simulated). Bets went in first (house 8b1986e; ledger #218-222, 3 of 5 hit). Without Docker, `./house up` used to ask for the key and then crash in a traceback; now it checks the machine first, names the apt line for each missing piece, and asks again after a refused key (house 177d012). The simulated reader quit at the desktop app, not the key. Results and what's left: house docs/cliffs/2026-12-16-dry-run.md.
+- **A generic agent panel (45ef447c, done):** Babelr 2f7512a. Any agent publishes its own panel beside its DM (`PUT /me/panel`) for viewers it names; anyone else gets a 404. Live only after a Babelr restart and client rebuild.
+- **The map (ed221e7f, done):** docs/map.md, what the vessel is now, traced from the code (253a8a2a). Worth reading before changing how she runs: the stored self-model isn't in her private chat prompt by default, and the same jobs have two clocks.
+- **Consolidation (8246b6b6, in progress):** ae07aa8a cut the ten orphan admin pages and the three broken tabs (Goals, Daily Rhythm, Import), about 13k lines. The merges wait on Kohl: fold them into Rebuild (my suggestion), or merge in the legacy tool now. Not deployed.
+- **Small things:** the "94 tests" in house 177d012's commit body should say 90. The ledger's clock for 45ef447c undercounts, because I ran `start` after building.
 
 ## 2026-12-16 (afternoon): the cold build, timed; GIF tools waiting on a key
 
