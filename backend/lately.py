@@ -127,8 +127,8 @@ LOG_MATCH = timedelta(minutes=10)
 def _data_dir(data_dir: Optional[Path]) -> Path:
     if data_dir is not None:
         return Path(data_dir)
-    from config import DATA_DIR
-    return Path(DATA_DIR)
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir()
 
 
 def _log_for(ended: Optional[datetime], data_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:

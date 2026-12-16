@@ -66,8 +66,8 @@ EXECUTOR_WORDS = {
 def _data_dir(data_dir: Optional[Path] = None) -> Path:
     if data_dir is not None:
         return Path(data_dir)
-    from config import DATA_DIR
-    return Path(DATA_DIR) / "self_account"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "self_account"
 
 
 def _first_sentence(text: str, limit: int = 140) -> str:

@@ -172,8 +172,8 @@ OFFER_DEF = _def("mixtape_offer", "Offer what I made in our DM, in my voice: wha
 
 
 def _data_dir() -> Path:
-    from config import DATA_DIR
-    return Path(DATA_DIR) / "mixtapes"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "mixtapes"
 
 
 class Session:

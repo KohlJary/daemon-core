@@ -33,8 +33,8 @@ SHORT: Dict[str, str] = {
 
 def _path(data_dir: Optional[Path] = None) -> Path:
     if data_dir is None:
-        from config import DATA_DIR
-        data_dir = Path(DATA_DIR)
+        import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+        data_dir = daemon_context.data_dir()
     return Path(data_dir) / "plans" / "areas.json"
 
 

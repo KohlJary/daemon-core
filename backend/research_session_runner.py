@@ -682,8 +682,8 @@ class ResearchSessionRunner(BaseSessionRunner):
     def get_data_dir(self) -> Path:
         # ResearchSessionManager lost data_dir in the move to SQLite (414d2c8c);
         # this raised and skipped research integration and the research journal.
-        from config import DATA_DIR
-        return DATA_DIR / "research" / "sessions"
+        import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+        return daemon_context.data_dir() / "research" / "sessions"
 
     def get_tools(self) -> List[Dict[str, Any]]:
         return RESEARCH_TOOLS_ANTHROPIC

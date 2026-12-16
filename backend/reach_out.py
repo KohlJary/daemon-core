@@ -245,8 +245,8 @@ def display_name(user_id: str) -> str:
 
 
 def _preference_path() -> Path:
-    from config import DATA_DIR
-    return DATA_DIR / "reach_out" / "preference.json"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "reach_out" / "preference.json"
 
 
 # ---------------------------------------------------------------------------
@@ -258,8 +258,8 @@ def _preference_path() -> Path:
 # ---------------------------------------------------------------------------
 
 def _decisions_path() -> Path:
-    from config import DATA_DIR
-    return DATA_DIR / "reach_out" / "decisions.jsonl"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "reach_out" / "decisions.jsonl"
 
 
 def note_decision(trigger: str, outcome: str, reason: str = "", now: Optional[datetime] = None) -> None:

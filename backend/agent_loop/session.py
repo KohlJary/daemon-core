@@ -79,8 +79,8 @@ def left_off(session_type: str, logs_dir=None, now: Optional[datetime] = None) -
     import json
     from pathlib import Path
     if logs_dir is None:
-        from config import DATA_DIR
-        logs_dir = Path(DATA_DIR) / "session_logs"
+        import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+        logs_dir = daemon_context.data_dir() / "session_logs"
     now = now or datetime.now()
     best = None
     for f in sorted(Path(logs_dir, session_type).glob("*/*.json"), reverse=True)[:30]:
