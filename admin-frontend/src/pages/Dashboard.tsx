@@ -11,7 +11,6 @@ import type { SchedulerStatus, ExecutionLogEntry } from '../api/client';
 import { grimoireApi } from '../api/client';
 import { SchedulePanel } from '../components/SchedulePanel';
 import { ChatWidget } from '../components/ChatWidget';
-import { Goals } from './Goals';
 import { useScheduler, useApprovals } from '../hooks';
 import {
   StateCard,
@@ -142,7 +141,7 @@ function OverviewTabContent({
 // MAIN DASHBOARD
 // =============================================================================
 
-type DashboardTab = 'overview' | 'activity' | 'goals';
+type DashboardTab = 'overview' | 'activity';
 
 export function Dashboard() {
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
@@ -206,13 +205,6 @@ export function Dashboard() {
                 <span className="tab-icon">◐</span>
                 Activity
               </button>
-              <button
-                className={`dashboard-tab ${activeTab === 'goals' ? 'active' : ''}`}
-                onClick={() => setActiveTab('goals')}
-              >
-                <span className="tab-icon">◈</span>
-                Goals
-              </button>
             </div>
           </div>
           <button className="refresh-btn" onClick={() => refetch()}>Refresh</button>
@@ -229,11 +221,6 @@ export function Dashboard() {
             />
           )}
           {activeTab === 'activity' && <ActivityTabContent />}
-          {activeTab === 'goals' && (
-            <div className="goals-tab-wrapper">
-              <Goals />
-            </div>
-          )}
         </div>
       </main>
 

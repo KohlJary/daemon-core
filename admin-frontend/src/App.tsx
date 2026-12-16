@@ -16,7 +16,6 @@ import { Activity } from './pages/Activity';
 import { Knowledge } from './pages/Knowledge';
 import { Research } from './pages/Research';
 import { Wiki } from './pages/Wiki';
-import { Goals } from './pages/Goals';
 // Remaining standalone views
 import { Users } from './pages/Users';
 import { UserProfile } from './pages/UserProfile';
@@ -138,7 +137,6 @@ function AppRoutes() {
         <Route path="knowledge" element={<AdminRoute><Knowledge /></AdminRoute>} />
         <Route path="wiki" element={<AdminRoute><Wiki /></AdminRoute>} />
         <Route path="research" element={<AdminRoute><Research /></AdminRoute>} />
-        <Route path="goals" element={<AdminRoute><Goals /></AdminRoute>} />
         <Route path="settings" element={<AdminRoute><Settings /></AdminRoute>} />
         <Route path="email" element={<AdminRoute><Email /></AdminRoute>} />
         <Route path="system" element={<AdminRoute><Navigate to="/settings?tab=health" replace /></AdminRoute>} />

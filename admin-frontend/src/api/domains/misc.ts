@@ -21,17 +21,6 @@ export const exportApi = {
   getDevelopmentNarrative: () => api.get('/export/development/narrative'),
   createBackup: () => api.post('/export/backup'),
   listBackups: () => api.get('/export/backups'),
-  // Import endpoints
-  applyImport: (file: File, type: string, options?: Record<string, unknown>) => {
-    const formData = new FormData();
-    formData.append('file', file);
-    if (options) {
-      formData.append('options', JSON.stringify(options));
-    }
-    return api.post(`/import/${type}/apply`, formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
-    });
-  },
 };
 
 // =============================================================================
@@ -176,35 +165,6 @@ export const roadmapApi = {
   getMilestonePlan: (id: string) => api.get(`/roadmap/milestones/${id}/plan`),
 };
 
-// =============================================================================
-// RHYTHM
-// =============================================================================
-
-export const rhythmApi = {
-  getPhases: () => api.get('/admin/rhythm/phases'),
-  updatePhases: (phases: Array<{
-    id: string;
-    name: string;
-    activity_type: string;
-    start_time: string;
-    end_time: string;
-    description?: string;
-  }>) => api.put('/admin/rhythm/phases', { phases }),
-  getStatus: (date?: string) => api.get('/admin/rhythm/status', { params: date ? { date } : {} }),
-  getDates: () => api.get('/admin/rhythm/dates'),
-  getStats: (days?: number) => api.get('/admin/rhythm/stats', { params: { days } }),
-  markPhaseComplete: (phaseId: string, sessionType?: string, sessionId?: string) =>
-    api.post(`/admin/rhythm/phases/${phaseId}/complete`, { session_type: sessionType, session_id: sessionId }),
-  triggerPhase: (phaseId: string, options?: {
-    duration_minutes?: number;
-    focus?: string;
-    theme?: string;
-    agenda_item_id?: string;
-    force?: boolean;
-  }) =>
-    api.post(`/admin/rhythm/phases/${phaseId}/trigger`, options || {}),
-  regenerateSummary: () => api.post('/admin/rhythm/regenerate-summary'),
-};
 
 // =============================================================================
 // SESSIONS

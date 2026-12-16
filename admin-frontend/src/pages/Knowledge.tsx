@@ -3,10 +3,9 @@ import { useSearchParams } from 'react-router-dom';
 // Import standalone pages directly instead of duplicate tab components
 import { Wiki } from './Wiki';
 import { Research } from './Research';
-import { Goals } from './Goals';
 import './Knowledge.css';
 
-type TabId = 'wiki' | 'research' | 'goals';
+type TabId = 'wiki' | 'research';
 
 interface TabConfig {
   id: TabId;
@@ -17,13 +16,13 @@ interface TabConfig {
 const tabs: TabConfig[] = [
   { id: 'wiki', label: 'Wiki', icon: 'W' },
   { id: 'research', label: 'Research', icon: 'R' },
-  { id: 'goals', label: 'Goals', icon: '◎' },
 ];
 
 export function Knowledge() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>(
-    (searchParams.get('tab') as TabId) || 'wiki'
+    // An old ?tab=goals link (the Goals tab was cut, 2026-12-16) lands on the wiki.
+    (tabs.some((t) => t.id === searchParams.get('tab')) ? (searchParams.get('tab') as TabId) : 'wiki')
   );
 
   const handleTabChange = (tabId: TabId) => {
@@ -57,7 +56,6 @@ export function Knowledge() {
       <div className="knowledge-content">
         {activeTab === 'wiki' && <Wiki />}
         {activeTab === 'research' && <Research />}
-        {activeTab === 'goals' && <Goals />}
       </div>
     </div>
   );
