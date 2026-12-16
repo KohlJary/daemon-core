@@ -503,8 +503,10 @@ class GitHubMetricsManager:
                 ORDER BY date ASC
             """, (self._daemon_id,))
 
-            # Track which historical dates we've already counted
-            seen_dates: Dict[str, set] = {repo: set() for repo in result}
+            # Latest observation of each date wins: an early snapshot can hold a
+            # partial day, and a later snapshot carries the finalized count.
+            clones_by_day: Dict[str, Dict[str, Any]] = {}
+            views_by_day: Dict[str, Dict[str, Any]] = {}
 
             for row in cursor.fetchall():
                 repos_data = merge_renamed(json_deserialize(row[1]) or {})
@@ -512,26 +514,24 @@ class GitHubMetricsManager:
                 for repo_name, repo_data in repos_data.items():
                     if repo_name not in result:
                         continue
-                    if repo_name not in seen_dates:
-                        seen_dates[repo_name] = set()
-
-                    # Process daily clones data - only add dates before cutoff
                     for daily in repo_data.get("clones_daily", []):
-                        daily_date = daily.get("timestamp", "")[:10]
-                        if daily_date < cutoff_date and daily_date not in seen_dates[repo_name]:
-                            seen_dates[repo_name].add(daily_date)
-                            result[repo_name]["clones_count"] += daily.get("count", 0)
-                            result[repo_name]["clones_uniques"] += daily.get("uniques", 0)
-
-                    # Process daily views data - only add dates before cutoff
+                        day = daily.get("timestamp", "")[:10]
+                        if day and day < cutoff_date:
+                            clones_by_day.setdefault(repo_name, {})[day] = daily
                     for daily in repo_data.get("views_daily", []):
-                        daily_date = daily.get("timestamp", "")[:10]
-                        # Use different key to track views vs clones separately
-                        views_key = f"v_{daily_date}"
-                        if daily_date < cutoff_date and views_key not in seen_dates[repo_name]:
-                            seen_dates[repo_name].add(views_key)
-                            result[repo_name]["views_count"] += daily.get("count", 0)
-                            result[repo_name]["views_uniques"] += daily.get("uniques", 0)
+                        day = daily.get("timestamp", "")[:10]
+                        if day and day < cutoff_date:
+                            views_by_day.setdefault(repo_name, {})[day] = daily
+
+            for repo_name, days in clones_by_day.items():
+                for daily in days.values():
+                    result[repo_name]["clones_count"] += daily.get("count", 0)
+                    # A sum of daily uniques: someone who clones on 100 days counts 100 times.
+                    result[repo_name]["clones_uniques"] += daily.get("uniques", 0)
+            for repo_name, days in views_by_day.items():
+                for daily in days.values():
+                    result[repo_name]["views_count"] += daily.get("count", 0)
+                    result[repo_name]["views_uniques"] += daily.get("uniques", 0)
 
         return result
 

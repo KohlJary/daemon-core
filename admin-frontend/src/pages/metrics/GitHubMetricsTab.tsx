@@ -471,9 +471,9 @@ export function GitHubMetricsTab() {
                   </h4>
                   <div className="repo-stats">
                     <div className="repo-stat"><span className="stat-value">{repo.clones_count}</span><span className="stat-label">Clones</span></div>
-                    <div className="repo-stat"><span className="stat-value">{repo.clones_uniques}</span><span className="stat-label">Unique Cloners</span></div>
+                    <div className="repo-stat"><span className="stat-value">{repo.clones_uniques}</span><span className="stat-label" title="Sum of daily unique cloners: someone who clones on many days counts once per day">Cloner-days</span></div>
                     <div className="repo-stat"><span className="stat-value">{repo.views_count}</span><span className="stat-label">Views</span></div>
-                    <div className="repo-stat"><span className="stat-value">{repo.views_uniques}</span><span className="stat-label">Unique Visitors</span></div>
+                    <div className="repo-stat"><span className="stat-value">{repo.views_uniques}</span><span className="stat-label" title="Sum of daily unique visitors: a returning visitor counts once per day">Visitor-days</span></div>
                     <div className="repo-stat highlight"><span className="stat-value">{repo.stars}</span><span className="stat-label">Stars</span></div>
                     <div className="repo-stat"><span className="stat-value">{repo.forks}</span><span className="stat-label">Forks</span></div>
                     <div className="repo-stat"><span className="stat-value">{repo.watchers}</span><span className="stat-label">Watchers</span></div>
