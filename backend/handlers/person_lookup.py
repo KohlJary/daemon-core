@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 public_lookup_person: a light public lookup of someone she's about to meet or just
 met (person_lookup.py does the work and holds the rules). And

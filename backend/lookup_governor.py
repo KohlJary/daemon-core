@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 The governor for a public person lookup (person_lookup.look_up runs it).
 

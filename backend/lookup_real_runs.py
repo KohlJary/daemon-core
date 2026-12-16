@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 The first real-data runs of the person lookup (Kohl said go, 2026-12-15):
 docs/person-lookup-runbooks.md steps 1 (public figures), 2 (academics) and 4

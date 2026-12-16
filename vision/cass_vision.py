@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 Cass Vision System - Integrated attention + recognition.
 

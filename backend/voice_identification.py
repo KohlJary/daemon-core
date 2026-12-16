@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 Voice Identification Module
 

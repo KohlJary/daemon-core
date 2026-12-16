@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 Tiered retention for lookup runs that test the gatherer (Kohl, 2026-12-15:
 "...how can anyone check our work without that?").

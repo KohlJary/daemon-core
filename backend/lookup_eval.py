@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 Testing the governor, not just the code (Kohl, 2026-12-15: "we actually
 fucking test and shit").

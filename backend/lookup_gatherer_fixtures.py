@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 Invented people for scoring the gatherer (lookup_gatherer_eval.py).
 
