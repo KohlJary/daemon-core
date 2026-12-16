@@ -90,6 +90,23 @@ def collection_name(base: str, label: Optional[str] = None) -> str:
     return f"{base}__{label}"
 
 
+def data_dir(label: Optional[str] = None):
+    """Where daemon `label`'s files live (default: the daemon this work is for). The
+    process's own daemon keeps DATA_DIR itself, so none of its files move (Plans
+    ca1eb782); any other daemon gets DATA_DIR/daemons/<label>, laid out the same way
+    inside (its self-model graph at <that>/cass/self_model_graph.json, and so on)."""
+    from pathlib import Path
+    from config import DATA_DIR
+    if label is None:
+        ref = _current.get()
+        label = ref.label if ref is not None else None
+    if label is None or label == own_label():
+        return Path(DATA_DIR)
+    if not LABEL_RE.match(label):
+        raise ValueError(f"not a daemon label: {label!r}")
+    return Path(DATA_DIR) / "daemons" / label
+
+
 class DaemonStateMissing(RuntimeError):
     """A daemon's own state was read in its context, and it has none. Not a KeyError
     on purpose: `.get()` must not turn it into None and carry on as if it were fine."""

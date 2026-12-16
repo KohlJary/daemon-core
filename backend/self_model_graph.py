@@ -177,8 +177,8 @@ class SelfModelGraph:
                  chroma_persist_dir: Optional[str] = None,
                  daemon_label: Optional[str] = None):
         if storage_path is None:
-            from config import DATA_DIR
-            storage_path = DATA_DIR / "cass" / "self_model_graph.json"
+            import daemon_context
+            storage_path = daemon_context.data_dir(daemon_label) / "cass" / "self_model_graph.json"
         self.storage_path = Path(storage_path)
         self.graph = nx.DiGraph()
         self._nodes: Dict[str, GraphNode] = {}
@@ -2655,8 +2655,8 @@ _graph_instances_lock = threading.Lock()
 def get_self_model_graph(data_dir: Optional[Path] = None) -> SelfModelGraph:
     """Get the shared self-model graph instance for data_dir (created on first use)."""
     if data_dir is None:
-        from config import DATA_DIR
-        data_dir = DATA_DIR
+        import daemon_context
+        data_dir = daemon_context.data_dir()   # the process daemon's: DATA_DIR
 
     storage_path = str((data_dir / "cass" / "self_model_graph.json").resolve())
     with _graph_instances_lock:

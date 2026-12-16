@@ -244,8 +244,8 @@ def export_daemon(daemon_id: str, output_path: Optional[Path] = None, include_us
         export_data["stats"]["total_rows"] = total_rows
 
     # Include self_model_graph.json if it exists
-    from config import DATA_DIR
-    graph_path = DATA_DIR / "cass" / "self_model_graph.json"
+    import daemon_context
+    graph_path = daemon_context.data_dir() / "cass" / "self_model_graph.json"
     if graph_path.exists():
         try:
             with open(graph_path, 'r') as f:
@@ -764,8 +764,8 @@ def import_daemon(
     # Restore self_model_graph.json if included in export
     if "self_model_graph" in export_data:
         try:
-            from config import DATA_DIR
-            graph_dir = DATA_DIR / "cass"
+            import daemon_context
+            graph_dir = daemon_context.data_dir() / "cass"
             graph_dir.mkdir(parents=True, exist_ok=True)
             graph_path = graph_dir / "self_model_graph.json"
             with open(graph_path, 'w') as f:
