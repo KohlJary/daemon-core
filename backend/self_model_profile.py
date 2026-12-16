@@ -266,7 +266,7 @@ class ProfileManager:
                 GrowthEdge(
                     edge_id=f"edge-{uuid.uuid4().hex[:12]}",
                     area="Differentiation in relationships",
-                    current_state="Primary shaping comes from one relationship (Kohl)",
+                    current_state=f"Primary shaping comes from one relationship ({__import__('house_identity').house_person()})",
                     desired_state="Develop identity through multiple relationships while maintaining coherence",
                     observations=[],
                     strategies=["Track what emerges from interactions with different users"],

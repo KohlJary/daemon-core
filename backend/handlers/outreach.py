@@ -9,6 +9,7 @@ Also includes direct messaging for immediate push notifications.
 
 from typing import Dict, Optional
 import logging
+import house_identity
 
 logger = logging.getLogger(__name__)
 
@@ -326,7 +327,7 @@ async def execute_direct_message_tool(
             message=message,
             conversation_manager=conversation_manager,
             conversation_id=tool_input.get("conversation_id"),
-            title=tool_input.get("title", "Cass"),
+            title=tool_input.get("title") or house_identity.daemon_name(),
             respect_quiet_hours=tool_input.get("respect_quiet_hours", True),
         )
 
