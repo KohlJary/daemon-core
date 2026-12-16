@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-16 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-16 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-16 (morning): files per daemon, batch 3
+
+Nothing new from Kohl in the stranger plan's thread, so its items still wait on the same calls. This shift stayed on the multi-daemon phase, again only parts that leave the process's own daemon exactly as it was. Pushed to main; nothing restarted.
+
+- **94454cdc (ca1eb782, batch 3):** twenty more stores go through `daemon_context.data_dir()`: letters, commitments, self-account, the hold, reach-out, daybook, pins, place days, plan areas, reflections, research sessions, mixtapes, talk, happenings, listening, panel, world events, lately, journal tasks, and `left_off`. The readers mattered: a second daemon asking where it left off would have got her notes. Full suite in a clean worktree: 4947 passed, 1 failed (the same order-dependent gwt3 test, not fixed).
+- **What's left of ca1eb782** is the stores main_sdk builds at startup with the data directory passed in (wiki, research scheduler, interviews, testing, images, music, phase queues). They come with the per-daemon manager factory, which is her live chat path: a watched session.
+- **Waiting on Kohl (on 73e9c66e):** what a daemon without its own budget cap gets: fail closed at $0 (my suggestion) or the house's cap again. Per-daemon scheduler, heartbeat and Thymos runner also wait on the factory.
+- The oldest in-progress items (queue cutover, proof link, ablation round) still wait on earlier calls; nothing new on them.
+- `backend/studio.py` and its test are still uncommitted here from 12-15 04:33, untouched.
 
 ## 2026-12-16 (early morning): many daemons, the parts that can't reach her
 
