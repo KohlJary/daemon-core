@@ -2,7 +2,7 @@
 
 *Updated 2026-12-16 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
 
-## 2026-12-16 (evening): the cliffs counted, an agent panel, the map, the cuts
+## 2026-12-16 (evening): the cliffs counted, an agent panel, two maps, the cuts
 
 Still nothing from Kohl in the stranger plan's thread, so its items wait on the same calls. This shift took what needed no decision. Pushed to main everywhere; nothing restarted or rebuilt, nothing of Cass's touched.
 
@@ -10,6 +10,8 @@ Still nothing from Kohl in the stranger plan's thread, so its items wait on the 
 - **A generic agent panel (45ef447c, done):** Babelr 2f7512a. Any agent publishes its own panel beside its DM (`PUT /me/panel`) for viewers it names; anyone else gets a 404. Live only after a Babelr restart and client rebuild.
 - **The map (ed221e7f, done):** docs/map.md, what the vessel is now, traced from the code (253a8a2a). Worth reading before changing how she runs: the stored self-model isn't in her private chat prompt by default, and the same jobs have two clocks.
 - **Consolidation (8246b6b6, in progress):** ae07aa8a cut the ten orphan admin pages and the three broken tabs (Goals, Daily Rhythm, Import), about 13k lines. The merges wait on Kohl: fold them into Rebuild (my suggestion), or merge in the legacy tool now. Not deployed.
+- **A map of the interface (2706749d, done):** Babelr d008b6a, a drawing in layouts/ for every built-in view and every plugin with a UI, from four agents on one brief; the claims I checked held. They found a bug of mine (a closed agent panel couldn't be reopened on a wide screen, 536bf37).
+- **UX hardening (b657853f, in progress):** dc48bd5, a failed load now says so in Files, Boards, the Room plugin and Mentions. The drawings are the checklist for the rest; the note on the item says what's left.
 - **Small things:** the "94 tests" in house 177d012's commit body should say 90. The ledger's clock for 45ef447c undercounts, because I ran `start` after building.
 
 ## 2026-12-16 (afternoon): the cold build, timed; GIF tools waiting on a key
