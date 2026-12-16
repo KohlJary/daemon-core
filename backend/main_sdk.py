@@ -1658,6 +1658,10 @@ def make_babelr_wake_callback():
             if context.get("settled"):  # what she settled in other rooms reaches this one too
                 extra.append("What you've settled lately on Babelr, in any room (your own notes):\n"
                              + "\n".join(f"  {line}" for line in context["settled"]))
+            if context.get("undelivered"):  # her replies that didn't go through, in any room
+                extra.append("Replies of yours on Babelr that didn't go through lately, in any room "
+                             "(the organ's notes, not yours):\n"
+                             + "\n".join(f"  {line}" for line in context["undelivered"]))
             async def dm_turn(message, model_message):
                 return await run_chat_turn(
                     user_message=message,

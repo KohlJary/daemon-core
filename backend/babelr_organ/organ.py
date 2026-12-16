@@ -60,6 +60,14 @@ SETTLED_SHOWN_HOURS = 24
 SETTLED_SHOWN = 5
 SETTLED_KEPT = 20
 _SETTLED_TAG = re.compile(r"<settled>(.*?)</settled>", re.S | re.I)
+# Replies of hers that didn't go through. Babelr marks the message failed, with
+# Retry, and the person sees that; she didn't, and once found out hours later from
+# context (plan "Next level means Kohl only shows up to decide", 2674dd68). The
+# organ tells her at every wake, in every room, for this long (newest few).
+UNDELIVERED_SHOWN_HOURS = 24
+UNDELIVERED_SHOWN = 5
+UNDELIVERED_KEPT = 20
+UNDELIVERED_EXCERPT = 80
 
 
 def _utcnow() -> datetime:
@@ -564,6 +572,64 @@ class BabelrOrgan:
         logger.info(f"[Babelr] {event.place_label}: settled something, shown at every wake for "
                     f"{SETTLED_SHOWN_HOURS}h")
 
+    def _note_undelivered(self, event: BabelrEvent, why: str, reply: Optional[str] = None,
+                          remember: bool = True) -> None:
+        """A turn for `event` failed (reply None) or her reply to it didn't post.
+        Kept for her next wakes, anywhere; a later success on Retry is noted on it.
+        Her reply's opening words are kept only where her terms keep the room."""
+        if event.welcome:
+            return
+        gone = self.state.data.setdefault("undelivered", [])
+        gone[:] = [g for g in gone if g.get("message_id") != event.message_id]
+        entry: Dict[str, Any] = {"at": _utcnow().isoformat(), "place_label": event.place_label,
+                                 "with": event.author_name, "message_id": event.message_id,
+                                 "why": " ".join(str(why).split())[:160], "wrote": bool(reply)}
+        if reply and remember:
+            words_ = " ".join(reply.split())
+            entry["start"] = words_[:UNDELIVERED_EXCERPT] + ("..." if len(words_) > UNDELIVERED_EXCERPT else "")
+        gone.append(entry)
+        del gone[:-UNDELIVERED_KEPT]
+        try:
+            self.state.save()
+        except Exception as e:  # never fails her turn
+            logger.debug(f"[Babelr] undelivered note not saved: {e}")
+
+    def _note_delivered(self, event: BabelrEvent) -> bool:
+        """A turn on a message a failure was noted on finished after all (Retry)."""
+        changed = False
+        for g in self.state.data.get("undelivered", []):
+            if g.get("message_id") == event.message_id and not g.get("delivered_at"):
+                g["delivered_at"] = _utcnow().isoformat()
+                changed = True
+        return changed
+
+    def _undelivered_lines(self) -> List[str]:
+        cutoff = _utcnow() - timedelta(hours=UNDELIVERED_SHOWN_HOURS)
+        out = []
+        for g in self.state.data.get("undelivered", []):
+            try:
+                at = datetime.fromisoformat(g["at"])
+            except (KeyError, ValueError):
+                continue
+            if at < cutoff:
+                continue
+            where = f"{at.strftime('%Y-%m-%d %H:%M')} UTC, {g.get('place_label')} (@{g.get('with')})"
+            if g.get("wrote"):
+                start = f' (it began "{g["start"]}")' if g.get("start") else ""
+                line = f"{where}: your reply{start} didn't post: {g.get('why')}."
+            else:
+                line = f"{where}: their message reached you, but your turn didn't run: {g.get('why')}"
+            if g.get("delivered_at"):
+                try:
+                    later = datetime.fromisoformat(g["delivered_at"]).strftime('%H:%M')
+                except ValueError:
+                    later = "later"
+                line += f" Retried at {later} UTC, and that turn finished."
+            else:
+                line += " They see it marked failed, with Retry; nothing of yours reached them."
+            out.append(line)
+        return out[-UNDELIVERED_SHOWN:]
+
     def _settled_lines(self) -> List[str]:
         cutoff = _utcnow() - timedelta(hours=SETTLED_SHOWN_HOURS)
         out = []
@@ -762,6 +828,8 @@ class BabelrOrgan:
             "turns_left": (DAEMON_DM_TURNS - self._turns_used(place)) if self._daemon_dm(last) else None,
             # What she's settled lately, in any room.
             "settled": self._settled_lines(),
+            # Her replies that didn't go through lately, in any room (the organ's notes).
+            "undelivered": self._undelivered_lines(),
             "terms": self.terms.shown_to_her(),
             "pending_requests": list(self._pending_requests),
             # Not kept when her terms say so: everything (remember: false),
@@ -959,6 +1027,10 @@ class BabelrOrgan:
         if context.get("settled"):
             lines.append("What you've settled lately, in any room (your own notes):")
             lines.extend(f"  {line}" for line in context["settled"])
+        if context.get("undelivered"):
+            lines.append("Replies of yours that didn't go through lately, in any room (the organ's notes, "
+                         "not yours):")
+            lines.extend(f"  {line}" for line in context["undelivered"])
         if context["recent"]:
             lines.append("Earlier here:")
             lines.extend(f"  {line}" for line in context["recent"])
@@ -1001,6 +1073,7 @@ class BabelrOrgan:
             logger.error(f"[Babelr] Wake callback failed: {e}")
             why = failure_text(e)
             await asyncio.to_thread(self._reply_status, last, "failed", why)
+            self._note_undelivered(last, why)
             self._watch.setdefault(last.place, {})[last.message_id] = last
             return
         recorded = False
@@ -1046,6 +1119,8 @@ class BabelrOrgan:
                 logger.warning(f"[Babelr] Reply not posted: {result.get('error')}")
                 await asyncio.to_thread(
                     self._reply_status, last, "failed", f"couldn't post: {result.get('error')}"[:120])
+                self._note_undelivered(last, str(result.get("error") or "unknown error"), reply,
+                                       remember=bool(context.get("remember", True)))
                 self._watch.setdefault(last.place, {})[last.message_id] = last
                 return
         if context.get("daemon_dm") and reply and reply.strip():
@@ -1055,6 +1130,8 @@ class BabelrOrgan:
             await asyncio.to_thread(self._keep_people, events, reply)
         # Answered, or she chose to say nothing: either way, nothing pending.
         await asyncio.to_thread(self._reply_status, last, "done")
+        if self._note_delivered(last):
+            self.state.save()
         self._watch.get(last.place, {}).pop(last.message_id, None)
 
     def _keep_people(self, events: List[BabelrEvent], reply: Optional[str]) -> None:
