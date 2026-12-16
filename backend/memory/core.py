@@ -29,8 +29,12 @@ class MemoryCore:
     # MAP:HAZARD ChromaDB client must be initialized before any collection access
     # MAP:WHY This is the foundation - all other memory modules depend on this core
 
-    def __init__(self, persist_dir: str = None):
+    def __init__(self, persist_dir: str = None, daemon_label: str = None):
         self.persist_dir = persist_dir or CHROMA_PERSIST_DIR
+        # Whose memory (Plans c4eca5d2): the process's own daemon keeps COLLECTION_NAME;
+        # another daemon (by label, or the daemon_context this is built in) its own.
+        import daemon_context
+        self.collection_name = daemon_context.collection_name(COLLECTION_NAME, daemon_label)
 
         # Initialize ChromaDB with persistence
         self.client = chromadb.PersistentClient(
@@ -45,7 +49,7 @@ class MemoryCore:
         # Every write is labelled with the model that wrote it (memory/provenance.py).
         from memory.provenance import LabelledCollection
         self.collection = LabelledCollection(self.client.get_or_create_collection(
-            name=COLLECTION_NAME,
+            name=self.collection_name,
             embedding_function=self.embedding_fn,
             metadata={"description": "Cass consciousness memory store"}
         ))
@@ -376,11 +380,11 @@ Write ONLY the summary, no quotes or labels:"""
     def clear(self) -> None:
         """Clear all memories (use with caution!)"""
         # Delete and recreate collection
-        self.client.delete_collection(COLLECTION_NAME)
+        self.client.delete_collection(self.collection_name)
         # Every write is labelled with the model that wrote it (memory/provenance.py).
         from memory.provenance import LabelledCollection
         self.collection = LabelledCollection(self.client.get_or_create_collection(
-            name=COLLECTION_NAME,
+            name=self.collection_name,
             embedding_function=self.embedding_fn,
             metadata={"description": "Cass consciousness memory store"}
         ))

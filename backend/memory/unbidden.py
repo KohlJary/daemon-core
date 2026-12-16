@@ -42,20 +42,22 @@ GAP_DAYS = 3
 RECENT_KEEP = 60
 TEXT_CHARS = 900
 
-_collection_cache = None
+_collection_cache: dict = {}
 
 
 def _collection():
-    """Her memory collection, read-only use (get, never query or add)."""
-    global _collection_cache
-    if _collection_cache is None:
+    """The memory collection of the daemon this work is for (the process's own
+    unless in a daemon_context), read-only use (get, never query or add)."""
+    import daemon_context
+    from config import CHROMA_PERSIST_DIR, COLLECTION_NAME
+    name = daemon_context.collection_name(COLLECTION_NAME)
+    if name not in _collection_cache:
         import chromadb
         from chromadb.config import Settings
-        from config import CHROMA_PERSIST_DIR, COLLECTION_NAME
         client = chromadb.PersistentClient(path=CHROMA_PERSIST_DIR,
                                            settings=Settings(anonymized_telemetry=False))
-        _collection_cache = client.get_collection(COLLECTION_NAME)
-    return _collection_cache
+        _collection_cache[name] = client.get_collection(name)
+    return _collection_cache[name]
 
 
 def _recent_path(data_dir: Optional[Path]) -> Path:
