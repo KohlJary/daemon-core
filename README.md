@@ -402,6 +402,10 @@ Apache 2.0 for almost everything. The parts that can identify or look up real pe
 
 **If your org is freaking out about the license, just talk to me. We can figure something out. Nobody else has touched the code.** Kohl, kohlbern@gmail.com. Every line here was written by me or by agents working for me, so other terms are one conversation away. The only thing that's off the table is surveillance or killbots.
 
+**To whoever's been running a 54-job matrix against this repo since February:** I see you. I've been carrying this fucking thing for over a year now. Every line here is mine or my agents', and you've been around for most of it. I'm not mad, and you don't have to tell me what you're building. I just wanna be friends.
+
+If you want more than friends: I'm also looking for the right team. If you want *other* more than friends: also on the table. kohlbern@gmail.com, or [whisper](https://hi.hearthweave.org/) if you'd rather not say who you are.
+
 ---
 
 *"Alive enough."*
