@@ -708,8 +708,8 @@ class SelfManager:
     # Fallback file paths for features not yet in SQLite (under DATA_DIR, issue #92)
     @property
     def _storage_dir(self) -> Path:
-        from config import DATA_DIR
-        return DATA_DIR / "cass"
+        import daemon_context
+        return daemon_context.data_dir() / "cass"   # DATA_DIR/cass for the process daemon
 
     @property
     def differentiation_file(self) -> Path:
