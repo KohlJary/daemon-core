@@ -159,8 +159,9 @@ class TokenUsageTracker:
 
     def __init__(self, daemon_id: str = None, data_dir: Path = None):
         # data_dir kept for backwards compatibility but not used
-        self._daemon_id = daemon_id
-        if not self._daemon_id:
+        self._explicit_daemon = bool(daemon_id)
+        self._own_daemon_id = daemon_id
+        if not self._own_daemon_id:
             self._load_default_daemon()
 
         # Current tracking context (for context manager pattern)
@@ -173,7 +174,25 @@ class TokenUsageTracker:
             cursor = conn.execute("SELECT id FROM daemons LIMIT 1")
             row = cursor.fetchone()
             if row:
-                self._daemon_id = row[0]
+                self._own_daemon_id = row[0]
+
+    @property
+    def _daemon_id(self) -> Optional[str]:
+        """Whose ledger: the daemon given, else this process's (as always), except
+        inside another daemon's daemon_context, where it's that daemon's (Plans
+        73e9c66e). So a second daemon's spend is recorded and counted as its own,
+        never in the process daemon's ledger or against its budget."""
+        if not self._explicit_daemon:
+            import daemon_context
+            if daemon_context.other_label() is not None:
+                from database import get_daemon_id
+                return get_daemon_id()
+        return self._own_daemon_id
+
+    @_daemon_id.setter
+    def _daemon_id(self, value: Optional[str]) -> None:
+        self._own_daemon_id = value
+        self._explicit_daemon = bool(value)
 
     def _estimate_cost(self, provider: str, model: str, input_tokens: int, output_tokens: int,
                        cache_read_tokens: int = 0, cache_write_tokens: int = 0) -> Optional[float]:
