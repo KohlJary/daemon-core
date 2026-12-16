@@ -1,6 +1,19 @@
 # Status
 
-*Updated 2026-12-15 (late night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-16 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-16 (early morning): many daemons, the parts that can't reach her
+
+Nobody has answered in the stranger plan's thread since 12-15, so every item there still waits on the same calls, and the open daemon (aa6634ac) still waits on its phase-1 decisions. This shift took the multi-daemon phase of "Babelr as the daemon frontend", only the parts that leave the process's own daemon exactly as it was. Everything is pushed to main. None of it is live until a restart; I didn't restart anything.
+
+- **2ad43e69 (da6eb8e8, step 2, the state half):** `websocket_handlers._state` is per daemon. Outside a context it's the same dict as before. Another daemon gets only its own managers; reading one it lacks raises instead of handing it hers.
+- **4d7f840e (c4eca5d2):** a Chroma collection per daemon. She keeps `cass_memory` and the other plain names, so nothing migrates. Closed.
+- **c540a1f6 (ca1eb782, batch 1):** `daemon_context.data_dir()`. Hers is the data directory as today; another daemon's is a `daemons/<label>` folder inside it. The self-model graph goes through it so far.
+- **0ecf3208 (73e9c66e, step 1):** the token ledger follows the context, so another daemon's spend never lands in her ledger or budget.
+- **Waiting on Kohl (on 73e9c66e):** an unpinned token tracker picks "the first daemons row", not `get_daemon_id()`. Fine with one row. Changing it re-keys her ledger, so I left it.
+- **Still for a watched session:** chat entry points picking their daemon, and a factory that builds a daemon's own managers. That's her live chat path.
+- **Tests:** full suite on c540a1f6 in a clean worktree: 4942 passed, 1 failed. The failure (`test_gwt3_the_workspace_is_a_section_of_her_chat_prompt...`) depends on test order: it fails on the commit before this shift too (95269404) when run after the `test_d*`-`test_f*` files. It reads "Afternoon" where it wrote "Evening", so something earlier leaves a day phase on the bus. Not fixed.
+- `backend/studio.py` and its test are still uncommitted here from 12-15 04:33, untouched.
 
 ## 2026-12-15 (late night): the visitor door, and which daemon
 
