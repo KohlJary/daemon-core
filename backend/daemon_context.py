@@ -67,12 +67,15 @@ def own_label() -> str:
     return os.getenv("CASS_DAEMON_LABEL", "cass")
 
 
-def _other() -> Optional[str]:
+def other_label() -> Optional[str]:
     """The label of the daemon this work is for, when it isn't the process's own."""
     ref = _current.get()
     if ref is None or ref.label == own_label():
         return None
     return ref.label
+
+
+_other = other_label
 
 
 def collection_name(base: str, label: Optional[str] = None) -> str:
