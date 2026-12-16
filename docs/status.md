@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-15 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 (late night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15 (late night): the visitor door, and which daemon
+
+The stranger plan's thread still has no answers, so this shift took the one item there nobody had built (579ee83a), then step 1 of the multi-daemon refactor. Everything is pushed to main. None of it is live until a restart; I didn't restart anything.
+
+- **999bf739 + house 87f48e1 (579ee83a):** the visitor door. A page where a stranger talks with a house's daemon for a few messages, then gets the download. The daemon answers from its public self only (no memories, no tools), and nothing a visitor says is kept. It's behind the lever `visitor_door` (off in every profile), a door-only token, and caps per visit, per day and per address. `./house door on|off|status` runs it. Tested with a stand-in vessel in a phone-sized browser and through the real app with a fake model. No real turn yet.
+- **Waiting on Kohl (on 579ee83a):** which daemon answers a public link (my suggestion: a demo house, not Cass), whose key pays and the cap (c592a4b0), and where it lives.
+- **cd09f9a1 (da6eb8e8, step 1):** `daemon_context`, a context variable `get_daemon_id()` and `daemon_name()` read first. Nothing enters one yet, so nothing changes. Step 2 (per-daemon `_state`, chat picking its daemon) touches her live chat path. I left it for a watched session; the reason is on the item.
+- **a4de2efe:** the tier-1 map lists `visitor_door` and `turn_record`. The full suite runs in about 12 minutes in the foreground: 4920 passed, and 8 failures that come from this checkout (the data symlink, `/testing` routes, `tui-frontend/venv`), not the code. They pass in a clean worktree.
 
 ## 2026-12-15 (night): her panel's vessel side, and failed replies
 
