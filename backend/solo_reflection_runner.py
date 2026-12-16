@@ -373,8 +373,8 @@ class SoloReflectionRunner(BaseSessionRunner):
         # The manager kept a storage_dir until sessions moved to SQLite (414d2c8c,
         # 2025-12-14). After that this raised, complete_session died before
         # integration, and no reflection reached her self-model. Same place as before.
-        from config import DATA_DIR
-        return DATA_DIR / "solo_reflections"
+        import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+        return daemon_context.data_dir() / "solo_reflections"
 
     def get_tools(self) -> List[Dict[str, Any]]:
         return REFLECTION_TOOLS_ANTHROPIC

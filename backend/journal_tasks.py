@@ -32,8 +32,8 @@ def _get_dependencies():
 
 def _get_data_dir() -> Path:
     """Get the data directory path"""
-    from config import DATA_DIR
-    return DATA_DIR
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir()
 
 
 def _conversations_between(conversation_manager, start: str, end: str, limit: int = 500) -> list:

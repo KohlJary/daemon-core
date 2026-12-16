@@ -91,8 +91,8 @@ def enabled() -> bool:
 
 
 def _root() -> Path:
-    from config import DATA_DIR
-    return Path(DATA_DIR) / "talk"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "talk"
 
 
 def _slug(x: str) -> str:

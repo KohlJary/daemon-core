@@ -59,3 +59,49 @@ def test_wakes_workspace_workshop_and_credentials(tmp_path):
             w / "agent_loop" / "wakes.json", w / "workspace", w / "workshop")
         with pytest.raises(FileNotFoundError):
             workshop._credentials()          # never the process daemon's token
+
+
+
+def test_batch_3_the_daemons_own_small_stores(tmp_path, monkeypatch):
+    """Letters, commitments, the self-account, the hold, reach-out, the daybook, place
+    days, plan areas, mixtapes, talk, happenings, listening, the panel, world events,
+    lately and journal tasks: the process daemon's paths are today's; another daemon's
+    are under its own folder, never hers."""
+    import commitments, daybook, happenings, journal_tasks, lately, letters, listening
+    import mixtape_turn, panel, place_days, plan_areas, reach_out, self_account
+    import self_model_hold, talk, world_events
+    monkeypatch.setattr(self_model_hold, "DATA_DIR_OVERRIDE", None)
+
+    def paths():
+        return [
+            letters._path(None), commitments._path(), self_account._data_dir(),
+            self_model_hold._dir(), reach_out._preference_path(),
+            daybook._data_dir(None), place_days._store_path(), plan_areas._path(),
+            mixtape_turn._data_dir(), talk._root(), happenings._dir(), listening._root(),
+            panel._dir(), world_events._dir(), lately._data_dir(None),
+            journal_tasks._get_data_dir(),
+        ]
+
+    own = paths()
+    assert all(Path(p).is_relative_to(tmp_path) for p in own)
+    assert not any(Path(p).is_relative_to(tmp_path / "daemons") for p in own)
+    with daemon_context.use("wren"):
+        wren = paths()
+    w = tmp_path / "daemons" / "wren"
+    assert [Path(p).relative_to(w) for p in wren] == [Path(p).relative_to(tmp_path) for p in own]
+
+
+def test_left_off_reads_only_this_daemons_session_logs(tmp_path):
+    """Where she left off is read from the daemon's own session logs: another daemon
+    never gets her note as its own."""
+    import json
+    from datetime import datetime
+    from agent_loop.session import left_off
+    day = tmp_path / "session_logs" / "curiosity" / "2026-12-16"
+    day.mkdir(parents=True)
+    (day / "010000_x.json").write_text(json.dumps(
+        {"started_at": "2026-12-16T01:00:00", "pick_up_next": "the Discipline sketch"}))
+    now = datetime(2026, 12, 16, 9)
+    assert "the Discipline sketch" in left_off("curiosity", now=now)
+    with daemon_context.use("wren"):
+        assert left_off("curiosity", now=now) is None

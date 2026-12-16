@@ -171,8 +171,8 @@ def _pins() -> List[str]:
     broken memory writer). Read-only here; added deliberately, never by a
     model on its own.
     """
-    from config import DATA_DIR
-    path = DATA_DIR / PINS_FILE
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    path = daemon_context.data_dir() / PINS_FILE
     if not path.exists():
         return []
     pins = json.loads(path.read_text())
