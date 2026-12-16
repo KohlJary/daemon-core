@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-16 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-16 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-16 (midday): a stranger's daemon, names and pronouns
+
+Still no answers in the stranger plan's thread, so this shift took the decision-free part of "Fifteen minutes, timed" (f03c6b73): stalls from KNOWN-GAPS, and a new check that found more. Pushed to main (daemon-core and house); nothing restarted.
+
+- **dc0c6942:** a new daemon's self-observation transcript labelled its lines "Cass:"; now its own name, in the count too. "They" in its dream, dream-insight and Wonderland prompts. Wonderland's self-observation prompt now goes through `for_this_house`. Babelr-organ logs say "the daemon".
+- **fa7a3b12 + house abd8b05:** `tools/prompt_names.py` checks every chat tool, not just the prompt. On a scratch Wren house it found a push-title default "Cass", "my room in Chapter House", and the default growth edge "(Kohl)". Fixed: 0 and 0 now. Kohl's house: same strings (tests check).
+- **Tests:** full suite in a clean worktree, 4955 passed, 1 failed (the same order-dependent gwt3 test). In this checkout, 5 smoke route tests also fail; they pass on clean HEAD, so something uncommitted here (studio.py or similar) adds routes.
+- **For a watched session:** a linked person's DM reaches the daemon with no name on it ("[Via: Babelr DM]" plus their words), which may be why a new daemon once couldn't tell who was writing. The fix is in Cass's live chat path.
+- f03c6b73 stays in progress: the timed run needs a tester who isn't Kohl, their yes, and a key.
 
 ## 2026-12-16 (morning): files per daemon, batch 3
 
