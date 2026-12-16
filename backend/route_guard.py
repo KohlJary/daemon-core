@@ -354,6 +354,26 @@ def _intake_held(conn: HTTPConnection, method: str) -> bool:
     return True
 
 
+def _plugin_held(conn: HTTPConnection, method: str) -> bool:
+    """A plugin token (auth.ROLE_PLUGIN) reaches PLUGIN_ROUTES and nothing else,
+    at any level, and every call is logged. True: the guard is done (a route's own
+    dependency checks the same list). False: not a plugin token."""
+    from auth import ROLE_PLUGIN
+    principal = resolve_principal(conn)[0]
+    if principal is None or ROLE_PLUGIN not in (principal.roles or ()):
+        return False
+    from routes.admin.auth import PLUGIN_ROUTES, _log_plugin
+    route = getattr(conn.scope.get("route"), "path", "") or conn.url.path
+    key = (method.upper(), route[len("/admin"):] if route.startswith("/admin/") else route)
+    who = str((principal.claims or {}).get("display_name") or "")
+    if key not in PLUGIN_ROUTES:
+        _log_plugin(conn, key, False, who)
+        _deny(conn, status.HTTP_403_FORBIDDEN, "The plugin role only reads what a daemon panel needs")
+    _log_plugin(conn, key, True, who)
+    conn.scope["cass_user_id"] = principal.user_id
+    return True
+
+
 async def route_guard(conn: HTTPConnection):
     """App-wide dependency. See module docstring."""
     endpoint = conn.scope.get("endpoint")
@@ -366,6 +386,9 @@ async def route_guard(conn: HTTPConnection):
     path = conn.url.path
 
     if _intake_held(conn, method):
+        return None
+
+    if _plugin_held(conn, method):
         return None
 
     if level == SELF:

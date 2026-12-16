@@ -230,6 +230,41 @@ def intake_principal(payload: Dict, request: Request) -> Optional[Dict]:
     return {**payload, "is_admin": False, "intake": True}
 
 
+# The plugin role (auth.ROLE_PLUGIN): what a Babelr daemon panel reads. GET only;
+# a token carrying it is held to this list whatever other roles it has, and every
+# call is logged (allowed or not). Add a route here only when the panel needs it.
+PLUGIN_ROUTES = frozenset({
+    ("GET", "/auth/verify"),
+    ("GET", "/lately"), ("GET", "/lately/{event_id}"),
+    ("GET", "/wakes"),
+    ("GET", "/thymos/state"),
+})
+
+
+def _log_plugin(request: Request, key: tuple, allowed: bool, who: str = "") -> None:
+    try:
+        import json as _json
+        from config import DATA_DIR
+        with open(DATA_DIR / "plugin_access.jsonl", "a") as f:
+            f.write(_json.dumps({"at": datetime.now().isoformat(timespec="seconds"), "plugin": who,
+                                 "method": key[0], "route": key[1], "path": request.url.path,
+                                 "allowed": allowed}) + "\n")
+    except Exception as e:
+        print(f"[admin] couldn't log a plugin call: {e}")
+
+
+def plugin_principal(payload: Dict, request: Request) -> Optional[Dict]:
+    """For a token with the plugin role: the payload if the route is on
+    PLUGIN_ROUTES, else a 403. None for any other token."""
+    from auth import ROLE_PLUGIN
+    if ROLE_PLUGIN not in (payload.get("roles") or []):
+        return None
+    # The route guard already logged this call (it runs first, at every level).
+    if _route_key(request) not in PLUGIN_ROUTES:
+        raise HTTPException(status_code=403, detail="The plugin role only reads what a daemon panel needs")
+    return {**payload, "is_admin": False, "plugin": True}
+
+
 def daedalus_principal(payload: Dict, request: Request) -> Optional[Dict]:
     """For a token whose roles are Daedalus's (and not admin): the payload if the
     route is on DAEDALUS_ROUTES, else a 403. None for any other token."""
@@ -286,6 +321,10 @@ async def require_admin(
     if intake is not None:
         return intake
 
+    plugin = plugin_principal(payload, request)
+    if plugin is not None:
+        return plugin
+
     daedalus = daedalus_principal(payload, request)
     if daedalus is not None:
         return daedalus
@@ -341,6 +380,10 @@ async def require_auth(
     intake = intake_principal(payload, request)
     if intake is not None:
         return intake
+
+    plugin = plugin_principal(payload, request)
+    if plugin is not None:
+        return plugin
 
     daedalus = daedalus_principal(payload, request)
     if daedalus is not None:
