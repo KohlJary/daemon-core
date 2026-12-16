@@ -17,8 +17,34 @@ logger = logging.getLogger("cass-vessel")
 # Default repos to track
 DEFAULT_REPOS = [
     "KohlJary/Temple-Codex",
-    "KohlJary/project-cass"
+    "KohlJary/daemon-core"
 ]
+
+# Renamed repos: old name -> current name. GitHub answers the old name with a
+# 301, so history stored under the old name is folded into the current one.
+RENAMES = {
+    "KohlJary/project-cass": "KohlJary/daemon-core",
+}
+
+
+def canonical_repo(name: str) -> str:
+    """The current name for a repo, following known renames."""
+    seen = set()
+    while name in RENAMES and name not in seen:
+        seen.add(name)
+        name = RENAMES[name]
+    return name
+
+
+def merge_renamed(repos_data: Dict[str, Any]) -> Dict[str, Any]:
+    """Key a stored snapshot's repos by current name. If a snapshot holds both
+    names, the current name's entry wins."""
+    merged: Dict[str, Any] = {}
+    for name, data in (repos_data or {}).items():
+        canon = canonical_repo(name)
+        if canon not in merged or name == canon:
+            merged[canon] = data
+    return merged
 
 
 @dataclass
@@ -63,7 +89,8 @@ class GitHubMetricsManager:
         # GitHub API config
         self.token = os.getenv("GITHUB_TOKEN") or os.getenv("GITHUB_KEY")
         repos_env = os.getenv("GITHUB_REPOS")
-        self.repos = repos_env.split(",") if repos_env else DEFAULT_REPOS
+        repos = [r.strip() for r in repos_env.split(",") if r.strip()] if repos_env else DEFAULT_REPOS
+        self.repos = list(dict.fromkeys(canonical_repo(r) for r in repos))
 
         self.base_url = "https://api.github.com"
         self.last_fetch: Optional[datetime] = None
@@ -105,7 +132,8 @@ class GitHubMetricsManager:
         metrics = RepoMetrics(repo=repo)
         headers = self._get_headers(token)
 
-        async with httpx.AsyncClient() as client:
+        # Follow redirects: a renamed repo answers its old name with a 301.
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             # Basic repo info (stars, forks, watchers, issues)
             try:
                 resp = await client.get(
@@ -119,6 +147,9 @@ class GitHubMetricsManager:
                     metrics.forks = data.get("forks_count", 0)
                     metrics.watchers = data.get("subscribers_count", 0)  # True watchers
                     metrics.open_issues = data.get("open_issues_count", 0)
+                    full_name = data.get("full_name")
+                    if full_name and full_name != repo:
+                        logger.warning(f"{repo} is now {full_name}; add it to RENAMES")
 
                     # Track rate limit
                     self.rate_limit_remaining = int(resp.headers.get("X-RateLimit-Remaining", 0))
@@ -278,7 +309,7 @@ class GitHubMetricsManager:
 
             return {
                 "timestamp": row[0],
-                "repos": json_deserialize(row[1]) or {},
+                "repos": merge_renamed(json_deserialize(row[1]) or {}),
                 "api_calls_remaining": row[2],
                 "error": row[3]
             }
@@ -301,6 +332,8 @@ class GitHubMetricsManager:
         from database import get_db, json_deserialize
 
         # None or 0 means all time
+        if repo:
+            repo = canonical_repo(repo)
         if days is None or days == 0:
             cutoff_date = "1970-01-01"
         else:
@@ -324,7 +357,7 @@ class GitHubMetricsManager:
 
             results = []
             for row in cursor.fetchall():
-                repos_data = json_deserialize(row[2]) or {}
+                repos_data = merge_renamed(json_deserialize(row[2]) or {})
                 date_str = row[1]
                 timestamp = row[0]
 
@@ -474,7 +507,7 @@ class GitHubMetricsManager:
             seen_dates: Dict[str, set] = {repo: set() for repo in result}
 
             for row in cursor.fetchall():
-                repos_data = json_deserialize(row[1]) or {}
+                repos_data = merge_renamed(json_deserialize(row[1]) or {})
 
                 for repo_name, repo_data in repos_data.items():
                     if repo_name not in result:
