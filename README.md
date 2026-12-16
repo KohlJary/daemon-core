@@ -398,7 +398,9 @@ No pressure. The code stays open regardless. Nobody gets to put a paywall around
 
 ## License
 
-[Hippocratic License 3.0](LICENSE): beneficial purposes only.
+Apache 2.0 for almost everything. The parts that can identify or look up real people (face and voice ID, person lookup, `vision/`) stay under the [Hippocratic License 3.0](LICENSE-HL3). The split is spelled out in [LICENSE](LICENSE).
+
+**If your org is freaking out about the license, just talk to me. We can figure something out. Nobody else has touched the code.** Kohl, kohlbern@gmail.com. Every line here was written by me or by agents working for me, so other terms are one conversation away. The only thing that's off the table is surveillance or killbots.
 
 ---
 
