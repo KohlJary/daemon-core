@@ -14,6 +14,7 @@ This module handles real-time WebSocket communication including:
 from fastapi import WebSocket, WebSocketDisconnect
 from typing import Optional, Dict, Any, List, Callable
 from datetime import datetime
+import daemon_context as _daemon_context
 import features
 import asyncio
 import base64
@@ -30,7 +31,10 @@ from config import ANTHROPIC_API_KEY, DEFAULT_SESSION_MODEL  # Force .env load
 USE_STATE_BUS_CONTEXT = os.getenv("USE_STATE_BUS_CONTEXT", "false").lower() == "true"
 print(f"[websocket_handlers] USE_STATE_BUS_CONTEXT={USE_STATE_BUS_CONTEXT}")
 
-# Module-level state (injected by main_sdk.py via init functions)
+# Module-level state (injected by main_sdk.py via init functions). Per daemon since
+# Plans da6eb8e8 step 2: outside a daemon_context it is this dict, read and written as
+# ever; in another daemon's context, the keys in _DAEMON_SCOPED come only from that
+# daemon's own registered state (see daemon_context.DaemonState).
 _state = {
     # Core managers
     "memory": None,
@@ -77,6 +81,19 @@ _state = {
     # Config
     "auto_summary_interval": 10,
 }
+
+# Everything that belongs to one daemon, or might close over one daemon's managers
+# (the tool executors and helper functions main_sdk builds around Cass's). When unsure,
+# scoped: a second daemon has to bring its own rather than borrow hers.
+_PROCESS_WIDE = frozenset({
+    "connection_manager",        # the websocket transport, shared
+    "current_llm_provider", "use_agent_sdk",
+    "tts_enabled", "tts_voice", "tts_provider",
+    "auto_summary_interval",
+})
+_DAEMON_SCOPED = frozenset(_state) - _PROCESS_WIDE
+
+_state = _daemon_context.DaemonState(_state, _DAEMON_SCOPED)
 
 
 def init_websocket_state(
