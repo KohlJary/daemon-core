@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-16 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-16 (late evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-16 (late evening): UX hardening, the drawings' list cleared
+
+Still nothing from Kohl in the stranger plan's thread (no events from them since 12-15), so every item there waits on the same calls, and the other daemon-core items wait on calls or a watched session as below. This shift stayed on UX hardening (b657853f), Babelr only. Pushed to main; nothing restarted or rebuilt, nothing of Cass's touched.
+
+- **31772f3:** Music, Daemon panels and Daybook have a Close (in the main panel the host draws none). The Manual offers no writes in the client; the server already refused them all. Dead `PanelSidebarSlot` removed.
+- **e37bdc3:** an open file fills the pane on a phone instead of a three-way split. Checked by rendering the real stylesheet at 375px and 1280px, not in a live client.
+- **aa28ce8, 7e0262f:** the Plans board's Only mine works before an epic loads (it sent an empty assignee); Board and Backlog have empty states; Done says when it's cut at 25; a failed work-ledger check shows instead of hiding. layouts/plans-jira.oph redrawn (an Ophanic agent; I checked it and it passes `oph check`). Babelr's README dropped the stale "Python client does DMs only".
+- **b657853f stays in progress:** what's left is a phone-width pass in a real running client, plus two small Plans things (the rail's current epic, an open issue not refreshing). The note on the item has the list. Nothing in it needs Kohl.
+- None of this is live until the Babelr client is rebuilt.
 
 ## 2026-12-16 (evening): the cliffs counted, an agent panel, two maps, the cuts
 
