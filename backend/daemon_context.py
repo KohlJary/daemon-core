@@ -11,18 +11,25 @@ back to the environment, so:
   - inside `with daemon_context.use(label, name):`, that code (and the asyncio tasks
     and to_thread workers it starts, which copy the context) works as that daemon.
 
-Not yet per daemon: the managers built once at startup (websocket_handlers._state),
+Step 2 adds DaemonState, the per-daemon view websocket_handlers._state is now: the
+process's own daemon reads and writes the same dict as always; another daemon gets its
+own layer, and a key that belongs to a daemon (its memory, self-model, managers) never
+falls through to the process daemon's. Read it and it raises instead.
+
+Not yet per daemon: the managers themselves (nothing builds a second daemon's yet),
 memory (Chroma), files under DATA_DIR, rhythm and budget. Those are the next steps of
-the plan (ca1eb782, c4eca5d2, 73e9c66e); until they land, a second daemon here shares
-them, so nothing outside tests enters a context yet.
+the plan (ca1eb782, c4eca5d2, 73e9c66e); until they land, nothing outside tests enters
+a context or registers a daemon.
 """
 from __future__ import annotations
 
+import os
 import re
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
-from typing import Iterator, Optional
+from collections.abc import MutableMapping
+from typing import Any, Iterable, Iterator, Optional
 
 LABEL_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 
@@ -53,3 +60,108 @@ def use(label: str, name: Optional[str] = None) -> Iterator[DaemonRef]:
         yield ref
     finally:
         _current.reset(token)
+
+
+def own_label() -> str:
+    """The process's own daemon's label (CASS_DAEMON_LABEL, "cass" when unset)."""
+    return os.getenv("CASS_DAEMON_LABEL", "cass")
+
+
+def _other() -> Optional[str]:
+    """The label of the daemon this work is for, when it isn't the process's own."""
+    ref = _current.get()
+    if ref is None or ref.label == own_label():
+        return None
+    return ref.label
+
+
+class DaemonStateMissing(RuntimeError):
+    """A daemon's own state was read in its context, and it has none. Not a KeyError
+    on purpose: `.get()` must not turn it into None and carry on as if it were fine."""
+
+
+class DaemonState(MutableMapping):
+    """A module's state dict, per daemon.
+
+    Outside any context (or inside use() of the process's own label) every read and
+    write goes to `base`, the very dict it was built on, so the process's daemon sees
+    exactly what it did before. In another daemon's context:
+
+      - writes go to that daemon's layer, never to base;
+      - a key in `scoped` (its memory, self-model, managers: anything that belongs to
+        one daemon) comes only from its layer. If its layer doesn't have it, reading it
+        raises DaemonStateMissing rather than handing it the process daemon's;
+      - any other key (process-wide settings) comes from its layer if set there, else
+        from base.
+    """
+
+    def __init__(self, base: dict, scoped: Iterable[str]):
+        self._base = base
+        self._scoped = frozenset(scoped)
+        self._layers: dict[str, dict] = {}
+
+    # ── daemons ─────────────────────────────────────────────────────────
+    def register(self, label: str, values: dict) -> None:
+        """Give daemon `label` its own state (its managers, built for it)."""
+        if not LABEL_RE.match(label or ""):
+            raise ValueError(f"not a daemon label: {label!r}")
+        if label == own_label():
+            raise ValueError(f"{label!r} is this process's own daemon; its state is the base")
+        self._layers.setdefault(label, {}).update(values)
+
+    def unregister(self, label: str) -> None:
+        self._layers.pop(label, None)
+
+    def registered(self) -> list[str]:
+        return sorted(self._layers)
+
+    @property
+    def scoped(self) -> frozenset:
+        return self._scoped
+
+    # ── the mapping ─────────────────────────────────────────────────────
+    def __getitem__(self, key: str) -> Any:
+        label = _other()
+        if label is None:
+            return self._base[key]
+        layer = self._layers.get(label, {})
+        if key in layer:
+            return layer[key]
+        if key in self._scoped:
+            raise DaemonStateMissing(
+                f"daemon {label!r} has no {key!r} of its own (it is never lent the process daemon's)")
+        return self._base[key]
+
+    def __setitem__(self, key: str, value: Any) -> None:
+        label = _other()
+        if label is None:
+            self._base[key] = value
+        else:
+            self._layers.setdefault(label, {})[key] = value
+
+    def __delitem__(self, key: str) -> None:
+        label = _other()
+        if label is None:
+            del self._base[key]
+        else:
+            del self._layers.get(label, {})[key]
+
+    def __iter__(self) -> Iterator[str]:
+        label = _other()
+        if label is None:
+            return iter(self._base)
+        layer = self._layers.get(label, {})
+        return iter(list(layer) + [k for k in self._base if k not in layer and k not in self._scoped])
+
+    def __len__(self) -> int:
+        return sum(1 for _ in self)
+
+    def __contains__(self, key: object) -> bool:
+        label = _other()
+        if label is None:
+            return key in self._base
+        layer = self._layers.get(label, {})
+        return key in layer or (key in self._base and key not in self._scoped)
+
+    def __repr__(self) -> str:
+        return f"DaemonState(own={own_label()!r}, others={self.registered()!r})"
