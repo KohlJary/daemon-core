@@ -13,7 +13,10 @@ HOUSE_PERSON = os.getenv("CASS_HOUSE_PERSON", "Kohl")
 
 
 def daemon_name() -> str:
-    return os.getenv("CASS_DAEMON_NAME", "Cass")
+    """The daemon's name; inside daemon_context.use(...), that daemon's."""
+    import daemon_context
+    ref = daemon_context.current()
+    return ref.name if ref is not None else os.getenv("CASS_DAEMON_NAME", "Cass")
 
 
 def house_person() -> str:

@@ -42,8 +42,13 @@ def get_or_create_daemon(label: str = "cass", kernel_version: str = "temple-code
 
 
 def get_daemon_id() -> str:
-    """This house's daemon: Cass in Kohl's house, or the one `house up` named (CASS_DAEMON_LABEL)."""
+    """This house's daemon: Cass in Kohl's house, or the one `house up` named (CASS_DAEMON_LABEL).
+    Inside daemon_context.use(...), the daemon named there instead."""
     import os
+    import daemon_context
+    ref = daemon_context.current()
+    if ref is not None:
+        return get_or_create_daemon(ref.label, name=ref.name)
     return get_or_create_daemon(os.getenv("CASS_DAEMON_LABEL", "cass"),
                                 name=os.getenv("CASS_DAEMON_NAME", "Cass"))
 
