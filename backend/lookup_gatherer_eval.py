@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 Scoring the gatherer, and the governor's tiers, on invented people (round two
 of the person lookup; Kohl's decisions of 2026-12-15).

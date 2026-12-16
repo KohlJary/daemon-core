@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 The card: a small dossier (Kohl, 2026-12-15: "She'd also get rough profile
 ideally, nothing crazy but like, a *small* dossier").

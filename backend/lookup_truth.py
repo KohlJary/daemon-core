@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: LicenseRef-Hippocratic-3.0 (see LICENSE)
 """
 Ground truth for the gatherer's real-data runs, from the records the
 runbooks name (docs/person-lookup-runbooks.md). Pure converters: each takes
