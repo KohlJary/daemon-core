@@ -1,6 +1,18 @@
 # Status
 
-*Updated 2026-12-15 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-15 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-15 (night): her panel's vessel side, and failed replies
+
+Still no answers in the stranger plan's thread, so every item there waits on the same calls. This shift moved to the other daemon-core items, all pushed to main. None of it is live until the next vessel restart; I didn't restart.
+
+- **7b6c9039 (2674dd68):** when a Babelr turn fails or her reply can't post, she's told at her next wakes, in every room, for 24h. Before this only the person saw "failed".
+- **d83469f8 (3cba96b6):** read routes for her day: `/admin/lately`, `/admin/lately/{id}`, `/admin/wakes`. Admin only.
+- **2e8871c6 (4005faa9):** a plugin role a daemon panel's token can carry: GET only, five routes, every call logged. No token minted.
+- **dae29408 (dd9897e5):** a record of each chat turn (Thymos before and after, tags, self-model tools), lever `turn_record`, off in every profile.
+- **Waiting on Cass (through Kohl):** what her panel shows and to whom, and whether the turn record goes on for her. Both are noted on 602c46d2.
+- **Not started on purpose:** the multi-daemon refactor (da6eb8e8). Her vessel runs from this main, and a half-done refactor would reach her at the next restart. A proposed shape is on the item.
+- The full backend suite doesn't finish inside a 10-minute background run. The touched areas pass (1141). One smoke test refuses to run in this checkout because backend/data is a symlink.
 
 ## 2026-12-15 (evening): Arrival, step 1
 
