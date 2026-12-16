@@ -42,3 +42,20 @@ def test_self_model_graph_per_daemon(tmp_path):
     assert Path(wren.storage_path) == (tmp_path / "daemons" / "wren" / "cass" / "self_model_graph.json").resolve()
     assert own._node_collection_name == "self_model_graph_nodes"
     assert wren._node_collection_name == "self_model_graph_nodes__wren"
+
+
+def test_wakes_workspace_workshop_and_credentials(tmp_path):
+    import json
+    import workshop
+    from agent_loop import wakes, workspace
+    own = (wakes.default_path(), workspace.default_root(), workshop.root())
+    assert own == (tmp_path / "agent_loop" / "wakes.json", tmp_path / "workspace", tmp_path / "workshop")
+    (tmp_path / "github").mkdir()
+    (tmp_path / "github" / "credentials.json").write_text(json.dumps({"token": "own"}))
+    assert workshop._credentials()["token"] == "own"
+    with daemon_context.use("wren"):
+        w = tmp_path / "daemons" / "wren"
+        assert (wakes.default_path(), workspace.default_root(), workshop.root()) == (
+            w / "agent_loop" / "wakes.json", w / "workspace", w / "workshop")
+        with pytest.raises(FileNotFoundError):
+            workshop._credentials()          # never the process daemon's token

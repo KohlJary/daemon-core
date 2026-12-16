@@ -54,8 +54,8 @@ AUTHOR = (os.getenv("CASS_DAEMON_NAME", "Cass"), f"{os.getenv('CASS_DAEMON_LABEL
 
 def root(data_dir: Optional[Path] = None) -> Path:
     if data_dir is None:
-        from config import DATA_DIR
-        data_dir = Path(DATA_DIR)
+        import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+        data_dir = daemon_context.data_dir()
     return Path(data_dir) / "workshop"
 
 
@@ -525,8 +525,10 @@ def run(slug: str, command: str, data_dir: Optional[Path] = None) -> Dict[str, A
 
 def _credentials(data_dir: Optional[Path] = None) -> Dict[str, str]:
     if data_dir is None:
-        from config import DATA_DIR
-        data_dir = Path(DATA_DIR)
+        # Another daemon reads its own credentials, never the process daemon's
+        # (Plans ca1eb782); with none, this raises as a missing file does.
+        import daemon_context
+        data_dir = daemon_context.data_dir()
     return json.loads((Path(data_dir) / "github" / "credentials.json").read_text(encoding="utf-8"))
 
 

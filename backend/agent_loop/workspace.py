@@ -87,8 +87,8 @@ WORKSPACE_TOOL_NAMES = tuple(t["name"] for t in WORKSPACE_TOOLS)
 
 
 def default_root() -> Path:
-    from config import DATA_DIR
-    return Path(DATA_DIR) / "workspace"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "workspace"
 
 
 class Workspace:
