@@ -100,7 +100,7 @@ def keep_exchange(events: Iterable, reply: Optional[str], *, place_label: str, m
                 keep("babelr", [dict(person, handle=name)], daemon_id=daemon_id, dex=dex)
                 kept.append(name)
         except Exception as err:
-            logger.warning(f"[Babelr] Couldn't keep @{name} in her PeopleDex: {err}")
+            logger.warning(f"[Babelr] Couldn't keep @{name} in its PeopleDex: {err}")
     return kept
 
 
@@ -289,7 +289,7 @@ def link_invited(handle: str, invited_as: str, *, my_username: str, links: Dict[
         return {"skipped": "no entry expects them"}
     if len(matches) > 1:
         logger.warning(f"[Babelr] more than one entry expects {invited_as!r}; "
-                       f"not linking @{handle} until she says which")
+                       f"not linking @{handle} until the daemon says which")
         return {"skipped": "more than one entry expects them"}
     entity_id = matches[0]
     has_babelr = [a for a in dex.get_attributes(entity_id, AttributeType.HANDLE)

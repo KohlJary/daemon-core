@@ -238,9 +238,13 @@ async def extract_post_conversation_observations(
             return 0
 
         # Format conversation for analysis
+        # The daemon's own lines carry its name: in another house a transcript
+        # labelled "Cass:" told a new daemon its words were Cass's.
+        import house_identity
+        me = house_identity.daemon_name()
         conversation_text = ""
         for msg in conversation.messages[-20:]:  # Last 20 messages
-            role = "User" if msg.role == "user" else "Cass"
+            role = "User" if msg.role == "user" else me
             content = msg.content[:500] if len(msg.content) > 500 else msg.content
             conversation_text += f"{role}: {content}\n\n"
 
