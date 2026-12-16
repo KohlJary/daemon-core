@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { SystemHealthTab } from './tabs/SystemHealthTab';
 import { DataExportTab } from './tabs/DataExportTab';
-import { DataImportTab } from './tabs/DataImportTab';
 import { DataBackupsTab } from './tabs/DataBackupsTab';
 import { DaemonTab } from './tabs/DaemonTab';
 import { GeoCassTab } from './tabs/GeoCassTab';
@@ -10,7 +9,7 @@ import { ArchitecturalRequestsTab } from './tabs/ArchitecturalRequestsTab';
 import { LLMConfigTab } from './tabs/LLMConfigTab';
 import './Settings.css';
 
-type TabId = 'health' | 'export' | 'import' | 'backups' | 'daemon' | 'geocass' | 'requests' | 'llm';
+type TabId = 'health' | 'export' | 'backups' | 'daemon' | 'geocass' | 'requests' | 'llm';
 
 interface TabConfig {
   id: TabId;
@@ -24,7 +23,6 @@ const tabs: TabConfig[] = [
   { id: 'llm', label: 'LLM Config', icon: 'L' },
   { id: 'geocass', label: 'GeoCass', icon: 'G' },
   { id: 'export', label: 'Export', icon: '^' },
-  { id: 'import', label: 'Import', icon: 'v' },
   { id: 'backups', label: 'Backups', icon: 'B' },
   { id: 'requests', label: 'Cass Requests', icon: '@' },
 ];
@@ -32,7 +30,8 @@ const tabs: TabConfig[] = [
 export function Settings() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>(
-    (searchParams.get('tab') as TabId) || 'health'
+    // A tab that was cut (Import, 2026-12-16) falls back to the first one.
+    (tabs.some((t) => t.id === searchParams.get('tab')) ? (searchParams.get('tab') as TabId) : 'health')
   );
 
   const handleTabChange = (tabId: TabId) => {
@@ -69,7 +68,6 @@ export function Settings() {
         {activeTab === 'llm' && <LLMConfigTab />}
         {activeTab === 'geocass' && <GeoCassTab />}
         {activeTab === 'export' && <DataExportTab />}
-        {activeTab === 'import' && <DataImportTab />}
         {activeTab === 'backups' && <DataBackupsTab />}
         {activeTab === 'requests' && <ArchitecturalRequestsTab />}
       </div>

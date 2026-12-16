@@ -23,7 +23,6 @@ export {
   researchApi,
   researchNotesApi,
   autonomousResearchApi,
-  goalsApi,
 } from './knowledge';
 
 // Thymos (Homeostatic emotional system)
@@ -199,7 +198,6 @@ export {
   filesApi,
   projectsApi,
   roadmapApi,
-  rhythmApi,
   sessionsApi,
   settingsApi,
   dreamsApi,

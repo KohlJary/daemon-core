@@ -4,13 +4,12 @@ import { ConversationsTab } from './tabs/ConversationsTab';
 import { JournalsTab } from './tabs/JournalsTab';
 import { ReflectionTab } from './tabs/ReflectionTab';
 import { AutonomousResearchTab } from './tabs/AutonomousResearchTab';
-import { DailyRhythmTab } from './tabs/DailyRhythmTab';
 import { NarrativeTab } from './tabs/NarrativeTab';
 import { StateTab } from './tabs/StateTab';
 import { DailyReportTab } from './tabs/DailyReportTab';
 import './Activity.css';
 
-type TabId = 'conversations' | 'journals' | 'reflection' | 'autonomous' | 'rhythm' | 'narrative' | 'state' | 'report';
+type TabId = 'conversations' | 'journals' | 'reflection' | 'autonomous' | 'narrative' | 'state' | 'report';
 
 interface TabConfig {
   id: TabId;
@@ -23,7 +22,6 @@ const tabs: TabConfig[] = [
   { id: 'journals', label: 'Journals', icon: '#' },
   { id: 'reflection', label: 'Reflection', icon: '~' },
   { id: 'autonomous', label: 'Autonomous Research', icon: '*' },
-  { id: 'rhythm', label: 'Daily Rhythm', icon: '@' },
   { id: 'narrative', label: 'Threads', icon: '&' },
   { id: 'state', label: 'State', icon: '%' },
   { id: 'report', label: 'Daily Report', icon: '!' },
@@ -32,7 +30,8 @@ const tabs: TabConfig[] = [
 export function Activity() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeTab, setActiveTab] = useState<TabId>(
-    (searchParams.get('tab') as TabId) || 'conversations'
+    // A tab that was cut (Daily Rhythm, 2026-12-16) falls back to the first one.
+    (tabs.some((t) => t.id === searchParams.get('tab')) ? (searchParams.get('tab') as TabId) : 'conversations')
   );
 
   const handleTabChange = (tabId: TabId) => {
@@ -68,7 +67,6 @@ export function Activity() {
         {activeTab === 'journals' && <JournalsTab />}
         {activeTab === 'reflection' && <ReflectionTab />}
         {activeTab === 'autonomous' && <AutonomousResearchTab />}
-        {activeTab === 'rhythm' && <DailyRhythmTab />}
         {activeTab === 'narrative' && <NarrativeTab />}
         {activeTab === 'state' && <StateTab />}
         {activeTab === 'report' && <DailyReportTab />}
