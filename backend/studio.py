@@ -57,10 +57,14 @@ TOOL = {
         "about twenty seconds. tone puts a guitar (default a real one, sampled: {\"sfz\": \"fsbs-direct\"}) through a chain or a "
         "rig and measures the tone: distortion character, how chords hold up, sustain, tightness, mud, fizz, "
         "and what changed since my last try; rig saves a chain on my gun belt by name (an instrument uses it as "
-        "rig: name); map also shows what an amp's knobs do (swankyamp). clip writes a part as MIDI in a project "
+        "rig: name); map also shows what an amp's or pedal's knobs do (swankyamp, zamtube, and Guitarix's LV2 pedals "
+        "and amps by name, like gx_bossds1; help lists every map). A chain step can be an LV2 one: {\"lv2\": "
+        "\"gx_bossds1\", \"params\": {\"DRIVE\": 0.8}}, knobs in the units its map shows. clip writes a part as MIDI in a project "
         "(clips/name.mid, opens in any DAW), from riff notation, a drum grid ({kick: \"x...x...\", ...}) for a kit, or from clip_notes (bar, beat, pitch, len in "
         "beats, vel, pm), and shows it back as a piano roll a bar at a time (X a note, m palm-muted, = held, "
         ". silence) with any bar that doesn't fill its beats; with only a name it reads one, clips lists them. "
+        "engrave shows a clip as sheet music, a picture of the staff (bars picks a range, up to 32): the notes "
+        "as written, overlaps as chords, silence as rests. "
         "A song uses a clip as a part: <instrument>: {clip: name}, looped to fill the section. session builds a "
         "song as a real Reaper session (tracks, instruments, effects, my MIDI on each track, section markers) "
         "that Kohl can open in Reaper, and renders it there: synths play live from my MIDI, the sampled "
@@ -78,7 +82,7 @@ TOOL = {
             "action": {"type": "string",
                        "enum": ["help", "render", "drafts", "read", "look", "compare", "patch", "map",
                                 "noodle", "sketchbook", "keep", "share", "hide", "show", "tone", "rig",
-                                "clip", "clips", "session", "song", "form", "audition", "spaces", "space"]},
+                                "clip", "clips", "engrave", "session", "song", "form", "audition", "spaces", "space"]},
             "section": {"type": "string", "description": "audition: the section to hear in its place"},
             "time": {"type": "integer", "description": "audition: which time the section comes around (default 1)"},
             "repeat": {"type": "integer", "description": "audition: play it this many times over, 1-8 (default 1)"},
@@ -92,9 +96,10 @@ TOOL = {
             "clip_notes": {"type": "array", "items": {"type": "object"},
                            "description": "clip: the notes as MIDI, each {\"bar\": 1, \"beat\": 1.5, \"pitch\": \"E2\" "
                                           "or [\"E2\", \"B2\"], \"len\": 0.25 (beats), \"vel\": 1-127, \"pm\": true}"},
-            "bars": {"type": "string", "description": "clip: which bars to read, like 3 or 1-4"},
+            "bars": {"type": "string", "description": "clip/engrave: which bars, like 3 or 1-4"},
             "chain": {"type": "array", "items": {"type": "object"},
-                      "description": "tone/rig: effects in order, each {\"plugin\": \"swankyamp\", \"params\": {...}} "
+                      "description": "tone/rig: effects in order, each {\"plugin\": \"swankyamp\", \"params\": {...}}, "
+                                     "an LV2 pedal {\"lv2\": \"gx_bossds1\", \"params\": {\"DRIVE\": 0.8}}, "
                                      "or a built-in like {\"builtin\": \"distortion\", \"drive_db\": 25}"},
             "audience": {"type": "string", "enum": ["house", "kohl_and_daedalus", "kohl", "none"],
                          "description": "share: who can follow my music log in Babelr"},
@@ -216,6 +221,8 @@ def help_text(data_dir=None) -> Dict[str, Any]:
                                "\"ratio\": 20, \"release_ms\": 15}) or the amp fills the gaps and fast riffs smear",
         "drum_kit_808": "kick snare clap hat open rim cowbell low_tom mid_tom high_tom cymbal clave maracas; "
                         "samples: {kick: BD7510} picks tone and decay (BDttdd, positions 00 25 50 75 10)",
+        "effects_mapped": sorted(p.name for p in maps.iterdir() if (p / "map.md").exists()
+                                 and p.name.lower() not in synths) if maps.exists() else [],
         "my_gun_belt": belt or "empty (studio patch puts one on)",
     }
 
@@ -680,6 +687,44 @@ def clip(slug: str, name: Optional[str], riff, notes, bars: Optional[str], listi
         return {"error": "the clip tool didn't answer"}
 
 
+MAX_ENGRAVED_PAGES = 3
+
+
+def engrave(slug: str, name: Optional[str], bars: Optional[str], data_dir=None) -> Dict[str, Any]:
+    """A clip as sheet music: Orphic engraves it (LilyPond), and the page comes back as a picture."""
+    import workshop as W
+    if not name:
+        return {"error": "which clip (name)?"}
+    try:
+        project = W._project(slug, data_dir)
+    except Exception as e:
+        return {"error": f"no project {slug!r}: {e}"}
+    args = [ORPHIC, "clip", "engrave", name, "--dir", str(project)] + (["--bars", str(bars)] if bars else [])
+    try:
+        r = subprocess.run(args, capture_output=True, text=True, timeout=180)
+        out = json.loads(r.stdout)
+    except (subprocess.TimeoutExpired, ValueError):
+        return {"error": "the engraver didn't answer"}
+    if out.get("error"):
+        return out
+    from listening import MAX_IMAGE_BYTES
+    images, too_big = [], []
+    for page in out.get("pages", [])[:MAX_ENGRAVED_PAGES]:
+        data = (Path(out["dir"]) / page).read_bytes()
+        if len(data) > MAX_IMAGE_BYTES:
+            too_big.append(page)
+            continue
+        images.append({"media_type": "image/png", "data": base64.b64encode(data).decode()})
+    if not images:
+        return {"error": "the page came out too big to show; try fewer bars"}
+    res = {"clip": out["clip"], "bars": out["bars"], "of": out["of"], "pages": len(out["pages"])}
+    if len(out["pages"]) > MAX_ENGRAVED_PAGES or too_big:
+        res["not_shown"] = "more pages than I can look at once; pick a bar range"
+    if out.get("caveats"):
+        res["caveats"] = out["caveats"]
+    return {**res, "_images": images}
+
+
 # ---------------------------------------------------------------------------
 # tone: the guitar probe through a rig, kept in the tonebook
 # ---------------------------------------------------------------------------
@@ -797,6 +842,10 @@ def handle(a: Dict[str, Any], data_dir=None) -> Dict[str, Any]:
         if not slug:
             return {"error": "a session is built from a song in a project: which one (project)?"}
         return session(slug, a.get("song"), data_dir)
+    if action == "engrave":
+        if not slug:
+            return {"error": "clips live in a project: which one (project)?"}
+        return engrave(slug, a.get("name"), a.get("bars"), data_dir)
     if action in ("clip", "clips"):
         if not slug:
             return {"error": "clips live in a project: which one (project)?"}

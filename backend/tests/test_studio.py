@@ -2,6 +2,7 @@
 renders, with her message; drafts can be read and compared; patches go on her gun belt."""
 import json
 import stat
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -343,3 +344,36 @@ def test_help_marks_a_synth_crashed_only_from_its_own_plugin(tmp_path, monkeypat
     assert "crashes" in synths["surge"] and "crashes" not in synths["vitalium"]
     cache.joinpath("plays-safely.json").write_text(json.dumps({"/x/Surge XT.vst3|1|2": True}))
     assert "crashes" not in ST.help_text(tmp_path)["synths"]["surge"]
+
+
+@pytest.mark.skipif(not Path(ST.ORPHIC).exists() or not shutil.which("lilypond"),
+                    reason="needs Orphic and LilyPond installed")
+def test_engrave_shows_a_clip_as_sheet_music(tmp_path, monkeypatch):
+    import asyncio
+    monkeypatch.setattr(ST, "enabled", lambda: True)
+    slug = W.new("Engrave", "music", "x", data_dir=tmp_path)["project"]
+    w = ST.handle({"action": "clip", "project": slug, "name": "riff",
+                   "riff": "[E2 B2 E3]/0.5 E2/0.25 G2/0.25 A2/1 B2/2 | C3/1 r/1 D3/2"}, tmp_path)
+    assert w.get("error") is None, w
+    out = ST.handle({"action": "engrave", "project": slug, "name": "riff"}, tmp_path)
+    assert out.get("error") is None, out
+    assert out["bars"] == [1, 2] and out["pages"] == 1
+    assert out["_images"][0]["media_type"] == "image/png" and len(out["_images"][0]["data"]) > 1000
+    assert ST.handle({"action": "engrave", "project": slug, "name": "riff", "bars": "2"}, tmp_path)["bars"] == [2, 2]
+    assert "no clip" in ST.handle({"action": "engrave", "project": slug, "name": "nope"}, tmp_path)["error"]
+    assert "which clip" in ST.handle({"action": "engrave", "project": slug}, tmp_path)["error"]
+
+
+def test_engrave_is_in_her_tool():
+    assert "engrave" in ST.STUDIO_TOOLS[0]["input_schema"]["properties"]["action"]["enum"]
+
+
+def test_help_lists_the_mapped_effects(tmp_path, monkeypatch):
+    maps = tmp_path / "orphic" / "maps"
+    for name in ("SwankyAmp", "gx_bossds1", "vitalium", "half-done"):
+        (maps / name).mkdir(parents=True)
+    for name in ("SwankyAmp", "gx_bossds1", "vitalium"):
+        (maps / name / "map.md").write_text("# map")
+    monkeypatch.setattr(ST, "ORPHIC_HOME", tmp_path / "orphic")
+    assert ST.help_text(tmp_path)["effects_mapped"] == ["SwankyAmp", "gx_bossds1"]
+    assert "lv2" in ST.TOOL["input_schema"]["properties"]["chain"]["description"]
