@@ -655,6 +655,10 @@ app.include_router(room_router)
 # The record, for Kohl: read-only, record tokens only (routes/record.py, record.py)
 from routes.record import router as record_router
 app.include_router(record_router)
+
+# The visitor door (visitor_door.py): a door token or an admin only.
+from routes.visitor import router as visitor_router
+app.include_router(visitor_router)
 # Her music log, for the house as she chose (routes/music.py, music_log.py)
 from routes.music import router as music_router
 app.include_router(music_router)

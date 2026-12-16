@@ -374,6 +374,21 @@ def _plugin_held(conn: HTTPConnection, method: str) -> bool:
     return True
 
 
+def _door_held(conn: HTTPConnection, method: str) -> bool:
+    """A door token (auth.ROLE_DOOR) reaches DOOR_ROUTES and nothing else, at any
+    level. True: the guard is done. False: not a door token."""
+    from auth import ROLE_DOOR
+    principal = resolve_principal(conn)[0]
+    if principal is None or ROLE_DOOR not in (principal.roles or ()):
+        return False
+    from routes.admin.auth import DOOR_ROUTES
+    route = getattr(conn.scope.get("route"), "path", "") or conn.url.path
+    if (method.upper(), route) not in DOOR_ROUTES:
+        _deny(conn, status.HTTP_403_FORBIDDEN, "The door role only reaches the visitor door")
+    conn.scope["cass_user_id"] = principal.user_id
+    return True
+
+
 async def route_guard(conn: HTTPConnection):
     """App-wide dependency. See module docstring."""
     endpoint = conn.scope.get("endpoint")
@@ -389,6 +404,9 @@ async def route_guard(conn: HTTPConnection):
         return None
 
     if _plugin_held(conn, method):
+        return None
+
+    if _door_held(conn, method):
         return None
 
     if level == SELF:

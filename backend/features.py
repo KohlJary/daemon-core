@@ -280,6 +280,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     _lever("kohl_blog", "Kohl's blog on her day menu (kohl_blog.py, kohl_blog_turn.py): a session where she "
            "reads his Substack and keeps what she takes from it in her self-model, marked Kohl-influenced",
            LLM, default=False, where="scheduling.templates kohl_blog available"),
+    _lever("visitor_door", "The visitor door (visitor_door.py): a stranger at the house's front door talks "
+           "with the daemon for a few turns before installing anything. Public self only: no memories, no "
+           "tools, nothing stored but counts. Spends the owner's key on strangers' messages, so off in every "
+           "profile; capped per visit and per day", LLM, INTEGRATION, default=False,
+           where="visitor_door.turn, routes/visitor.py"),
     _lever("turn_record", "A record of each chat turn (turn_record.py): Thymos before and after, what her "
            "tags did, the self-model tools she called; a log only, nothing read back into a prompt. Off in "
            "every profile: a new record about a daemon's inner state, so on only with that daemon's yes",

@@ -125,6 +125,10 @@ INTAKE_USER_ID = "companion-intake"
 # shows, and to whom, is still the daemon's to say (602c46d2).
 ROLE_PLUGIN = "plugin"
 PLUGIN_USER_ID = "plugin"
+# The house's visitor door (visitor_door.py, Plans 579ee83a): a stranger's turn at
+# the front door. Reaches routes/admin/auth.DOOR_ROUTES only, at every level.
+ROLE_DOOR = "door"
+DOOR_USER_ID = "visitor-door"
 # The admin dashboard has no refresh flow, so its logins get the lifetime its
 # old tokens had (24h) instead of the mobile app's 30 minutes.
 DASHBOARD_ACCESS_EXPIRE_HOURS = int(os.getenv("JWT_DASHBOARD_EXPIRE_HOURS", "24"))
