@@ -207,7 +207,8 @@ class MarkerStore:
 
     COLLECTION_NAME = "cass_markers"
 
-    def __init__(self, client=None, persist_directory: str = None, graph_callback=None):
+    def __init__(self, client=None, persist_directory: str = None, graph_callback=None,
+                 daemon_label: str = None):
         """
         Initialize MarkerStore.
 
@@ -227,8 +228,10 @@ class MarkerStore:
         self.embedding_fn = embedding_functions.DefaultEmbeddingFunction()
         self._graph_callback = graph_callback
 
+        import daemon_context
+        self.collection_name = daemon_context.collection_name(self.COLLECTION_NAME, daemon_label)
         self.collection = self.client.get_or_create_collection(
-            name=self.COLLECTION_NAME,
+            name=self.collection_name,
             embedding_function=self.embedding_fn,
             metadata={"description": "Recognition-in-flow markers for pattern aggregation"}
         )

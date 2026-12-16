@@ -33,9 +33,10 @@ class CassMemory:
     All existing imports (`from memory import CassMemory`) continue to work.
     """
 
-    def __init__(self, persist_dir: str = None):
-        # Initialize core (owns ChromaDB client/collection)
-        self._core = MemoryCore(persist_dir)
+    def __init__(self, persist_dir: str = None, daemon_label: str = None):
+        # Initialize core (owns ChromaDB client/collection); daemon_label picks
+        # another daemon's own collection (Plans c4eca5d2), default the process's.
+        self._core = MemoryCore(persist_dir, daemon_label=daemon_label)
         self._daemon_id = None  # Lazy-loaded for event emission
 
         # Initialize domain managers with core reference

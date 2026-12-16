@@ -75,6 +75,21 @@ def _other() -> Optional[str]:
     return ref.label
 
 
+def collection_name(base: str, label: Optional[str] = None) -> str:
+    """The Chroma collection `base` for daemon `label` (default: the daemon this work is
+    for). The process's own daemon keeps the plain name, so its memory stays exactly
+    where it is (Plans c4eca5d2: no migration); any other daemon gets `<base>__<label>`,
+    a collection of its own in the same store."""
+    if label is None:
+        ref = _current.get()
+        label = ref.label if ref is not None else None
+    if label is None or label == own_label():
+        return base
+    if not LABEL_RE.match(label):
+        raise ValueError(f"not a daemon label: {label!r}")
+    return f"{base}__{label}"
+
+
 class DaemonStateMissing(RuntimeError):
     """A daemon's own state was read in its context, and it has none. Not a KeyError
     on purpose: `.get()` must not turn it into None and carry on as if it were fine."""

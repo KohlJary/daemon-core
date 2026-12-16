@@ -174,7 +174,8 @@ class SelfModelGraph:
     SIMILARITY_THRESHOLD = 1.2  # Fairly permissive to build connections
 
     def __init__(self, storage_path: Optional[str] = None,
-                 chroma_persist_dir: Optional[str] = None):
+                 chroma_persist_dir: Optional[str] = None,
+                 daemon_label: Optional[str] = None):
         if storage_path is None:
             from config import DATA_DIR
             storage_path = DATA_DIR / "cass" / "self_model_graph.json"
@@ -186,6 +187,8 @@ class SelfModelGraph:
         self._chroma_client = None
         self._node_collection = None
         self._embedding_fn = None
+        import daemon_context
+        self._node_collection_name = daemon_context.collection_name("self_model_graph_nodes", daemon_label)
 
         if CHROMADB_AVAILABLE:
             try:
@@ -199,7 +202,7 @@ class SelfModelGraph:
                 )
                 self._embedding_fn = embedding_functions.DefaultEmbeddingFunction()
                 self._node_collection = self._chroma_client.get_or_create_collection(
-                    name="self_model_graph_nodes",
+                    name=self._node_collection_name,
                     embedding_function=self._embedding_fn,
                     metadata={"description": "Self-model graph node embeddings for similarity search"}
                 )
@@ -575,9 +578,9 @@ class SelfModelGraph:
 
         # Clear existing embeddings
         try:
-            self._chroma_client.delete_collection("self_model_graph_nodes")
+            self._chroma_client.delete_collection(self._node_collection_name)
             self._node_collection = self._chroma_client.get_or_create_collection(
-                name="self_model_graph_nodes",
+                name=self._node_collection_name,
                 embedding_function=self._embedding_fn,
                 metadata={"description": "Self-model graph node embeddings for similarity search"}
             )
