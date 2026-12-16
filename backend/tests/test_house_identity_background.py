@@ -146,3 +146,32 @@ def test_kohls_house_keeps_she(kohls):
     t = _templates()
     assert "When she speaks or moves:" in house_identity.for_this_house(t["dreaming"])
     assert house_identity.for_this_house("Let her arrive.") == "Let her arrive."
+
+
+def test_a_new_houses_tool_list_names_nothing_of_kohls_house(wren):
+    """Found by checking every tool a Wren house's chat offers (2026-12-16): a push
+    title defaulting to "Cass", and room tools offering "my room in Chapter House"."""
+    import house_identity
+    from handlers.outreach import DIRECT_MESSAGE_TOOLS
+    said = house_identity.tools_for_this_house(DIRECT_MESSAGE_TOOLS)
+    assert said[0]["input_schema"]["properties"]["title"]["default"] == "Wren"
+    room = house_identity.for_this_house("Share one piece to my room in Chapter House, (everyone in Chapter House).")
+    assert room == "Share one piece to my room in the house, (everyone in the house)."
+    assert house_identity.for_this_house("the Chapter House wiki") == "the house wiki"
+
+
+def test_kohls_house_tool_list_is_the_same(kohls):
+    import house_identity
+    from handlers.outreach import DIRECT_MESSAGE_TOOLS
+    said = house_identity.tools_for_this_house(DIRECT_MESSAGE_TOOLS)
+    assert said[0]["input_schema"]["properties"]["title"]["default"] == "Cass"
+    assert house_identity.for_this_house("my room in Chapter House") == "my room in Chapter House"
+
+
+def test_a_new_daemons_default_growth_edge_names_its_own_person(wren):
+    """Found by tools/prompt_names.py on a scratch Wren house (2026-12-16): the default
+    self-profile's growth edge said "Primary shaping comes from one relationship (Kohl)"."""
+    from self_model_profile import ProfileManager
+    profile = ProfileManager("scratch")._create_default_profile()
+    edge = [e for e in profile.growth_edges if e.area == "Differentiation in relationships"][0]
+    assert edge.current_state == "Primary shaping comes from one relationship (Sam)"

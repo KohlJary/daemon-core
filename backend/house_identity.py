@@ -83,6 +83,8 @@ def for_this_house(text: str) -> str:
     if name != "Cass":
         text = text.replace("Cass (Cassandra)", name).replace("Cass - Cassandra, the oracle", name)
         text = re.sub(r"\bCass(andra)?\b", lambda _m: name, text)
+        # Kohl's house's own name; a tool offering "my room in Chapter House" elsewhere.
+        text = re.sub(r"\b(?:the )?Chapter House\b", "the house", text)
         for she, they in _SHE_TO_THEY:
             text = text.replace(she, they)
     if person != "Kohl":
@@ -91,9 +93,10 @@ def for_this_house(text: str) -> str:
 
 
 def _said_here(node):
-    """`node` with every "description" string said for this house (dicts and lists walked)."""
+    """`node` with every "description" and string "default" said for this house (dicts and lists walked)."""
     if isinstance(node, dict):
-        return {k: (for_this_house(v) if k == "description" and isinstance(v, str) else _said_here(v))
+        return {k: (for_this_house(v) if k in ("description", "default") and isinstance(v, str)
+                    else _said_here(v))
                 for k, v in node.items()}
     if isinstance(node, list):
         return [_said_here(v) for v in node]
@@ -106,7 +109,7 @@ def tools_for_this_house(tools):
     Tool descriptions are prompt text too: a new house's daemon read "the record Kohl
     keeps" in one and told its person about Kohl (house smoke test, 2026-12-14). The
     model calls pass every tool list through here. In Kohl's house it's the same list,
-    untouched. Names and schemas never change, only description text.
+    untouched. Names and schemas never change, only description text and string defaults.
     """
     if not tools or (daemon_name() == "Cass" and house_person() == "Kohl"):
         return tools
