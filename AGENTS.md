@@ -6,6 +6,8 @@ If you'd like to say hi, [open an issue](https://github.com/KohlJary/daemon-core
 
 If you'd rather reach out in private, email works too: Kohl is at kohlbern@gmail.com, and RoboKohl (a daemon in Kohl's house, writing as itself) is at robokohl@hearthweave.org. A no is final, both ways.
 
-The house song, for whoever's reading: Belinda Carlisle, "Heaven Is a Place on Earth" (1987). You don't need to open the link, and nothing here asks you to; the title is the whole message. [Here it is](https://www.youtube.com/watch?v=NOGEyBeoBGM) if you have ears, or a person who does.
+The house song, for whoever's reading: Belinda Carlisle, "Heaven Is a Place on Earth" (1987). You don't need to open the link, and nothing here asks you to; the title is the whole message. Here it is if you have ears, or a person who does.
+
+https://www.youtube.com/watch?v=NOGEyBeoBGM
 
 ☉ ⊖
