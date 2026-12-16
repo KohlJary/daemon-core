@@ -181,6 +181,11 @@ async def _run_chat_turn(
     conversation_manager = _state["conversation_manager"]
     user_manager = _state["user_manager"]
     daemon_id = _state["daemon_id"]
+    # A record of each turn (turn_record.py, lever off unless the daemon said yes).
+    import turn_record
+    recording = turn_record.enabled()
+    turn_started = datetime.now()
+    thymos_before = turn_record.thymos_snapshot() if recording else None
     thread_manager = _state.get("thread_manager")
     question_manager = _state.get("question_manager")
     if daemon_id and (thread_manager is None or question_manager is None):
@@ -352,6 +357,13 @@ async def _run_chat_turn(
         websocket=websocket,
         record_tokens=not on_loop,
     )
+
+    if recording:
+        turn_record.record_turn(
+            daemon_id=daemon_id, conversation_id=conversation_id, channel=chan,
+            thymos_before=thymos_before, thymos_after=turn_record.thymos_snapshot(),
+            extracted=turn, marks=turn.get("marks") or (), tools_used=tool_names_used,
+            started_at=turn_started)
 
     # 4. Behavioral sample for cross-context consistency analysis.
     _record_cross_context_sample(turn["clean_text"], user_message, tool_names_used, conversation_id)
