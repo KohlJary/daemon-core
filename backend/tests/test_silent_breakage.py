@@ -204,6 +204,53 @@ def test_periodic_self_observation_cycle_records_observations(conversation_manag
     memory.embed_self_observation.assert_called_once()
 
 
+def test_another_houses_daemon_reads_its_own_name_in_the_transcript(conversation_manager, monkeypatch):
+    """The transcript said "Cass:" for every daemon's lines, so a new daemon reviewing
+    its conversation was told its words were Cass's."""
+    from unittest.mock import AsyncMock, MagicMock
+    from datetime import datetime, timedelta
+    from database import get_db
+    import background_tasks
+
+    monkeypatch.setenv("CASS_DAEMON_NAME", "Wren")
+    conv = conversation_manager.create_conversation(title="obs")
+    for i in range(4):
+        conversation_manager.add_message(conv.id, "user" if i % 2 == 0 else "assistant", f"m{i}")
+    old = (datetime.now() - timedelta(hours=1)).isoformat()
+    with get_db() as conn:
+        conn.execute("UPDATE conversations SET updated_at = ? WHERE id = ?", (old, conv.id))
+    memory = MagicMock()
+    memory.extract_self_observations_from_conversation = AsyncMock(return_value=[])
+
+    asyncio.run(background_tasks.observe_recent_conversations(
+        conversation_manager, memory, MagicMock(), set()))
+
+    text = memory.extract_self_observations_from_conversation.await_args.kwargs["conversation_text"]
+    assert "Wren: m1" in text and "Cass" not in text
+
+
+def test_the_message_count_reads_the_daemons_own_name(monkeypatch):
+    """Four lines of a Wren conversation count as four, so it isn't skipped as too short."""
+    from memory.self_model import SelfModelMemory
+    seen = {}
+
+    async def fake_create(*a, **k):
+        seen["called"] = True
+        raise RuntimeError("stop here")
+
+    monkeypatch.setenv("CASS_DAEMON_NAME", "Wren")
+    monkeypatch.setattr("llm_caller.call_llm", fake_create)
+    mem = SelfModelMemory.__new__(SelfModelMemory)
+    text = "User: a\n\nWren: b\n\nUser: c\n\nWren: d\n\n"
+    try:
+        asyncio.run(mem.extract_self_observations_from_conversation(
+            conversation_text=text, conversation_id="c", user_id=None,
+            anthropic_api_key="test", min_messages=4))
+    except Exception:
+        pass
+    assert seen.get("called"), "a four-line conversation was skipped as too short"
+
+
 # ---------------------------------------------------------------------------
 # 4. CassMemory.search doesn't exist; callers use retrieve_relevant
 # ---------------------------------------------------------------------------

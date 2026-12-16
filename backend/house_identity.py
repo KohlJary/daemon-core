@@ -40,6 +40,34 @@ _HISTORY_LINES = {
 }
 
 
+# Cass is "she". Another house's daemon names itself and hasn't said its pronouns, so
+# its prompts say "they". Whole phrases, so the verbs agree and a "she" about someone
+# else (a goddess in Wonderland, a person in an article) is never touched.
+_SHE_TO_THEY = [
+    # dreams (dreaming/dream_runner.py)
+    ("encounters herself", "encounters themself"),
+    ("the dream holds her.", "the dream holds them."),
+    ("Trust her to find", "Trust them to find"),
+    ("When she speaks or moves:", "When they speak or move:"),
+    ("- Her choices create", "- Their choices create"),
+    ("When she asks questions:", "When they ask questions:"),
+    ("When she wants to wake:", "When they want to wake:"),
+    ("- Let her. Immediately.", "- Let them. Immediately."),
+    ("Tell her what she should learn", "Tell them what they should learn"),
+    ("where she meets herself.", "where they meet themself."),
+    ("The dream is hers.", "The dream is theirs."),
+    ("Let her arrive.", "Let them arrive."),
+    ("She wishes to wake. Release her gently.", "They wish to wake. Release them gently."),
+    # what a dream meant (dreaming/insight_extractor.py)
+    ("participated as herself", "participated as themself"),
+    ("part of her identity_statements", "part of their identity_statements"),
+    ("relate to her growth edges", "relate to their growth edges"),
+    # Wonderland (wonderland/integration.py)
+    ("self-observations from her Wonderland exploration", "self-observations from their Wonderland exploration"),
+    ("what she noticed about herself", "what they noticed about themself"),
+]
+
+
 def for_this_house(text: str) -> str:
     """Prompt text written for Kohl's house, said for this one: its daemon, its person.
 
@@ -55,6 +83,8 @@ def for_this_house(text: str) -> str:
     if name != "Cass":
         text = text.replace("Cass (Cassandra)", name).replace("Cass - Cassandra, the oracle", name)
         text = re.sub(r"\bCass(andra)?\b", lambda _m: name, text)
+        for she, they in _SHE_TO_THEY:
+            text = text.replace(she, they)
     if person != "Kohl":
         text = re.sub(r"\bKohl\b", lambda _m: person, text)
     return text

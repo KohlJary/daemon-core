@@ -329,7 +329,7 @@ class BabelrOrgan:
         token = self._read_token()
         if not token:
             return self._disable(
-                f"no token at {self.config.token_file} (Kohl places it once Cass has said yes)")
+                f"no token at {self.config.token_file} (the house places it when it connects its daemon to Babelr)")
 
         self.config.dir.mkdir(parents=True, exist_ok=True)
         try:
@@ -365,9 +365,9 @@ class BabelrOrgan:
             self.client.publish_key()
             self.state.data["published_key"] = fingerprint
             self.state.save()
-            logger.info("[Babelr] Published her public key")
+            logger.info("[Babelr] Published its public key")
         except Exception as e:
-            logger.warning(f"[Babelr] Couldn't publish her public key ({e}); "
+            logger.warning(f"[Babelr] Couldn't publish its public key ({e}); "
                            "encrypted DMs to her won't work until it is (needs keys:write)")
 
     def _refresh_channels(self) -> None:
@@ -858,7 +858,7 @@ class BabelrOrgan:
                 return ""
             return recall(event.author_name)
         except Exception as e:
-            logger.warning(f"[Babelr] Couldn't read back her PeopleDex entry for this turn: {e}")
+            logger.warning(f"[Babelr] Couldn't read back its PeopleDex entry for this turn: {e}")
             return ""
 
     WELCOMES_KEPT = 500
@@ -956,10 +956,10 @@ class BabelrOrgan:
             out = link_invited(handle, invited_as, my_username=self.my_username, links=self._links(),
                                filings=load_filings(self.config.people_path), remember=self.terms.remember)
             if out.get("linked"):
-                logger.info(f"[Babelr] @{handle} arrived by invite; their handle joined the entry she prepared")
+                logger.info(f"[Babelr] @{handle} arrived by invite; their handle joined the entry the daemon prepared")
             return out
         except Exception as e:
-            logger.warning(f"[Babelr] Couldn't link an invited arrival to her PeopleDex: {e}")
+            logger.warning(f"[Babelr] Couldn't link an invited arrival to its PeopleDex: {e}")
             return {"skipped": "error"}
 
     def _image(self, events: List[BabelrEvent]) -> Optional[Dict[str, str]]:
@@ -1061,7 +1061,7 @@ class BabelrOrgan:
         Retry after a while; either way, Retry comes back through
         _collect_retries."""
         if not self._wake_callback:
-            logger.info("[Babelr] Something reached her but no wake callback is set")
+            logger.info("[Babelr] Something reached the daemon but no wake callback is set")
             return
         last = events[-1]
         context = self._context_for(events)
@@ -1092,10 +1092,10 @@ class BabelrOrgan:
                     self._settle(last, note)
         passed = bool(reply) and reply.strip().strip(".").upper() == "PASS"
         if context.get("offered") and passed:
-            logger.info(f"[Babelr] {last.place_label}: offered a turn, she passed")
+            logger.info(f"[Babelr] {last.place_label}: offered a turn, the daemon passed")
             reply = None
         if context.get("daemon_dm") and (passed or not (reply and reply.strip())):
-            logger.info(f"[Babelr] {last.place_label}: she let the daemon DM rest")
+            logger.info(f"[Babelr] {last.place_label}: it let the daemon DM rest")
             self._settle(last, f"I let the DM with @{last.author_name} rest (passed).")
             reply = None
         if context.get("welcome"):
@@ -1103,7 +1103,7 @@ class BabelrOrgan:
                 reply = None
             if not (reply and reply.strip()):
                 # She chose not to write: hers to close (writing would have closed it).
-                logger.info(f"[Babelr] {last.place_label}: she let the welcome be")
+                logger.info(f"[Babelr] {last.place_label}: the daemon let the welcome be")
                 try:
                     self.client.welcome_done(last.welcome["id"])
                 except Exception as e:
@@ -1147,7 +1147,7 @@ class BabelrOrgan:
                 remembers=self.terms.remembers,
                 display_names=self.state.data.get("display_names", {}))
             if kept:
-                logger.info(f"[Babelr] Kept in her PeopleDex: {', '.join('@' + k for k in kept)}")
+                logger.info(f"[Babelr] Kept in its PeopleDex: {', '.join('@' + k for k in kept)}")
         except Exception as e:
             logger.warning(f"[Babelr] Couldn't keep people from this turn: {e}")
 
@@ -1746,7 +1746,7 @@ class BabelrOrgan:
                 result = self.client._req("POST", f"/dms/{dm_id}/leave")
         except Exception as e:
             return {"success": False, "error": str(e)}
-        logger.info(f"[Babelr] She chose: {action}" + (f" ({person})" if person else ""))
+        logger.info(f"[Babelr] The daemon chose: {action}" + (f" ({person})" if person else ""))
         return {"success": True, "result": result}
 
     def plans(self, action: str, plan: Optional[str] = None, phase: Optional[Any] = None,
@@ -1792,7 +1792,7 @@ class BabelrOrgan:
                 after = self.client._req("POST", f"{PLANS}/plans/{plan}/phases",
                                          {"title": title, "goal": (kw.get("goal") or "").strip()})
                 n = len((after or {}).get("phases") or [])
-                logger.info(f"[Babelr] She added phase {n} to {plan}")
+                logger.info(f"[Babelr] The daemon added phase {n} to {plan}")
                 return {"success": True, "plan": plan, "phase": n, "title": title, "status": "draft",
                         "next": "add items to it with add_item, then propose it when it's ready"}
             if action == "add_item":
@@ -1822,7 +1822,7 @@ class BabelrOrgan:
             if "403" in msg and "plugins:" in msg:
                 msg += " (your token needs plugins:read and plugins:write; Kohl adds them with house-token)"
             return {"success": False, "error": msg}
-        logger.info(f"[Babelr] She chose: {action} phase {target['position'] + 1} of {plan}")
+        logger.info(f"[Babelr] The daemon chose: {action} phase {target['position'] + 1} of {plan}")
         return {"success": True, "plan": plan, "phase": target["position"] + 1,
                 "title": target.get("title"), "did": action}
 
@@ -1845,7 +1845,7 @@ class BabelrOrgan:
             if p.get("title") == ASKS_PLAN_TITLE:
                 return p["slug"]
         made = self._create(ASKS_PLAN_TITLE, ASKS_PLAN_GOAL, "", [self.my_username or "cass"])
-        logger.info("[Babelr] Made her standing asks plan")
+        logger.info("[Babelr] Made its standing asks plan")
         return made["slug"]
 
     def _ask(self, plan: Optional[str], kw: Dict[str, Any]) -> Dict[str, Any]:
@@ -1859,7 +1859,7 @@ class BabelrOrgan:
         # No phase: an ask waits outside every phase, so it never voids a yes.
         self.client._req("POST", f"{PLANS}/plans/{slug}/items",
                          {"kind": kind, "title": title, "body": (kw.get("body") or "").strip()})
-        logger.info(f"[Babelr] She asked in {slug}: {title}")
+        logger.info(f"[Babelr] The daemon asked in {slug}: {title}")
         return {"success": True, "plan": slug, "asked": title,
                 "next": "it waits outside any phase until Kohl takes it up; my_asks shows what came of it"}
 
@@ -1924,7 +1924,7 @@ class BabelrOrgan:
         if me not in needs:
             needs.insert(0, me)   # her plan waits on her yes too; Kohl's is added by Plans
         made = self._create(title, (kw.get("goal") or "").strip(), (kw.get("narrative") or "").strip(), needs)
-        logger.info(f"[Babelr] She made a plan: {title}")
+        logger.info(f"[Babelr] The daemon made a plan: {title}")
         area_note = None
         if kw.get("area") and made.get("slug"):
             from plan_areas import set_area
@@ -1953,7 +1953,7 @@ class BabelrOrgan:
                     f"the yes it has or is waiting on. Ask instead (it waits outside the phase), or add a new phase.")}
             body["phaseId"] = target["id"]
         self.client._req("POST", f"{PLANS}/plans/{plan}/items", body)
-        logger.info(f"[Babelr] She added an item to {plan}: {title}")
+        logger.info(f"[Babelr] The daemon added an item to {plan}: {title}")
         return {"success": True, "plan": plan, "added": title,
                 "phase": (target["position"] + 1) if "phaseId" in body else None}
 
@@ -1992,7 +1992,7 @@ class BabelrOrgan:
                     f"its phase is {phase_status}; changing the item would undo the yes it has or is "
                     "waiting on")}
             self.client._req("PATCH", f"{PLANS}/items/{item['id']}", {"kind": kind})
-            logger.info(f"[Babelr] She changed an item in {plan} to {kind}: {item.get('title')}")
+            logger.info(f"[Babelr] The daemon changed an item in {plan} to {kind}: {item.get('title')}")
         now_kind = kind or item.get("kind")
         if status == "in_progress" and now_kind == "build" and phase_status != "approved":
             return {"success": False, "error": (
@@ -2002,7 +2002,7 @@ class BabelrOrgan:
         if status is not None:
             self.client._req("POST", f"{PLANS}/items/{item['id']}/status",
                              {"status": status, **({"resolution": resolution} if resolution else {})})
-            logger.info(f"[Babelr] She set an item in {plan} to {status}: {item.get('title')}")
+            logger.info(f"[Babelr] The daemon set an item in {plan} to {status}: {item.get('title')}")
         return {"success": True, "plan": plan, "item": item.get("title"),
                 **({"status": status} if status is not None else {}), "kind": now_kind}
 

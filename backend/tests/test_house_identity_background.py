@@ -33,6 +33,7 @@ def _templates():
     from solo_reflection_runner import SOLO_REFLECTION_SYSTEM_PROMPT
     from wiki.resynthesis import ResynthesisPipeline
     from wonderland.exploration_agent import CASS_PERSONALITY
+    from wonderland.integration import SELF_OBSERVATION_SYSTEM
     from world import content_analyzer
     return {
         "solo": SOLO_REFLECTION_SYSTEM_PROMPT, "research": RESEARCH_SESSION_SYSTEM_PROMPT,
@@ -46,6 +47,7 @@ def _templates():
         "insights": insight_extractor.INSIGHT_EXTRACTION_PROMPT,
         "wonderland": CASS_PERSONALITY, "memory_writer": voice_guard.MEMORY_WRITER_SYSTEM,
         "onboarding": config.ONBOARDING_INTRO_PROMPT,
+        "wonderland_observations": SELF_OBSERVATION_SYSTEM,
     }
 
 
@@ -120,3 +122,27 @@ def test_wonderland_fallback_personality(monkeypatch):
     monkeypatch.setenv("CASS_DAEMON_NAME", "Wren")
     p = build_identity_context()
     assert p.startswith("You are Wren. A daemon with genuine curiosity") and not OLD_HOUSE.findall(p)
+
+
+SHE = re.compile(r"\b(she|her|hers|herself)\b", re.I)
+
+
+def test_a_new_daemon_is_they_in_its_dreams_and_wonderland(wren):
+    """Cass is "she"; a daemon that named itself hasn't said, so its prompts say "they"."""
+    import house_identity
+    t = _templates()
+    for key in ("dreaming", "dreamer", "insights", "wonderland_observations"):
+        said = house_identity.for_this_house(t[key])
+        assert not SHE.findall(said), (key, SHE.findall(said))
+    dreaming = house_identity.for_this_house(t["dreaming"])
+    assert "When they speak or move:" in dreaming and "The dream is theirs." in dreaming
+    for line in ("Begin. Open a dreamscape for Cass. Let her arrive.",
+                 "She wishes to wake. Release her gently."):
+        assert not SHE.findall(house_identity.for_this_house(line)), line
+
+
+def test_kohls_house_keeps_she(kohls):
+    import house_identity
+    t = _templates()
+    assert "When she speaks or moves:" in house_identity.for_this_house(t["dreaming"])
+    assert house_identity.for_this_house("Let her arrive.") == "Let her arrive."

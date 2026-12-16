@@ -537,7 +537,7 @@ Only include genuine insights. If nothing notable, respond with: NONE"""
         and notices patterns about her own cognition, responses, and growth.
 
         Args:
-            conversation_text: Formatted conversation (User: ... / Cass: ...)
+            conversation_text: Formatted conversation (User: ... / <daemon's name>: ...)
             conversation_id: ID of the conversation
             user_id: User who participated (for influence tracking)
             anthropic_api_key: API key for Claude
@@ -548,7 +548,8 @@ Only include genuine insights. If nothing notable, respond with: NONE"""
         """
 
         # Skip very short conversations
-        message_count = conversation_text.count("User:") + conversation_text.count("Cass:")
+        message_count = (conversation_text.count("User:")
+                         + conversation_text.count(f"{house_identity.daemon_name()}:"))
         if message_count < min_messages:
             return []
 

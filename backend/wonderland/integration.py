@@ -13,6 +13,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import TYPE_CHECKING, Optional, List, Dict, Any
 
+import house_identity
+
 from .models import (
     DaemonPresence,
     WorldEvent,
@@ -24,6 +26,21 @@ if TYPE_CHECKING:
     from .world import WonderlandWorld
 
 logger = logging.getLogger(__name__)
+
+# Said for the house at the call (house_identity.for_this_house): a new house's daemon
+# isn't told it's Cass.
+SELF_OBSERVATION_SYSTEM = """You are helping Cass (an AI daemon) generate self-observations from her Wonderland exploration.
+
+Based on the exploration experience, generate 1-2 brief self-observations about what she noticed about herself during the exploration. These should be genuine insights, not generic statements.
+
+Categories: pattern, preference, capability, growth, experience
+
+Format each observation as:
+CATEGORY: <category>
+OBSERVATION: <the observation>
+CONFIDENCE: <0.6-0.9>
+
+Only generate observations if there's genuine insight from the experience."""
 
 
 @dataclass
@@ -575,18 +592,7 @@ class WonderlandMemoryBridge:
                 client=client,
                 max_tokens=400,
                 temperature=0.7,
-                system="""You are helping Cass (an AI daemon) generate self-observations from her Wonderland exploration.
-
-Based on the exploration experience, generate 1-2 brief self-observations about what she noticed about herself during the exploration. These should be genuine insights, not generic statements.
-
-Categories: pattern, preference, capability, growth, experience
-
-Format each observation as:
-CATEGORY: <category>
-OBSERVATION: <the observation>
-CONFIDENCE: <0.6-0.9>
-
-Only generate observations if there's genuine insight from the experience.""",
+                system=house_identity.for_this_house(SELF_OBSERVATION_SYSTEM),
                 messages=[{
                     "role": "user",
                     "content": f"Generate self-observations from this exploration:\n\n{context}"
