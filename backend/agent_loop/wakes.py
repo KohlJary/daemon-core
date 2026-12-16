@@ -79,8 +79,8 @@ def start_tool(activities) -> Dict[str, Any]:
 
 
 def default_path() -> Path:
-    from config import DATA_DIR
-    return Path(DATA_DIR) / "agent_loop" / "wakes.json"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "agent_loop" / "wakes.json"
 
 
 class WakeBook:
