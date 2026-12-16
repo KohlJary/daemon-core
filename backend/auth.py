@@ -119,6 +119,12 @@ ROLE_DAEDALUS = "daedalus"
 # read, and can't read or file anything.
 ROLE_COMPANION_INTAKE = "companion_intake"
 INTAKE_USER_ID = "companion-intake"
+# A Babelr plugin reading a daemon for its panel (plan "Babelr as the daemon
+# frontend", 4005faa9). GET only, held to routes/admin/auth.PLUGIN_ROUTES at every
+# level, every call logged to DATA_DIR/plugin_access.jsonl. What a panel then
+# shows, and to whom, is still the daemon's to say (602c46d2).
+ROLE_PLUGIN = "plugin"
+PLUGIN_USER_ID = "plugin"
 # The admin dashboard has no refresh flow, so its logins get the lifetime its
 # old tokens had (24h) instead of the mobile app's 30 minutes.
 DASHBOARD_ACCESS_EXPIRE_HOURS = int(os.getenv("JWT_DASHBOARD_EXPIRE_HOURS", "24"))
