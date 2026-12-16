@@ -151,7 +151,8 @@ The Daedalus guide fits here because importing takes judgment, not a form: what'
 3. The daemon plugins in the order above. The approvals queue and mind views first, since they're mostly reads of existing APIs.
 4. daemon-create and the import guide, after deciding what "your own daemon" means (below).
 5. Babelr UX hardening, the manual and tutorial, and folding the repos together.
-6. The admin rewrite, from the map: drawn first (Ophanic), operator-only.
+6. The admin rewrite, from the map: drawn first (Ophanic), operator-only. The map is
+   [docs/map.md](../docs/map.md) (2026-12-16).
 
 ## Open decisions
 
