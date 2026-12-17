@@ -38,7 +38,7 @@ FRONTENDS = {
     "godot-frontend": {"root": "godot-frontend/scripts", "exts": (".cs",)},
 }
 
-SKIP_DIRS = {"node_modules", "dist", "build", ".expo", "__pycache__", ".godot"}
+SKIP_DIRS = {"node_modules", "dist", "build", ".expo", "__pycache__", ".godot", "venv", ".venv", "site-packages"}
 
 STRING = r"""(?P<q>['"`])(?P<path>/[^'"`]*)(?P=q)"""
 

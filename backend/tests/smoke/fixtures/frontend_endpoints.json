@@ -3896,22 +3896,6 @@
     {
       "frontend": "tui-frontend",
       "method": "GET",
-      "path": "/",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/textual_serve/server.py:146"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
-      "method": "POST",
-      "path": "/",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/blackd/__init__.py:98"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
-      "method": "GET",
       "path": "/admin/conversations/system",
       "sources": [
         "tui-frontend/widgets/panels.py:2415"
@@ -4045,22 +4029,6 @@
       "path": "/conversations/{param}/title",
       "sources": [
         "tui-frontend/tui.py:2982"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
-      "method": "GET",
-      "path": "/download/{param}",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/textual_serve/server.py:148"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
-      "method": "GET",
-      "path": "/endpoint",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/mcp/shared/_httpx_utils.py:55"
       ]
     },
     {
@@ -4219,14 +4187,6 @@
     {
       "frontend": "tui-frontend",
       "method": "GET",
-      "path": "/long-request",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/mcp/shared/_httpx_utils.py:60"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
-      "method": "GET",
       "path": "/projects",
       "sources": [
         "tui-frontend/widgets/sidebar.py:349"
@@ -4278,14 +4238,6 @@
       "path": "/projects/{param}/documents/{param}",
       "sources": [
         "tui-frontend/widgets/panels.py:355"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
-      "method": "GET",
-      "path": "/protected-endpoint",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/mcp/shared/_httpx_utils.py:66"
       ]
     },
     {
@@ -4553,14 +4505,6 @@
     },
     {
       "frontend": "tui-frontend",
-      "method": "GET",
-      "path": "/sub-resource",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/requests_toolbelt/sessions.py:51"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
       "method": "POST",
       "path": "/tts/generate",
       "sources": [
@@ -4639,14 +4583,6 @@
       "path": "/wiki/search",
       "sources": [
         "tui-frontend/tui.py:2422"
-      ]
-    },
-    {
-      "frontend": "tui-frontend",
-      "method": "GET",
-      "path": "/ws",
-      "sources": [
-        "tui-frontend/venv/lib/python3.12/site-packages/textual_serve/server.py:147"
       ]
     }
   ]
