@@ -34,6 +34,41 @@ def test_a_copy_with_the_dark_end_wrong_says_where(tmp_path):
     assert by["r1c1"] == 0                   # above the band, nothing changed
 
 
+
+def _outline_plate(path, shift=0):
+    """A Bargue-like outline plate: thin dark lines on warm gray paper, mostly paper."""
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", SIZE, "#b8aca4")
+    d = ImageDraw.Draw(im)
+    d.ellipse([120 + shift, 120, 360 + shift, 240], outline="#3a3330", width=3)
+    d.ellipse([210 + shift, 145, 270 + shift, 215], outline="#3a3330", width=3)
+    d.line([100 + shift, 100, 380 + shift, 90], fill="#3a3330", width=3)
+    im.save(path)
+    return path
+
+
+def test_a_blank_canvas_fails_an_outline_plate(tmp_path):
+    """2026-12-17 (Plans 139f056d): on the real Bargue plates a blank canvas in the paper's
+    color scored overlay 1.0 and under 0.6 digits of value error. The edge channel and the
+    reverse overlay are what a blank can't pass."""
+    from PIL import Image
+    ref = _outline_plate(tmp_path / "ref.png")
+    blank = tmp_path / "blank.png"
+    Image.new("RGB", SIZE, "#b8aca4").save(blank)
+    s = D.score(blank, ref)
+    assert s["shape_overlay_mean"] == 1.0            # the old channel: fooled
+    assert s["edge_f1"] == 0 and s["edge_recall"] == 0
+    perfect = D.score(ref, ref)
+    assert perfect["edge_f1"] == 1.0 and perfect["shape_overlay_both"] == 1.0
+
+
+def test_a_shifted_copy_scores_between(tmp_path):
+    ref = _outline_plate(tmp_path / "ref.png")
+    near = D.score(_outline_plate(tmp_path / "near.png", shift=12), ref)   # under one cell (16 px)
+    far = D.score(_outline_plate(tmp_path / "far.png", shift=64), ref)     # four cells
+    assert 1.0 >= near["edge_f1"] > far["edge_f1"] > 0
+
+
 @pytest.fixture
 def pil_hands(monkeypatch, tmp_path):
     """GIMP stood in by PIL: fill draws, lighten/darken scale the region's brightness."""
