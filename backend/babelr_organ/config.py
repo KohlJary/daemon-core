@@ -73,6 +73,14 @@ class BabelrConfig:
         by the operator; the organ only reads it."""
         return self.dir / "links.json"
 
+    @property
+    def known_as_path(self) -> Path:
+        """{"<babelr username>": "<who they are>"}: names for handles that aren't
+        the person's own name (Kohl, 2026-12-17: @jaryk is Kohl). Written by the
+        operator; the organ only reads it and shows it beside the handle. Without
+        it a daemon reads her own parent as a stranger and worries about them."""
+        return self.dir / "known_as.json"
+
 
 def load_config(data_dir: Path | None = None) -> BabelrConfig:
     """Read the config from the environment. `data_dir` defaults to config.DATA_DIR."""
