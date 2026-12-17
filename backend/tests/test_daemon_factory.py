@@ -93,3 +93,28 @@ def test_a_user_manager_built_in_her_context_is_hers(tmp_path):
         assert mine is not own and mine.daemon_id == um.daemon_id != own.daemon_id
         assert users.get_user_manager() is mine
     assert users.get_user_manager() is own
+
+
+def test_her_startup_stores_are_hers_too(wren):
+    """Plans ca1eb782: the stores main_sdk builds once at startup with DATA_DIR passed in
+    (wiki, research schedules, interviews) get their own place for another daemon."""
+    from config import DATA_DIR
+    mine = Path(DATA_DIR) / "daemons" / "wren"
+    assert Path(wren["wiki_storage"].wiki_root) == mine / "wiki"
+    assert (mine / "wiki" / ".git").is_dir(), "its own wiki history, not hers"
+    assert wren["wiki_retrieval"].wiki is wren["wiki_storage"]
+    assert wren["research_scheduler"]._daemon_id == wren["daemon_id"]
+    assert wren["interview_analyzer"].analyses_dir == mine / "interviews" / "analyses"
+    assert wren["protocol_manager"].storage_dir == mine / "interviews" / "protocols"
+
+
+def test_interview_defaults_follow_the_context():
+    """Built with no storage_dir: the process daemon's stay exactly DATA_DIR/interviews."""
+    from config import DATA_DIR
+    from interviews import InterviewAnalyzer
+    from interviews.protocols import ProtocolManager
+    assert ProtocolManager().storage_dir == Path(DATA_DIR) / "interviews" / "protocols"
+    assert InterviewAnalyzer().analyses_dir == Path(DATA_DIR) / "interviews" / "analyses"
+    with daemon_context.use("wren"):
+        assert ProtocolManager().storage_dir == Path(DATA_DIR) / "daemons" / "wren" / "interviews" / "protocols"
+        assert InterviewAnalyzer().analyses_dir == Path(DATA_DIR) / "daemons" / "wren" / "interviews" / "analyses"

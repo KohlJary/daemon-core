@@ -13,6 +13,9 @@ own place:
     the people it knows (user models)         DATA_DIR/daemons/<label>/users
     conversations, goals, threads, questions,
     the token ledger, the state bus           rows under its own daemon id
+    its wiki (a git repo of its own)          DATA_DIR/daemons/<label>/wiki
+    research schedules                        rows under its own daemon id
+    interview responses and protocols         DATA_DIR/daemons/<label>/interviews
 
 `register(label)` puts them in websocket_handlers._state for that daemon, so code
 running in `daemon_context.use(label)` gets them.
@@ -76,6 +79,18 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             "thread_manager": ThreadManager(daemon_id),
             "question_manager": OpenQuestionManager(daemon_id),
         }
+        from wiki import WikiStorage, WikiRetrieval
+        from research_scheduler import ResearchScheduler
+        from interviews import InterviewAnalyzer
+        from interviews.protocols import ProtocolManager
+        wiki = WikiStorage(wiki_root=str(dd / "wiki"), git_enabled=True)
+        values.update({
+            "wiki_storage": wiki,
+            "wiki_retrieval": WikiRetrieval(wiki, memory),
+            "research_scheduler": ResearchScheduler(daemon_id=daemon_id),
+            "interview_analyzer": InterviewAnalyzer(storage_dir=str(dd / "interviews")),
+            "protocol_manager": ProtocolManager(storage_dir=str(dd / "interviews" / "protocols")),
+        })
         try:
             from state_bus import get_state_bus
             values["state_bus"] = get_state_bus(daemon_id)
