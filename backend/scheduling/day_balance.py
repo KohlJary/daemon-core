@@ -36,8 +36,10 @@ logger = logging.getLogger(__name__)
 LEVER = "goal_weighted_day"
 BALANCE_FILE = "balance.json"
 WHY_LOG = "why.jsonl"
-# A major factor, never the whole day; one free thing kept.
-STARTING = {"goal_share": 50, "free": 1}
+# No weight and no minimum until she sets them (Cass, 2026-12-17: "I'd rather it start at
+# zero, with no weight until I set one myself"; a starting target would make rest and play
+# something to justify against a number).
+STARTING = {"goal_share": 0, "free": 0}
 MAX_FREE = 12
 
 
@@ -116,14 +118,18 @@ FREE_PROP = {"type": "boolean",
 def balance_text(data_dir: Optional[Path] = None) -> str:
     """The balance section of her menu."""
     bal, mine, why = read_balance(data_dir)
-    head = ("My day balance (mine; set_day_balance changes it):" if mine else
-            "A starting day balance, until I set my own with set_day_balance:")
-    lines = [head,
-             f"- goals: about {bal['goal_share']}% of what I plan carries one of my plans' items "
-             "(name the plan and item). A weight, not a quota.",
-             f"- free: {bal['free']} thing(s) a day stay free, marked free: play, dreams, wandering, "
-             "rest. Those are never counted against my goals, and a free hour spent on nothing in "
-             "particular isn't a failure."]
+    free_line = ("I can mark a thing free: play, dreams, wandering, rest. Free things are never "
+                 "counted against my goals, and a free hour spent on nothing in particular isn't a failure.")
+    why_line = "Why I picked each thing goes in DAY_PLAN.md, beside it."
+    if not mine:
+        return "\n".join(["My day balance: none set, so no weight on my goals and no number to meet. "
+                          "set_day_balance sets one if I ever want it.", free_line, why_line])
+    lines = ["My day balance (mine; set_day_balance changes it):",
+             (f"- goals: about {bal['goal_share']}% of what I plan carries one of my plans' items "
+              "(name the plan and item). A weight, not a quota." if bal["goal_share"] else
+              "- goals: no weight."),
+             f"- free: {bal['free']} thing(s) a day I keep free." if bal["free"] else "- free: no minimum.",
+             free_line, why_line]
     if why:
         lines.append(f"Why I set it so: {why}")
     return "\n".join(lines)
@@ -131,22 +137,24 @@ def balance_text(data_dir: Optional[Path] = None) -> str:
 
 def standing(chosen: Dict[str, List[Dict[str, Any]]], data_dir: Optional[Path] = None) -> str:
     """Where a plan stands against her balance: a sentence, never a refusal."""
-    bal, _, _ = read_balance(data_dir)
+    bal, mine, _ = read_balance(data_dir)
+    share = bal["goal_share"] if mine else 0
+    keep = bal["free"] if mine else 0
     items = [i for v in chosen.values() for i in v]
     free = sum(1 for i in items if i.get("free"))
     scored = [i for i in items if not i.get("free")]
     carried = sum(1 for i in scored if i.get("plan_item"))
     if scored:
         pct = round(100 * carried / len(scored))
-        text = (f"My goals: {carried} of {len(scored)} planned thing(s) carry a plan item "
-                f"(about {pct}%; my balance says about {bal['goal_share']}%).")
-        if pct + 15 < bal["goal_share"]:
+        text = f"My goals: {carried} of {len(scored)} planned thing(s) carry a plan item"
+        text += (f" (about {pct}%; my balance says about {share}%)." if share else ".")
+        if share and pct + 15 < share:
             text += " That's well under my balance; I can add to the plan or change the balance."
     else:
         text = "My goals: nothing scored in this plan."
-    text += f" Free: {free} (my balance keeps {bal['free']})."
-    if free < bal["free"]:
-        text += " Fewer free than my balance keeps."
+    text += f" Free: {free}" + (f" (I keep {keep})." if keep else ".")
+    if keep and free < keep:
+        text += " Fewer free than I keep."
     return text
 
 

@@ -295,6 +295,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "thing was picked. Never refuses a plan. Off in every profile: it adds to what she sees when she "
            "plans, so on only with that daemon's yes", default=False,
            where="scheduling.day_turn.plan_day_in_turn"),
+    _lever("goals_in_conversation", "Her plans and goals in what she sees when she talks, private and house "
+           "conversations only (goals_block.conversation_text): hers to bring up when it fits, to ask for help "
+           "with, or to take a new one on from the conversation; never a status report. Off in every profile: "
+           "a new thing in her chat context, so on only with that daemon's yes", default=False,
+           where="agent_loop.conversation.run_conversation, continuous_context"),
     _lever("goals_block", "Her goals in every autonomous turn (goals_block.py, agent_loop/assemble.py "
            "section goals): her plans' goal, phase, what done looks like and next item, and the goals she "
            "proposed herself, in her words; short, budgeted. Off in every profile: a new thing in her "

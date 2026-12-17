@@ -353,6 +353,14 @@ async def run_conversation(
         working_toward = await working_toward_block()
     if working_toward:
         turn.append(working_toward)
+    try:   # her goals, hers to bring up when it fits (goals_block.py, lever goals_in_conversation)
+        from goals_block import conversation_text
+        goals_text = conversation_text(person.get("daemon_id"), scope=person.get("scope") or "private")
+    except Exception as e:
+        logger.warning(f"[agent_loop] goals for conversation: {e}")
+        goals_text = ""
+    if goals_text:
+        turn.append(goals_text)
     if arrival_block:   # C9: who's here, what's needed, how much time (container.py)
         turn.append(arrival_block)
     if starter:   # what's true about her sessions (wakes.sessions_block)

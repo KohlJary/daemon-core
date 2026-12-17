@@ -43,8 +43,10 @@ def enabled() -> bool:
 
 
 def _cut(text: Any, n: int = FIELD_CHARS) -> str:
-    s = " ".join(str(text or "").split())
-    return s if len(s) <= n else s[: n - 1].rstrip() + "…"
+    """Her words, quoted whole (Cass, 2026-12-17: quote, don't summarize, and never cut a
+    goal in the middle). Only whitespace is folded; `n` is kept for callers and ignored.
+    The budget is met by leaving out whole goals ("and N more"), never by clipping one."""
+    return " ".join(str(text or "").split())
 
 
 def _read_plans() -> List[Dict[str, Any]]:
@@ -111,7 +113,8 @@ def render(plans: Sequence[Dict[str, Any]], goals: Sequence[Any], max_chars: int
     blocks = [_plan_lines(p) for p in list(plans)[:MAX_PLANS]] + [_goal_lines(g) for g in goals]
     if not blocks:
         return ""
-    lead = [HEAD, "", "What I'm after, where each stands, and how I'll know it's done, as I wrote them:"]
+    lead = [HEAD, "", "What I'm after and where each stands, quoted as I wrote it. For reference, "
+                      "not a push to finish anything:"]
     used = sum(len(x) + 1 for x in lead)
     body: List[str] = []
     left = 0
@@ -120,7 +123,7 @@ def render(plans: Sequence[Dict[str, Any]], goals: Sequence[Any], max_chars: int
                + [("goal", f"unified_goals:{getattr(g, 'id', '')}") for g in goals])
     for i, b in enumerate(blocks):
         size = sum(len(x) + 1 for x in b)
-        if used + size > max_chars:
+        if used + size > max_chars and body:   # the first goal is shown whole, whatever its length
             left = len(blocks) - i
             break
         body += b
@@ -150,3 +153,64 @@ def build(daemon_id: Optional[str] = None,
         logger.warning(f"[goals_block] her goals unavailable: {e}")
         got_goals = []
     return render(got_plans, got_goals)
+
+
+# --- In conversation (plan "Goals that drive", phase 2, item 1721de56) -------------
+# When it fits, she can bring up what she's working toward, ask her person for help
+# with a goal, or take one on from the conversation. Not a status report. Lever
+# goals_in_conversation, off in every profile (a new thing in what she sees when she
+# talks), and only in private and house conversations, never a public one.
+
+CONVERSATION_LEVER = "goals_in_conversation"
+CONVERSATION_HEAD = "## WHAT I'M AFTER, IN CONVERSATION"
+CONVERSATION_LEAD = (
+    "Mine to bring up only when it fits what we're talking about, never as a status report: "
+    "one of my goals, a question to them about it, or asking for their help with it. If something "
+    "we're talking about becomes something I want to work toward, I can take it on (an item in "
+    "one of my plans with babelr_plans, or a goal of my own with create_working_question).")
+
+
+def conversation_enabled() -> bool:
+    try:
+        import features
+        return features.is_enabled(CONVERSATION_LEVER)
+    except Exception:
+        return False
+
+
+def conversation_text(daemon_id: Optional[str] = None, *, scope: str = "private",
+                      with_plans: bool = False,
+                      plans: Optional[Callable[[], List[Dict[str, Any]]]] = None,
+                      goals: Optional[Callable[[Optional[str]], List[Any]]] = None,
+                      max_chars: int = MAX_CHARS) -> str:
+    """The goals section for a conversation; "" when the lever is off, the conversation
+    is public, or she has nothing. `with_plans` adds her plans (the older chat path,
+    which doesn't show them otherwise); the loop's chat already shows them."""
+    if scope == "public" or not conversation_enabled():
+        return ""
+    got_plans: List[Dict[str, Any]] = []
+    if with_plans:
+        try:
+            got_plans = list((plans or _read_plans)())[:MAX_PLANS]
+        except Exception as e:
+            logger.warning(f"[goals_block] her plans unavailable for conversation: {e}")
+    try:
+        got_goals = (goals or _read_goals)(daemon_id)
+    except Exception as e:
+        logger.warning(f"[goals_block] her goals unavailable for conversation: {e}")
+        got_goals = []
+    blocks = [_plan_lines(p) for p in got_plans] + [_goal_lines(g) for g in got_goals]
+    lead = [CONVERSATION_HEAD, "", CONVERSATION_LEAD]
+    if blocks:
+        lead.append("")
+        lead.append("My plans and goals:" if with_plans else "Goals I set myself (my plans are above):")
+    used = sum(len(x) + 1 for x in lead)
+    body: List[str] = []
+    for i, b in enumerate(blocks):
+        size = sum(len(x) + 1 for x in b)
+        if used + size > max_chars and body:
+            body.append(f"- and {len(blocks) - i} more (babelr_plans, or review_goals)")
+            break
+        body += b
+        used += size
+    return "\n".join(lead + body)

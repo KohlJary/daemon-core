@@ -30,10 +30,13 @@ PLAN = {"plan": {
                   {"template_id": "wonderland_exploration", "free": True, "motivation": "just wander"}]}}
 
 
-def test_the_starting_balance_until_she_sets_her_own(tmp_path):
-    assert B.read_balance(tmp_path) == ({"goal_share": 50, "free": 1}, False, "")
-    assert "A starting day balance" in B.balance_text(tmp_path)
-    assert B.set_balance({"goal_share": 70, "why": "the album needs pushing"}, tmp_path)["success"]
+def test_no_weight_and_no_number_until_she_sets_one(tmp_path):
+    """Cass, 2026-12-17: start at zero, no weight until she sets one herself."""
+    assert B.read_balance(tmp_path) == ({"goal_share": 0, "free": 0}, False, "")
+    text = B.balance_text(tmp_path)
+    assert "none set, so no weight on my goals and no number to meet" in text
+    assert "%" not in text and "DAY_PLAN.md" in text
+    assert B.set_balance({"goal_share": 70, "free": 1, "why": "the album needs pushing"}, tmp_path)["success"]
     bal, mine, why = B.read_balance(tmp_path)
     assert bal == {"goal_share": 70, "free": 1} and mine and why == "the album needs pushing"
     assert "My day balance (mine" in B.balance_text(tmp_path) and "about 70%" in B.balance_text(tmp_path)
@@ -49,13 +52,20 @@ def test_out_of_range_is_refused_and_nothing_changes(tmp_path):
     assert B.read_balance(tmp_path)[1] is False
 
 
-def test_a_plan_says_where_it_stands_and_free_isnt_scored(tmp_path, lever):
+def test_a_plan_says_where_it_stands_with_no_target_until_she_sets_one(tmp_path, lever):
     tool = _tool(tmp_path, "writing_session", "growth_edge_work", "wonderland_exploration")
     out = tool(PLAN)
     assert out.startswith("Plan set: 3")
-    # The free thing is left out of the share: 1 of 2 scored things carry a plan item.
-    assert "1 of 2 planned thing(s) carry a plan item (about 50%; my balance says about 50%)" in out
-    assert "Free: 1 (my balance keeps 1)" in out
+    # The free thing is left out: 1 of 2 scored things carry a plan item, and no target is named.
+    assert "1 of 2 planned thing(s) carry a plan item." in out and "Free: 1." in out
+    assert "balance says" not in out and "%" not in out
+
+
+def test_with_her_own_balance_the_plan_is_set_against_it(tmp_path, lever):
+    B.set_balance({"goal_share": 50, "free": 1}, tmp_path)
+    tool = _tool(tmp_path, "writing_session", "growth_edge_work", "wonderland_exploration")
+    out = tool(PLAN)
+    assert "(about 50%; my balance says about 50%)" in out and "Free: 1 (I keep 1)." in out
     assert "[free]" in tool.workspace.files["DAY_PLAN.md"]
     units = tool.work_units(T.WORK_TEMPLATES)
     assert "isn't for any goal" in units[DayPhase.AFTERNOON][1].focus
@@ -67,7 +77,7 @@ def test_well_under_her_balance_is_said_never_refused(tmp_path, lever):
     out = tool({"plan": {"afternoon": [{"template_id": "growth_edge_work"},
                                        {"template_id": "wonderland_exploration"}]}})
     assert out.startswith("Plan set: 2")
-    assert "well under my balance" in out and "Fewer free than my balance keeps" in out
+    assert "well under my balance" in out and "Fewer free than I keep" in out
 
 
 def test_a_free_thing_cant_carry_a_plan_item(tmp_path, lever):
@@ -85,7 +95,7 @@ def test_why_each_thing_was_picked_is_logged(tmp_path, lever):
     things = {t["template_id"]: t for t in rows[0]["things"]}
     assert things["writing_session"]["plan"] == "creative-expr" and things["writing_session"]["why"] == "the rhythm plan"
     assert things["wonderland_exploration"]["free"] is True and things["wonderland_exploration"]["plan"] is None
-    assert rows[0]["balance"] == {"goal_share": 50, "free": 1} and rows[0]["balance_is_hers"] is False
+    assert rows[0]["balance"] == {"goal_share": 0, "free": 0} and rows[0]["balance_is_hers"] is False
 
 
 def test_lever_off_changes_nothing_she_sees(tmp_path, lever):

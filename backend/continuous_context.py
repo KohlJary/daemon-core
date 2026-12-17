@@ -14,6 +14,7 @@ This replaces the complex chain system for continuous conversations,
 providing a stable, predictable context every turn with semantic enrichment.
 """
 
+import logging
 from typing import Optional, Dict, Any, List, TYPE_CHECKING
 from dataclasses import dataclass
 from datetime import datetime
@@ -22,6 +23,8 @@ from temporal import get_temporal_context
 from agent_client import get_temple_codex_kernel
 from database import get_daemon_id
 from peopledex import PeopleDexManager
+
+logger = logging.getLogger(__name__)
 
 if TYPE_CHECKING:
     from memory.core import MemoryCore
@@ -73,6 +76,7 @@ SECTION_LEVERS = {
     "global_state": "prompt_global_state",
     "relational_context": "prompt_relational",
     "to_raise": "prompt_relational",
+    "goals": "goals_in_conversation",
     "threads": "prompt_threads",
     "questions": "prompt_questions",
     "working_summary": "prompt_working_summary",
@@ -321,6 +325,18 @@ def build_continuous_context(
         to_raise = _to_raise(daemon_id, user_id)
         if to_raise:
             context_sections["to_raise"] = to_raise
+
+    # Her plans and goals, hers to bring up when it fits, never a status report
+    # (goals_block.py, plan "Goals that drive", item 1721de56; private and house only).
+    if wanted("goals"):
+        try:
+            from goals_block import conversation_text
+            goals_text = conversation_text(daemon_id, scope=scope, with_plans=True)
+        except Exception as e:
+            logger.warning(f"[continuous_context] goals skipped: {e}")
+            goals_text = ""
+        if goals_text:
+            context_sections["goals"] = goals_text
 
     # ==========================================================================
     # 4. ACTIVE THREADS (What we're working on)
@@ -769,6 +785,9 @@ def _assemble_turn_prompt(sections: Dict[str, str]) -> str:
     if "to_raise" in sections:
         parts.append("## THINGS I WANTED TO BRING UP WITH THEM\n\nMine to raise, or not, when it feels right "
                      f"(close one with correct_person when it's done or let go):\n\n{sections['to_raise']}")
+
+    if "goals" in sections:   # already headed (goals_block.conversation_text)
+        parts.append(sections["goals"])
 
     if "recent_timeline" in sections:
         parts.append("## LATELY, BETWEEN US\n\nWhat we've been through most recently, oldest first "

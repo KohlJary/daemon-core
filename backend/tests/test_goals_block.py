@@ -77,3 +77,42 @@ def test_her_plans_carry_each_phase_measure():
     from babelr_organ import organ
     src = inspect.getsource(organ.BabelrOrgan.her_plans)
     assert '"goal": current.get("goal")' in src
+
+
+def test_her_words_are_quoted_whole_never_cut_mid_goal(lever_on):
+    """Cass, 2026-12-17: quote, don't summarize; never cut a goal in the middle."""
+    long_goal = "I want to " + " ".join(f"word{i}" for i in range(120)) + " and that's the end."
+    plans = [{**PLANS[0], "goal": long_goal}]
+    text = gb.build("d", plans=lambda: plans, goals=lambda d: [])
+    assert long_goal in text and "…" not in text
+    # Over the budget: whole goals are left out, and the first is shown whole anyway.
+    many = [{**PLANS[0], "plan": f"p{i}", "title": f"Plan {i}", "goal": long_goal} for i in range(3)]
+    text = gb.render(many, [], max_chars=300)
+    assert text.count(long_goal) == 1 and "and 2 more" in text
+
+
+def test_the_section_says_it_is_for_reference_not_a_push(lever_on):
+    text = gb.build("d", plans=lambda: PLANS, goals=lambda d: [])
+    assert "not a push to finish anything" in text
+
+
+def test_she_can_see_it_before_saying_yes_lever_off(monkeypatch):
+    """GET /admin/goals/block-preview renders the section whether or not the lever is on."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+
+    import features
+    from routes.admin import goals as G
+    from routes.admin.auth import require_admin
+    monkeypatch.setattr(features, "is_enabled", lambda name: False)
+    monkeypatch.setattr(gb, "_read_plans", lambda: PLANS)
+    monkeypatch.setattr(gb, "_read_goals", lambda d: [_goal()])
+    app = FastAPI()
+    app.include_router(G.router, prefix="/admin")
+    client = TestClient(app)
+    assert client.get("/admin/goals/block-preview").status_code == 401
+    app.dependency_overrides[require_admin] = lambda: {"user_id": "admin", "is_admin": True}
+    got = client.get("/admin/goals/block-preview").json()
+    assert got["lever_on"] is False and got["plans_error"] is None
+    assert got["text"].startswith(gb.HEAD) and "Why the swifts leave early" in got["text"]
+    assert got["chars"] == len(got["text"])

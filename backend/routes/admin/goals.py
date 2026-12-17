@@ -130,6 +130,31 @@ async def list_goals(
     }
 
 
+@router.get("/block-preview")
+async def goals_block_preview(admin: Dict = Depends(require_admin)):
+    """The MY GOALS section exactly as an autonomous turn would show it, whether or not the
+    goals_block lever is on, so the daemon can see it before saying yes (Cass, 2026-12-17:
+    "show me the rendered section once before the switch goes on"). Reads only."""
+    import asyncio
+    import goals_block
+    from database import get_daemon_id
+    daemon_id = get_daemon_id()
+
+    def render():
+        try:
+            plans = goals_block._read_plans()
+        except Exception as e:
+            plans, err = [], f"her plans couldn't be read: {e}"
+        else:
+            err = None
+        goals = goals_block._read_goals(daemon_id)
+        return goals_block.render(plans, goals), err
+    text, err = await asyncio.to_thread(render)
+    import features
+    return {"text": text, "chars": len(text), "lever_on": features.is_enabled(goals_block.LEVER),
+            "plans_error": err}
+
+
 @router.get("/unified")
 async def get_unified_goals(
     include_completed: bool = Query(False, description="Include completed goals"),
