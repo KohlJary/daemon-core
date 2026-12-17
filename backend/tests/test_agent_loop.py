@@ -555,6 +555,37 @@ def test_a_real_session_log_reads_as_a_house_turn_trace(session_env, levers):
     assert trace["tokens"]["input"] == log["total_input_tokens"]
 
 
+def test_a_session_feeds_the_cockpit_as_it_happens_only_when_her_traces_are_open(session_env, levers,
+                                                                                    monkeypatch):
+    """trace_live.py (Plans 55073edc): each step as it happens, in the cockpit's
+    words, then her closing words and the whole trace; nothing held when closed."""
+    import jsonschema
+    import trace_live
+    import turn_trace
+    runner, managers, fake = session_env
+    trace_live.clear()
+    monkeypatch.setattr(turn_trace, "level", lambda data_dir=None: "not_yet")
+    fake.queue_tool_use("session_complete", {"summary": "Short one."})
+    with levers(agent_loop=True):
+        assert _reflect(managers).success
+    assert trace_live.since(0) == ([], 0), "closed: nothing held"
+
+    monkeypatch.setattr(turn_trace, "level", lambda data_dir=None: "full")
+    fake.queue_tool_use("add_observation", {"observation": "I notice I slow down at night."})
+    fake.queue_tool_use("session_complete", {"summary": "I looked at how my evenings go."})
+    with levers(agent_loop=True):
+        assert _reflect(managers).success
+    events, head = trace_live.since(0)
+    kinds = [e["ev"] for e in events]
+    assert kinds[0] == "started" and kinds[-2:] == ["done", "trace"]
+    assert ["tool", "tool_result", "tool", "tool_result"] == [k for k in kinds if k.startswith("tool")]
+    assert len({e["id"] for e in events}) == 1 and [e["seq"] for e in events] == list(range(1, head + 1))
+    first_tool = next(e for e in events if e["ev"] == "tool")
+    assert first_tool["tool"] == "add_observation" and "slow down" in first_tool["input"]["observation"]
+    assert events[-2]["reply"] == "I looked at how my evenings go."
+    jsonschema.validate(events[-1]["trace"], turn_trace.schema())
+
+
 def test_conversation_arriving_ends_the_session_cleanly(session_env, levers):
     runner, managers, fake = session_env
     from tests.fakes.llm import ScriptedResponse

@@ -346,13 +346,24 @@ async def run_loop(
     arrivals: Callable[[], List[str]] = lambda: [],
     also_callable: Optional[Any] = None,
     session_live: Callable[[], bool] = lambda: False,
+    on_event: Optional[Callable[[Dict[str, Any]], None]] = None,
 ) -> LoopOutcome:
     """Run one turn. `messages` is the neutral history to start from (usually
     one {"role": "user", "content": ...}). `nudges` and `token_budget`
     default to the spec's. `arrivals` gives what someone said who arrived
     since the last step (fold.py): each goes into the history before the next
-    model call, so she meets them inside the turn."""
+    model call, so she meets them inside the turn. `on_event` hears each step as
+    it happens (text, tool, tool_result; trace_live.py); it never fails the turn."""
     out = LoopOutcome()
+
+    def emit(ev: Dict[str, Any]) -> None:
+        if on_event is None:
+            return
+        try:
+            on_event(ev)
+        except Exception as e:  # noqa: BLE001
+            logger.debug(f"[agent_loop] on_event failed: {e}")
+
     offered = {t["name"] for t in tools}
     history = list(messages)
     can_end = bool(end_tool) and end_tool in offered
@@ -447,6 +458,11 @@ async def run_loop(
                 history[-1]["calls"] = reply.tool_calls
                 out.written_end_calls += 1
                 logger.info(f"[agent_loop] {end_tool} was written as text; made as a call")
+            if reply.text:
+                emit({"ev": "text", "step": out.model_calls, "text": reply.text})
+            for c in reply.tool_calls or []:
+                emit({"ev": "tool", "step": out.model_calls, "tool": c.get("name"), "tool_id": c.get("id"),
+                      "input": c.get("input")})
 
             if (not reply.tool_calls and not session_like and not think_asked
                     and think_share(reply.text) >= THINK_SHARE):
@@ -560,6 +576,9 @@ async def run_loop(
                     entry["images"] = images
                 results.append(entry)
             history.append({"role": "tool", "results": results})
+            for r in step.tool_results:
+                emit({"ev": "tool_result", "step": out.model_calls, "tool": r.get("tool_name"),
+                      "result": r.get("result")})
             if ended:
                 out.status, out.end_reason = "completed", "I said I was done"
                 break
