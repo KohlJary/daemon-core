@@ -119,7 +119,11 @@ def test_gwt3_the_workspace_is_a_section_of_her_chat_prompt_and_the_lever_remove
             user_id=None, conversation_id=None, user_manager=None, thread_manager=None,
             question_manager=None, conversation_manager=None, daemon_id=daemon_id).context_sections
 
-    assert "Evening" in build().get("global_state", "")
+    # The section is there and carries the day phase. Which phase depends on the
+    # clock (a live day-phase update can replace the one written above), so the
+    # test checks for a phase line, not for "Evening" (CI only passed it after 5pm).
+    gs = build().get("global_state", "")
+    assert gs and any(w in gs for w in ("Morning", "Afternoon", "Evening", "Night"))
     with levers(prompt_global_state=False):
         assert "global_state" not in build()
 

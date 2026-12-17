@@ -154,6 +154,7 @@ def test_extra_roles_dont_widen_it():
 
 
 def test_every_door_route_exists():
+    pytest.importorskip("slowapi")  # walks main_sdk, which needs the full runtime deps (CI "full" job)
     from main_sdk import app  # noqa: F401
     mounted = {(m, getattr(r, "path", "")) for r in app.routes for m in getattr(r, "methods", ()) or ()}
     assert DOOR_ROUTES <= mounted, DOOR_ROUTES - mounted

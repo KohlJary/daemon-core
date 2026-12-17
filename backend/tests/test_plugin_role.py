@@ -74,6 +74,7 @@ def test_a_routes_own_require_admin_holds_it_too(token, log):
 
 def test_every_listed_route_exists():
     """A typo in the list would silently reach nothing: each entry is a real GET."""
+    pytest.importorskip("slowapi")  # walks main_sdk, which needs the full runtime deps (CI "full" job)
     from main_sdk import app  # noqa: F401  heavy, but the only way to see every mounted route
     mounted = {(m, p[len("/admin"):] if p.startswith("/admin/") else p)
                for m, p in ((m, getattr(r, "path", "")) for r in app.routes for m in getattr(r, "methods", ()) or ())}
