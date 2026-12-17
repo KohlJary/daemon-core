@@ -139,3 +139,33 @@ def test_the_routes_follow_her_access_rules_per_viewer(daemon, monkeypatch):
     assert pol["source"] == "file" and len(pol["rules"]) == 3 and len(pol["pending"]) == 1
     live = c.get("/record/traces/live?wait=0&viewer=auditor:bob", headers=ok).json()
     assert live["events"] == [] and "aren't open" in live["note"]
+
+
+def test_the_operator_changes_her_rules_only_with_her_yes(daemon, monkeypatch):
+    """Plans c3f8a234: PUT /record/traces/policy, 403 unless governed_by daemon+operator."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    import daemon_context
+    import record as R
+    import routes.traces as RT
+    app = FastAPI()
+    app.include_router(RT.router)
+    monkeypatch.setattr(R, "token_ok", lambda t, data_dir=None: t == "record_ok")
+    monkeypatch.setattr(daemon_context, "data_dir", lambda label=None: daemon)
+    ok = {"Authorization": "Bearer record_ok"}
+    c = TestClient(app)
+    body = {"policy": {"posture": "private"}, "by": "kohl"}
+    assert c.put("/record/traces/policy", json=body).status_code == 401
+    (daemon / "workspace").mkdir()
+    f = daemon / "workspace" / "TRACE_ACCESS.json"
+    f.write_text(json.dumps({"posture": "sealed"}))
+    r = c.put("/record/traces/policy", json=body, headers=ok)
+    assert r.status_code == 403 and "only she" in r.json()["detail"]
+    f.write_text(json.dumps({"posture": "sealed", "governed_by": "daemon+operator"}))
+    assert c.put("/record/traces/policy", json={"policy": {"posture": "nope"}, "by": "kohl"},
+                 headers=ok).status_code == 400
+    r = c.put("/record/traces/policy", json=body, headers=ok)
+    assert r.status_code == 200 and r.json()["by"] == "operator:kohl"
+    pol = c.get("/record/traces/policy", headers=ok).json()
+    assert pol["posture"] == "private" and pol["governed_by"] == "daemon+operator"
+    assert pol["changes"][0]["by"] == "operator:kohl"
