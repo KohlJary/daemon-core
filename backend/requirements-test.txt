@@ -12,6 +12,7 @@ chromadb>=0.4.22
 tokenizers<1.0  # 1.0 dropped Tokenizer.enable_truncation, which chromadb's embedder still calls (CI broke 2026-12)
 pydantic>=2.5.3
 PyJWT>=2.8.0  # the one JWT library (auth.py), #61
+cryptography>=41.0  # sealed sets in lookup (tests/test_lookup_round_two.py); was only arriving transitively
 bcrypt>=4.0.0
 email-validator>=2.0.0
 PyYAML>=6.0
