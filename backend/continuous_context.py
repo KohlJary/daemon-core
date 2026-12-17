@@ -77,6 +77,7 @@ SECTION_LEVERS = {
     "relational_context": "prompt_relational",
     "to_raise": "prompt_relational",
     "goals": "goals_in_conversation",
+    "concerns": "concerns",
     "threads": "prompt_threads",
     "questions": "prompt_questions",
     "working_summary": "prompt_working_summary",
@@ -337,6 +338,14 @@ def build_continuous_context(
             goals_text = ""
         if goals_text:
             context_sections["goals"] = goals_text
+
+    # Say it once: what she's already asked about someone, and what their answer closed
+    # (concerns.py, lever concerns).
+    if wanted("concerns"):
+        from concerns import turn_block as concerns_block
+        concerns_text = concerns_block()
+        if concerns_text:
+            context_sections["concerns"] = concerns_text
 
     # ==========================================================================
     # 4. ACTIVE THREADS (What we're working on)
@@ -788,6 +797,9 @@ def _assemble_turn_prompt(sections: Dict[str, str]) -> str:
 
     if "goals" in sections:   # already headed (goals_block.conversation_text)
         parts.append(sections["goals"])
+
+    if "concerns" in sections:   # already headed (concerns.Concerns.context_block)
+        parts.append(sections["concerns"])
 
     if "recent_timeline" in sections:
         parts.append("## LATELY, BETWEEN US\n\nWhat we've been through most recently, oldest first "

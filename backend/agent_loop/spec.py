@@ -145,6 +145,10 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
     # Her commitments (commitments.py; Kohl, 2026-11-18): what she said she'd do, by when.
     ToolPack("commitments", "keep what I've said I'll do, for whom and by when, and mark it done or dropped",
              ("commitment",)),
+    # Say it once (concerns.py; spec robokohl docs/specs/say-it-once.md): a worry about a person is a
+    # record, asked once and closed by their answer. Lever concerns, off until that daemon says yes.
+    ToolPack("concerns", "keep a worry about someone as a record: ask them once, and their answer closes it",
+             ("concern",)),
     # Her workshop (workshop_turn.py; Kohl, 2026-11-18): her projects, each kept apart.
     ToolPack("workshop", "work on my projects: each a git history with its vision and state (software, "
                          "long writing, outreach), and run code in software ones, sandboxed",
@@ -177,7 +181,7 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
 # Packs whose tools run through tool_router (her chat handlers), and packs
 # the loop answers itself; the rest are session tools (session/tools.py).
 ROUTER_PACKS = frozenset({"chat_core", "work", "chapter_house", "social", "plans", "self", "commitments",
-                          "listening", "studio_chat"})
+                          "listening", "studio_chat", "concerns"})
 LOOP_PACKS = frozenset({"find", "workspace", "say", "wake", "day_plan", "homepage", "wonderland",
                         "daedalus", "kohl_blog", "workshop", "happenings", "self_model_hold", "mixtape",
                         "dwarf_fortress"})
@@ -463,6 +467,15 @@ def _listening_on() -> bool:
         return False
 
 
+def _concerns_on() -> bool:
+    """Say it once: offered in conversations while that daemon's lever is on."""
+    try:
+        from features import is_enabled
+        return is_enabled("concerns")
+    except Exception:
+        return False
+
+
 def _studio_on() -> bool:
     """Her studio in chat (Kohl, 2026-11-18), so she can be walked through it where she talks."""
     try:
@@ -486,6 +499,7 @@ def conversation_spec(max_iterations: int = CONVERSATION_MAX_STEPS, *,
         packs=("chat_core", "work", "commitments") + (("chapter_house", "plans") if chapter_house else ())
               + (("listening",) if _listening_on() else ())
               + (("studio_chat",) if _studio_on() else ())
+              + (("concerns",) if _concerns_on() else ())
               + ("workspace", "find"),
         writes=WritePolicy(kept=(
             ("exchange", "this conversation, summarized into my working memory"),

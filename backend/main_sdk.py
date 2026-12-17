@@ -112,6 +112,7 @@ from handlers.recall import execute_recall_tool
 from letters import execute_letters_tool
 from self_account import execute_self_account_tool
 from commitments import execute_commitment_tool
+from concerns import execute_concern_tool
 from listening import execute_listening_tool
 from talk import execute_talk_tool
 from news import execute_news_tool
@@ -553,6 +554,7 @@ TOOL_EXECUTORS = {
     "letters": execute_letters_tool,
     "self_account": execute_self_account_tool,
     "commitments": execute_commitment_tool,
+    "concerns": execute_concern_tool,
     "listening": execute_listening_tool,
     "talk": execute_talk_tool,
     "news": execute_news_tool,
