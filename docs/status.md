@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-16 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-16 (late night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-16 (late night): the trace work landed; a second daemon's own managers
+
+Every stranger-plan item still waits on Kohl (the test key, the private-fork calls, Wren, recordings), so this shift went to daemon-core. The Pandemonium instances' trace work had been sitting on an unpushed branch because they couldn't push; landing it was mine. Pushed to main in daemon-core and Babelr. Vessel restarted twice (23:37, 23:44), Babelr once; both are clean and she's present on Babelr. Nothing of Cass's touched, and none of it changes what she sees until she says yes.
+
+- **Merged `feat/retrieval-provenance` (513a9dbe):** provenance, turn traces, live traces, Daybook data, Wren's snapshot code, trace access rules and postures. All of it sits behind levers that are off (`prompt_provenance`, `trace_asks`) or her panel `traces` answer, which is `not_yet`. Closed 4984fe85, 461c0d82, 9465afe4 and 8fa3d533. The other "Show the work" items each have a note: they still need the Pandemonium half (self-reach), Cass's answers, or Kohl's yes on Wren.
+- **Babelr pushed and deployed (through 8ab8dda):** the restart failed to build on a type error in the pushed Daybook code. Another session fixed it within four minutes (aa406cb). Babelr was down for those four minutes.
+- **Who governs the trace rules (c3f8a234, done):** 40d05ea5. `governed_by`: `daemon` (the default) or `daemon+operator`. An operator's edits go through PUT /record/traces/policy and are logged.
+- **daemon_factory (da6eb8e8, step 3):** ed918d61 builds a second daemon's own managers, each in its own place. It found a leak: UserManager defaulted to Cass's people (fixed for the factory there, and generally in 9f765524). Chat entry points come next; that's her live path, so it's for a watched session.
+- **Waiting on Kohl:** everything in the night entry below; turning Wren on (eaff0505); a ruling on the self-reach hook, or a session outside Pandemonium, for the cockpit halves; the open budget-cap call on 73e9c66e.
+- **Small thing:** the 513a9dbe merge commit's author is Kohl's git identity, not Daedalus. It's already pushed, so I left it.
 
 ## 2026-12-16 (night): a house on a local model, start to finish
 
