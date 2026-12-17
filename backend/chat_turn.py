@@ -79,6 +79,11 @@ def _select_client(provider: Optional[str]):
     ollama_client = _state["ollama_client"]
     active = provider or _state["current_llm_provider"]
 
+    from llm_config import local_model
+    if local_model() and ollama_client:
+        # LLM_LOCAL_MODEL: every call runs on the local model, pinned ones included.
+        return ollama_client, "local", ollama_client.model
+
     if provider == LLM_PROVIDER_ANTHROPIC:
         if agent_client:
             return agent_client, "anthropic", getattr(agent_client, "model", DEFAULT_SESSION_MODEL)
