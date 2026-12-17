@@ -58,8 +58,8 @@ def draw_target(spec: List[Dict[str, Any]], size: Tuple[int, int], path, ground:
 def score(copy, reference, cols: int = 32, rows: int = 24) -> Dict[str, Any]:
     """Copy against reference through cortex: value error by region, and shape overlay."""
     cortex, _, _ = _apelles()
-    rc = cortex.perceive(str(copy), cols=cols, rows=rows)
-    rr = cortex.perceive(str(reference), cols=cols, rows=rows)
+    rc = cortex.perceive(str(copy), cols=cols, rows=rows, fold=True)
+    rr = cortex.perceive(str(reference), cols=cols, rows=rows, fold=True)
     diff = abs(rc.value.astype(int) - rr.value.astype(int))
     regions = {}
     for gy in range(3):

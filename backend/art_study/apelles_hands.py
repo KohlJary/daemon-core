@@ -164,7 +164,7 @@ class ApellesCreationSession:
                 root.mkdir(parents=True, exist_ok=True)
                 canvas = root / "ground.png"
                 Image.new("RGB", size, "#ffffff").save(canvas)
-            rd = cortex.perceive(str(canvas), previous=previous_read)
+            rd = cortex.perceive(str(canvas), previous=previous_read, fold=True)
             reading = cortex.render(rd, previous=previous_read)
             plan = _parse(await self.planner(_plan_prompt(vision, size, reading, calls, n, self.max_iterations, error)))
             new = [c for c in (plan.get("calls") or []) if isinstance(c, dict)][:MAX_CALLS_PER_ROUND]
