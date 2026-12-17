@@ -230,6 +230,12 @@ async def _remember_person(
 
     attributes = tool_input.get("attributes", [])
 
+    # Whether this name is already someone here (the same exact-name match
+    # find_or_create_by_name uses): a new name for someone she knows makes a
+    # second entry, and the result has to say so.
+    existed = any(e.primary_name.lower() == name.lower()
+                  for e in manager.search_entities(name, entity_type, limit=1))
+
     # Find or create the entity
     entity = manager.find_or_create_by_name(
         name=name,
@@ -238,19 +244,25 @@ async def _remember_person(
         source_id=conversation_id,
     )
 
-    # Add attributes
+    # Add attributes. One that can't be kept is named in the result, never
+    # dropped quietly: a "saved" that wasn't is how a store ends up trusted for
+    # something it never held.
     added_attrs = []
+    skipped = []
     for attr_data in attributes:
         attr_type_str = attr_data.get("type")
         value = attr_data.get("value")
         key = attr_data.get("key")
 
         if not attr_type_str or not value:
+            skipped.append(f"{attr_type_str or '(no type)'}: {value or '(no value)'} (a type and a value are both needed)")
             continue
 
         try:
             attr_type = AttributeType(attr_type_str)
         except ValueError:
+            skipped.append(f"{attr_type_str}: {value} ('{attr_type_str}' isn't a kind I keep; "
+                           f"another name goes in as 'name', a handle as 'handle' with its key)")
             continue
 
         manager.add_attribute(
@@ -264,9 +276,17 @@ async def _remember_person(
         added_attrs.append(f"{attr_type_str}: {value}")
 
     if added_attrs:
-        result = f"Updated my records for {name}:\n- " + "\n- ".join(added_attrs)
+        verb = "Updated my records for" if existed else "Created a new entry for"
+        result = f"{verb} {name}:\n- " + "\n- ".join(added_attrs)
+    elif existed:
+        result = f"Nothing new saved for {name}."
     else:
         result = f"Created a new entry for {name}."
+    if not existed:
+        result += (f"\n(No one here was named exactly {name}, so this is a new entry. If they're "
+                   "someone already here under another name, merge_people joins the two.)")
+    if skipped:
+        result += "\nNot saved:\n- " + "\n- ".join(skipped)
 
     return {
         "success": True,
