@@ -473,7 +473,7 @@
       "method": "POST",
       "path": "/admin/daemons/import/genesis",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:344"
+        "admin-frontend/src/api/domains/misc.ts:304"
       ]
     },
     {
@@ -481,7 +481,7 @@
       "method": "POST",
       "path": "/admin/daemons/import/genesis/preview",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:346"
+        "admin-frontend/src/api/domains/misc.ts:306"
       ]
     },
     {
@@ -505,7 +505,7 @@
       "method": "GET",
       "path": "/admin/daemons/mine",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:342"
+        "admin-frontend/src/api/domains/misc.ts:302"
       ]
     },
     {
@@ -705,7 +705,7 @@
       "method": "GET",
       "path": "/admin/feedback",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:327"
+        "admin-frontend/src/api/domains/misc.ts:287"
       ]
     },
     {
@@ -713,7 +713,7 @@
       "method": "POST",
       "path": "/admin/feedback",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:326"
+        "admin-frontend/src/api/domains/misc.ts:286"
       ]
     },
     {
@@ -721,7 +721,7 @@
       "method": "GET",
       "path": "/admin/genesis/active",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:341"
+        "admin-frontend/src/api/domains/misc.ts:301"
       ]
     },
     {
@@ -729,7 +729,7 @@
       "method": "POST",
       "path": "/admin/genesis/start",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:335"
+        "admin-frontend/src/api/domains/misc.ts:295"
       ]
     },
     {
@@ -737,7 +737,7 @@
       "method": "GET",
       "path": "/admin/genesis/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:336"
+        "admin-frontend/src/api/domains/misc.ts:296"
       ]
     },
     {
@@ -745,7 +745,7 @@
       "method": "POST",
       "path": "/admin/genesis/{param}/abandon",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:339"
+        "admin-frontend/src/api/domains/misc.ts:299"
       ]
     },
     {
@@ -753,7 +753,7 @@
       "method": "POST",
       "path": "/admin/genesis/{param}/complete",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:340"
+        "admin-frontend/src/api/domains/misc.ts:300"
       ]
     },
     {
@@ -761,7 +761,7 @@
       "method": "POST",
       "path": "/admin/genesis/{param}/message",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:338"
+        "admin-frontend/src/api/domains/misc.ts:298"
       ]
     },
     {
@@ -769,7 +769,7 @@
       "method": "POST",
       "path": "/admin/geocass/check-availability",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:374"
+        "admin-frontend/src/api/domains/misc.ts:334"
       ]
     },
     {
@@ -777,7 +777,7 @@
       "method": "GET",
       "path": "/admin/geocass/connections",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:354"
+        "admin-frontend/src/api/domains/misc.ts:314"
       ]
     },
     {
@@ -785,7 +785,7 @@
       "method": "POST",
       "path": "/admin/geocass/connections",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:361"
+        "admin-frontend/src/api/domains/misc.ts:321"
       ]
     },
     {
@@ -793,7 +793,7 @@
       "method": "DELETE",
       "path": "/admin/geocass/connections/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:376"
+        "admin-frontend/src/api/domains/misc.ts:336"
       ]
     },
     {
@@ -801,7 +801,7 @@
       "method": "GET",
       "path": "/admin/geocass/connections/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:375"
+        "admin-frontend/src/api/domains/misc.ts:335"
       ]
     },
     {
@@ -809,7 +809,7 @@
       "method": "POST",
       "path": "/admin/geocass/connections/{param}/default",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:377"
+        "admin-frontend/src/api/domains/misc.ts:337"
       ]
     },
     {
@@ -817,7 +817,7 @@
       "method": "POST",
       "path": "/admin/geocass/register",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:369"
+        "admin-frontend/src/api/domains/misc.ts:329"
       ]
     },
     {
@@ -825,7 +825,7 @@
       "method": "POST",
       "path": "/admin/geocass/sync-all/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:382"
+        "admin-frontend/src/api/domains/misc.ts:342"
       ]
     },
     {
@@ -833,7 +833,7 @@
       "method": "DELETE",
       "path": "/admin/geocass/sync/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:384"
+        "admin-frontend/src/api/domains/misc.ts:344"
       ]
     },
     {
@@ -841,7 +841,7 @@
       "method": "POST",
       "path": "/admin/geocass/sync/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:379"
+        "admin-frontend/src/api/domains/misc.ts:339"
       ]
     },
     {
@@ -849,7 +849,7 @@
       "method": "GET",
       "path": "/admin/github/metrics",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:59"
+        "admin-frontend/src/api/domains/misc.ts:48"
       ]
     },
     {
@@ -857,7 +857,7 @@
       "method": "GET",
       "path": "/admin/github/metrics/alltime",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:65"
+        "admin-frontend/src/api/domains/misc.ts:54"
       ]
     },
     {
@@ -865,7 +865,7 @@
       "method": "GET",
       "path": "/admin/github/metrics/history",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:62"
+        "admin-frontend/src/api/domains/misc.ts:51"
       ]
     },
     {
@@ -873,7 +873,7 @@
       "method": "POST",
       "path": "/admin/github/metrics/refresh",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:66"
+        "admin-frontend/src/api/domains/misc.ts:55"
       ]
     },
     {
@@ -881,7 +881,7 @@
       "method": "GET",
       "path": "/admin/github/metrics/stats",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:60"
+        "admin-frontend/src/api/domains/misc.ts:49"
       ]
     },
     {
@@ -889,15 +889,7 @@
       "method": "GET",
       "path": "/admin/github/metrics/timeseries/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:64"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/admin/goals/unified",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:162"
+        "admin-frontend/src/api/domains/misc.ts:53"
       ]
     },
     {
@@ -985,7 +977,7 @@
       "method": "GET",
       "path": "/admin/homepage",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:394"
+        "admin-frontend/src/api/domains/misc.ts:354"
       ]
     },
     {
@@ -993,7 +985,7 @@
       "method": "GET",
       "path": "/admin/homepage/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:395"
+        "admin-frontend/src/api/domains/misc.ts:355"
       ]
     },
     {
@@ -1001,7 +993,7 @@
       "method": "GET",
       "path": "/admin/homepage/{param}/artifacts",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:403"
+        "admin-frontend/src/api/domains/misc.ts:363"
       ]
     },
     {
@@ -1009,7 +1001,7 @@
       "method": "POST",
       "path": "/admin/homepage/{param}/artifacts/feature",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:405"
+        "admin-frontend/src/api/domains/misc.ts:365"
       ]
     },
     {
@@ -1017,7 +1009,7 @@
       "method": "POST",
       "path": "/admin/homepage/{param}/artifacts/unfeature",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:407"
+        "admin-frontend/src/api/domains/misc.ts:367"
       ]
     },
     {
@@ -1025,7 +1017,7 @@
       "method": "POST",
       "path": "/admin/homepage/{param}/asset",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:415"
+        "admin-frontend/src/api/domains/misc.ts:375"
       ]
     },
     {
@@ -1033,7 +1025,7 @@
       "method": "POST",
       "path": "/admin/homepage/{param}/asset/external",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:420"
+        "admin-frontend/src/api/domains/misc.ts:380"
       ]
     },
     {
@@ -1041,7 +1033,7 @@
       "method": "POST",
       "path": "/admin/homepage/{param}/fill-missing",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:401"
+        "admin-frontend/src/api/domains/misc.ts:361"
       ]
     },
     {
@@ -1049,7 +1041,7 @@
       "method": "GET",
       "path": "/admin/homepage/{param}/page/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:397"
+        "admin-frontend/src/api/domains/misc.ts:357"
       ]
     },
     {
@@ -1057,7 +1049,7 @@
       "method": "POST",
       "path": "/admin/homepage/{param}/reflect",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:399"
+        "admin-frontend/src/api/domains/misc.ts:359"
       ]
     },
     {
@@ -1065,7 +1057,7 @@
       "method": "POST",
       "path": "/admin/homepage/{param}/showcase/generate",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:409"
+        "admin-frontend/src/api/domains/misc.ts:369"
       ]
     },
     {
@@ -1097,7 +1089,7 @@
       "method": "GET",
       "path": "/admin/llm-config/models",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:298"
+        "admin-frontend/src/api/domains/misc.ts:258"
       ]
     },
     {
@@ -1105,7 +1097,7 @@
       "method": "POST",
       "path": "/admin/llm-config/reset",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:296"
+        "admin-frontend/src/api/domains/misc.ts:256"
       ]
     },
     {
@@ -1113,7 +1105,7 @@
       "method": "DELETE",
       "path": "/admin/llm-config/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:294"
+        "admin-frontend/src/api/domains/misc.ts:254"
       ]
     },
     {
@@ -1121,7 +1113,7 @@
       "method": "PUT",
       "path": "/admin/llm-config/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:292"
+        "admin-frontend/src/api/domains/misc.ts:252"
       ]
     },
     {
@@ -1369,7 +1361,7 @@
       "method": "GET",
       "path": "/admin/research/schedules",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:42"
+        "admin-frontend/src/api/domains/misc.ts:31"
       ]
     },
     {
@@ -1377,7 +1369,7 @@
       "method": "GET",
       "path": "/admin/research/schedules/pending",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:43"
+        "admin-frontend/src/api/domains/misc.ts:32"
       ]
     },
     {
@@ -1385,7 +1377,7 @@
       "method": "GET",
       "path": "/admin/research/schedules/stats",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:44"
+        "admin-frontend/src/api/domains/misc.ts:33"
       ]
     },
     {
@@ -1393,7 +1385,7 @@
       "method": "GET",
       "path": "/admin/research/schedules/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:45"
+        "admin-frontend/src/api/domains/misc.ts:34"
       ]
     },
     {
@@ -1401,7 +1393,7 @@
       "method": "POST",
       "path": "/admin/research/schedules/{param}/approve",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:47"
+        "admin-frontend/src/api/domains/misc.ts:36"
       ]
     },
     {
@@ -1409,7 +1401,7 @@
       "method": "POST",
       "path": "/admin/research/schedules/{param}/pause",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:50"
+        "admin-frontend/src/api/domains/misc.ts:39"
       ]
     },
     {
@@ -1417,7 +1409,7 @@
       "method": "POST",
       "path": "/admin/research/schedules/{param}/reject",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:49"
+        "admin-frontend/src/api/domains/misc.ts:38"
       ]
     },
     {
@@ -1425,7 +1417,7 @@
       "method": "POST",
       "path": "/admin/research/schedules/{param}/resume",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:51"
+        "admin-frontend/src/api/domains/misc.ts:40"
       ]
     },
     {
@@ -1434,70 +1426,6 @@
       "path": "/admin/research/sessions",
       "sources": [
         "admin-frontend/src/api/domains/knowledge.ts:121"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/admin/rhythm/dates",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:194"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/admin/rhythm/phases",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:184"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "PUT",
-      "path": "/admin/rhythm/phases",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:192"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "POST",
-      "path": "/admin/rhythm/phases/{param}/complete",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:197"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "POST",
-      "path": "/admin/rhythm/phases/{param}/trigger",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:205"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "POST",
-      "path": "/admin/rhythm/regenerate-summary",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:206"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/admin/rhythm/stats",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:195"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/admin/rhythm/status",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:193"
       ]
     },
     {
@@ -1761,7 +1689,7 @@
       "method": "GET",
       "path": "/admin/sessions/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:215"
+        "admin-frontend/src/api/domains/misc.ts:175"
       ]
     },
     {
@@ -2033,7 +1961,7 @@
       "method": "GET",
       "path": "/admin/usage",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:75"
+        "admin-frontend/src/api/domains/misc.ts:64"
       ]
     },
     {
@@ -2041,7 +1969,7 @@
       "method": "GET",
       "path": "/admin/usage/summary",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:77"
+        "admin-frontend/src/api/domains/misc.ts:66"
       ]
     },
     {
@@ -2049,7 +1977,7 @@
       "method": "GET",
       "path": "/admin/usage/timeseries",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:79"
+        "admin-frontend/src/api/domains/misc.ts:68"
       ]
     },
     {
@@ -2225,7 +2153,7 @@
       "method": "GET",
       "path": "/api/images",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:485"
+        "admin-frontend/src/api/domains/misc.ts:445"
       ]
     },
     {
@@ -2233,7 +2161,7 @@
       "method": "GET",
       "path": "/api/images/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:486"
+        "admin-frontend/src/api/domains/misc.ts:446"
       ]
     },
     {
@@ -2241,7 +2169,7 @@
       "method": "GET",
       "path": "/api/images/{param}/revisions",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:487"
+        "admin-frontend/src/api/domains/misc.ts:447"
       ]
     },
     {
@@ -2249,7 +2177,7 @@
       "method": "POST",
       "path": "/attachments/upload",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:439"
+        "admin-frontend/src/api/domains/misc.ts:399"
       ]
     },
     {
@@ -2257,7 +2185,7 @@
       "method": "DELETE",
       "path": "/attachments/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:444"
+        "admin-frontend/src/api/domains/misc.ts:404"
       ]
     },
     {
@@ -2505,7 +2433,7 @@
       "method": "GET",
       "path": "/dreams",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:307"
+        "admin-frontend/src/api/domains/misc.ts:267"
       ]
     },
     {
@@ -2513,7 +2441,7 @@
       "method": "GET",
       "path": "/dreams/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:309"
+        "admin-frontend/src/api/domains/misc.ts:269"
       ]
     },
     {
@@ -2521,7 +2449,7 @@
       "method": "GET",
       "path": "/dreams/{param}/context",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:311"
+        "admin-frontend/src/api/domains/misc.ts:271"
       ]
     },
     {
@@ -2529,7 +2457,7 @@
       "method": "POST",
       "path": "/dreams/{param}/integrate",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:317"
+        "admin-frontend/src/api/domains/misc.ts:277"
       ]
     },
     {
@@ -2537,7 +2465,7 @@
       "method": "POST",
       "path": "/dreams/{param}/mark-integrated",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:315"
+        "admin-frontend/src/api/domains/misc.ts:275"
       ]
     },
     {
@@ -2545,7 +2473,7 @@
       "method": "POST",
       "path": "/dreams/{param}/reflect",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:313"
+        "admin-frontend/src/api/domains/misc.ts:273"
       ]
     },
     {
@@ -2641,7 +2569,7 @@
       "method": "POST",
       "path": "/files/create",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:93"
+        "admin-frontend/src/api/domains/misc.ts:82"
       ]
     },
     {
@@ -2649,7 +2577,7 @@
       "method": "DELETE",
       "path": "/files/delete",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:98"
+        "admin-frontend/src/api/domains/misc.ts:87"
       ]
     },
     {
@@ -2657,7 +2585,7 @@
       "method": "GET",
       "path": "/files/exists",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:91"
+        "admin-frontend/src/api/domains/misc.ts:80"
       ]
     },
     {
@@ -2665,7 +2593,7 @@
       "method": "GET",
       "path": "/files/list",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:88"
+        "admin-frontend/src/api/domains/misc.ts:77"
       ]
     },
     {
@@ -2673,7 +2601,7 @@
       "method": "POST",
       "path": "/files/mkdir",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:94"
+        "admin-frontend/src/api/domains/misc.ts:83"
       ]
     },
     {
@@ -2681,7 +2609,7 @@
       "method": "GET",
       "path": "/files/read",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:90"
+        "admin-frontend/src/api/domains/misc.ts:79"
       ]
     },
     {
@@ -2689,103 +2617,7 @@
       "method": "POST",
       "path": "/files/rename",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:96"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/agenda",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:140"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/agenda/{param}",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:141"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/artifacts",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:144"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/artifacts/{param}",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:145"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/initiatives",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:149"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "POST",
-      "path": "/goals/initiatives/{param}/respond",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:151"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/next-actions",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:158"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/progress",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:155"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/questions",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:135"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/questions/{param}",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:136"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/goals/review",
-      "sources": [
-        "admin-frontend/src/api/domains/knowledge.ts:157"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "POST",
-      "path": "/import/{param}/apply",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:31"
+        "admin-frontend/src/api/domains/misc.ts:85"
       ]
     },
     {
@@ -2825,7 +2657,7 @@
       "method": "GET",
       "path": "/projects",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:106"
+        "admin-frontend/src/api/domains/misc.ts:95"
       ]
     },
     {
@@ -2833,7 +2665,7 @@
       "method": "POST",
       "path": "/projects/new",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:109"
+        "admin-frontend/src/api/domains/misc.ts:98"
       ]
     },
     {
@@ -2841,7 +2673,7 @@
       "method": "DELETE",
       "path": "/projects/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:120"
+        "admin-frontend/src/api/domains/misc.ts:109"
       ]
     },
     {
@@ -2849,7 +2681,7 @@
       "method": "GET",
       "path": "/projects/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:107"
+        "admin-frontend/src/api/domains/misc.ts:96"
       ]
     },
     {
@@ -2857,7 +2689,7 @@
       "method": "PUT",
       "path": "/projects/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:117"
+        "admin-frontend/src/api/domains/misc.ts:106"
       ]
     },
     {
@@ -2865,7 +2697,7 @@
       "method": "GET",
       "path": "/projects/{param}/documents",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:122"
+        "admin-frontend/src/api/domains/misc.ts:111"
       ]
     },
     {
@@ -2873,7 +2705,7 @@
       "method": "POST",
       "path": "/projects/{param}/documents",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:126"
+        "admin-frontend/src/api/domains/misc.ts:115"
       ]
     },
     {
@@ -2881,45 +2713,13 @@
       "method": "GET",
       "path": "/projects/{param}/documents/search/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:132"
+        "admin-frontend/src/api/domains/misc.ts:121"
       ]
     },
     {
       "frontend": "admin-frontend",
       "method": "DELETE",
       "path": "/projects/{param}/documents/{param}",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:130"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/projects/{param}/documents/{param}",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:124"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "PUT",
-      "path": "/projects/{param}/documents/{param}",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:128"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "GET",
-      "path": "/projects/{param}/github/metrics",
-      "sources": [
-        "admin-frontend/src/api/domains/misc.ts:118"
-      ]
-    },
-    {
-      "frontend": "admin-frontend",
-      "method": "POST",
-      "path": "/projects/{param}/github/refresh",
       "sources": [
         "admin-frontend/src/api/domains/misc.ts:119"
       ]
@@ -2927,9 +2727,41 @@
     {
       "frontend": "admin-frontend",
       "method": "GET",
+      "path": "/projects/{param}/documents/{param}",
+      "sources": [
+        "admin-frontend/src/api/domains/misc.ts:113"
+      ]
+    },
+    {
+      "frontend": "admin-frontend",
+      "method": "PUT",
+      "path": "/projects/{param}/documents/{param}",
+      "sources": [
+        "admin-frontend/src/api/domains/misc.ts:117"
+      ]
+    },
+    {
+      "frontend": "admin-frontend",
+      "method": "GET",
+      "path": "/projects/{param}/github/metrics",
+      "sources": [
+        "admin-frontend/src/api/domains/misc.ts:107"
+      ]
+    },
+    {
+      "frontend": "admin-frontend",
+      "method": "POST",
+      "path": "/projects/{param}/github/refresh",
+      "sources": [
+        "admin-frontend/src/api/domains/misc.ts:108"
+      ]
+    },
+    {
+      "frontend": "admin-frontend",
+      "method": "GET",
       "path": "/roadmap/items",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:142"
+        "admin-frontend/src/api/domains/misc.ts:131"
       ]
     },
     {
@@ -2937,7 +2769,7 @@
       "method": "POST",
       "path": "/roadmap/items",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:154"
+        "admin-frontend/src/api/domains/misc.ts:143"
       ]
     },
     {
@@ -2945,7 +2777,7 @@
       "method": "DELETE",
       "path": "/roadmap/items/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:163"
+        "admin-frontend/src/api/domains/misc.ts:152"
       ]
     },
     {
@@ -2953,7 +2785,7 @@
       "method": "GET",
       "path": "/roadmap/items/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:143"
+        "admin-frontend/src/api/domains/misc.ts:132"
       ]
     },
     {
@@ -2961,7 +2793,7 @@
       "method": "PUT",
       "path": "/roadmap/items/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:162"
+        "admin-frontend/src/api/domains/misc.ts:151"
       ]
     },
     {
@@ -2969,7 +2801,7 @@
       "method": "POST",
       "path": "/roadmap/items/{param}/complete",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:166"
+        "admin-frontend/src/api/domains/misc.ts:155"
       ]
     },
     {
@@ -2977,7 +2809,7 @@
       "method": "POST",
       "path": "/roadmap/items/{param}/pick",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:165"
+        "admin-frontend/src/api/domains/misc.ts:154"
       ]
     },
     {
@@ -2985,7 +2817,7 @@
       "method": "GET",
       "path": "/roadmap/milestones",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:169"
+        "admin-frontend/src/api/domains/misc.ts:158"
       ]
     },
     {
@@ -2993,7 +2825,7 @@
       "method": "POST",
       "path": "/roadmap/milestones",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:172"
+        "admin-frontend/src/api/domains/misc.ts:161"
       ]
     },
     {
@@ -3001,7 +2833,7 @@
       "method": "GET",
       "path": "/roadmap/milestones/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:170"
+        "admin-frontend/src/api/domains/misc.ts:159"
       ]
     },
     {
@@ -3009,7 +2841,7 @@
       "method": "PUT",
       "path": "/roadmap/milestones/{param}",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:174"
+        "admin-frontend/src/api/domains/misc.ts:163"
       ]
     },
     {
@@ -3017,7 +2849,7 @@
       "method": "GET",
       "path": "/roadmap/milestones/{param}/plan",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:176"
+        "admin-frontend/src/api/domains/misc.ts:165"
       ]
     },
     {
@@ -3025,7 +2857,7 @@
       "method": "GET",
       "path": "/roadmap/milestones/{param}/progress",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:175"
+        "admin-frontend/src/api/domains/misc.ts:164"
       ]
     },
     {
@@ -3033,7 +2865,7 @@
       "method": "GET",
       "path": "/settings/llm-provider",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:223"
+        "admin-frontend/src/api/domains/misc.ts:183"
       ]
     },
     {
@@ -3041,7 +2873,7 @@
       "method": "POST",
       "path": "/settings/llm-provider",
       "sources": [
-        "admin-frontend/src/api/domains/misc.ts:224"
+        "admin-frontend/src/api/domains/misc.ts:184"
       ]
     },
     {
@@ -4064,6 +3896,22 @@
     {
       "frontend": "tui-frontend",
       "method": "GET",
+      "path": "/",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/textual_serve/server.py:146"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
+      "method": "POST",
+      "path": "/",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/blackd/__init__.py:98"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
+      "method": "GET",
       "path": "/admin/conversations/system",
       "sources": [
         "tui-frontend/widgets/panels.py:2415"
@@ -4197,6 +4045,22 @@
       "path": "/conversations/{param}/title",
       "sources": [
         "tui-frontend/tui.py:2982"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
+      "method": "GET",
+      "path": "/download/{param}",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/textual_serve/server.py:148"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
+      "method": "GET",
+      "path": "/endpoint",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/mcp/shared/_httpx_utils.py:55"
       ]
     },
     {
@@ -4355,6 +4219,14 @@
     {
       "frontend": "tui-frontend",
       "method": "GET",
+      "path": "/long-request",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/mcp/shared/_httpx_utils.py:60"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
+      "method": "GET",
       "path": "/projects",
       "sources": [
         "tui-frontend/widgets/sidebar.py:349"
@@ -4406,6 +4278,14 @@
       "path": "/projects/{param}/documents/{param}",
       "sources": [
         "tui-frontend/widgets/panels.py:355"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
+      "method": "GET",
+      "path": "/protected-endpoint",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/mcp/shared/_httpx_utils.py:66"
       ]
     },
     {
@@ -4673,6 +4553,14 @@
     },
     {
       "frontend": "tui-frontend",
+      "method": "GET",
+      "path": "/sub-resource",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/requests_toolbelt/sessions.py:51"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
       "method": "POST",
       "path": "/tts/generate",
       "sources": [
@@ -4751,6 +4639,14 @@
       "path": "/wiki/search",
       "sources": [
         "tui-frontend/tui.py:2422"
+      ]
+    },
+    {
+      "frontend": "tui-frontend",
+      "method": "GET",
+      "path": "/ws",
+      "sources": [
+        "tui-frontend/venv/lib/python3.12/site-packages/textual_serve/server.py:147"
       ]
     }
   ]
