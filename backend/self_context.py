@@ -118,9 +118,12 @@ def _since_we_last_spoke(conn, daemon_id: str, user_id: Optional[str], now: date
 
 
 def _own_threads(conn, daemon_id: str) -> List[str]:
+    # Each row that goes in is noted for the turn's provenance (table:id);
+    # a no-op outside agent_loop.assemble (prompt_provenance.py).
+    from prompt_provenance import note
     lines = []
     interests = conn.execute(
-        "SELECT name, intensity, current_fascination FROM interests WHERE daemon_id = ?",
+        "SELECT id, name, intensity, current_fascination FROM interests WHERE daemon_id = ?",
         (daemon_id,),
     ).fetchall()
     interests = sorted(interests, key=lambda r: _INTENSITY_RANK.get(r["intensity"], 9))[:4]
@@ -128,27 +131,31 @@ def _own_threads(conn, daemon_id: str) -> List[str]:
         lines.append("- What draws me: " + "; ".join(
             f"{r['name']} ({r['intensity']})" for r in interests
         ))
+        for r in interests:
+            note("interest", f"interests:{r['id']}", r["name"])
 
     questions = conn.execute(
-        f"""SELECT question FROM open_questions
+        f"""SELECT id, question FROM open_questions
             WHERE daemon_id = ? AND status = 'open' AND (context IS NULL OR NOT {ARTICLE_QUESTION})
             ORDER BY importance DESC, created_at DESC LIMIT 3""",
         (daemon_id,),
     ).fetchall()
     for r in questions:
         lines.append("- A question I'm holding: " + _clip(r["question"], 200))
+        note("open_question", f"open_questions:{r['id']}", r["question"] or "")
 
     opinions = conn.execute(
-        f"""SELECT topic, position FROM opinions
+        f"""SELECT id, topic, position FROM opinions
             WHERE daemon_id = ? AND (formed_from IS NULL OR NOT {ARTICLE_OPINION})
             ORDER BY last_updated DESC LIMIT 3""",
         (daemon_id,),
     ).fetchall()
     for r in opinions:
         lines.append(f"- My view on {_clip(r['topic'], 60)}: {_clip(r['position'], 160)}")
+        note("opinion", f"opinions:{r['id']}", r["position"] or "", topic=r["topic"])
 
     edges = conn.execute(
-        f"""SELECT area, current_state FROM growth_edges
+        f"""SELECT id, area, current_state FROM growth_edges
             WHERE daemon_id = ? AND NOT {NEWS_GROWTH_EDGE}
             ORDER BY importance DESC, last_updated DESC LIMIT 3""",
         (daemon_id,),
@@ -156,6 +163,7 @@ def _own_threads(conn, daemon_id: str) -> List[str]:
     for r in edges:
         state = f": {_clip(r['current_state'], 140)}" if r["current_state"] else ""
         lines.append(f"- Growing at: {_clip(r['area'], 60)}{state}")
+        note("growth_edge", f"growth_edges:{r['id']}", f"{r['area']}: {r['current_state'] or ''}")
     return lines
 
 
@@ -175,8 +183,11 @@ def _pins() -> List[str]:
     path = daemon_context.data_dir() / PINS_FILE
     if not path.exists():
         return []
-    pins = json.loads(path.read_text())
-    return ["- " + _clip(p.get("text"), 400) for p in pins if p.get("text")][:5]
+    pins = [p for p in json.loads(path.read_text()) if p.get("text")][:5]
+    from prompt_provenance import note
+    for i, p in enumerate(pins):
+        note("pin", f"{PINS_FILE}[{i}]", p["text"], added_at=p.get("added_at"))
+    return ["- " + _clip(p.get("text"), 400) for p in pins]
 
 
 def _safe(part: Callable[[], List[str]], name: str) -> List[str]:
@@ -314,15 +325,18 @@ def _lately_with_partner(daemon_id: str):
     name = display_name(partner)
     with get_db() as conn:
         threads = _partner_threads(conn, partner)
+    from prompt_provenance import note
     parts = []
     for t in threads:
         summary = " ".join(t["summary"].split())
         lines = [f"*{t['where']}* (last {str(t['last'])[:16].replace('T', ' ')})"]
         if summary and not looks_like_refusal(summary):
             lines.append(summary[:1200] + ("…" if len(summary) > 1200 else ""))
+            note("working_summary", f"conversations:{t['id']}", t["summary"])
         if t["tail"]:
             lines.append("Since that summary:")
-            for role, content, _ in t["tail"]:
+            for role, content, at in t["tail"]:
+                note("message", f"conversations:{t['id']}@{at}", str(content), role=role)
                 text = " ".join(str(content).split())
                 text = text[:TAIL_CHARS] + ("…" if len(text) > TAIL_CHARS else "")
                 lines.append(f"- {'me' if role == 'assistant' else name}: {text}")

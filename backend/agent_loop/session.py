@@ -179,6 +179,9 @@ def _session_result_cls():
         model: Optional[str] = None
         withheld: List[Dict[str, Any]] = field(default_factory=list)
         prompt_sections: List[str] = field(default_factory=list)
+        # Per section, what went into it (prompt_provenance; lever prompt_provenance, else None).
+        prompt_provenance: Optional[List[Dict[str, Any]]] = None
+        prompt_cut: List[str] = field(default_factory=list)
         provider: Optional[str] = None
         cache_read_tokens: int = 0
         cache_write_tokens: int = 0
@@ -207,6 +210,8 @@ def _session_result_cls():
                 "model": self.model,
                 "withheld": self.withheld,
                 "prompt_sections": self.prompt_sections,
+                "prompt_cut": self.prompt_cut,
+                **({"prompt_provenance": self.prompt_provenance} if self.prompt_provenance is not None else {}),
                 "provider": self.provider,
                 "cache_read_tokens": self.cache_read_tokens,
                 "cache_write_tokens": self.cache_write_tokens,
@@ -225,6 +230,19 @@ def _session_result_cls():
             return data
 
     return TurnSessionResult
+
+
+def _provenance(prompt) -> Optional[List[Dict[str, Any]]]:
+    """What went into each section of this session's prompt, when the daemon's
+    lever prompt_provenance is on; None otherwise (prompt_provenance.py)."""
+    import prompt_provenance
+    if not prompt_provenance.enabled():
+        return None
+    try:
+        return prompt.provenance()
+    except Exception as e:
+        logger.warning(f"[agent_loop] provenance not kept: {e}")
+        return None
 
 
 def keep_narrative(outcome: LoopOutcome, runner) -> Optional[str]:
@@ -535,6 +553,8 @@ async def _run_session_turn(
         end_reason=outcome.end_reason,
         model=model,
         prompt_sections=[s.name for s in prompt.sections],
+        prompt_cut=list(prompt.cut),
+        prompt_provenance=_provenance(prompt),
         provider=getattr(client, "provider", None),
         cache_read_tokens=outcome.cache_read_tokens,
         cache_write_tokens=outcome.cache_write_tokens,
