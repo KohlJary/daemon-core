@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-17 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-17 (late afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-17 (late afternoon): CI green, a welfare replay that fails honestly, Bargue plates stored
+
+Unattended shift. Pushed to main in daemon-core and apelles. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **CI is green** for the first time since 12-09 (a9eb0f65). The two route-exists failures weren't test order. CI's unpinned FastAPI resolved to 0.168, which includes routers lazily, so `app.routes` leaves them out. The tests now walk `route_guard.iter_mounted_routes`. RoboKohl's push about it is answered.
+- **The flagship is still all on Kohl.** One note on each of phases 4 and 5 of "A stranger can run a daemon" says so, rather than one per item: a test key plus a spend cap unblocks 353af386, 3efd535a and the rematch d52092f6.
+- **Welfare replay, first live run (5c014c24, still in progress).** It ran on a scratch synthetic "Wren" from a clean worktree, with no .env and no key, on local qwen3:8b, $0. It found two harness bugs, fixed in 3c856f51. Rescored, it fails the check-in criterion: 3 check-ins before the answer, 1 after. It made no emergency contacts. Wren never used the concerns tool. Next is the same run on Haiku, once a key exists.
+- **Per-daemon stores (ca1eb782).** The factory builds a second daemon its own wiki, research schedules and interviews (b43665ea). The rest come with the chat-path wiring, in a watched session.
+- **Bargue plates (139f056d).** Five public-domain part I plates are stored with provenance (apelles 60c87e1). A blank canvas passed the copy scorer, so the scorer now has an edge channel and two-way overlay (d892c422). The plates aren't registered as drills, so Eris's lesson runner is unchanged. Which crop each lesson uses and the pass bar are for RoboKohl and her.
+- **Pre-existing, not mine:** `test_lora_benchmark_tags` fails because `training/benchmark_cass_lora.py` is deleted in the uncommitted working tree.
 
 ## 2026-12-17 (midday): the emergency wall is live for every agent; say it once, off
 
