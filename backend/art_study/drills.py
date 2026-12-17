@@ -1,0 +1,115 @@
+"""
+Drills: copy a reference by hand, scored through Ophanic (plan "Apelles: hands in GIMP, and the
+reveal", phase 3: df5855d7 scoring, and the drill session fd28b6a4 shrank the lesson runner to).
+
+The first drill is the value scale: nine flat steps from black to white, left to right, the first
+exercise of a drawing course. The target is drawn here from a fixed spec, so it's exact and needs
+no download. Bargue plates and museum copies (139f056d) slot in as other targets later; the
+scoring doesn't change.
+
+Scoring is deterministic, no model: both images are read by cortex at the same grid, and
+- value error by region: the mean |copy digit - reference digit| in each of a 3x3 grid of regions,
+  and overall;
+- shape overlay: for each large shape in the reference (3% or more of the canvas), the share of
+  its cells that the copy puts in one shape, and the mean over shapes.
+The score is written to score.json beside the painting's log, with the drill it came from, so it
+sits next to her reasons without changing the log replay reads.
+
+Behind the same lever as Apelles' hands (apelles_hands): a drill is Apelles painting.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from .apelles_hands import ApellesCreationSession, _apelles, enabled
+from .iterative_creation import CreativeVision
+
+VALUE_STEPS = 9
+LARGE = 0.03
+
+
+def value_scale_spec(size: Tuple[int, int] = (512, 384), steps: int = VALUE_STEPS) -> List[Dict[str, Any]]:
+    """The value scale as rectangles: steps flat grays, black to white, left to right, on a band."""
+    w, h = size
+    top, bottom = h // 3, 2 * h // 3
+    out = []
+    for i in range(steps):
+        x0, x1 = i * w // steps, (i + 1) * w // steps
+        v = round(255 * i / (steps - 1))
+        out.append({"rect": [x0, top, x1, bottom], "color": f"#{v:02x}{v:02x}{v:02x}"})
+    return out
+
+
+def draw_target(spec: List[Dict[str, Any]], size: Tuple[int, int], path, ground: str = "#ffffff") -> Path:
+    from PIL import Image, ImageDraw
+    im = Image.new("RGB", size, ground)
+    d = ImageDraw.Draw(im)
+    for r in spec:
+        x0, y0, x1, y1 = r["rect"]
+        d.rectangle([x0, y0, x1 - 1, y1 - 1], fill=r["color"])
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    im.save(path)
+    return path
+
+
+def score(copy, reference, cols: int = 32, rows: int = 24) -> Dict[str, Any]:
+    """Copy against reference through cortex: value error by region, and shape overlay."""
+    cortex, _, _ = _apelles()
+    rc = cortex.perceive(str(copy), cols=cols, rows=rows)
+    rr = cortex.perceive(str(reference), cols=cols, rows=rows)
+    diff = abs(rc.value.astype(int) - rr.value.astype(int))
+    regions = {}
+    for gy in range(3):
+        for gx in range(3):
+            ys = slice(gy * rows // 3, (gy + 1) * rows // 3)
+            xs = slice(gx * cols // 3, (gx + 1) * cols // 3)
+            regions[f"r{gy + 1}c{gx + 1}"] = round(float(diff[ys, xs].mean()), 2)
+    overlays = []
+    for n, s in enumerate(rr.shapes):
+        if s.share < LARGE:
+            continue
+        labs = [int(rc.labels[y, x]) for y, x in s.cells if rc.labels[y, x] >= 0]
+        best = max(labs.count(l) for l in set(labs)) if labs else 0
+        overlays.append({"shape": s.letter, "value": s.value, "share_in_one_copy_shape": round(best / len(s.cells), 3)})
+    return {
+        "grid": f"{cols}x{rows}",
+        "value_error_overall": round(float(diff.mean()), 3),
+        "value_error_by_region": regions,
+        "cells_exact": round(float((diff == 0).mean()), 3),
+        "shape_overlay_mean": round(sum(o["share_in_one_copy_shape"] for o in overlays) / len(overlays), 3) if overlays else None,
+        "shapes": overlays,
+        "how": "cortex.perceive on both at the same grid; value digits 0-9; no model",
+    }
+
+
+DRILLS = {
+    "value_scale": {
+        "title": "Value scale",
+        "prompt": ("Copy the value scale exactly: nine flat steps of gray in a band across the middle third of "
+                   "the canvas, black at the left, white at the right, each step one ninth of the width, each "
+                   "step one value lighter than the last. Nothing else on the canvas."),
+        "exploring": "seeing and placing values evenly",
+    },
+}
+
+
+async def run_drill(daemon_id: str, anthropic_client, drill: str = "value_scale", max_iterations: int = 3,
+                    planner=None) -> Dict[str, Any]:
+    """One drill, painted by Apelles' hands and scored against its reference."""
+    if not enabled():
+        raise ValueError("drills paint with Apelles' hands, which aren't switched on (lever apelles_hands)")
+    if drill not in DRILLS:
+        raise ValueError(f"no drill {drill!r}; drills: {', '.join(DRILLS)}")
+    d = DRILLS[drill]
+    size = (512, 384)
+    session = ApellesCreationSession(daemon_id, anthropic_client, max_iterations=max_iterations, planner=planner)
+    vision = CreativeVision(title=f"Drill: {d['title']}", prompt=d["prompt"], what_exploring=d["exploring"])
+    result = await session.create(vision, aspect_ratio="landscape", category="art-study", subcategory="drill")
+    folder = Path(result["final_image_path"]).parent
+    reference = draw_target(value_scale_spec(size), size, folder / "reference.png")
+    s = score(result["final_image_path"], reference)
+    (folder / "score.json").write_text(json.dumps({"drill": drill, **s}, indent=1) + "\n")
+    return {**result, "drill": drill, "score": s, "reference_path": str(reference)}
