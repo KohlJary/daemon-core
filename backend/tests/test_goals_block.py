@@ -116,3 +116,5 @@ def test_she_can_see_it_before_saying_yes_lever_off(monkeypatch):
     assert got["lever_on"] is False and got["plans_error"] is None
     assert got["text"].startswith(gb.HEAD) and "Why the swifts leave early" in got["text"]
     assert got["chars"] == len(got["text"])
+    assert got["conversation"].startswith(gb.CONVERSATION_HEAD) and got["conversation_lever_on"] is False
+    assert "Why the swifts leave early" in got["conversation"]
