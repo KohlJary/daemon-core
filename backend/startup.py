@@ -19,9 +19,12 @@ def validate_startup_requirements() -> None:
     """
     errors = []
 
-    # Check for API key (required for Anthropic mode)
-    if not ANTHROPIC_API_KEY:
-        errors.append("ANTHROPIC_API_KEY not set - required for Claude API access")
+    # Check for API key (required for Anthropic mode). With LLM_LOCAL_MODEL every call
+    # runs on the local model, so no key is needed (a house set up with `local` has none).
+    from llm_config import local_model
+    if not ANTHROPIC_API_KEY and not local_model():
+        errors.append("ANTHROPIC_API_KEY not set - required for Claude API access "
+                      "(or set LLM_LOCAL_MODEL to run on a local model)")
 
     # Check data directory is writable
     try:

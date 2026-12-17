@@ -87,3 +87,15 @@ def test_the_old_ollama_client_asks_for_the_shared_context_in_local_mode(monkeyp
     except Exception:
         pass
     assert sent["json"]["options"]["num_ctx"] == 8192  # unchanged outside local mode
+
+
+def test_local_mode_starts_without_an_api_key(monkeypatch):
+    """The local dry run's vessel crash-looped on this check (2026-12-16)."""
+    import pytest
+    import startup
+    monkeypatch.setattr(startup, "ANTHROPIC_API_KEY", None)
+    monkeypatch.delenv("LLM_LOCAL_MODEL", raising=False)
+    with pytest.raises(RuntimeError, match="LLM_LOCAL_MODEL"):
+        startup.validate_startup_requirements()
+    monkeypatch.setenv("LLM_LOCAL_MODEL", "qwen3:8b")
+    startup.validate_startup_requirements()

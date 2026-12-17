@@ -771,7 +771,8 @@ async def _ask_her(user_prompt: str, max_tokens: int = 600) -> Optional[str]:
     """One call with session_system_preamble() as system, so it is her writing,
     with her own life section in front of her. Returns None on refusal/failure."""
     from config import ANTHROPIC_API_KEY
-    if not ANTHROPIC_API_KEY:
+    from llm_config import local_model
+    if not ANTHROPIC_API_KEY and not local_model():  # local mode needs no key
         logger.info("[ReachOut] no Anthropic key; nothing written")
         return None
     import anthropic
