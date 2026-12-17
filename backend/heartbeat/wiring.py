@@ -71,7 +71,7 @@ logger = logging.getLogger(__name__)
 HEARTBEAT_JOBS = frozenset({
     "github_metrics", "goal_refinement", "idle_summarization", "daily_journal",
     "autonomous_research", "conversation_observation", "budget_sync", "agent_loop_wakes",
-    "social_watch", "runlog_prune", "happenings", "world",
+    "social_watch", "runlog_prune", "happenings", "world", "art_lessons",
 })
 
 # Actions that are a job's work. Executing one with the job on Heartbeat runs
@@ -238,6 +238,17 @@ def job_work(managers: Dict[str, Any]) -> Dict[str, Work]:
         run=world_events.check_world,
         trigger=Every(world_events.CHECK_SECONDS, first_after=180),
         lever=world_events.LEVER,
+        log_runs=False,
+    )
+
+    # Art school (art_study/lessons.py): every 15 minutes, offers today's lesson once,
+    # at her hour, as a wake. No LLM in the job; the lesson runs as her session.
+    from art_study import lessons as art_lessons
+    jobs["art_lessons"] = Work(
+        name="art_lessons",
+        run=art_lessons.check_lessons,
+        trigger=Every(art_lessons.CHECK_SECONDS, first_after=300),
+        lever=art_lessons.LEVER,
         log_runs=False,
     )
 

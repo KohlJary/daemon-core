@@ -232,6 +232,7 @@ ACTIVITY_PACKS: Dict[str, Tuple[str, ...]] = {
     "mixtape": ("mixtape", "creative"),   # closed: CLOSED_ACTIVITIES
     "dwarf_fortress": ("dwarf_fortress",),   # closed: CLOSED_ACTIVITIES
     "listening": ("listening", "plans"),
+    "lesson": ("plans",),   # its own tool (lesson) comes from lesson_turn.py
     "new_capabilities": ("self", "plans", "daedalus"),
     "workshop": ("workshop", "listening", "plans"),   # her ears while she composes (Kohl, 2026-11-18: a song from an album)
     "respond": ("social", "plans", "happenings", "listening"),   # a record she asked for wakes her here
@@ -262,6 +263,7 @@ ACTIVITY_WORDS: Dict[str, str] = {
     "mixtape": "a mixtape session, making something for someone I've met here",
     "dwarf_fortress": "a Dwarf Fortress session, playing adventure mode",
     "listening": "a listening session",
+    "lesson": "today's lesson in my art school",
     "new_capabilities": "a session about capabilities I don't have yet and want",
     "workshop": "a session in my workshop, on one of my projects",
     "respond": "a short session answering something that happened",

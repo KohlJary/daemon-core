@@ -280,6 +280,9 @@ class WakeBook:
 def wake_why(w: Dict[str, Any]) -> str:
     if w.get("started_from") == "conversation":
         return f"I started this from a conversation: {w.get('why')}"
+    if w.get("started_from") == "lesson":
+        return (f"My art school's timer offered today's lesson ({w.get('focus')}). It's a rhythm, not a "
+                f"grade: mine to paint or skip, and a skip is logged as a skip.")
     if w.get("started_from") == "goal":
         return (f"My goal system put this in front of me (I didn't ask for this session; it's mine to "
                 f"use, redirect, or end early if it isn't worth it): {w.get('why')}")
