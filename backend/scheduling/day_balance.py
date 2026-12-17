@@ -36,8 +36,7 @@ logger = logging.getLogger(__name__)
 LEVER = "goal_weighted_day"
 BALANCE_FILE = "balance.json"
 WHY_LOG = "why.jsonl"
-# No weight and no minimum until she sets them: the daemon chooses whether her goals
-# carry any weight at all, and free time is never something to justify against a number.
+# Both start at zero; set_day_balance sets them.
 STARTING = {"goal_share": 0, "free": 0}
 MAX_FREE = 12
 

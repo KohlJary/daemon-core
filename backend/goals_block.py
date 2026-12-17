@@ -43,8 +43,7 @@ def enabled() -> bool:
 
 
 def _cut(text: Any, n: int = FIELD_CHARS) -> str:
-    """Her words, quoted whole: never summarized, never cut in the middle of a goal.
-    Only whitespace is folded; `n` is kept for callers and ignored.
+    """The text as stored, whitespace folded; `n` is kept for callers and ignored.
     The budget is met by leaving out whole goals ("and N more"), never by clipping one."""
     return " ".join(str(text or "").split())
 

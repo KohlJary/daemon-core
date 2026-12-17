@@ -31,7 +31,7 @@ PLAN = {"plan": {
 
 
 def test_no_weight_and_no_number_until_she_sets_one(tmp_path):
-    """No weight and no number until she sets one herself."""
+    """Both start at zero; no target is shown until set."""
     assert B.read_balance(tmp_path) == ({"goal_share": 0, "free": 0}, False, "")
     text = B.balance_text(tmp_path)
     assert "none set, so no weight on my goals and no number to meet" in text
