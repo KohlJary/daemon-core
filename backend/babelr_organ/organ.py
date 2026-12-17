@@ -532,7 +532,7 @@ class BabelrOrgan:
                     continue
                 self.state.mark_seen(place, m["id"], m["published"])
                 author = m.get("author") or {}
-                self.state.remember_person(author)
+                self.state.remember_person(author, m.get("published"))
                 if author.get("id") == self.my_id:
                     # Her own reply: in "recent" from now on, never something to answer.
                     buf.append(self._dm_line(place, label, dm["id"], partner, m))
@@ -718,7 +718,7 @@ class BabelrOrgan:
                 if not self.state.is_new(place, msg["id"], msg["published"]):
                     continue
                 self.state.mark_seen(place, msg["id"], msg["published"])
-                self.state.remember_person(author)
+                self.state.remember_person(author, msg["published"])
                 if first_sight or author.get("id") == self.my_id:
                     continue
                 out.append(BabelrEvent(
