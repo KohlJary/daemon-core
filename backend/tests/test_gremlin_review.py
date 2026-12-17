@@ -73,4 +73,4 @@ def test_louder_and_never_cut():
     from agent_loop import assemble
     assert "run it harder" in G.SYSTEM and "no notes, ever" in G.SYSTEM
     src = inspect.getsource(assemble)
-    assert 'Section("gremlin", _safe("gremlin", _gremlin) or "", 1, never_cut=True)' in src
+    assert '_built("gremlin", 1, _gremlin, never_cut=True)' in src

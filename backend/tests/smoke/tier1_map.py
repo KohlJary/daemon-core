@@ -566,6 +566,16 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Fast-suite: tests/test_turn_record.py.",
     },
+    "prompt_provenance": {
+        "depth": "none",
+        "tests": [],
+        "note": "A log only, no loop or call of its own. Fast-suite: tests/test_prompt_provenance.py.",
+    },
+    "trace_asks": {
+        "depth": "none",
+        "tests": [],
+        "note": "A prompt section and a local tool, no call of its own. Fast-suite: tests/test_trace_policy.py.",
+    },
 }
 
 # Smoke tests for the spine: what runs with every lever off (boot, chat,

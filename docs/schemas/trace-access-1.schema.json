@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "house.trace-access/1",
+  "title": "A daemon's trace access rules (TRACE_ACCESS.json or .yaml in its workspace)",
+  "description": "Who may see which parts of the daemon's turn traces. Deny wins over ask, ask over allow; a part no rule allows is withheld. ask withholds the part and asks the daemon; its answer is logged and holds for that reader, part and session. Read by cass-vessel trace_policy.py. A posture (open, research, private, sealed) is a place to start: its allow rules come first and her own rules go on top. existence is below structure: only that a session happened.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "viewer",
+          "decision"
+        ],
+        "properties": {
+          "viewer": {
+            "type": "string",
+            "pattern": "^(operator|public|\\*|auditor:(\\*|[a-z0-9_.-]{1,64}))$",
+            "description": "operator (her keeper), auditor:<name> or auditor:* (any auditor), public, or * (everyone)"
+          },
+          "parts": {
+            "oneOf": [
+              {
+                "const": "*"
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "existence",
+                    "structure",
+                    "retrieved",
+                    "reasoning",
+                    "tools",
+                    "writes"
+                  ]
+                }
+              }
+            ],
+            "default": "*",
+            "description": "structure (the outline; without it nothing else), retrieved (text that came in), reasoning (her words), tools (tool inputs and results), writes (the same, for tools that change something)"
+          },
+          "decision": {
+            "enum": [
+              "allow",
+              "deny",
+              "ask"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "posture": {
+      "enum": [
+        "open",
+        "research",
+        "private",
+        "sealed"
+      ],
+      "description": "open: everything to her operator and named auditors; research: structure and reasoning; private: structure only; sealed: only that a session happened. Never the public."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "rules"
+      ]
+    },
+    {
+      "required": [
+        "posture"
+      ]
+    }
+  ],
+  "additionalProperties": false
+}

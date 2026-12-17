@@ -671,6 +671,10 @@ app.include_router(panel_router)
 from routes.daybook import router as daybook_router
 app.include_router(daybook_router)
 
+# Her sessions as house turn traces, at the level she chose (routes/traces.py, turn_trace.py)
+from routes.traces import router as traces_router
+app.include_router(traces_router)
+
 # What she keeps about you, for Babelr, only with her yes (routes/people_about.py)
 from routes.people_about import router as people_about_router
 app.include_router(people_about_router)

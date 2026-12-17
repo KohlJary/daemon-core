@@ -112,8 +112,10 @@ def open_due(memory=None, *, now: Optional[datetime] = None,
     if not opened:
         return []
     _save(letters, data_dir)
+    from prompt_provenance import note   # a no-op outside agent_loop.assemble
     for x in opened:
         _keep(x, memory)
+        note("letter", x.get("id"), x.get("text") or "", written_at=x.get("written_at"))
     return opened
 
 

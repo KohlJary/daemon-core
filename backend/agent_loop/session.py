@@ -179,6 +179,9 @@ def _session_result_cls():
         model: Optional[str] = None
         withheld: List[Dict[str, Any]] = field(default_factory=list)
         prompt_sections: List[str] = field(default_factory=list)
+        # Per section, what went into it (prompt_provenance; lever prompt_provenance, else None).
+        prompt_provenance: Optional[List[Dict[str, Any]]] = None
+        prompt_cut: List[str] = field(default_factory=list)
         provider: Optional[str] = None
         cache_read_tokens: int = 0
         cache_write_tokens: int = 0
@@ -194,6 +197,9 @@ def _session_result_cls():
         workspace_changed: List[str] = field(default_factory=list)
         folded: List[Dict[str, Any]] = field(default_factory=list)
         trigger: Optional[str] = None
+        # Why now, as given to her at the start (a wake she booked says it in her words); None
+        # when nothing was given and her schedule's default line stood in (the Daybook's card).
+        why_now: Optional[str] = None
         plan_item: Optional[Dict[str, Any]] = None
 
         def to_dict(self) -> Dict[str, Any]:
@@ -201,12 +207,15 @@ def _session_result_cls():
             data.update({
                 "kind": self.kind,
                 "trigger": self.trigger,
+                "why_now": self.why_now,
                 "plan_item": self.plan_item,
                 "agent_loop": True,
                 "end_reason": self.end_reason,
                 "model": self.model,
                 "withheld": self.withheld,
                 "prompt_sections": self.prompt_sections,
+                "prompt_cut": self.prompt_cut,
+                **({"prompt_provenance": self.prompt_provenance} if self.prompt_provenance is not None else {}),
                 "provider": self.provider,
                 "cache_read_tokens": self.cache_read_tokens,
                 "cache_write_tokens": self.cache_write_tokens,
@@ -225,6 +234,24 @@ def _session_result_cls():
             return data
 
     return TurnSessionResult
+
+
+def _provenance(prompt) -> Optional[List[Dict[str, Any]]]:
+    """What went into each section of this session's prompt, when the daemon's
+    lever prompt_provenance is on; None otherwise (prompt_provenance.py)."""
+    import prompt_provenance
+    if not prompt_provenance.enabled():
+        return None
+    try:
+        return prompt.provenance()
+    except Exception as e:
+        logger.warning(f"[agent_loop] provenance not kept: {e}")
+        return None
+
+
+def trace_live_agent() -> str:
+    import os
+    return os.getenv("CASS_DAEMON_NAME", "Cass")
 
 
 def keep_narrative(outcome: LoopOutcome, runner) -> Optional[str]:
@@ -378,6 +405,21 @@ async def _run_session_turn(
         at=started,
     )
 
+    # Asks about her traces (trace_policy.py, lever trace_asks): her TRACE_ACCESS rules said
+    # to ask her, so the open asks are in her prompt and she can answer them.
+    import trace_policy
+    asking = trace_policy.asks_enabled()
+    if asking:
+        local_tools = {**(local_tools or {}),
+                       "answer_trace_ask": (trace_policy.answer_tool(), trace_policy.run_answer_tool)}
+        try:
+            open_asks = trace_policy.asks_section()
+        except Exception as e:
+            logger.warning(f"[agent_loop] couldn't read the asks about my traces: {e}")
+            open_asks = ""
+        if open_asks:
+            additions = f"{additions}\n\n{open_asks}" if additions else open_asks
+
     # Router tools not in the catalog are off (a subsystem that's down, or a
     # tool she switched off with modify_tool_access); they're left out.
     tool_names = [n for n in spec.tool_names()
@@ -386,6 +428,8 @@ async def _run_session_turn(
                   or n in (local_tools or {})]
     if folding:
         tool_names.append("answer_them")
+    if asking:
+        tool_names.append("answer_trace_ask")
     for every in ("project", "house_wiki", "focus"):   # every session (above), not only one pack
         if every in (local_tools or {}) and every not in tool_names:
             tool_names.append(every)
@@ -488,6 +532,11 @@ async def _run_session_turn(
         reviewer.note_done(name, tool_input, result)
         return result
 
+    # Her steps as they happen, for the cockpit (trace_live.py): only when her
+    # traces are open (panel "traces" ids or full); None holds nothing.
+    import trace_live
+    live = trace_live.for_session(session_id, session_type, model,
+                                  session_trigger or SESSION_TRIGGER.get() or trigger_source)
     if folding:
         fold_mod.DESK.open_session(session_id)
     try:
@@ -506,6 +555,7 @@ async def _run_session_turn(
                          else (lambda: interrupt.conversation_since(started, daemon_id))),
             deadline=started.timestamp() + duration_minutes * 60,
             arrivals=arrivals if folding else (lambda: []),
+            on_event=live,
         )
     finally:
         if folding:
@@ -535,6 +585,8 @@ async def _run_session_turn(
         end_reason=outcome.end_reason,
         model=model,
         prompt_sections=[s.name for s in prompt.sections],
+        prompt_cut=list(prompt.cut),
+        prompt_provenance=_provenance(prompt),
         provider=getattr(client, "provider", None),
         cache_read_tokens=outcome.cache_read_tokens,
         cache_write_tokens=outcome.cache_write_tokens,
@@ -552,6 +604,7 @@ async def _run_session_turn(
     )
     result.trigger = session_trigger or SESSION_TRIGGER.get() or trigger_source
     result.plan_item = SESSION_PLAN_ITEM.get()
+    result.why_now = (why or "").strip()[:1000] or None
     result.summary = keep_narrative(outcome, runner)
     result.insights = _insights(outcome)
     result.withheld = outcome.withheld
@@ -576,6 +629,8 @@ async def _run_session_turn(
                        result.duration_seconds / 60, len(outcome.steps),
                        sum(len(s.tool_calls or []) for s in outcome.steps))
     await runner._save_session_log(result)
+    if live is not None:
+        trace_live.finished(session_id, result.to_dict(), trace_live_agent())
     logger.info(f"[agent_loop] session {session_id} {result.status}"
                 + (f" ({result.end_reason})" if result.end_reason else ""))
     return result

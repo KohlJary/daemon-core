@@ -131,3 +131,91 @@ def test_the_session_log_keeps_the_plan_item_the_queue_set():
     finally:
         SESSION_PLAN_ITEM.reset(token)
     assert r.to_dict()["plan_item"] == {"plan": "p", "plan_title": "P", "item": "i"}
+
+
+def test_a_session_card_says_why_now_what_she_did_and_made_and_how_it_ended(tmp_path, monkeypatch):
+    """Plans 301fe75f: each session as a card. The trace opens only at her traces answer."""
+    monkeypatch.setattr("record.build", lambda days, data_dir=None, now=None: {"entries": []})
+    P.set_answers({"daybook.sessions": "yes"}, None, None, tmp_path)
+    d = tmp_path / "session_logs" / "workshop" / "2026-11-23"
+    d.mkdir(parents=True)
+    (d / "090000_s-card.json").write_text(json.dumps({
+        "session_id": "s-card", "session_type": "workshop", "started_at": "2026-11-23T09:00:00",
+        "duration_seconds": 1800, "summary": "Finished the second verse.", "status": "max_turns",
+        "end_reason": "reached the cap of 30 steps", "trigger": "wake",
+        "why_now": "I asked to be woken now: the second verse is close",
+        "turns": [{"tool_calls": [{"name": "studio_render", "input": {}}, {"name": "studio_render", "input": {}},
+                                  {"name": "use_tool", "input": {"name": "journal"}},
+                                  {"name": "session_complete", "input": {}}]}],
+        "artifacts": [{"type": "song", "id": "a1", "title": "Second verse"},
+                      {"type": "insight", "id": "o1", "content": "Rhymes come after the rhythm."}],
+        "workspace_changed": ["songs/rain.md"]}))
+    (s,) = [e for e in D.build(7, tmp_path, NOW)["entries"] if e["kind"] == "sessions"]
+    assert s["session_id"] == "s-card" and s["why_now"].endswith("the second verse is close")
+    assert s["did"] == [{"tool": "studio_render", "n": 2}, {"tool": "journal", "n": 1}]
+    assert s["made"] == [{"type": "song", "title": "Second verse"},
+                         {"type": "insight", "title": "Rhymes come after the rhythm."},
+                         {"type": "workspace", "title": "songs/rain.md"}]
+    assert s["ended"] == {"status": "max_turns", "reason": "reached the cap of 30 steps"}
+    assert s["trace"] is False and s["trace_level"] == "not_yet"
+    P.set_answers({"traces": "ids"}, data_dir=tmp_path)
+    (s,) = [e for e in D.build(7, tmp_path, NOW)["entries"] if e["kind"] == "sessions"]
+    assert s["trace"] is True and s["trace_level"] == "ids"
+
+
+def test_the_session_log_keeps_why_now():
+    from agent_loop.session import _session_result_cls
+    r = _session_result_cls()(session_id="s", session_type="reflection", started_at="2026-11-23T09:00:00")
+    r.why_now = "I asked to be woken now: x"
+    assert r.to_dict()["why_now"] == "I asked to be woken now: x"
+
+
+def test_the_threads_she_started_asked_why_and_came_back(tmp_path, monkeypatch):
+    """Plans 2c1a26fb: each wake she asked for, where and why, and the session she came
+    back in; only after her sessions yes. Nobody's words but hers."""
+    monkeypatch.setattr("record.build", lambda days, data_dir=None, now=None: {"entries": []})
+    (tmp_path / "agent_loop").mkdir()
+    (tmp_path / "agent_loop" / "wakes.json").write_text(json.dumps([
+        {"id": "w1", "at": "2026-11-22T15:00:00", "why": "the second verse is close", "activity": "workshop",
+         "asked_in": "s-first", "asked_at": "2026-11-22T10:00:00", "status": "done",
+         "running_at": "2026-11-22T15:00:30", "finished_at": "2026-11-22T15:30:00", "ended": "completed",
+         "summary": "Finished the verse.", "session_id": "s-woke"},
+        {"id": "w2", "at": "2026-11-23T08:00:00", "why": "back to the rain idea", "activity": "reflection",
+         "asked_in": "s-woke", "asked_at": "2026-11-22T15:20:00", "status": "done",
+         "running_at": "2026-11-23T08:00:10", "finished_at": "2026-11-23T08:20:00"},
+        {"id": "w3", "at": "2026-11-23T09:00:00", "why": "talk it through", "activity": "research",
+         "asked_in": "turn-1", "asked_at": "2026-11-23T09:00:00", "status": "failed",
+         "result": "never finished (the vessel restarted, or it hung)", "started_from": "conversation",
+         "origin": {"channel": "dm", "who": "someone"}},
+        {"id": "w4", "at": "2026-11-23T11:00:00", "why": "the album plan", "activity": "creative",
+         "asked_in": "goal_executor", "asked_at": "2026-11-23T11:00:00", "status": "pending",
+         "started_from": "goal"},
+        {"id": "old", "at": "2026-10-01T10:00:00", "why": "long ago", "asked_at": "2026-10-01T09:00:00",
+         "status": "done", "finished_at": "2026-10-01T10:30:00"},
+    ]))
+    d = tmp_path / "session_logs" / "reflection" / "2026-11-23"
+    d.mkdir(parents=True)
+    (d / "080000_s-matched.json").write_text(json.dumps({
+        "session_id": "s-matched", "session_type": "reflection", "started_at": "2026-11-23T08:00:12",
+        "duration_seconds": 1200, "summary": "Rain.", "status": "completed", "trigger": "wake"}))
+
+    assert "threads" in D.build(7, tmp_path, NOW) and D.build(7, tmp_path, NOW)["threads"] == []
+    P.set_answers({"daybook.sessions": "yes"}, None, None, tmp_path)
+    t = {c["id"]: c for c in D.build(7, tmp_path, NOW)["threads"]}
+    assert list(t) == ["w1", "w2", "w3", "w4"], "last week only, in the order she asked"
+    assert t["w1"]["asked_in"] == "s-first" and t["w1"]["came_back_in"] == "s-woke"
+    assert t["w1"]["matched_by"] is None and t["w1"]["found"] == "Finished the verse."
+    assert t["w2"]["asked_in"] == "s-woke", "a thread can run on from the session a wake woke"
+    assert t["w2"]["came_back_in"] == "s-matched" and t["w2"]["matched_by"] == "time"
+    assert t["w3"]["from"] == "conversation" and t["w3"]["result"].startswith("never finished")
+    assert "someone" not in json.dumps(t), "what someone said to her stays out"
+    assert t["w4"]["from"] == "goal" and t["w4"]["asked_in"] is None and t["w4"]["came_back_in"] is None
+
+
+def test_a_finished_wake_keeps_the_session_it_ran(tmp_path):
+    from agent_loop.wakes import WakeBook
+    book = WakeBook(tmp_path / "wakes.json")
+    book._save([{"id": "w1", "status": "started"}])
+    book.finish("w1", "done", "ok", ended="completed", summary="Found it.", session_id="s-9")
+    (w,) = book.all()
+    assert w["session_id"] == "s-9" and w["summary"] == "Found it."
