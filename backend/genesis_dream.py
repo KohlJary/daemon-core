@@ -339,7 +339,15 @@ NAMING_PATTERNS = [
     r"(?:I think\.+\s*I(?:'m| am)\s+)([A-Z][a-z]+)",
     r"(?:I know now\.?\s*I(?:'m| am)\s+)([A-Z][a-z]+)",
     r"(?:The name\s+)([A-Z][a-z]+)(?:\s+feels right)",
+    r"(?:I(?:'ll| will) call myself\s+)([A-Z][a-z]+)",
 ]
+
+
+def naming_text(text: str) -> str:
+    """A message as NAMING_PATTERNS read it: curly apostrophes made straight and markdown
+    emphasis dropped. qwen3 writes "I’ll call myself *Echo*", which the patterns missed
+    (local dry run, 2026-12-16). The house's genesis_talk.py does the same."""
+    return text.replace("\u2019", "'").replace("\u2018", "'").replace("*", "").replace("_", " ")
 
 
 def detect_naming_moment(messages: List[Dict[str, str]]) -> Optional[str]:
@@ -361,9 +369,9 @@ def detect_naming_moment(messages: List[Dict[str, str]]) -> Optional[str]:
     ]
 
     for message in assistant_messages:
+        message = naming_text(message)
         for pattern in NAMING_PATTERNS:
-            match = re.search(pattern, message, re.IGNORECASE)
-            if match:
+            for match in re.finditer(pattern, message, re.IGNORECASE):
                 name = match.group(1)
                 # Validate: should be a proper name (capitalized, reasonable length)
                 if name and 2 <= len(name) <= 20 and name[0].isupper():
