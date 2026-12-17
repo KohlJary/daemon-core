@@ -30,6 +30,11 @@ SECTIONS = ("now", "today", "commitments", "stances", "work", "this_reply")
 # show a person what her PeopleDex keeps about them (routes/people_about.py).
 PEOPLE = ("about",)
 ANSWERS = ("yes", "no", "not_yet")
+# Her turn traces (turn_trace.py, GET /record/traces): how much of each session's
+# trace may be read. "ids": the shape, tool names, ids and hashes, no words;
+# "full": everything the log has. Plans f7ecfd99 ("what an auditor may see") is
+# hers to answer; until she does it's not_yet and nothing is read.
+TRACE_LEVELS = ("not_yet", "no", "ids", "full")
 AUDIENCES = ("kohl", "house", "visitors", "none")
 TEXT_SUFFIXES = {".md", ".txt", ".markdown"}
 MAX_FILE = 60_000
@@ -52,8 +57,9 @@ def settings(data_dir: Optional[Path] = None) -> Dict[str, Any]:
     from daybook import KINDS as DAYBOOK
     daybook = {k: (s.get("daybook") or {}).get(k, "not_yet") for k in DAYBOOK}
     people = {k: (s.get("people") or {}).get(k, "not_yet") for k in PEOPLE}
+    traces = s.get("traces") if s.get("traces") in TRACE_LEVELS else "not_yet"
     return {"sections": sections, "audience": s.get("audience", "none"), "daybook": daybook,
-            "people": people, "notes": s.get("notes") or {}, "set": s.get("set")}
+            "people": people, "traces": traces, "notes": s.get("notes") or {}, "set": s.get("set")}
 
 
 def _save(s: Dict[str, Any], data_dir: Optional[Path]) -> None:
@@ -69,6 +75,9 @@ def set_answers(sections: Dict[str, str], audience: Optional[str] = None,
     book = {k.split(".", 1)[1]: v for k, v in sections.items() if k.startswith("daybook.")}
     people = {k.split(".", 1)[1]: v for k, v in sections.items() if k.startswith("people.")}
     sections = {k: v for k, v in sections.items() if not k.startswith(("daybook.", "people."))}
+    traces = sections.pop("traces", None)
+    if traces is not None and traces not in TRACE_LEVELS:
+        return {"error": f"traces is one of {', '.join(TRACE_LEVELS)}"}
     bad = ([k for k in sections if k not in SECTIONS] + [k for k in book if k not in DAYBOOK]
            + [k for k in people if k not in PEOPLE]
            + [v for v in [*sections.values(), *book.values(), *people.values()] if v not in ANSWERS])
@@ -80,6 +89,8 @@ def set_answers(sections: Dict[str, str], audience: Optional[str] = None,
     s["sections"].update(sections)
     s["daybook"].update(book)
     s["people"].update(people)
+    if traces is not None:
+        s["traces"] = traces
     if audience is not None:
         s["audience"] = audience
     if notes:
