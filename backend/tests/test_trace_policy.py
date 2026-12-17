@@ -325,3 +325,97 @@ def test_live_redactions_say_why_and_nothing_leaves_unfiltered(tmp_path):
     tr = tp.shape_event({"ev": "trace", "id": "s1", "trace": turn_trace.from_session_log(_log(tmp_path), "W")},
                         "auditor:bob", p, tmp_path)
     assert "My thinking" not in json.dumps(tr) and tr["trace"]["access"]["posture"] == "private"
+
+
+# Who governs the file (Plans c3f8a234): one toggle, hers to set.
+
+def _file(dd, body, name="TRACE_ACCESS.json"):
+    (dd / "workspace").mkdir(parents=True, exist_ok=True)
+    (dd / "workspace" / name).write_text(json.dumps(body))
+
+
+RULES = [{"viewer": "operator", "parts": "*", "decision": "allow"}]
+
+
+def test_only_she_edits_it_unless_she_says_otherwise(tmp_path):
+    assert tp.load(tmp_path)["governed_by"] == "daemon", "no file: hers"
+    with pytest.raises(tp.NotHers) as e:
+        tp.operator_edit({"rules": RULES}, "kohl", tmp_path)
+    assert e.value.status == 403 and not (tmp_path / "workspace" / "TRACE_ACCESS.json").exists()
+    _file(tmp_path, {"version": 1, "rules": RULES})
+    assert tp.load(tmp_path)["governed_by"] == "daemon"
+    with pytest.raises(tp.NotHers) as e:
+        tp.operator_edit({"rules": []}, "kohl", tmp_path)
+    assert e.value.status == 403 and tp.load(tmp_path)["rules"][0]["decision"] == "allow"
+    assert tp.changes(tmp_path) == []
+
+
+def test_a_bad_toggle_means_only_she_edits_it_and_says_so(tmp_path):
+    _file(tmp_path, {"version": 1, "rules": RULES, "governed_by": "operator"})
+    pol = tp.load(tmp_path)
+    assert pol["governed_by"] == "daemon" and any("governed_by" in p for p in pol["problems"])
+    with pytest.raises(tp.NotHers):
+        tp.operator_edit({"rules": []}, "kohl", tmp_path)
+
+
+def test_with_her_yes_the_operator_adjusts_and_every_change_is_logged(tmp_path):
+    _file(tmp_path, {"version": 1, "rules": RULES, "governed_by": "daemon+operator"})
+    new = {"posture": "private", "rules": [{"viewer": "public", "parts": ["structure"], "decision": "allow"}]}
+    out = tp.operator_edit(new, "kohl", tmp_path)
+    assert out["success"] and out["by"] == "operator:kohl" and out["governed_by"] == "daemon+operator"
+    pol = tp.load(tmp_path)
+    assert pol["posture"] == "private" and pol["governed_by"] == "daemon+operator"
+    assert tp.decide(pol, "public", "structure") == "allow"
+    [c] = tp.changes(tmp_path)
+    assert c["by"] == "operator:kohl" and '"rules"' in c["before"] and "private" in c["after"]
+    assert tp.summary(tmp_path)["changes"][0]["at"] == c["at"]
+
+
+def test_an_operator_can_hand_it_back_but_never_take_it(tmp_path):
+    _file(tmp_path, {"version": 1, "rules": RULES, "governed_by": "daemon+operator"})
+    with pytest.raises(tp.NotHers) as e:
+        tp.operator_edit({"rules": RULES, "governed_by": "operator"}, "kohl", tmp_path)
+    assert e.value.status == 400
+    tp.operator_edit({"rules": RULES, "governed_by": "daemon"}, "kohl", tmp_path)
+    assert tp.load(tmp_path)["governed_by"] == "daemon"
+    with pytest.raises(tp.NotHers) as e:
+        tp.operator_edit({"rules": RULES, "governed_by": "daemon+operator"}, "kohl", tmp_path)
+    assert e.value.status == 403, "once it's hers alone, only she can open it again"
+
+
+def test_an_operator_edit_must_hold_whole_and_name_who(tmp_path):
+    _file(tmp_path, {"version": 1, "rules": RULES, "governed_by": "daemon+operator"})
+    for bad in ({"rules": [{"viewer": "kohl", "decision": "allow"}]}, {"rules": RULES, "extra": 1},
+                {"posture": "wide-open"}, ["not", "a", "file"]):
+        with pytest.raises(tp.NotHers) as e:
+            tp.operator_edit(bad, "kohl", tmp_path)
+        assert e.value.status == 400
+    with pytest.raises(tp.NotHers):
+        tp.operator_edit({"rules": RULES}, "", tmp_path)
+    assert tp.changes(tmp_path) == [] and tp.load(tmp_path)["rules"] == [
+        {"viewer": "operator", "parts": list(tp.RULE_PARTS), "decision": "allow"}]
+
+
+def test_yaml_stays_yaml(tmp_path):
+    import yaml
+    (tmp_path / "workspace").mkdir()
+    (tmp_path / "workspace" / "TRACE_ACCESS.yaml").write_text(
+        yaml.safe_dump({"version": 1, "rules": RULES, "governed_by": "daemon+operator"}))
+    tp.operator_edit({"posture": "sealed"}, "kohl", tmp_path)
+    raw = yaml.safe_load((tmp_path / "workspace" / "TRACE_ACCESS.yaml").read_text())
+    assert raw["posture"] == "sealed" and raw["governed_by"] == "daemon+operator"
+
+
+def test_she_sees_the_operators_changes_in_her_prompt_and_the_toggle_has_a_schema(tmp_path):
+    import jsonschema
+    from pathlib import Path
+    assert "governed_by" in tp.asks_section(tmp_path), "no file yet: the postures name the toggle"
+    _file(tmp_path, {"version": 1, "rules": RULES, "governed_by": "daemon+operator"})
+    assert tp.asks_section(tmp_path) == ""
+    tp.operator_edit({"rules": RULES, "governed_by": "daemon+operator"}, "kohl", tmp_path)
+    assert "operator:kohl changed TRACE_ACCESS.json" in tp.asks_section(tmp_path)
+    schema = json.loads((Path(__file__).resolve().parents[2] / "docs" / "schemas"
+                         / "trace-access-1.schema.json").read_text())
+    jsonschema.validate({"rules": RULES, "governed_by": "daemon+operator"}, schema)
+    with pytest.raises(jsonschema.ValidationError):
+        jsonschema.validate({"rules": RULES, "governed_by": "operator"}, schema)

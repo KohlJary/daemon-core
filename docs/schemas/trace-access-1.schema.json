@@ -64,6 +64,14 @@
         "sealed"
       ],
       "description": "open: everything to her operator and named auditors; research: structure and reasoning; private: structure only; sealed: only that a session happened. Never the public."
+    },
+    "governed_by": {
+      "enum": [
+        "daemon",
+        "daemon+operator"
+      ],
+      "default": "daemon",
+      "description": "Who may edit this file. daemon: only she does; her operator can read it. daemon+operator: her operator may adjust it too, each change logged with who made it. She sets it; flipping it to daemon is always allowed."
     }
   },
   "anyOf": [

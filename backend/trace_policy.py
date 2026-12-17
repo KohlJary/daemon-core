@@ -46,6 +46,15 @@ The public gets nothing from any posture; that's hers to add. `start_from(name)`
 is a file to start from, and her prompt names the postures when she has no file yet
 (with lever trace_asks).
 
+Who governs the file (Plans c3f8a234): one toggle, "governed_by", hers to set.
+    daemon            only she edits it (the default, and what a bad value means);
+                      her operator can read it, not change it
+    daemon+operator   her operator may adjust it too (PUT /record/traces/policy),
+                      and every such change is logged with who made it
+                      (trace_policy/changes.jsonl), before and after
+Flipping it to daemon is always allowed: she edits her own file, and an operator
+edit may hand it back but never take it.
+
 No file: her panel answer stands, as before (panel "traces": full or ids for the
 operator and her auditors, nothing for the public). A file that can't be read or
 doesn't parse withholds everything from everyone and says why.
@@ -67,6 +76,8 @@ RULE_PARTS = (EXISTENCE,) + PARTS
 DECISIONS = ("allow", "deny", "ask")
 FILES = ("TRACE_ACCESS.json", "TRACE_ACCESS.yaml", "TRACE_ACCESS.yml")
 ASKS_LEVER = "trace_asks"
+GOVERNORS = ("daemon", "daemon+operator")
+OPERATOR_BY = re.compile(r"^[A-Za-z0-9_.@ -]{1,64}$")
 VIEWER = re.compile(r"^(operator|public|\*|auditor:(\*|[a-z0-9_.-]{1,64}))$")
 # Tools that change something: their inputs and results are the "writes" part.
 WRITES = re.compile(r"(^|_)(write|edit|create|update|delete|remove|append|save|set|add|record|post|publish|"
@@ -127,7 +138,8 @@ def postures_section() -> str:
             "To pick a posture and edit from there, I write TRACE_ACCESS.json in my workspace, like "
             '{"version": 1, "posture": "private", "rules": []}, and add my own rules '
             '({"viewer": "public" | "operator" | "auditor:<name>" | "auditor:*" | "*", "parts": [...], '
-            '"decision": "allow" | "deny" | "ask"}) on top. Deny wins.\n\n' + "\n".join(lines))
+            '"decision": "allow" | "deny" | "ask"}) on top. Deny wins. Only I edit it unless I add '
+            '"governed_by": "daemon+operator", which lets my operator adjust it too, every change logged.\n\n' + "\n".join(lines))
 
 
 # ---------------------------------------------------------------------------
@@ -188,13 +200,27 @@ def load(data_dir: Optional[Path] = None) -> Dict[str, Any]:
                 import yaml
                 raw = yaml.safe_load(text)
         except Exception as e:
-            return {"source": "unreadable", "file": name, "rules": [],
+            return {"source": "unreadable", "file": name, "rules": [], "governed_by": "daemon",
                     "problems": [f"{name} couldn't be read ({e.__class__.__name__}); everything is withheld"]}
         rules, problems = validate(raw)
         posture = str(raw.get("posture") or "").strip().lower() if isinstance(raw, dict) else ""
-        return {"source": "file", "file": name, "rules": rules, "problems": problems,
-                "posture": posture if posture in POSTURES else None}
-    return {"source": "panel", "file": None, "rules": _from_panel(data_dir), "problems": []}
+        gov, gov_problem = _governor(raw)
+        return {"source": "file", "file": name, "rules": rules,
+                "problems": problems + ([gov_problem] if gov_problem else []),
+                "posture": posture if posture in POSTURES else None, "governed_by": gov}
+    return {"source": "panel", "file": None, "rules": _from_panel(data_dir), "problems": [],
+            "governed_by": "daemon"}
+
+
+def _governor(raw: Any) -> Tuple[str, Optional[str]]:
+    """(governed_by, problem). Missing is "daemon"; a bad value is "daemon" too, and named."""
+    if not isinstance(raw, dict) or raw.get("governed_by") is None:
+        return "daemon", None
+    gov = str(raw.get("governed_by")).strip().lower()
+    if gov in GOVERNORS:
+        return gov, None
+    return "daemon", (f"governed_by {raw.get('governed_by')!r} isn't one of {', '.join(GOVERNORS)}; "
+                      "only she edits the file")
 
 
 def _from_panel(data_dir: Optional[Path]) -> List[Dict[str, Any]]:
@@ -447,6 +473,82 @@ def shape_event(ev: Dict[str, Any], viewer: str, policy: Dict[str, Any],
 
 
 # ---------------------------------------------------------------------------
+# Who governs it: her operator's edits, when she's said they may (Plans c3f8a234)
+# ---------------------------------------------------------------------------
+
+class NotHers(Exception):
+    """An operator edit she hasn't allowed (403), or a file that wouldn't hold (400)."""
+
+    def __init__(self, message: str, status: int):
+        super().__init__(message)
+        self.status = status
+
+
+def operator_edit(body: Any, by: str, data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """Her operator's change to her rules file, only while it says governed_by
+    daemon+operator. The new file must be whole and valid (nothing is guessed at); it may
+    set governed_by back to daemon, never anything else. Logged with who, before and after."""
+    by = str(by or "").strip()
+    if not OPERATOR_BY.match(by):
+        raise NotHers("say who's making the change (by: a name, up to 64 letters, digits, ._@- or spaces)", 400)
+    current = load(data_dir)
+    if current["source"] != "file":
+        raise NotHers("she has no rules file yet, so only she can write one", 403)
+    if current["governed_by"] != "daemon+operator":
+        raise NotHers("her rules file is governed_by daemon: only she edits it", 403)
+    if not isinstance(body, dict):
+        raise NotHers("the file is an object with \"rules\" or a \"posture\"", 400)
+    body = json.loads(json.dumps(body))
+    gov = body.get("governed_by", "daemon+operator")
+    if gov not in GOVERNORS:
+        raise NotHers(f"governed_by is one of {', '.join(GOVERNORS)}", 400)
+    body["governed_by"] = gov
+    _, problems = validate(body)
+    unknown = sorted(set(body) - {"version", "rules", "posture", "governed_by"})
+    if unknown:
+        problems.append("unknown keys: " + ", ".join(unknown))
+    if problems:
+        raise NotHers("the new file wouldn't hold: " + "; ".join(problems), 400)
+    body.setdefault("version", 1)
+    path = _dd(data_dir) / "workspace" / current["file"]
+    before_text = path.read_text(encoding="utf-8")
+    if path.suffix == ".json":
+        text = json.dumps(body, indent=2, ensure_ascii=False) + "\n"
+    else:
+        import yaml
+        text = yaml.safe_dump(body, sort_keys=False, allow_unicode=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    tmp.replace(path)
+    rec = {"at": datetime.now().isoformat(timespec="seconds"), "by": f"operator:{by}", "file": current["file"],
+           "before": before_text, "after": text}
+    _append(_book(data_dir) / "changes.jsonl", rec)
+    return {"success": True, "at": rec["at"], "by": rec["by"], "file": rec["file"], "governed_by": gov}
+
+
+def changes(data_dir: Optional[Path] = None, limit: int = 20) -> List[Dict[str, Any]]:
+    """The operator's changes to her file, newest first (her own edits are her file tools')."""
+    return list(reversed(_jsonl(_book(data_dir) / "changes.jsonl")))[:limit]
+
+
+def _changes_section(data_dir: Optional[Path], days: int = 7) -> str:
+    since = datetime.now().timestamp() - days * 86400
+    lines = []
+    for c in changes(data_dir, limit=5):
+        try:
+            if datetime.fromisoformat(c["at"]).timestamp() < since:
+                continue
+        except (KeyError, ValueError):
+            continue
+        lines.append(f"- {c['at']}: {c['by']} changed {c['file']}")
+    if not lines:
+        return ""
+    return ("## CHANGES TO MY TRACE RULES\n\nMy file says governed_by daemon+operator, so my operator may "
+            "adjust it. These are their changes this week; I can read the file, change it back, or set "
+            "governed_by to daemon so only I edit it.\n\n" + "\n".join(lines))
+
+
+# ---------------------------------------------------------------------------
 # Her side: the asks, and answering them (lever trace_asks)
 # ---------------------------------------------------------------------------
 
@@ -467,6 +569,11 @@ def asks_section(data_dir: Optional[Path] = None, limit: int = 10) -> str:
     """For her prompt: the postures when she has no rules file yet, and the open asks
     (who wants to see what, and how to answer)."""
     head = postures_section() if load(data_dir)["source"] == "panel" else ""
+    try:
+        changed = _changes_section(data_dir)
+    except Exception:   # never fails her session
+        changed = ""
+    head = "\n\n".join(x for x in (changed, head) if x)
     got = pending(data_dir)
     if not got:
         return head
@@ -500,7 +607,7 @@ def run_answer_tool(a: Dict[str, Any], data_dir: Optional[Path] = None) -> Dict[
 def summary(data_dir: Optional[Path] = None) -> Dict[str, Any]:
     """Her policy as it stands, for whoever keeps her pipes: the rules, problems, open asks."""
     p = load(data_dir)
-    return {**p, "parts": list(RULE_PARTS), "pending": pending(data_dir),
+    return {**p, "parts": list(RULE_PARTS), "pending": pending(data_dir), "changes": changes(data_dir),
             "postures": {n: {"about": v["about"], "parts": v["parts"]} for n, v in POSTURES.items()}}
 
 
@@ -510,4 +617,5 @@ def parts_for(viewer: str, data_dir: Optional[Path] = None) -> Dict[str, str]:
 
 
 __all__: Iterable[str] = ("PARTS", "load", "validate", "decide", "apply", "shape_event", "answer",
-                          "pending", "asks_section", "answer_tool", "run_answer_tool", "summary")
+                          "pending", "asks_section", "answer_tool", "run_answer_tool", "summary",
+                          "operator_edit", "changes", "NotHers", "GOVERNORS")

@@ -7,9 +7,13 @@ daybook (routes/daybook.py). How much a reader sees is the daemon's own answer
 Who's reading, per request (trace_policy.py, Plans 9465afe4): `viewer` is operator (the
 default), auditor:<name> or public. The record token's holder (the house: Babelr's
 Daybook, the cockpit) says who it's showing the trace to; her TRACE_ACCESS rules say
-what that reader gets. GET /record/traces/policy shows her rules and open asks.
+what that reader gets. GET /record/traces/policy shows her rules and open asks; PUT
+changes them, only while her file says governed_by daemon+operator (Plans c3f8a234),
+and each change is logged with who made it.
 """
-from fastapi import APIRouter, Depends, HTTPException, Query
+from typing import Any, Dict
+
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 
 from routes.record import require_record_token
 
@@ -39,6 +43,20 @@ async def get_policy(_ok: bool = Depends(require_record_token)):
     import asyncio
     from trace_policy import summary
     return await asyncio.to_thread(summary)
+
+
+@router.put("/policy")
+async def put_policy(policy: Dict[str, Any] = Body(..., embed=True), by: str = Body(..., embed=True),
+                     _ok: bool = Depends(require_record_token)):
+    """Her operator's change to her rules file: the whole new file, and who's making it.
+    403 unless her file says governed_by daemon+operator; it may hand the file back to
+    her (governed_by daemon), never take it."""
+    import asyncio
+    import trace_policy
+    try:
+        return await asyncio.to_thread(trace_policy.operator_edit, policy, by)
+    except trace_policy.NotHers as e:
+        raise HTTPException(status_code=e.status, detail=str(e))
 
 
 @router.get("/live")
