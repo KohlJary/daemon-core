@@ -22,6 +22,7 @@ Pillow>=10.0.0  # art choice and image handling (PIL)
 soundfile>=0.12  # studio renders and its tests read/write audio (studio.py, tests/test_studio.py)
 numpy<2.0  # test_studio builds audio with it; same pin as requirements.txt
 beautifulsoup4>=4.12.0  # research.py parses HTML at import; news tests reach it
+jsonschema>=4.0  # tests validate the house turn-trace shape (turn_trace.py, docs/schemas)
 
 pytest>=8.0.0
 pytest-asyncio>=0.23.0
