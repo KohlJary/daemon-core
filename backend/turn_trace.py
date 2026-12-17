@@ -185,14 +185,32 @@ def _agent() -> str:
     return os.getenv("CASS_DAEMON_NAME", "Cass")
 
 
+def _for(log: Dict[str, Any], agent: str, dd: Path, viewer: str, policy: Dict[str, Any],
+         may_ask: bool) -> Optional[Dict[str, Any]]:
+    """One log's trace as this viewer may see it (trace_policy.py), or None."""
+    import trace_policy
+    if policy["source"] == "panel":   # no TRACE_ACCESS file: her panel answer, as before
+        lvl = level(dd)
+        if lvl not in ("ids", "full") or trace_policy.decide(policy, viewer, "structure") != "allow":
+            return None
+        return _shaped(log, agent, lvl)
+    return trace_policy.apply(from_session_log(log, agent), viewer, dd, policy, may_ask=may_ask)
+
+
 def recent(days: int = 7, limit: int = 20, data_dir: Optional[Path] = None,
-           now: Optional[datetime] = None) -> Dict[str, Any]:
-    """Her sessions' traces from the last `days`, newest first, at her level."""
+           now: Optional[datetime] = None, viewer: str = "operator") -> Dict[str, Any]:
+    """Her sessions' traces from the last `days`, newest first, as `viewer` may see them
+    (her TRACE_ACCESS rules, or her panel level when she has none). A list doesn't ask her;
+    opening one session (one()) does."""
+    import trace_policy
     dd, now = _dd(data_dir), now or datetime.now()
     lvl = level(dd)
+    policy = trace_policy.load(dd)
     out: Dict[str, Any] = {"daemon": _agent(), "schema": SCHEMA, "level": lvl, "days": days, "traces": [],
-                           "unreadable": 0}
-    if lvl not in ("ids", "full"):
+                           "unreadable": 0, "viewer": viewer, "policy": policy["source"]}
+    if policy["problems"]:
+        out["policy_problems"] = policy["problems"]
+    if policy["source"] == "panel" and lvl not in ("ids", "full"):
         out["note"] = ("She hasn't said how much of her traces may be read." if lvl == "not_yet"
                        else "She said no to reading her traces.")
         return out
@@ -200,19 +218,27 @@ def recent(days: int = 7, limit: int = 20, data_dir: Optional[Path] = None,
         if len(out["traces"]) >= min(limit, MAX_TRACES):
             break
         try:
-            out["traces"].append(_shaped(json.loads(f.read_text(encoding="utf-8")), out["daemon"], lvl))
+            t = _for(json.loads(f.read_text(encoding="utf-8")), out["daemon"], dd, viewer, policy, False)
         except (OSError, ValueError, TypeError, AttributeError):
             out["unreadable"] += 1
+            continue
+        if t is not None:
+            out["traces"].append(t)
+    if not out["traces"] and trace_policy.decide(policy, viewer, "structure") != "allow":
+        out["note"] = "Her rules don't open her traces to this reader."
     return out
 
 
-def one(session_id: str, data_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
-    """One session's trace at her level; None if there's no such session, or she hasn't said yes."""
+def one(session_id: str, data_dir: Optional[Path] = None, viewer: str = "operator") -> Optional[Dict[str, Any]]:
+    """One session's trace as `viewer` may see it; None if there's no such session, or her
+    rules (or her panel answer) don't open it to them. A part her rules say to ask about is
+    withheld, and she's asked (trace_policy.ask)."""
+    import trace_policy
     if not SESSION_ID.match(session_id or ""):
         return None
     dd = _dd(data_dir)
-    lvl = level(dd)
-    if lvl not in ("ids", "full"):
+    policy = trace_policy.load(dd)
+    if policy["source"] == "panel" and level(dd) not in ("ids", "full"):
         return None
     for f in (dd / LOGS).glob(f"*/*/*_{session_id}.json") if (dd / LOGS).exists() else []:
         try:
@@ -220,5 +246,5 @@ def one(session_id: str, data_dir: Optional[Path] = None) -> Optional[Dict[str, 
         except (OSError, ValueError):
             continue
         if str(log.get("session_id")) == session_id:
-            return _shaped(log, _agent(), lvl)
+            return _for(log, _agent(), dd, viewer, policy, True)
     return None

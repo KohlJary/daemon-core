@@ -105,3 +105,37 @@ def test_her_answer_is_checked_and_kept_with_her_panel(tmp_path):
     assert P.settings(tmp_path)["traces"] == "ids"
     P.set_answers({"now": "yes"}, data_dir=tmp_path)
     assert P.settings(tmp_path)["traces"] == "ids", "other answers leave it alone"
+
+
+def test_the_routes_follow_her_access_rules_per_viewer(daemon, monkeypatch):
+    """Plans 9465afe4: the house says who's reading; her TRACE_ACCESS file says what they get."""
+    from fastapi import FastAPI
+    from fastapi.testclient import TestClient
+    import daemon_context
+    import record as R
+    import routes.traces as RT
+    app = FastAPI()
+    app.include_router(RT.router)
+    monkeypatch.setattr(R, "token_ok", lambda t, data_dir=None: t == "record_ok")
+    monkeypatch.setattr(daemon_context, "data_dir", lambda label=None: daemon)
+    ok = {"Authorization": "Bearer record_ok"}
+    c = TestClient(app)
+    (daemon / "workspace").mkdir()
+    (daemon / "workspace" / "TRACE_ACCESS.json").write_text(json.dumps({"rules": [
+        {"viewer": "operator", "parts": "*", "decision": "allow"},
+        {"viewer": "public", "parts": ["structure"], "decision": "allow"},
+        {"viewer": "public", "parts": ["reasoning"], "decision": "ask"}]}))
+    assert c.get("/record/traces/policy").status_code == 401
+    assert c.get("/record/traces/s-new?viewer=kohl", headers=ok).status_code == 400
+    assert c.get("/record/traces/s-new?viewer=auditor:*", headers=ok).status_code == 400
+    assert WORDS in json.dumps(c.get("/record/traces/s-new", headers=ok).json())
+    pub = c.get("/record/traces/s-new?viewer=public", headers=ok).json()
+    assert "rain" not in json.dumps(pub) and pub["access"]["withheld"] == [
+        "retrieved", "reasoning", "tools", "writes"] and len(pub["access"]["asked"]) == 1
+    assert c.get("/record/traces/s-new?viewer=auditor:bob", headers=ok).status_code == 404
+    lst = c.get("/record/traces?days=30&viewer=auditor:bob", headers=ok).json()
+    assert lst["traces"] == [] and "don't open" in lst["note"]
+    pol = c.get("/record/traces/policy", headers=ok).json()
+    assert pol["source"] == "file" and len(pol["rules"]) == 3 and len(pol["pending"]) == 1
+    live = c.get("/record/traces/live?wait=0&viewer=auditor:bob", headers=ok).json()
+    assert live["events"] == [] and "aren't open" in live["note"]

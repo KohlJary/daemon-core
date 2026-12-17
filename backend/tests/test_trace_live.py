@@ -73,7 +73,8 @@ def test_the_live_route_needs_the_token_and_her_level(monkeypatch):
     got = c.get("/record/traces/live?after=0&wait=0", headers=OK).json()
     assert got["events"][0]["text"] == "hello rain"
     assert c.get("/record/traces/live?after=1&wait=0", headers=OK).json() == {
-        "daemon": tt._agent(), "level": "full", "events": [], "head": 1}
+        "daemon": tt._agent(), "level": "full", "events": [], "head": 1, "viewer": "operator",
+        "policy": "panel"}
 
 
 def test_a_restart_starts_the_reader_again_from_the_ring(monkeypatch):
