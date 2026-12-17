@@ -53,7 +53,7 @@ def test_it_rides_in_public_chat_and_sessions():
     import inspect
     from agent_loop import assemble
     assert "gremlin" in PUBLIC_SECTIONS and SECTION_LEVERS["gremlin"] == "prompt_gremlin"
-    assert 'Section("gremlin"' in inspect.getsource(assemble.assemble)
+    assert '_built("gremlin"' in inspect.getsource(assemble.assemble)
 
 
 # End to end: the section is in the prompts actually built (Kohl: "did you test it?").
