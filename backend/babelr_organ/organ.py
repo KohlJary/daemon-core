@@ -1892,7 +1892,9 @@ class BabelrOrgan:
                 "area": _area_of(row["slug"]),
                 "goal": detail.get("goal") or "",
                 "phase": ({"number": current.get("position", 0) + 1, "of": len(phases),
-                           "title": current.get("title"), "status": current.get("status")}
+                           "title": current.get("title"), "status": current.get("status"),
+                           # what done looks like, in her words (goals_block.py, Plans ba90dd29)
+                           "goal": current.get("goal") or ""}
                           if current else None),
                 "open": [{"kind": i.get("kind"), "title": i.get("title")} for i in items
                          if current and i.get("phaseId") == current.get("id")],

@@ -912,7 +912,8 @@ class TestHerPlansSteerHerDays:
         plans = organ.her_plans()
         assert [p["plan"] for p in plans] == [slug]
         p = plans[0]
-        assert p["phase"] == {"number": 1, "of": 2, "title": "Basics", "status": "draft"}, \
+        assert p["phase"] == {"number": 1, "of": 2, "title": "Basics", "status": "draft",
+                              "goal": ""}, \
             "a draft phase counts: her plans don't wait on a yes"
         assert p["open"] == [{"kind": "research", "title": "Read about neap tides"}]
         assert p["loose"] == [{"kind": "ask", "title": "Ask for a tide API"}]

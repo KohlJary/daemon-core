@@ -193,6 +193,15 @@ def _unbidden(spec: TurnSpec) -> Optional[str]:
     return session_section()
 
 
+def _goals(daemon_id: Optional[str], additions: Optional[str]) -> Optional[str]:
+    """Her goals: each active one, its next step and its measure, in her words (goals_block.py,
+    lever goals_block). Not in a turn that already shows her plans (day planning)."""
+    if additions and "## WHAT I'M WORKING TOWARD" in additions:
+        return None
+    from goals_block import build
+    return build(daemon_id) or None
+
+
 def _changes(spec: TurnSpec) -> Optional[str]:
     if spec.kind != "session":
         return None
@@ -224,6 +233,7 @@ def assemble(
         _built("self_context", 2, lambda: _self_context(daemon_id)),
         _built("self_model", 2, lambda: _self_model(daemon_id)),
         _built("thymos", 3, _thymos),
+        _built("goals", 2, lambda: _goals(daemon_id, additions)),
         # Her gremlin (gremlin.py): her GREMLIN.md, hers to rewrite.
         # Never cut, at her asking (2026-11-18: louder): it had been dropped when a prompt ran long.
         _built("gremlin", 1, _gremlin, never_cut=True),
