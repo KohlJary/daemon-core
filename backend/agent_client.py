@@ -1708,6 +1708,7 @@ from talk import TALK_TOOLS  # noqa: F401  (router catalog: her ears for talk, l
 from news import NEWS_TOOLS  # noqa: F401  (router catalog: her news by her topics, lever news)
 from studio import STUDIO_TOOLS  # noqa: F401  (router catalog: her studio in chat, lever studio)
 from commitments import COMMITMENT_TOOLS  # noqa: F401  (router catalog: her commitments)
+from concerns import CONCERN_TOOLS  # noqa: F401  (router catalog: say it once, lever concerns)
 
 
 _SOCIAL_WORDS = ("bluesky", "tumblr", "skeet", "my post", "mentions", "post", "social", "follower",

@@ -361,6 +361,10 @@ async def run_conversation(
         goals_text = ""
     if goals_text:
         turn.append(goals_text)
+    from concerns import turn_block as concerns_block   # say it once (lever concerns; "" when off)
+    concerns_text = concerns_block()
+    if concerns_text:
+        turn.append(concerns_text)
     if arrival_block:   # C9: who's here, what's needed, how much time (container.py)
         turn.append(arrival_block)
     if starter:   # what's true about her sessions (wakes.sessions_block)

@@ -429,6 +429,7 @@ TOOL_REGISTRY = {
     "my_record": "self_account",
     "reach_out_history": "self_account",   # her reaching-out pattern, read-only (reach_out.py)
     "commitment": "commitments",
+    "concern": "concerns",           # say it once (concerns.py, lever concerns)
     "code_search": "self_account",   # her own code, read-only (code_search.py)
     "listen": "listening",           # her ears (listening.py, Acousmatic)
     "podcast": "talk",               # her ears for talk (talk.py, ~/talk-ears)
@@ -996,6 +997,9 @@ async def route_tool(
         return await executor(tool_name=tool_name, tool_input=tool_input)
 
     elif executor_type == "commitments":
+        return await executor(tool_name=tool_name, tool_input=tool_input)
+
+    elif executor_type == "concerns":
         return await executor(tool_name=tool_name, tool_input=tool_input)
 
     elif executor_type == "self_account":

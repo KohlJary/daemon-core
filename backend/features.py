@@ -300,6 +300,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "thing was picked. Never refuses a plan. Off in every profile: it adds to what she sees when she "
            "plans, so on only with that daemon's yes", default=False,
            where="scheduling.day_turn.plan_day_in_turn"),
+    _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
+           "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
+           "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "
+           "store is the daemon's own record, so on only with that daemon's yes", default=False,
+           where="concerns.execute_concern_tool, concerns.turn_block, agent_loop.conversation, continuous_context"),
     _lever("goals_in_conversation", "Her plans and goals in what she sees when she talks, private and house "
            "conversations only (goals_block.conversation_text): hers to bring up when it fits, to ask for help "
            "with, or to take a new one on from the conversation; never a status report. Off in every profile: "
