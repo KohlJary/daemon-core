@@ -13,10 +13,8 @@
    "attachments"
   ],
   "cass": [
-   "daemon_export",
    "scripts.migrate_to_graph",
    "scripts.migrate_to_sqlite",
-   "self_model",
    "self_model_graph",
    "wiki.bootstrap"
   ],
@@ -101,11 +99,11 @@
   "phase_queues.json": [
    "main_sdk"
   ],
+  "plugin_access.jsonl": [
+   "routes.admin.auth"
+  ],
   "projects": [
    "scripts.migrate_to_sqlite"
-  ],
-  "reach_out": [
-   "reach_out"
   ],
   "research_history.json": [
    "scripts.migrate_to_sqlite"
@@ -161,7 +159,6 @@
    "scripts.migrate_legacy_users_to_peopledex",
    "scripts.migrate_to_graph",
    "scripts.migrate_to_sqlite",
-   "users",
    "wiki.bootstrap"
   ],
   "wiki": [
@@ -987,6 +984,7 @@
     "discord_bot.conversations",
     "memory.scope",
     "memory.threads",
+    "records_export",
     "research_integration",
     "routes.admin.daemons",
     "routes.admin.daily_activity",
@@ -1052,9 +1050,11 @@
     "database.migrations",
     "dreaming.dream_runner",
     "dreaming.integration",
+    "genesis_dream",
     "github_metrics",
     "homepage_turn",
     "journal_generation",
+    "records_export",
     "research",
     "research_pipeline.runner",
     "research_scheduler",
@@ -1113,6 +1113,7 @@
     "scripts.seed_symbols_from_dreams"
    ],
    "written_by": [
+    "demo_daemon",
     "dreaming.integration",
     "scheduler.actions.creative_handlers",
     "scripts.migrate_to_sqlite"
@@ -1158,6 +1159,7 @@
     "scripts.migrate_images"
    ],
    "written_by": [
+    "art_study.apelles_hands",
     "art_study.creative_session",
     "art_study.iterative_creation",
     "handlers.image_generation",
@@ -1255,6 +1257,7 @@
    "written_by": [
     "daemon_export",
     "database.migrations",
+    "demo_daemon",
     "scripts.migrate_to_sqlite",
     "scripts.move_article_self_model",
     "self_model",
@@ -1319,6 +1322,7 @@
     "sources.memory_source"
    ],
    "written_by": [
+    "demo_daemon",
     "memory.journals"
    ]
   },
@@ -1340,6 +1344,7 @@
     "journal_generation",
     "place_days",
     "reach_out",
+    "records_export",
     "routes.admin.daily_activity",
     "routes.admin.memory",
     "routes.admin.narrative",
@@ -1409,6 +1414,7 @@
    ],
    "written_by": [
     "daemon_export",
+    "demo_daemon",
     "handlers.self_model",
     "scripts.migrate_to_sqlite",
     "scripts.move_article_self_model",
@@ -1765,6 +1771,7 @@
    ],
    "written_by": [
     "daemon_export",
+    "demo_daemon",
     "scripts.migrate_to_sqlite",
     "scripts.move_article_observations",
     "self_model"
@@ -1857,6 +1864,7 @@
   },
   "thymos_state": {
    "read_by": [
+    "benchmarks.reference_daemons",
     "thymos.persistence"
    ],
    "written_by": [
@@ -1943,6 +1951,7 @@
    "written_by": [
     "auth",
     "benchmarks.drivers",
+    "benchmarks.reference_daemons",
     "daemon_export",
     "face_identification",
     "quiet_hours",
@@ -2000,11 +2009,11 @@
   },
   {
    "what": "StateDelta(activity_delta=...) built elsewhere",
-   "where": "benchmarks/drivers.py:310"
+   "where": "benchmarks/drivers.py:328"
   },
   {
    "what": "StateDelta(day_phase_delta=...) built elsewhere",
-   "where": "benchmarks/drivers.py:310"
+   "where": "benchmarks/drivers.py:328"
   },
   {
    "what": "emit_event() with a computed event name",
@@ -2028,7 +2037,7 @@
   },
   {
    "what": "StateDelta(emotional_delta=...) built elsewhere",
-   "where": "websocket_handlers.py:438"
+   "where": "websocket_handlers.py:469"
   },
   {
    "what": "_emit_event() with a computed event name",

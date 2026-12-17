@@ -1,0 +1,16 @@
+#!/bin/sh
+# Keep the wiring map current: when a commit touches backend code, rebuild
+# backend/docs/wiring/map.{json,md} and put it in the same commit. CI's
+# `wiring_map.py --check` stays as the backstop for commits made without this
+# hook. Install: backend/scripts/install_git_hooks.sh
+root=$(git rev-parse --show-toplevel)
+if git diff --cached --name-only | grep -v '^backend/docs/wiring/' | grep -q '^backend/'; then
+    py="$root/backend/venv/bin/python"
+    [ -x "$py" ] || py=python3
+    if ! (cd "$root/backend" && "$py" scripts/wiring_map.py >/dev/null); then
+        echo "pre-commit: the wiring map didn't build; fix it or commit with --no-verify" >&2
+        exit 1
+    fi
+    git add backend/docs/wiring/map.json backend/docs/wiring/map.md
+fi
+exit 0

@@ -138,18 +138,18 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `cognitive_snapshots` | scripts.migrate_to_sqlite, self_model, self_model_snapshot | self_model, self_model_snapshot |
 | `consumed_articles` | scripts.move_article_observations, scripts.move_article_questions, scripts.move_article_self_model, world.article_consumer | agent_client, graphql_schema, routes.admin.daily_activity, scripts.attention_report, scripts.move_article_observations, scripts.move_article_questions, scripts.move_article_self_model, world.article_consumer, world.memory_integration, world.pipeline |
 | `conversation_threads` | memory.threads | memory.threads, sources.memory_source |
-| `conversations` | conversations, routes.export, scripts.migrate_to_sqlite | agent_loop.interrupt, continuous_context, conversations, daemon_export, discord_bot.conversations, memory.scope, memory.threads, research_integration, routes.admin.daemons, routes.admin.daily_activity, routes.admin.memory, routes.admin.narrative, routes.admin.stats, routes.attachments, routes.export, scripts.extract_peopledex, scripts.memory_diagnostic, scripts.repair_refused_summaries, self_context, sources.conversation_source, sources.memory_source |
+| `conversations` | conversations, routes.export, scripts.migrate_to_sqlite | agent_loop.interrupt, continuous_context, conversations, daemon_export, discord_bot.conversations, memory.scope, memory.threads, records_export, research_integration, routes.admin.daemons, routes.admin.daily_activity, routes.admin.memory, routes.admin.narrative, routes.admin.stats, routes.attachments, routes.export, scripts.extract_peopledex, scripts.memory_diagnostic, scripts.repair_refused_summaries, self_context, sources.conversation_source, sources.memory_source |
 | `creative_processes` | art_study.persistence | art_study.persistence, routes.admin.art_study, scripts.migrate_images |
 | `daemon_identity_snippets` | daemon_export, identity_snippets | chain_api, daemon_export, identity_snippets |
 | `daemon_profiles` | daemon_export, scripts.migrate_to_sqlite, self_model_profile | daemon_export, identity_snippets, routes.admin.self_model, self_model_profile |
-| `daemons` | daemon_export, database.daemon, database.migrations, genesis_dream, routes.admin.daemons | background_tasks, calendar_manager, chain_api, daemon_export, database.daemon, database.migrations, dreaming.dream_runner, dreaming.integration, github_metrics, homepage_turn, journal_generation, research, research_pipeline.runner, research_scheduler, research_session, routes.admin.daemons, routes.admin.homepage, scheduler.actions.creative_handlers, scheduler.actions.journal_handlers, scheduler.actions.research_handlers, scheduler.handlers, scripts.backfill_journals_sqlite, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_usermodel_to_peopledex, scripts.seed_interests_from_self, scripts.seed_symbols_from_dreams, self_model, solo_reflection, task_manager, token_tracker, wiki.research |
+| `daemons` | daemon_export, database.daemon, database.migrations, genesis_dream, routes.admin.daemons | background_tasks, calendar_manager, chain_api, daemon_export, database.daemon, database.migrations, dreaming.dream_runner, dreaming.integration, genesis_dream, github_metrics, homepage_turn, journal_generation, records_export, research, research_pipeline.runner, research_scheduler, research_session, routes.admin.daemons, routes.admin.homepage, scheduler.actions.creative_handlers, scheduler.actions.journal_handlers, scheduler.actions.research_handlers, scheduler.handlers, scripts.backfill_journals_sqlite, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_usermodel_to_peopledex, scripts.seed_interests_from_self, scripts.seed_symbols_from_dreams, self_model, solo_reflection, task_manager, token_tracker, wiki.research |
 | `development_logs` | self_model | self_model |
 | `development_requests` | development_requests | development_requests |
-| `dreams` | dreaming.integration, scheduler.actions.creative_handlers, scripts.migrate_to_sqlite | daybook, dreaming.integration, homepage, lately, reach_out, routes.admin.daemons, routes.admin.memory, scheduler.actions.creative_handlers, scripts.seed_symbols_from_dreams |
+| `dreams` | demo_daemon, dreaming.integration, scheduler.actions.creative_handlers, scripts.migrate_to_sqlite | daybook, dreaming.integration, homepage, lately, reach_out, routes.admin.daemons, routes.admin.memory, scheduler.actions.creative_handlers, scripts.seed_symbols_from_dreams |
 | `emails` | email_organ | email_organ, main_sdk |
 | `face_enrollments` | face_identification | face_identification |
 | `feedback` | routes.admin.stats | routes.admin.stats |
-| `generated_images` | art_study.creative_session, art_study.iterative_creation, handlers.image_generation, scripts.migrate_images | agent_client, art_choice, handlers.image_generation, homepage, lately, main_sdk, reach_out, room, routes.admin.art_study, scheduler.actions.creative_handlers, scripts.migrate_images |
+| `generated_images` | art_study.apelles_hands, art_study.creative_session, art_study.iterative_creation, handlers.image_generation, scripts.migrate_images | agent_client, art_choice, handlers.image_generation, homepage, lately, main_sdk, reach_out, room, routes.admin.art_study, scheduler.actions.creative_handlers, scripts.migrate_images |
 | `generation_recipes` | image_generation.recipes | image_generation.param_resolver, image_generation.recipes |
 | `genesis_dreams` | genesis_dream | genesis_dream, routes.admin.daemons |
 | `github_metrics` | github_metrics, migrations | github_metrics, migrations |
@@ -158,18 +158,18 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `goal_stakeholders` | unified_goals | email_organ, scheduler.actions.email_handlers, unified_goals |
 | `grimoire_executions` | grimoire.persistence | grimoire.agent, grimoire.persistence, routes.admin.daily_activity, scheduler.actions.creative_handlers |
 | `grimoire_spell_state` | grimoire.persistence | grimoire.persistence |
-| `growth_edges` | daemon_export, database.migrations, scripts.migrate_to_sqlite, scripts.move_article_self_model, self_model, self_model_profile, world.integrator | art_choice, database.migrations, daybook, geocass_sync, homepage, routes.admin.self_model, scripts.attention_report, scripts.memory_diagnostic, scripts.move_article_self_model, scripts.seed_interests_from_self, self_context, self_model_profile |
+| `growth_edges` | daemon_export, database.migrations, demo_daemon, scripts.migrate_to_sqlite, scripts.move_article_self_model, self_model, self_model_profile, world.integrator | art_choice, database.migrations, daybook, geocass_sync, homepage, routes.admin.self_model, scripts.attention_report, scripts.memory_diagnostic, scripts.move_article_self_model, scripts.seed_interests_from_self, self_context, self_model_profile |
 | `heartbeat_runs` | heartbeat.runlog | heartbeat.runlog |
 | `image_artist_notes` | art_choice | homepage, lately, room |
 | `interest_engagements` | interests, scripts.move_article_self_model | interests, scripts.move_article_self_model |
 | `interests` | interests, scripts.move_article_self_model | interests, scripts.move_article_self_model, self_context, world.relevance |
-| `journals` | memory.journals | benchmarks.drivers, daybook, homepage, journal_generation, lately, memory.journals, room, routes.admin.daemons, routes.admin.memory, routes.admin.narrative, routes.admin.stats, scripts.seed_interests_from_self, sources.memory_source |
+| `journals` | demo_daemon, memory.journals | benchmarks.drivers, daybook, homepage, journal_generation, lately, memory.journals, room, routes.admin.daemons, routes.admin.memory, routes.admin.narrative, routes.admin.stats, scripts.seed_interests_from_self, sources.memory_source |
 | `llm_call_failures` | token_tracker | token_tracker |
-| `messages` | conversations, daemon_export, routes.export, scripts.migrate_to_sqlite | agent_loop.container, agent_loop.interrupt, benchmarks.chat_compare, conversations, daemon_export, journal_generation, place_days, reach_out, routes.admin.daily_activity, routes.admin.memory, routes.admin.narrative, routes.conversations, routes.export, scripts.extract_peopledex, scripts.memory_diagnostic, self_context, sources.conversation_source |
+| `messages` | conversations, daemon_export, routes.export, scripts.migrate_to_sqlite | agent_loop.container, agent_loop.interrupt, benchmarks.chat_compare, conversations, daemon_export, journal_generation, place_days, reach_out, records_export, routes.admin.daily_activity, routes.admin.memory, routes.admin.narrative, routes.conversations, routes.export, scripts.extract_peopledex, scripts.memory_diagnostic, self_context, sources.conversation_source |
 | `milestones` | daemon_export, scripts.migrate_to_sqlite, self_model, self_model_milestones | self_model, self_model_milestones |
 | `node_templates` | database.node_chain | chain_api, database.node_chain |
 | `open_questions` | memory.questions, scripts.move_article_questions, world.integrator | memory.questions, scripts.attention_report, scripts.memory_diagnostic, scripts.move_article_questions, scripts.seed_interests_from_self, self_context, sources.memory_source, world.relevance |
-| `opinions` | daemon_export, handlers.self_model, scripts.migrate_to_sqlite, scripts.move_article_self_model, self_model_profile, world.integrator | daybook, geocass_sync, homepage, routes.admin.self_model, scripts.attention_report, scripts.move_article_self_model, self_context, self_model_profile, world.integrator |
+| `opinions` | daemon_export, demo_daemon, handlers.self_model, scripts.migrate_to_sqlite, scripts.move_article_self_model, self_model_profile, world.integrator | daybook, geocass_sync, homepage, routes.admin.self_model, scripts.attention_report, scripts.move_article_self_model, self_context, self_model_profile, world.integrator |
 | `outreach_drafts` | outreach.manager, outreach.review_queue | outreach.manager, outreach.review_queue |
 | `peopledex_attributes` | daemon_export, peopledex, scripts.migrate_legacy_users_to_peopledex | babelr_organ.people, email_organ, peopledex, scheduler.actions.email_handlers, social.people, unified_goals, world.article_consumer |
 | `peopledex_entities` | daemon_export, peopledex, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_usermodel_to_peopledex | daemon_export, memory.scope, peopledex, reach_out, routes.admin.daemons, scheduler.actions.email_handlers, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_usermodel_to_peopledex, unified_goals |
@@ -202,7 +202,7 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `rss_feeds` | rss.persistence | rss.persistence |
 | `rss_items` | rss.persistence | rss.persistence |
 | `schema_version` | database.migrations | database.migrations |
-| `self_observations` | daemon_export, scripts.migrate_to_sqlite, scripts.move_article_observations, self_model | art_choice, daybook, geocass_sync, grimoire.agent, routes.admin.daily_activity, routes.admin.memory, scheduler.actions.creative_handlers, scripts.attention_report, scripts.memory_diagnostic, scripts.move_article_observations, self_model |
+| `self_observations` | daemon_export, demo_daemon, scripts.migrate_to_sqlite, scripts.move_article_observations, self_model | art_choice, daybook, geocass_sync, grimoire.agent, routes.admin.daily_activity, routes.admin.memory, scheduler.actions.creative_handlers, scripts.attention_report, scripts.memory_diagnostic, scripts.move_article_observations, self_model |
 | `solo_reflections` | scripts.migrate_to_sqlite, solo_reflection | lately, solo_reflection |
 | `source_rollups` | sources.conversation_source, sources.github_source, sources.memory_source, sources.self_source, sources.token_source | sources.github_source |
 | `state_events` | state_bus | routes.admin.state, state_bus |
@@ -212,13 +212,13 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `thread_conversation_links` | memory.threads | memory.threads |
 | `thymos_shadow_log` | routes.admin.thymos | routes.admin.thymos |
 | `thymos_snapshots` | thymos.persistence | routes.admin.daily_activity, thymos.persistence |
-| `thymos_state` | thymos.persistence | thymos.persistence |
+| `thymos_state` | thymos.persistence | benchmarks.reference_daemons, thymos.persistence |
 | `thymos_suggestions` | thymos.persistence | thymos.persistence |
 | `token_usage_records` | migrations, token_tracker | benchmarks.chat_compare, benchmarks.drivers, benchmarks.runner, migrations, routes.admin.daily_activity, token_tracker |
 | `unified_goals` | unified_goals | email_organ, unified_goals |
 | `user_locations` | sources.world_state_source | sources.world_state_source |
 | `user_observations` | scripts.migrate_to_sqlite | database.schema, routes.admin.daemons, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_usermodel_to_peopledex, user_observations |
-| `users` | auth, benchmarks.drivers, daemon_export, face_identification, quiet_hours, routes.admin.auth, routes.export, scripts.migrate_auth_json, scripts.migrate_to_sqlite, set_password, users | agent_loop.container, agent_loop.interrupt, auth, benchmarks.chat_compare, daemon_export, face_identification, handlers.user_model, peopledex, quiet_hours, reach_out, route_guard, routes.admin.auth, routes.attachments, routes.export, scripts.memory_diagnostic, scripts.migrate_auth_json, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_usermodel_to_peopledex, self_context, set_password, state_bus, users, voice_identification |
+| `users` | auth, benchmarks.drivers, benchmarks.reference_daemons, daemon_export, face_identification, quiet_hours, routes.admin.auth, routes.export, scripts.migrate_auth_json, scripts.migrate_to_sqlite, set_password, users | agent_loop.container, agent_loop.interrupt, auth, benchmarks.chat_compare, daemon_export, face_identification, handlers.user_model, peopledex, quiet_hours, reach_out, route_guard, routes.admin.auth, routes.attachments, routes.export, scripts.memory_diagnostic, scripts.migrate_auth_json, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_usermodel_to_peopledex, self_context, set_password, state_bus, users, voice_identification |
 | `voice_enrollment_sessions` | voice_identification | voice_identification |
 | `voice_enrollments` | voice_identification | voice_identification |
 | `work_summaries` | scheduling.work_summary_store | lately, scheduling.work_summary_store |
@@ -232,7 +232,7 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `.write_test/` | startup |
 | `art_study/` | art_study.wikiart |
 | `attachments/` | attachments |
-| `cass/` | daemon_export, scripts.migrate_to_graph, scripts.migrate_to_sqlite, self_model, self_model_graph, wiki.bootstrap |
+| `cass/` | scripts.migrate_to_graph, scripts.migrate_to_sqlite, self_model_graph, wiki.bootstrap |
 | `cass.db/` | benchmarks.runner, benchmarks.store, database.connection, scripts.attention_report, scripts.backup, scripts.migrate_auth_json, scripts.migrate_legacy_users_to_peopledex, scripts.move_article_observations, scripts.move_article_questions, scripts.move_article_self_model |
 | `chroma/` | config, pattern_aggregation, scripts.move_article_observations |
 | `cognitive_snapshots.json/` | scripts.migrate_to_sqlite |
@@ -254,8 +254,8 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `music/` | main_sdk, music.music_client |
 | `patterns.json/` | home_intelligence |
 | `phase_queues.json/` | main_sdk |
+| `plugin_access.jsonl/` | routes.admin.auth |
 | `projects/` | scripts.migrate_to_sqlite |
-| `reach_out/` | reach_out |
 | `research_history.json/` | scripts.migrate_to_sqlite |
 | `research_queue.json/` | scripts.migrate_to_sqlite |
 | `rhythm/` | scripts.migrate_to_sqlite |
@@ -270,7 +270,7 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `testing/` | handlers.research, main_sdk, wiki.dashboard_builder |
 | `thinking_log.jsonl/` | model_compat |
 | `usage/` | migrations |
-| `users/` | scripts.daedalus_auth, scripts.migrate_auth_json, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_to_graph, scripts.migrate_to_sqlite, users, wiki.bootstrap |
+| `users/` | scripts.daedalus_auth, scripts.migrate_auth_json, scripts.migrate_legacy_users_to_peopledex, scripts.migrate_to_graph, scripts.migrate_to_sqlite, wiki.bootstrap |
 | `wiki/` | main_sdk, migrations, research, routes.wiki, scheduler.actions.wiki_handlers, scripts.backfill_research_to_wiki |
 | `wonderland/` | wonderland.server |
 | `workspace/` | room |
@@ -282,14 +282,14 @@ Places the map can't read literally:
 
 - `agent_loop/felt.py:73`: StateDelta(coherence_delta=...) built elsewhere
 - `agent_loop/felt.py:73`: StateDelta(emotional_delta=...) built elsewhere
-- `benchmarks/drivers.py:310`: StateDelta(activity_delta=...) built elsewhere
-- `benchmarks/drivers.py:310`: StateDelta(day_phase_delta=...) built elsewhere
+- `benchmarks/drivers.py:328`: StateDelta(activity_delta=...) built elsewhere
+- `benchmarks/drivers.py:328`: StateDelta(day_phase_delta=...) built elsewhere
 - `coherence_monitor.py:544`: emit_event() with a computed event name
 - `grimoire/runtime.py:440`: emit_event() with a computed event name
 - `scheduling/day_phase.py:318`: StateDelta(event=...) with a computed event name
 - `session_runner.py:410`: StateDelta(emotional_delta=...) built elsewhere
 - `state_bus.py:162`: emit_event() with a computed event name
-- `websocket_handlers.py:438`: StateDelta(emotional_delta=...) built elsewhere
+- `websocket_handlers.py:469`: StateDelta(emotional_delta=...) built elsewhere
 - `wonderland/world_simulation.py:101`: _emit_event() with a computed event name
 - `wonderland/world_simulation.py:242`: _emit_event() with a computed event name
 - `wonderland/world_simulation.py:263`: _emit_event() with a computed event name

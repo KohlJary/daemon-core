@@ -13,6 +13,7 @@ openai>=1.0.0
 
 # Vector Database for Memory
 chromadb>=0.4.22
+tokenizers<1.0  # 1.0 dropped Tokenizer.enable_truncation, which chromadb's embedder still calls (CI broke 2026-12)
 numpy<2.0  # Compatibility fix
 soundfile>=0.12  # studio renders (studio.py); wheels bundle libsndfile
 
@@ -74,3 +75,4 @@ setuptools<70  # Required for face_recognition_models pkg_resources
 
 # Images: art study and her painting notes (art_choice) resize with it
 Pillow>=10.0.0
+apelles @ git+https://github.com/KohlJary/apelles@main  # Apelles: GIMP hands and Ophanic eyes for art_study
