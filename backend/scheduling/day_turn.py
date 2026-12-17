@@ -65,6 +65,18 @@ SET_DAY_PLAN_DEF: Dict[str, Any] = {
 }
 
 
+def set_day_plan_def(weighted: bool = False) -> Dict[str, Any]:
+    """set_day_plan's definition; with her day balance on (day_balance.py), a thing can be marked free."""
+    if not weighted:
+        return SET_DAY_PLAN_DEF
+    import copy
+    from .day_balance import FREE_PROP
+    d = copy.deepcopy(SET_DAY_PLAN_DEF)
+    d["input_schema"]["properties"]["plan"]["additionalProperties"]["items"]["properties"]["free"] = FREE_PROP
+    d["description"] += " A thing marked free is free time, carries no plan item, and isn't counted against my goals."
+    return d
+
+
 # What the phase spells (spells/phase_*.spell, morning_routine.spell) still queue
 # besides her plan. This line used to say "Nothing is added to my plan after I
 # make it", which wasn't true; she asked for it to say what really happens
@@ -283,10 +295,15 @@ class DayPlanTool:
                 carried, why_not = _plan_item(item.get("plan"), item.get("item"), self.plans)
                 if why_not:
                     return {"error": f"{tid} in {phase}: {why_not} Nothing was set."}
-                chosen.setdefault(home, []).append({"template_id": tid,
-                                                    "focus": (item.get("focus") or None),
-                                                    "motivation": item.get("motivation") or "",
-                                                    "at": at, "plan_item": carried})
+                free = item.get("free") is True
+                if free and carried:
+                    return {"error": f"{tid} in {phase}: a free thing carries no plan item; drop one. "
+                                     "Nothing was set."}
+                entry = {"template_id": tid, "focus": (item.get("focus") or None),
+                         "motivation": item.get("motivation") or "", "at": at, "plan_item": carried}
+                if free:   # day_balance.py: free time, never counted against her goals
+                    entry["free"] = True
+                chosen.setdefault(home, []).append(entry)
         if unknown:
             return {"error": f"Not on my menu today: {', '.join(unknown)}. Nothing was set; "
                              f"the menu is in my instructions."}
@@ -305,6 +322,14 @@ class DayPlanTool:
             logger.warning(f"[day_turn] couldn't record which plans today carries: {e}")
         wrote = self._write(chosen)
         count = sum(len(v) for v in chosen.values())
+        balance = ""
+        try:  # her goals against her balance (day_balance.py): a sentence, never a refusal
+            from . import day_balance
+            if day_balance.enabled():
+                balance = " " + day_balance.standing(chosen, self.data_dir)
+                day_balance.record(chosen, self.intention, self.data_dir, self.now)
+        except Exception as e:
+            logger.warning(f"[day_turn] couldn't weigh the plan against her balance: {e}")
         short = ""
         try:  # her day shape never refuses a plan; it says where this one falls short
             from .day_shape import shortfall
@@ -325,7 +350,7 @@ class DayPlanTool:
         except Exception as e:
             logger.warning(f"[day_turn] couldn't say what the plan takes: {e}")
         return (f"Plan set: {count} thing(s) across {len([v for v in chosen.values() if v])} phase(s)."
-                + fits + (f" {wrote}" if wrote else "") + short)
+                + fits + balance + (f" {wrote}" if wrote else "") + short)
 
     def _write(self, chosen: Dict[str, List[Dict[str, Any]]]) -> Optional[str]:
         today = datetime.now().strftime("%A, %Y-%m-%d")
@@ -343,6 +368,8 @@ class DayPlanTool:
                 line = f"- {i['at'][11:16] + ' ' if i.get('at') else ''}{t.name}"
                 if i.get("plan_item"):
                     line += f" [{i['plan_item']['plan_title']}: {i['plan_item']['item']}]"
+                if i.get("free"):
+                    line += " [free]"
                 if i["focus"]:
                     line += f": {i['focus']}"
                 if i["motivation"]:
@@ -383,6 +410,9 @@ class DayPlanTool:
                         f"(For my plan \"{carried['plan_title']}\" ({carried['plan']}), item "
                         f"\"{carried['item']}\". If this moves it, I mark it with babelr_plans set_item "
                         f"before I end.)")
+                if i.get("free"):
+                    unit.focus = ((unit.focus + " ") if unit.focus else "") + (
+                        "(Free time I kept for myself: it isn't for any goal.)")
                 units.append(unit)
             result[names[name]] = units
         return result
@@ -423,6 +453,13 @@ async def plan_day_in_turn(runner, candidates: Sequence[Any], phases: Sequence[A
         shape = (shape + "\n\n" if shape else "") + routines.routines_text()
     except Exception as e:
         logger.warning(f"[day_turn] couldn't read her routines: {e}")
+    from . import day_balance
+    weighted = day_balance.enabled()
+    if weighted:   # her goals as a weight she sets, and free time kept (day_balance.py)
+        try:
+            shape = (shape + "\n\n" if shape else "") + day_balance.balance_text()
+        except Exception as e:
+            logger.warning(f"[day_turn] couldn't read her day balance: {e}")
     additions = menu_text(candidates, phases, budget_remaining, unavailable, usage=usage, shape=shape,
                           budget_by_category=budget_by_category)
     try:  # her own plans open the day (long_term_planning_turn.py); never costs her the plan
@@ -457,9 +494,11 @@ async def plan_day_in_turn(runner, candidates: Sequence[Any], phases: Sequence[A
         max_turns=turn_kwargs.pop("max_turns", 10),
         why=turn_kwargs.pop("why", "it's time to plan my day"),
         workspace=workspace,
-        local_tools={"set_day_plan": (SET_DAY_PLAN_DEF, tool),
+        local_tools={"set_day_plan": (set_day_plan_def(weighted), tool),
                      "set_day_shape": (day_shape.SET_DAY_SHAPE_DEF, day_shape.set_shape),
-                     "set_routine": (routines.SET_ROUTINE_DEF, routines.set_routine)},
+                     "set_routine": (routines.SET_ROUTINE_DEF, routines.set_routine),
+                     **({"set_day_balance": (day_balance.SET_DAY_BALANCE_DEF, day_balance.set_balance)}
+                        if weighted else {})},
         initial_message=("Time to plan the rest of my day. My menu is in my instructions; "
                          "set_day_plan when I've chosen."),
         **turn_kwargs,

@@ -100,7 +100,9 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
     # workspace. Answered by the entry point that opens the turn.
     ToolPack("day_plan", "set my plan for the rest of today from my menu, the shape of my days "
                          "(how many of each kind I want), and my routines (what runs on a schedule)",
-             ("set_day_plan", "set_day_shape", "set_routine")),
+             # set_day_balance only exists with goal_weighted_day on (scheduling/day_balance.py);
+             # a pack tool nobody provides is left out of the turn.
+             ("set_day_plan", "set_day_shape", "set_routine", "set_day_balance")),
     # Working on my GeoCass homepage, in my own turn (same plan).
     ToolPack("homepage", "read and edit my GeoCass homepage: its pages, its stylesheet, "
                          "which of my pieces it features, my paintings and songs on its pages",
