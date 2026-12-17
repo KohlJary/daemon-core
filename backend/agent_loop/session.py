@@ -245,6 +245,11 @@ def _provenance(prompt) -> Optional[List[Dict[str, Any]]]:
         return None
 
 
+def trace_live_agent() -> str:
+    import os
+    return os.getenv("CASS_DAEMON_NAME", "Cass")
+
+
 def keep_narrative(outcome: LoopOutcome, runner) -> Optional[str]:
     """The narrative this session keeps: what she said when she ended it, or
     her last words; with the reason if it ended early. Voice-guarded."""
@@ -506,6 +511,11 @@ async def _run_session_turn(
         reviewer.note_done(name, tool_input, result)
         return result
 
+    # Her steps as they happen, for the cockpit (trace_live.py): only when her
+    # traces are open (panel "traces" ids or full); None holds nothing.
+    import trace_live
+    live = trace_live.for_session(session_id, session_type, model,
+                                  session_trigger or SESSION_TRIGGER.get() or trigger_source)
     if folding:
         fold_mod.DESK.open_session(session_id)
     try:
@@ -524,6 +534,7 @@ async def _run_session_turn(
                          else (lambda: interrupt.conversation_since(started, daemon_id))),
             deadline=started.timestamp() + duration_minutes * 60,
             arrivals=arrivals if folding else (lambda: []),
+            on_event=live,
         )
     finally:
         if folding:
@@ -596,6 +607,8 @@ async def _run_session_turn(
                        result.duration_seconds / 60, len(outcome.steps),
                        sum(len(s.tool_calls or []) for s in outcome.steps))
     await runner._save_session_log(result)
+    if live is not None:
+        trace_live.finished(session_id, result.to_dict(), trace_live_agent())
     logger.info(f"[agent_loop] session {session_id} {result.status}"
                 + (f" ({result.end_reason})" if result.end_reason else ""))
     return result
