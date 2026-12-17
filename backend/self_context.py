@@ -93,6 +93,25 @@ def _display_name(conn, user_id: str) -> str:
     return (row["display_name"] if row and row["display_name"] else None) or "them"
 
 
+def _last_wrote_on_babelr(user_id: str) -> Optional[datetime]:
+    """Latest time any Babelr handle linked to this person wrote where the organ could see."""
+    try:
+        from babelr_organ.config import load_config
+        from babelr_organ.state import OrganState
+        names = _partner_babelr_names(user_id)
+        if not names:
+            return None
+        wrote = OrganState(load_config().state_path).data.get("last_wrote") or {}
+        stamps = [_parse_ts(wrote.get(n)) for n in names]
+        stamps = [s for s in stamps if s]
+        if not stamps:
+            return None
+        best = max(stamps)
+        return best.replace(tzinfo=None) if best.tzinfo else best
+    except Exception:
+        return None
+
+
 def _since_we_last_spoke(conn, daemon_id: str, user_id: Optional[str], now: datetime) -> List[str]:
     if not user_id:
         return []
@@ -101,6 +120,12 @@ def _since_we_last_spoke(conn, daemon_id: str, user_id: Optional[str], now: date
         (user_id,),
     ).fetchone()
     last = _parse_ts(row["last"] if row else None)
+    # Babelr: when the organ last saw them write anywhere she can read, an
+    # @-mention or not. Without this, a channel post that didn't wake her
+    # counted as silence, and a careful daemon built a welfare worry out of it.
+    seen = _last_wrote_on_babelr(user_id)
+    if seen and (not last or seen > last):
+        last = seen
     if not last:
         return []
     if (now - last).total_seconds() < GAP_WORTH_NAMING_HOURS * 3600:

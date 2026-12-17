@@ -38,7 +38,7 @@ class OrganState:
         except (OSError, ValueError) as e:
             logger.warning(f"[Babelr] {self.path} unreadable ({e}); starting fresh cursors")
             self.data = {}
-        for key in ("places", "conversations", "people", "display_names"):
+        for key in ("places", "conversations", "people", "display_names", "last_wrote"):
             self.data.setdefault(key, {})
         self.data.setdefault("deferred", [])
         self.data.setdefault("requests_seen", [])
@@ -99,11 +99,18 @@ class OrganState:
     def set_conversation(self, place: str, conversation_id: str) -> None:
         self.data["conversations"][place] = conversation_id
 
-    def remember_person(self, author: Dict[str, Any]) -> None:
+    def remember_person(self, author: Dict[str, Any], published: Optional[str] = None) -> None:
         username = (author or {}).get("preferredUsername")
         actor_id = (author or {}).get("id")
         if username and actor_id:
             self.data["people"][username.lower()] = actor_id
+        if username and published:
+            # When they last wrote anywhere she can read, @-mention or not
+            # (self_context's "since X last wrote to me" reads this; without
+            # it, an untriggered channel post read as silence: the welfare loop).
+            key = username.lower()
+            if published > (self.data["last_wrote"].get(key) or ""):
+                self.data["last_wrote"][key] = published
         if username and (author or {}).get("displayName"):
             self.data["display_names"][username.lower()] = author["displayName"]
 
