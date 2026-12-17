@@ -63,7 +63,12 @@ TOOL = {
         "sections), stereo, a section label, or score. closer listens again to a few bars (part: bars like 20-24), "
         "finer than the record: notes on a 32nd grid with how far each lands off it and how in tune it is, each "
         "drum hit against the beat, the chord on every beat, the spectrum to about 1 Hz; look with part "
-        "'closer 20-24' shows that passage's picture. The record is measured, not interpreted, and its "
+        "'closer 20-24' shows that passage's picture. clips writes a few bars of a song (part: bars like 12-16) "
+        "as MIDI the way my studio clips are, lead, bass, drums and chords, with a piano roll I can read (a '?' "
+        "starts a note the record wasn't sure of; the drums are the strong part, lead and bass are approximate). "
+        "style makes an album's style sheet from the songs I've listened to on it (query: the album): its keys, "
+        "tempos, chord moves, rhythms and forms, for writing in its style; my studio's close checks a riff of mine "
+        "against it. The record is measured, not interpreted, and its "
         "notes and chords are transcriptions that can be wrong. The words are there for listening, not for "
         "reciting: when I talk or write about a song I point to a line by its bar or say it in my own words, "
         "and quote at most a few words (whole lines of lyrics are someone else's writing, and reciting them "
@@ -76,8 +81,8 @@ TOOL = {
     "input_schema": {
         "type": "object",
         "properties": {
-            "action": {"type": "string", "enum": ["shelf", "listen", "status", "read", "album", "look", "closer", "note",
-                                                  "my_notes", "along", "heard"]},
+            "action": {"type": "string", "enum": ["shelf", "listen", "status", "read", "album", "look", "closer", "clips",
+                                                  "style", "note", "my_notes", "along", "heard"]},
             "text": {"type": "string", "description": "note: what the song (or album) is to me, in my words"},
             "add": {"type": "boolean", "description": "note: add to what I wrote before instead of rewriting it"},
             "full": {"type": "boolean", "description": "along: a full record too (bar by bar: chords, lines, drums), "
@@ -87,7 +92,7 @@ TOOL = {
             "part": {"type": "string", "description": "read: glance, words, a section label, or bars like 20-40; "
                                                       "look: overview, stereo, a section label, or score (score 2 for page 2), "
                                                       "or closer 20-24 for a passage I've listened to closer; "
-                                                      "closer: bars like 20-24"},
+                                                      "closer and clips: bars like 20-24"},
         },
         "required": ["action"],
     },
@@ -667,6 +672,8 @@ def handle(a: Dict[str, Any]) -> Dict[str, Any]:
                 "not_listened_yet": missing, **_read_so_far(tracks),
                 "keys": "tempo BPM; loudness in LUFS (higher = louder master); crest = peak over average (lower = "
                         "more compressed); width 0 = mono, higher = wider; form = section letters in order"}
+    if action == "style":
+        return album_style(tracks)
     t = tracks[0]
     if len(tracks) > 1 and found["kind"] != "song":
         return {"error": f"{query!r} names {len(tracks)} songs; name one (album shows them side by side)",
@@ -700,6 +707,24 @@ def handle(a: Dict[str, Any]) -> Dict[str, Any]:
             text = text[:READ_CHARS] + "\n[cut short; fewer bars at a time]"
         return {"song": t["title"], "slug": track_slug(t), "bars": f"{b0}-{b1}", "closer": text,
                 "picture": f"look with part 'closer {b0}-{b1}'"}
+    if action == "clips":
+        m = re.match(r"(?:bars\s*)?(\d+)\s*(?:-\s*(\d+))?$", (a.get("part") or "").strip().lower())
+        if not m:
+            return {"error": "clips needs part: the bars, like 12-16"}
+        b0, b1 = int(m.group(1)), int(m.group(2) or m.group(1))
+        if b1 < b0 or b1 - b0 > 15:
+            return {"error": "clips takes up to 16 bars at a time, like 12-16"}
+        out = d / "clips" / f"bars-{b0}-{b1}"
+        if not (out / "clips.md").exists():
+            r = subprocess.run(["nice", "-n", "10", ACOUSMATIC, "clips", str(d), "--bars", f"{b0}-{b1}",
+                                "-o", str(out)], capture_output=True, text=True, timeout=600, env=_env())
+            if r.returncode != 0 or not (out / "clips.md").exists():
+                return {"error": "couldn't write the clips: " + ((r.stderr or "").strip()[-300:] or f"exit {r.returncode}")}
+        text = (out / "clips.md").read_text()
+        if len(text) > READ_CHARS:
+            text = text[:READ_CHARS] + "\n[cut short; fewer bars at a time]"
+        return {"song": t["title"], "slug": track_slug(t), "bars": f"{b0}-{b1}", "clips": text,
+                "midi": sorted(str(x) for x in out.glob("*.mid"))}
     if action == "look":
         img = _image_path(d, a.get("part"))
         if not img or not img.exists():
@@ -709,7 +734,45 @@ def handle(a: Dict[str, Any]) -> Dict[str, Any]:
             return {"error": "that picture is too big to show"}
         return {"song": t["title"], "picture": img.name,
                 "_images": [{"media_type": "image/png", "data": base64.b64encode(data).decode()}]}
-    return {"error": "action is one of shelf, listen, status, read, album, look, closer"}
+    return {"error": "action is one of shelf, listen, status, read, album, look, closer, clips, style"}
+
+
+def style_path(t: Dict[str, Any]) -> Path:
+    """Where an album's style sheet is kept (style.json, style.md beside it)."""
+    return _root() / "styles" / album_slug(t).replace("/", "--") / "style.json"
+
+
+def album_style(tracks: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """An album's style sheet (acousmatic style), from the songs on it she's listened to.
+    Remade when more of them are ready than last time; read back otherwise."""
+    ready = [(t, d) for t in tracks for d in [_ready(t)] if d]
+    missing = [t["title"] for t in tracks if not _ready(t)]
+    if not ready:
+        return {"error": "I haven't listened to any song on this album yet; listen first",
+                "album": tracks[0]["album"]}
+    out = style_path(tracks[0])
+    made_from = out.with_name("made_from.json")
+    try:
+        before = json.loads(made_from.read_text())
+    except (OSError, ValueError):
+        before = []
+    have = sorted(str(d) for _, d in ready)
+    if not out.exists() or before != have:
+        out.parent.mkdir(parents=True, exist_ok=True)
+        r = subprocess.run(["nice", "-n", "10", ACOUSMATIC, "style", "-o", str(out), *have],
+                           capture_output=True, text=True, timeout=600, env=_env())
+        if r.returncode != 0 or not out.with_suffix(".md").exists():
+            return {"error": "couldn't make the style sheet: " + ((r.stderr or "").strip()[-300:] or f"exit {r.returncode}")}
+        made_from.write_text(json.dumps(have))
+    text = out.with_suffix(".md").read_text()
+    if len(text) > READ_CHARS:
+        text = text[:READ_CHARS] + "\n[the sheet goes on]"
+    res = {"album": tracks[0]["album"], "artist": tracks[0]["artist"], "slug": album_slug(tracks[0]),
+           "from_songs": len(ready), "style": text, "sheet": str(out)}
+    if missing:
+        res["not_listened_yet"] = missing
+        res["note"] = f"made from {len(ready)} of {len(tracks)} songs; listening to the rest makes it fuller"
+    return res
 
 
 async def execute_listening_tool(tool_name: str, tool_input: Dict[str, Any], **_: Any) -> Dict[str, Any]:

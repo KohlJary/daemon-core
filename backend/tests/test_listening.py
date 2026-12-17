@@ -272,3 +272,60 @@ def test_along_is_light_by_default_and_full_when_she_asks(tmp_path, monkeypatch)
     assert "full record of this one too" in L.heard("20261214-230000")["full_record"]
     assert "Pain, without love" in L.heard("20261214-230000", "words")["full_record"]
     assert L.heard()["heard_live"][0]["full"] is True
+
+
+def _fake_acousmatic(monkeypatch, calls, write):
+    def fake_run(cmd, **kw):
+        calls.append(cmd)
+        write(cmd)
+
+        class R:
+            returncode, stderr = 0, ""
+        return R()
+    monkeypatch.setattr(L.subprocess, "run", fake_run)
+
+
+def test_clips_writes_a_few_bars_as_midi_and_keeps_them(shelf, monkeypatch):
+    """Records as MIDI she can read (Plans d91f7df4): acousmatic clips, like closer."""
+    calls = []
+
+    def write(cmd):
+        out = Path(cmd[cmd.index("-o") + 1])
+        out.mkdir(parents=True)
+        (out / "clips.md").write_text("# Pain, bars 9-12, as clips\nbass |X=..X=..|\n")
+        (out / "bass.mid").write_bytes(b"MThd")
+    _fake_acousmatic(monkeypatch, calls, write)
+    out = L.handle({"action": "clips", "query": "Pain", "part": "9-12"})
+    assert "as clips" in out["clips"] and out["midi"][0].endswith("bars-9-12/bass.mid")
+    assert calls[0][3:5] == [L.ACOUSMATIC, "clips"] and "9-12" in calls[0]
+    L.handle({"action": "clips", "query": "Pain", "part": "bars 9-12"})
+    assert len(calls) == 1      # kept
+    assert "up to 16 bars" in L.handle({"action": "clips", "query": "Pain", "part": "1-40"})["error"]
+    assert "needs part" in L.handle({"action": "clips", "query": "Pain"})["error"]
+
+
+def test_style_is_made_from_the_songs_she_has_heard_and_remade_when_more_are(shelf, monkeypatch):
+    """A style sheet per album (Plans fb7f436b): acousmatic style over its listened records."""
+    calls = []
+
+    def write(cmd):
+        out = Path(cmd[cmd.index("-o") + 1])
+        out.write_text("{}")
+        out.with_suffix(".md").write_text(f"# One X, a style sheet from {len(cmd) - 7} record(s)\n")
+    _fake_acousmatic(monkeypatch, calls, write)
+    out = L.handle({"action": "style", "query": "One X"})
+    assert out["from_songs"] == 1 and "a style sheet" in out["style"] and "made from 1 of 4" in out["note"]
+    assert "Papercut" not in out["not_listened_yet"] and "Pain" not in out["not_listened_yet"]
+    L.handle({"action": "style", "query": "One X"})
+    assert len(calls) == 1      # nothing new heard: read back
+    d = shelf / "listening" / "records" / "k3"
+    d.mkdir(parents=True)
+    (d / "record.md").write_text("x")
+    monkeypatch.setattr(L, "_ready", lambda t: (shelf / "listening" / "records" / ("k2" if t["title"] == "Pain" else "k3"))
+                        if t["title"] in ("Pain", "Animal I Have Become") else None)
+    L.handle({"action": "style", "query": "One X"})
+    assert len(calls) == 2      # one more song heard: remade
+
+
+def test_style_needs_a_song_heard_first(shelf):
+    assert "listen first" in L.handle({"action": "style", "query": "Hybrid Theory"})["error"]

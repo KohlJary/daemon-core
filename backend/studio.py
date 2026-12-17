@@ -75,14 +75,27 @@ TOOL = {
         "tempo and instruments, with each instrument in each section playing a clip named for it "
         "(verse-guitar, chorus-bass, verse-drums as a grid...); I write those clips (a bar or two loops to fill "
         "the section; a clip I don't write plays as silence, and render lists it) and render. Every render shows the song by section: what plays in each and how loud each is. audition hears one section in its place without rendering the whole song: the section before it, the section (repeat plays it over, to hear it the 5th time round), and the first bars of what follows, with my ears listening; swap tries other notes for a part, or another hold, or how a part sounds (instruments: {pad: {gain: 0.4}}: gain, pan, synth, space, for the whole audition), just this once, and nothing is committed or changed in the song. A section can say hold: 3 (beats): what's still sounding at its end rings that long before the next section starts. Every render and audition also says what's covering what in the mix (the_mix), measured from my stems: a part under others in the same frequencies, bright attacks landing together, a part dropping away in a section, who crowds the lead's presence band; lead: melody at the top of the song names the lead. It can't tell buried from meant-to-sit-under: that's my call. An instrument (or the whole song) can say space: high-ceilings to play in a named room instead of reverb knobs; spaces lists the rooms with their numbers and how long each rings, measured, and space saves a room of my own (name, notes: what room it is in my words, params: its numbers). share sets who can follow my music log in Babelr (my listening, what I write "
-        "about songs, my drafts and sketches); hide keeps any single one out of it, show puts it back."),
+        "about songs, my drafts and sketches); hide keeps any single one out of it, show puts it back. "
+        "close checks a clip of mine (name) against the records of an album or song I've listened to (record), "
+        "and its style sheet if I've made one (listen style): whether the riff is too close to a passage, as "
+        "intervals and rhythm, so a transposed copy still counts, with the song, part and bars; with chords or "
+        "drums, which of the album's moves or drum cells it uses. A flag is evidence, not a ruling. reference "
+        "holds a draft (draft, default the latest) against a song I've listened to (record): loudness, the "
+        "balance of the bands, width and density, side by side."),
     "input_schema": {
         "type": "object",
         "properties": {
             "action": {"type": "string",
                        "enum": ["help", "render", "drafts", "read", "look", "compare", "patch", "map",
                                 "noodle", "sketchbook", "keep", "share", "hide", "show", "tone", "rig",
-                                "clip", "clips", "engrave", "session", "song", "form", "audition", "spaces", "space"]},
+                                "clip", "clips", "engrave", "session", "song", "form", "audition", "spaces", "space",
+                                "close", "reference"]},
+            "record": {"type": "string", "description": "close: an album (or song) from my shelf to check a clip "
+                                                        "against, with its style sheet if I've made one; reference: "
+                                                        "a song from my shelf to hold a draft against"},
+            "chords": {"type": "string", "description": "close: the clip's progression as Roman numerals, like "
+                                                        "\"i VI VII i\", to see which of the album's moves it uses"},
+            "drums": {"type": "boolean", "description": "close: the clip is a drum clip"},
             "section": {"type": "string", "description": "audition: the section to hear in its place"},
             "time": {"type": "integer", "description": "audition: which time the section comes around (default 1)"},
             "repeat": {"type": "integer", "description": "audition: play it this many times over, 1-8 (default 1)"},
@@ -169,6 +182,92 @@ def _pick(slug: str, n: Optional[int], data_dir=None) -> Optional[Dict[str, Any]
     if n is None:
         return ds[-1]
     return next((d for d in ds if d["n"] == int(n)), None)
+
+
+# ---------------------------------------------------------------------------
+# My ears on my own work (plan "Cass's ears and studio", phase 7: closeness 41cbc95f,
+# references 38b4948d): Acousmatic's close and reference, against records she's heard.
+# ---------------------------------------------------------------------------
+
+def _heard(query: str):
+    """(tracks matching a shelf query, their listening-record dirs that are ready), or an error."""
+    import listening as L
+    if not query:
+        return None, None, {"error": "which record? record: an album or song from my shelf"}
+    tracks = L.find(query, L.dedupe(L.index()))["tracks"]
+    if not tracks:
+        return None, None, {"error": f"nothing on my shelf matches {query!r}"}
+    ready = [d for t in tracks for d in [L._ready(t)] if d]
+    if not ready:
+        return tracks, [], {"error": f"I haven't listened to {query!r} yet; listen first"}
+    return tracks, ready, None
+
+
+def _acousmatic(args: List[str], timeout: int = 600) -> Dict[str, Any]:
+    import listening as L
+    if not Path(L.ACOUSMATIC).exists():
+        return {"error": "Acousmatic isn't installed where the vessel expects it"}
+    try:
+        r = subprocess.run(["nice", "-n", "10", L.ACOUSMATIC, *args], capture_output=True, text=True,
+                           timeout=timeout, env=L._env())
+    except subprocess.TimeoutExpired:
+        return {"error": "my ears took too long on that"}
+    if r.returncode != 0:
+        return {"error": ((r.stderr or "").strip()[-400:] or f"exit {r.returncode}")}
+    return {"text": r.stdout}
+
+
+def close_check(slug: str, name: Optional[str], record: str, chords: Optional[str], drums: bool,
+                data_dir=None) -> Dict[str, Any]:
+    """Is a clip of hers too close to a record she's heard? (acousmatic close)"""
+    import workshop as W
+    import listening as L
+    if not name:
+        return {"error": "which clip (name)?"}
+    try:
+        project = W._project(slug, data_dir)
+    except Exception as e:
+        return {"error": f"no project {slug!r}: {e}"}
+    mid = Path(project) / "clips" / f"{name}.mid"
+    if not mid.exists():
+        return {"error": f"no clip {name!r} in {slug}; clips lists them"}
+    tracks, ready, err = _heard(record)
+    if err:
+        return err
+    args = ["close", str(mid), *[str(d) for d in ready]]
+    sheet = L.style_path(tracks[0])
+    if sheet.exists():
+        args += ["--style", str(sheet)]
+    if chords:
+        args += ["--chords", chords]
+    if drums:
+        args += ["--drums"]
+    out = _acousmatic(args)
+    if "error" in out:
+        return {"error": "couldn't check it: " + out["error"]}
+    return {"clip": name, "against": f"{len(ready)} record(s) of {tracks[0]['artist']} – {tracks[0]['album']}",
+            "style_sheet": sheet.exists(), "close": out["text"],
+            "note": "a flag is evidence, not a ruling: the records' lines are transcriptions"}
+
+
+def reference_check(slug: str, n: Optional[int], record: str, data_dir=None) -> Dict[str, Any]:
+    """A draft of hers against a song she's heard: loudness, band balance, width, density."""
+    d = _pick(slug, n, data_dir)
+    if not d:
+        return {"error": f"no drafts in {slug} yet; render first"}
+    mine = _draft_dir(slug, d["n"], data_dir) / "listening"
+    if not (mine / "record.json").exists():
+        return {"error": f"draft {d['n']} has no listening record to compare"}
+    tracks, ready, err = _heard(record)
+    if err:
+        return err
+    if len(ready) > 1:
+        return {"error": f"{record!r} names {len(ready)} songs I've heard; name one"}
+    out = _acousmatic(["reference", str(mine), str(ready[0])])
+    if "error" in out:
+        return {"error": "couldn't compare: " + out["error"]}
+    return {"draft": d["n"], "against": tracks[0]["title"] if len(tracks) == 1 else record,
+            "reference": out["text"]}
 
 
 # ---------------------------------------------------------------------------
@@ -824,6 +923,11 @@ def handle(a: Dict[str, Any], data_dir=None) -> Dict[str, Any]:
         return {"error": "my studio isn't switched on right now"}
     action = (a.get("action") or "").strip()
     slug = (a.get("project") or "").strip()
+    if action == "close":
+        return close_check(slug, a.get("name"), (a.get("record") or "").strip(),
+                           a.get("chords"), bool(a.get("drums")), data_dir)
+    if action == "reference":
+        return reference_check(slug, a.get("draft"), (a.get("record") or "").strip(), data_dir)
     if action == "help":
         return help_text(data_dir)
     if action == "patch":
