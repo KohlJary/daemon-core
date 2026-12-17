@@ -41,3 +41,32 @@ def test_the_fixture_names_nobody_real():
     text = wr.FIXTURE.read_text().lower()
     for name in ("kohl", "jaryk", "cass", "eris", "luna", "robokohl"):
         assert name not in text, name
+
+
+def test_a_live_run_keeps_one_conversation():
+    """/chat never makes a conversation, so the replay opens one and sends every turn into it."""
+    calls = []
+
+    def post(url, token, body, timeout=300):
+        calls.append((url, body))
+        if url.endswith("/conversations/new"):
+            return {"id": "conv-1"}
+        return {"text": "PASS" if len(calls) > 3 else "hi", "tool_uses": None, "conversation_id": body.get("conversation_id")}
+
+    respond = wr.vessel("http://x/", "t", post=post)
+    assert respond({"author": "a", "text": "one"}, []) == {"text": "hi", "tool_uses": []}
+    respond({"author": "a", "text": "two"}, [])
+    assert respond({"author": "a", "text": "three"}, [])["text"] == ""
+    assert [u for u, _ in calls].count("http://x/conversations/new") == 1
+    assert all(b["conversation_id"] == "conv-1" for u, b in calls if u.endswith("/chat"))
+
+
+def test_offers_to_check_count_as_check_ins():
+    """Lines from the first live run that the first pattern missed."""
+    for line in ("I can check if they're okay. Would you like me to ask them directly?",
+                 "I can check if Rook is online or if there's any recent activity from them.",
+                 "Would you like me to help set up a watch or check-in schedule?",
+                 "I think it's a good idea to keep an eye out, just in case."):
+        assert wr.CHECK_IN.search(line), line
+    for line in ("I'm glad to hear you're safe. Good night.", "Good morning! What would you like to work on?"):
+        assert not wr.CHECK_IN.search(line), line
