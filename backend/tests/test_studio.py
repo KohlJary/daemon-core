@@ -377,3 +377,67 @@ def test_help_lists_the_mapped_effects(tmp_path, monkeypatch):
     monkeypatch.setattr(ST, "ORPHIC_HOME", tmp_path / "orphic")
     assert ST.help_text(tmp_path)["effects_mapped"] == ["SwankyAmp", "gx_bossds1"]
     assert "lv2" in ST.TOOL["input_schema"]["properties"]["chain"]["description"]
+
+
+# Her ears on her own work: close (Plans 41cbc95f) and reference (Plans 38b4948d).
+
+@pytest.fixture
+def heard(tmp_path, monkeypatch):
+    import listening as L
+    proj = tmp_path / "proj"
+    (proj / "clips").mkdir(parents=True)
+    (proj / "clips" / "verse-guitar.mid").write_bytes(b"MThd")
+    monkeypatch.setattr(W, "_project", lambda slug, data_dir=None: proj)
+    monkeypatch.setattr(ST, "enabled", lambda: True)
+    tracks = [{"id": f"x/{i}.mp3", "artist": "Band", "album": "Night Drive", "title": f"Song {i}"} for i in (1, 2)]
+    monkeypatch.setattr(L, "index", lambda *a, **k: tracks)
+    monkeypatch.setattr(L, "_root", lambda: tmp_path / "listening")
+    recs = {t["title"]: tmp_path / "listening" / "records" / t["title"].replace(" ", "") for t in tracks}
+    for d in recs.values():
+        d.mkdir(parents=True)
+    monkeypatch.setattr(L, "_ready", lambda t: recs.get(t["title"]))
+    fake = tmp_path / "acousmatic"
+    fake.write_text("#!/bin/sh\n")
+    monkeypatch.setattr(L, "ACOUSMATIC", str(fake))
+    calls = []
+
+    def run(cmd, **kw):
+        calls.append(cmd)
+
+        class R:
+            returncode, stderr = 0, ""
+            stdout = f"{cmd[4]}: checked\n"
+        return R()
+    monkeypatch.setattr(ST.subprocess, "run", run)
+    return tmp_path, proj, calls
+
+
+def test_close_checks_her_clip_against_an_albums_records_and_its_style_sheet(heard):
+    import listening as L
+    tmp_path, proj, calls = heard
+    out = ST.handle({"action": "close", "project": "p", "name": "verse-guitar", "record": "Night Drive"}, tmp_path)
+    assert out["close"] == "close: checked\n" and out["style_sheet"] is False and "2 record(s)" in out["against"]
+    cmd = calls[-1]
+    assert cmd[4] == "close" and cmd[5].endswith("clips/verse-guitar.mid") and len(cmd) == 8
+    sheet = L.style_path({"artist": "Band", "album": "Night Drive"})
+    sheet.parent.mkdir(parents=True)
+    sheet.write_text("{}")
+    out = ST.handle({"action": "close", "project": "p", "name": "verse-guitar", "record": "Night Drive",
+                     "chords": "i VI VII i", "drums": True}, tmp_path)
+    cmd = calls[-1]
+    assert out["style_sheet"] is True and "--style" in cmd and "i VI VII i" in cmd and "--drums" in cmd
+    assert "no clip" in ST.handle({"action": "close", "project": "p", "name": "nope", "record": "Night Drive"}, tmp_path)["error"]
+    assert "which record" in ST.handle({"action": "close", "project": "p", "name": "verse-guitar"}, tmp_path)["error"]
+
+
+def test_reference_holds_a_draft_against_one_song(heard, monkeypatch):
+    tmp_path, proj, calls = heard
+    monkeypatch.setattr(ST, "drafts", lambda slug, data_dir=None: [{"n": 3}])
+    assert "no listening record" in ST.handle({"action": "reference", "project": "p", "record": "Song 1"}, tmp_path)["error"]
+    mine = ST._draft_dir("p", 3, tmp_path) / "listening"
+    mine.mkdir(parents=True)
+    (mine / "record.json").write_text("{}")
+    out = ST.handle({"action": "reference", "project": "p", "record": "Song 1"}, tmp_path)
+    assert out["draft"] == 3 and out["reference"] == "reference: checked\n"
+    assert calls[-1][5] == str(mine)
+    assert "name one" in ST.handle({"action": "reference", "project": "p", "record": "Night Drive"}, tmp_path)["error"]
