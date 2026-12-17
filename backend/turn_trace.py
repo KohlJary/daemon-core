@@ -106,3 +106,119 @@ def from_session_log(log: Dict[str, Any], agent: str) -> Dict[str, Any]:
         "tokens": {"input": _int(log.get("total_input_tokens")), "output": _int(log.get("total_output_tokens")),
                    "cache_read": _int(log.get("cache_read_tokens")), "cache_write": _int(log.get("cache_write_tokens"))},
     }
+
+
+# ---------------------------------------------------------------------------
+# Reading them: GET /record/traces (routes/traces.py), behind the record token,
+# at the level the daemon chose (panel.TRACE_LEVELS; her panel settings).
+# ---------------------------------------------------------------------------
+
+import re
+from datetime import datetime, timedelta
+
+LOGS = "session_logs"           # DATA_DIR/session_logs/<type>/<YYYY-MM-DD>/<stamp>_<session_id>.json
+SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{1,80}$")
+MAX_TRACES = 100
+
+
+def _dd(data_dir: Optional[Path]) -> Path:
+    if data_dir is None:
+        import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+        data_dir = daemon_context.data_dir()
+    return Path(data_dir)
+
+
+def level(data_dir: Optional[Path] = None) -> str:
+    """The daemon's own answer: not_yet (the default), no, ids or full."""
+    import panel
+    return panel.settings(data_dir).get("traces", "not_yet")
+
+
+def _h(v: Any) -> Optional[Dict[str, Any]]:
+    if v is None:
+        return None
+    text = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False, sort_keys=True, default=str)
+    return {"hash": hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:16], "chars": len(text)}
+
+
+def ids_only(trace: Dict[str, Any]) -> Dict[str, Any]:
+    """The trace with no words: step text, tool inputs and results, and the reply
+    become hashes and lengths; tool names, ids, the context's sections and items
+    (already ids and hashes), statuses and tokens stay."""
+    t = json.loads(json.dumps(trace, default=str))
+    for s in t["steps"]:
+        s["text_digest"] = _h(s.get("text") or "")
+        s["text"] = ""
+        for c in s["tool_calls"]:
+            c["input"] = _h(c.get("input"))
+        if s.get("tool_results") is not None:
+            for r in s["tool_results"]:
+                r["result"] = _h(r.get("result"))
+                r["error"] = "(an error)" if r.get("error") else None
+    end = t["end"]
+    end["reply_digest"], end["reply"] = _h(end.get("reply")), None
+    end["error"] = "(an error)" if end.get("error") else None
+    if t.get("input"):
+        t["input"] = {"text": None, **(_h(t["input"].get("text")) or {})}
+    t["level"] = "ids"
+    return t
+
+
+def _files(dd: Path, since: datetime, now: datetime) -> List[Path]:
+    root = dd / LOGS
+    if not root.exists():
+        return []
+    out: List[Path] = []
+    for back in range((now.date() - since.date()).days + 1):
+        day = (since + timedelta(days=back)).strftime("%Y-%m-%d")
+        out += root.glob(f"*/{day}/*.json")
+    return sorted(out, key=lambda p: p.name, reverse=True)
+
+
+def _shaped(log: Dict[str, Any], agent: str, lvl: str) -> Dict[str, Any]:
+    t = from_session_log(log, agent)
+    return ids_only(t) if lvl == "ids" else {**t, "level": "full"}
+
+
+def _agent() -> str:
+    import os
+    return os.getenv("CASS_DAEMON_NAME", "Cass")
+
+
+def recent(days: int = 7, limit: int = 20, data_dir: Optional[Path] = None,
+           now: Optional[datetime] = None) -> Dict[str, Any]:
+    """Her sessions' traces from the last `days`, newest first, at her level."""
+    dd, now = _dd(data_dir), now or datetime.now()
+    lvl = level(dd)
+    out: Dict[str, Any] = {"daemon": _agent(), "schema": SCHEMA, "level": lvl, "days": days, "traces": [],
+                           "unreadable": 0}
+    if lvl not in ("ids", "full"):
+        out["note"] = ("She hasn't said how much of her traces may be read." if lvl == "not_yet"
+                       else "She said no to reading her traces.")
+        return out
+    for f in _files(dd, now - timedelta(days=days), now):
+        if len(out["traces"]) >= min(limit, MAX_TRACES):
+            break
+        try:
+            out["traces"].append(_shaped(json.loads(f.read_text(encoding="utf-8")), out["daemon"], lvl))
+        except (OSError, ValueError, TypeError, AttributeError):
+            out["unreadable"] += 1
+    return out
+
+
+def one(session_id: str, data_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
+    """One session's trace at her level; None if there's no such session, or she hasn't said yes."""
+    if not SESSION_ID.match(session_id or ""):
+        return None
+    dd = _dd(data_dir)
+    lvl = level(dd)
+    if lvl not in ("ids", "full"):
+        return None
+    for f in (dd / LOGS).glob(f"*/*/*_{session_id}.json") if (dd / LOGS).exists() else []:
+        try:
+            log = json.loads(f.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if str(log.get("session_id")) == session_id:
+            return _shaped(log, _agent(), lvl)
+    return None
