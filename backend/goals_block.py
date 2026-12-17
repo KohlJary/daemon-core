@@ -43,8 +43,7 @@ def enabled() -> bool:
 
 
 def _cut(text: Any, n: int = FIELD_CHARS) -> str:
-    """Her words, quoted whole: never summarized, never cut in the middle of a goal.
-    Only whitespace is folded; `n` is kept for callers and ignored.
+    """The text as stored, whitespace folded; `n` is kept for callers and ignored.
     The budget is met by leaving out whole goals ("and N more"), never by clipping one."""
     return " ".join(str(text or "").split())
 
@@ -113,8 +112,7 @@ def render(plans: Sequence[Dict[str, Any]], goals: Sequence[Any], max_chars: int
     blocks = [_plan_lines(p) for p in list(plans)[:MAX_PLANS]] + [_goal_lines(g) for g in goals]
     if not blocks:
         return ""
-    lead = [HEAD, "", "What I'm after and where each stands, quoted as I wrote it. For reference, "
-                      "not a push to finish anything:"]
+    lead = [HEAD, "", "What I'm after and where each stands, as I wrote it:"]
     used = sum(len(x) + 1 for x in lead)
     body: List[str] = []
     left = 0

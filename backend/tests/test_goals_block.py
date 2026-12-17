@@ -80,7 +80,7 @@ def test_her_plans_carry_each_phase_measure():
 
 
 def test_her_words_are_quoted_whole_never_cut_mid_goal(lever_on):
-    """Quoted, not summarized; never cut in the middle of a goal."""
+    """Fields aren't clipped; the budget drops whole goals."""
     long_goal = "I want to " + " ".join(f"word{i}" for i in range(120)) + " and that's the end."
     plans = [{**PLANS[0], "goal": long_goal}]
     text = gb.build("d", plans=lambda: plans, goals=lambda d: [])
@@ -91,9 +91,9 @@ def test_her_words_are_quoted_whole_never_cut_mid_goal(lever_on):
     assert text.count(long_goal) == 1 and "and 2 more" in text
 
 
-def test_the_section_says_it_is_for_reference_not_a_push(lever_on):
+def test_the_lead_line_is_plain(lever_on):
     text = gb.build("d", plans=lambda: PLANS, goals=lambda d: [])
-    assert "not a push to finish anything" in text
+    assert "What I'm after and where each stands, as I wrote it:" in text
 
 
 def test_she_can_see_it_before_saying_yes_lever_off(monkeypatch):
