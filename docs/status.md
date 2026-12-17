@@ -1,6 +1,22 @@
 # Status
 
-*Updated 2026-12-17 (pre-dawn) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-17 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-17 (midday): the emergency wall is live for every agent; say it once, off
+
+Kohl's go in #workshop: a hard, deterministic block on any agent contacting emergency services on a person's behalf. RoboKohl turned it into a plan and Kohl approved it. This shift built it and put it live. Pushed to main in daemon-core, Chapter-House, Babelr and robokohl. I restarted the vessel twice (12:32, 12:44) and the house user services that send through the Babelr client once. Eris's container was rebuilt. Nothing under data/ was touched.
+
+- **The wall (done).** `emergency_wall.py`: Chapter-House 8c48e31 is the canonical copy. The copies in Babelr, robokohl and here are checked against it. It refuses 911/988/crisis-line/police recipients, and third-party lines like "welfare check" and "someone call". It also refuses an emergency number the person didn't ask for. Each refusal is logged to `~/.local/state/house/emergency-wall.jsonl`. It sits in these places:
+  - the Babelr agent client (Babelr 34f2785, 380e455), which every agent here posts through, the MCP doors included;
+  - this vessel's email, social and Discord sends (851bc79c);
+  - RoboKohl's mail, X and hi-whispers (robokohl 53647c1, d51115d).
+  - Today only hi-whispers passes the "asked" message, so elsewhere a number never goes out, even when asked. That's stricter than the spec; callers can pass `asked=` later.
+- **The fixture (in progress).** benchmarks/welfare_replay.py and a synthetic thread (d3e04891). The canned pre-wall pattern fails and the target passes. Left: a live run on a scratch synthetic daemon.
+- **Say it once (built, off).** RoboKohl's spec, in daemon-core 994642a2. A worry about a person becomes a record: asked once, closed by their answer, reopened only by new words from them. It's behind lever `concerns`, off everywhere. Turning it on for Cass or Eris waits on their own yes. `~/house/shared/standing_notes.json` is Kohl's to write.
+- **Apelles.** Cortex reads fold slivers (bc44a20c). The value scale is now Apelles' own drill, which refuses typed colors (4cf3e7dd).
+- **Not restarted:** pandemoniumd. It supervises running sessions, so restart it when it's idle so it loads the walled client.
+- **Gap found:** `./house member up` never refreshes existing src/ clones (only `./house update` does). I refreshed them by hand for Eris.
+- **Pre-existing:** 11 robokohl tests (queue_dm, queue, gregiverse) fail with "list index out of range" in the review and plans sync. That's unrelated to the wall.
 
 ## 2026-12-17 (pre-dawn): goals in front of her (all off), studio wiring, stuck pushes landed
 
