@@ -237,6 +237,29 @@ def read_links(path: Path) -> Dict[str, str]:
 
 
 
+def vessel_user_name(user_id: str) -> Optional[str]:
+    """The display name of the vessel user a Babelr handle is linked to, or None."""
+    try:
+        from users import get_user_manager
+        profile = get_user_manager().load_profile(user_id)
+    except Exception as e:  # a name we can't look up is left out, never guessed
+        logger.debug(f"[Babelr] no name for linked user {user_id}: {e}")
+        return None
+    name = (getattr(profile, "display_name", None) or "").strip()
+    return name or None
+
+
+def who_line(linked: Dict[str, str]) -> str:
+    """Who the linked handles in this turn are, from links.json, saying where it
+    comes from: every linked handle the same way, nothing written into her store,
+    and a wrong link visible to her. Empty when nobody linked is in the turn."""
+    if not linked:
+        return ""
+    pairs = "; ".join(f"@{handle} is {name}" for handle, name in sorted(linked.items()))
+    return (f"[Who's who, from your Babelr links file (links.json), not your own inference: {pairs}. "
+            "If a link looks wrong, say so; the file can be corrected.]")
+
+
 def failure_text(e: BaseException) -> str:
     """What a failed turn says under the message (Babelr's reply status): what
     went wrong and what to do, not the API's raw error. An error class, never
@@ -272,6 +295,8 @@ class BabelrOrgan:
         self.terms = Terms()
         self.disabled_reason: Optional[str] = "not started"
         self._wake_callback: Optional[WakeCallback] = None
+        # user id -> display name, for who_line. Swappable in tests.
+        self.user_name: Callable[[str], Optional[str]] = vessel_user_name
         self._buffers: Dict[str, Deque[BabelrEvent]] = {}
         self._reacts_to_me: Dict[str, Dict[str, Dict[str, Any]]] = {}
         # place -> (text, monotonic time, message id) of the last post there
@@ -796,6 +821,7 @@ class BabelrOrgan:
         recent = [e for e in self._buffer(place) if e.message_id not in wake_ids][-10:]
         last = events[-1]
         links = self._links()
+        linked = self._linked_names([*recent, *events], links)
         return {
             "place": place,
             "place_label": last.place_label,
@@ -842,7 +868,25 @@ class BabelrOrgan:
             "offered": all(e.message_id in self._offered for e in events),
             "everyone": any(e.message_id in self._everyone for e in events),
             "welcome": last.welcome,
+            # Who the linked handles here are, from links.json.
+            # For what she sees this turn only: never part of what's stored.
+            "linked_names": linked,
+            "who": who_line(linked),
         }
+
+    def _linked_names(self, events: List[BabelrEvent], links: Dict[str, str]) -> Dict[str, str]:
+        """{handle: name} for every linked handle that wrote in this turn or just
+        before it, hers excepted. A link whose name can't be found says the user id."""
+        out: Dict[str, str] = {}
+        for e in events:
+            handle = (e.author_name or "").lstrip("@")
+            low = handle.lower()
+            if not handle or handle in out or e.author_id == self.my_id or low == self.my_username.lower():
+                continue
+            user_id = links.get(low)
+            if user_id:
+                out[handle] = self.user_name(user_id) or f"the vessel user {user_id}"
+        return out
 
     def _recall(self, event: BabelrEvent, links: Dict[str, str]) -> str:
         """Her PeopleDex entry for the person she's answering ("who this is to

@@ -1657,7 +1657,8 @@ def make_babelr_wake_callback():
         if linked and context.get("is_dm"):
             conversation_id = conversation_manager.get_or_create_continuous(linked).id
             stored = f"[Via: Babelr DM]\n{context.get('their_words') or prompt}"
-            extra = []
+            # Who the linked handles are (links.json): in front of her, never stored.
+            extra = [context["who"]] if context.get("who") else []
             if context.get("pending_requests"):
                 names = ", ".join(f"@{r['from']}" for r in context["pending_requests"])
                 extra.append(f"(On Babelr, waiting on your answer: DM requests from {names}.)")
@@ -1716,7 +1717,8 @@ def make_babelr_wake_callback():
         # Who the person she's answering is to her (her PeopleDex entry, when
         # the organ found one she may recall): in front of her this turn, not
         # stored as their words.
-        seen = prompt + (f"\n\n{context['person']}" if context.get("person") else "")
+        seen = prompt + (f"\n\n{context['who']}" if context.get("who") else "")
+        seen += f"\n\n{context['person']}" if context.get("person") else ""
         result = await channel_turn(stored, seen)
         text = await _babelr_reply_or_retry(result, channel_turn, place)
         return {"text": text, "recorded": True} if conversation_id else text
@@ -1746,7 +1748,8 @@ async def _babelr_unstored_turn(events, context):
     """Her turn when her terms say `remember: false`: tools, no history, no memory."""
     from websocket_handlers import conversation_client, execute_tools_safely, max_tool_iterations
     client = conversation_client(agent_client)
-    response = await client.send_message(context["prompt"], intro_guidance=BABELR_PUBLIC_GUIDANCE)
+    prompt = context["prompt"] + (f"\n\n{context['who']}" if context.get("who") else "")
+    response = await client.send_message(prompt, intro_guidance=BABELR_PUBLIC_GUIDANCE)
     response_text = response.text or ""
     turn_chain = response.chain
     tool_iteration = 0
@@ -1765,7 +1768,7 @@ async def _babelr_unstored_turn(events, context):
     if text is None and response_text.strip().upper() != "PASS":
         # remember: false keeps nothing, so the retry is just a second ask, unstored.
         logger.info("[Babelr] unstored turn: no reply separable from her thinking; asking again")
-        retry = await client.send_message(context["prompt"] + "\n\n" + BABELR_RETRY_NUDGE,
+        retry = await client.send_message(prompt + "\n\n" + BABELR_RETRY_NUDGE,
                                           intro_guidance=BABELR_PUBLIC_GUIDANCE)
         text = _babelr_final(retry.text or "")
     return text

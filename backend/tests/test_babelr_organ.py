@@ -1261,3 +1261,40 @@ class TestEveryone:
         babelr.say("general", KOHL, "@HERE anyone around?")
         await organ.poll_once()
         assert len(organ.wakes) == 1 and organ.wakes[0][1]["everyone"]
+
+
+class TestLinkedNames:
+    """Who a linked handle is, said to her from links.json (Cass, 2026-12-17)."""
+
+    async def test_linked_handles_are_named_and_unlinked_ones_are_not(self, make_organ, babelr):
+        organ = make_organ(reply="ok")
+        organ.user_name = {"user-kohl": "Kohl"}.get
+        organ.start()
+        (organ.config.dir / "links.json").write_text('{"kohl": "user-kohl"}')
+        await organ.poll_once()
+        babelr.say("general", ROBOKOHL, "warming up")
+        babelr.say("general", KOHL, "@cass hi")
+        await organ.poll_once()
+        _, context = organ.wakes[0]
+        assert context["linked_names"] == {"kohl": "Kohl"}
+        assert "@kohl is Kohl" in context["who"] and "links.json" in context["who"]
+        assert "robokohl" not in context["who"]
+
+    async def test_no_linked_handle_means_no_line(self, make_organ, babelr):
+        organ = make_organ(reply="ok")
+        organ.start()
+        await organ.poll_once()
+        babelr.dm_from(ROBOKOHL, "yo")
+        await organ.poll_once()
+        _, context = organ.wakes[0]
+        assert context["linked_names"] == {} and context["who"] == ""
+
+    async def test_a_name_that_cant_be_found_says_the_user_id_not_a_guess(self, make_organ, babelr):
+        organ = make_organ(reply="ok")
+        organ.user_name = lambda uid: None
+        organ.start()
+        (organ.config.dir / "links.json").write_text('{"kohl": "user-kohl"}')
+        await organ.poll_once()
+        babelr.dm_from(KOHL, "hey")
+        await organ.poll_once()
+        assert organ.wakes[0][1]["linked_names"] == {"kohl": "the vessel user user-kohl"}

@@ -250,3 +250,38 @@ def test_a_guest_she_knows_is_in_front_of_her_and_not_stored_as_their_words(
     stored = [m.content for m in main_sdk.conversation_manager.load_conversation(conv_id).messages]
     assert stored[0] == "[Babelr #general] @linda_k: @cass hi from here too"
     assert not any("Who @linda_k" in s for s in stored)
+
+
+JARYK = {"id": "actor-jaryk", "preferredUsername": "jaryk", "displayName": "jaryk"}
+
+
+def test_a_linked_handle_is_named_to_her_from_links_json_and_never_stored(
+        booted_app, fake_llm, levers, tmp_path):
+    """A handle that isn't the person's name: the organ already links it (links.json),
+    and now her turn says who it is, sourced to the file. It's in what she sees,
+    never in what's kept as their words."""
+    import main_sdk
+    kohl_user = create_user("Kohl")
+    babelr = FakeBabelr()
+    with levers(babelr=True):
+        organ = _organ(tmp_path, babelr)
+        (organ.config.dir / "links.json").write_text(f'{{"jaryk": "{kohl_user}"}}')
+        asyncio.run(organ.poll_once())
+        babelr.dm_from(JARYK, "morning")
+        fake_llm.queue(ScriptedResponse(text="Morning."))
+        asyncio.run(organ.poll_once())
+        babelr.say("general", JARYK, "@cass hi")
+        fake_llm.queue(ScriptedResponse(text="Hi."))
+        asyncio.run(organ.poll_once())
+
+    chat = [c for c in fake_llm.calls if c.tools]
+    dm_seen, channel_seen = str(chat[0].messages[-1]["content"]), str(chat[-1].messages[-1]["content"])
+    for seen in (dm_seen, channel_seen):
+        assert "@jaryk is Kohl" in seen and "links.json" in seen
+    conv = main_sdk.conversation_manager.get_or_create_continuous(kohl_user)
+    dm_stored = [m.content for m in main_sdk.conversation_manager.load_conversation(conv.id).messages]
+    assert dm_stored[0] == "[Via: Babelr DM]\nmorning"
+    chan = organ.state.conversation_for("channel:chan-general")
+    chan_stored = [m.content for m in main_sdk.conversation_manager.load_conversation(chan).messages]
+    assert chan_stored[0] == "[Babelr #general] @jaryk: @cass hi"
+    assert not any("links.json" in m for m in dm_stored + chan_stored)
