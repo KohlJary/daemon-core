@@ -81,6 +81,10 @@ def get_thymos_context() -> Optional[str]:
         health = needs.overall_health()
         lines.append(f"**Overall need health**: {health:.0%}")
 
+        from prompt_provenance import note   # a no-op outside agent_loop.assemble
+        generated = getattr(felt_state, "generated_at", None)
+        note("felt_state", generated.isoformat(timespec="seconds") if generated else None,
+             felt_state.summary, tone=felt_state.overall_tone, affect=felt_state.dominant_affect)
         return "\n".join(lines)
 
     except Exception as e:

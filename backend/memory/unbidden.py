@@ -150,6 +150,8 @@ def pick(collection=None, *, now: Optional[datetime] = None, rng: Optional[rando
         if not doc.strip() or looks_like_refusal(doc):
             continue
         _remember_pick(mid, data_dir)
+        from prompt_provenance import note   # the stored text's hash; a no-op outside assemble
+        note("memory", mid, doc.strip(), kind=meta.get("type"), when=when.isoformat(timespec="seconds"))
         return {"id": mid, "when": when, "type": meta.get("type"), "text": doc.strip()}
     return None
 

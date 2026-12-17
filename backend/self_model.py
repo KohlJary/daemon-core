@@ -1759,6 +1759,9 @@ class SelfManager:
             directive_growth_edges: If True, use directive formatting for growth edges
                                    (Phase 1 procedural self-awareness)
         """
+        # Each item that goes in is noted for the turn's provenance (a no-op
+        # outside agent_loop.assemble; prompt_provenance.py).
+        from prompt_provenance import note
         profile = self.load_profile()
         lines = ["## YOUR SELF-MODEL"]
 
@@ -1768,12 +1771,14 @@ class SelfManager:
             lines.append("\n### Who I Am (Self-Observed)")
             for stmt in high_confidence[:5]:
                 lines.append(f"- {stmt.statement}")
+                note("identity_statement", getattr(stmt, "id", None), stmt.statement)
 
         # Values
         if profile.values:
             lines.append("\n### My Values")
-            for value in profile.values[:5]:
+            for i, value in enumerate(profile.values[:5]):
                 lines.append(f"- {value}")
+                note("value", f"values[{i}]", str(value))
 
         # Current opinions (if any)
         if profile.opinions:
@@ -1781,6 +1786,7 @@ class SelfManager:
             for op in profile.opinions[:3]:
                 confidence_str = f"({int(op.confidence * 100)}% confident)" if op.confidence < 0.9 else ""
                 lines.append(f"- On {op.topic}: {op.position} {confidence_str}")
+                note("self_model_opinion", getattr(op, "id", None), op.position, topic=op.topic)
 
         # Growth edges - use directive formatting for procedural self-awareness
         if profile.growth_edges:
@@ -1803,6 +1809,7 @@ class SelfManager:
                 )
                 for edge in relevant_edges:
                     lines.append(f"- {edge.area}: {edge.current_state}")
+                    note("growth_edge", getattr(edge, "id", None), f"{edge.area}: {edge.current_state}")
 
         # Recent self-observations (if requested)
         if include_observations:
@@ -1815,12 +1822,14 @@ class SelfManager:
                 lines.append("\n### Recent Self-Observations")
                 for obs in observations:
                     lines.append(f"- [{obs.category}] {obs.observation}")
+                    note("self_observation", obs.id, obs.observation, category=obs.category)
 
         # Open questions
         if profile.open_questions:
             lines.append("\n### Open Questions About Myself")
-            for q in profile.open_questions[:3]:
+            for i, q in enumerate(profile.open_questions[:3]):
                 lines.append(f"- {q}")
+                note("self_question", f"open_questions[{i}]", str(q))
 
         return "\n".join(lines)
 
@@ -2074,6 +2083,9 @@ class SelfManager:
         if not edges:
             return ""
 
+        from prompt_provenance import note
+        for e in edges:
+            note("growth_edge", getattr(e, "id", None), f"{getattr(e, 'area', '')}: {getattr(e, 'current_state', '')}")
         return self.format_growth_edges_directive(
             edges=edges,
             conversation_id=conversation_id

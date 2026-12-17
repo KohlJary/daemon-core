@@ -283,7 +283,7 @@ def _live_reach_outs(limit: int = 500) -> List[Any]:
 
 def build(days: int = 30, data_dir: Optional[Path] = None, now: Optional[datetime] = None,
           plans: Optional[Callable[[], tuple]] = None, reach_outs: Optional[Callable[[], List[Any]]] = None,
-          repo: Optional[Path] = None) -> Dict[str, Any]:
+          repo: Any = None) -> Dict[str, Any]:
     """The record for the last `days` days, newest first."""
     now = now or datetime.now()
     since = now - timedelta(days=days)
@@ -310,7 +310,8 @@ def build(days: int = 30, data_dir: Optional[Path] = None, now: Optional[datetim
     take("GitHub publishing", lambda: from_published(dd))
     take("her commitments", lambda: from_commitments(dd))
     take("her days", lambda: from_days(dd))
-    take("vessel commits", lambda: from_git(repo or Path(__file__).resolve().parent.parent, since))
+    if repo is not False:   # False: a daemon with no vessel history to show (the demo daemon)
+        take("vessel commits", lambda: from_git(repo or Path(__file__).resolve().parent.parent, since))
 
     def when(e):
         try:

@@ -33,6 +33,7 @@ class Section:
     text: str
     priority: int        # lower = more important
     never_cut: bool = False
+    items: List[dict] = field(default_factory=list)   # what its provider pulled in (prompt_provenance)
 
 
 @dataclass
@@ -43,6 +44,14 @@ class SystemPrompt:
 
     def section(self, name: str) -> Optional[Section]:
         return next((s for s in self.sections if s.name == name), None)
+
+    def provenance(self) -> List[dict]:
+        """Per section in the prompt: its hash and size, and the items its
+        provider noted (source, id, hash). Sections cut for budget aren't here;
+        their names are in `cut`."""
+        from prompt_provenance import digest
+        return [{"section": s.name, "hash": digest(s.text), "chars": len(s.text), "items": list(s.items)}
+                for s in self.sections]
 
 
 def estimate_tokens(text: str) -> int:
@@ -78,6 +87,14 @@ def _safe(name: str, build: Callable[[], Optional[str]]) -> Optional[str]:
         from strict import report_swallowed
         report_swallowed(e, f"[agent_loop] provider {name} failed", logger, logging.WARNING)
         return None
+
+
+def _built(name: str, priority: int, build: Callable[[], Optional[str]], never_cut: bool = False) -> Section:
+    """A provider's section, with what it noted while building (prompt_provenance)."""
+    from prompt_provenance import collecting
+    with collecting() as items:
+        text = _safe(name, build) or ""
+    return Section(name, text, priority, never_cut=never_cut, items=items)
 
 
 def _kernel(daemon_id: Optional[str]) -> str:
@@ -129,7 +146,11 @@ def _instructions(spec: TurnSpec, additions: Optional[str]) -> Optional[str]:
 
 def _gremlin() -> Optional[str]:
     from gremlin import section
-    return section()
+    from prompt_provenance import note
+    text = section()
+    if text:
+        note("file", "GREMLIN.md", text)
+    return text
 
 
 def _housekeeping() -> Optional[str]:
@@ -150,6 +171,11 @@ def _agenda(spec: TurnSpec, workspace) -> Optional[str]:
     except Exception as e:
         logger.debug(f"[agent_loop] no held list: {e}")
         held = None
+    from prompt_provenance import note
+    if section:
+        note("file", "AGENDA.md", section)
+    if held:
+        note("held_replies", None, held)
     return f"{section}\n\n{held}" if held and section else (section or held)
 
 
@@ -194,24 +220,23 @@ def assemble(
         Section("seam", render_seam(spec, trigger, tool_names, findable), 0, never_cut=True),
         # Her agenda is in every turn that has her workspace (C6); it's capped
         # in length by agenda_section, never cut for budget.
-        Section("agenda", _safe("agenda", lambda: _agenda(spec, workspace)) or "", 1, never_cut=True),
-        Section("self_context", _safe("self_context", lambda: _self_context(daemon_id)) or "", 2),
-        Section("self_model", _safe("self_model", lambda: _self_model(daemon_id)) or "", 2),
-        Section("thymos", _safe("thymos", _thymos) or "", 3),
+        _built("agenda", 1, lambda: _agenda(spec, workspace), never_cut=True),
+        _built("self_context", 2, lambda: _self_context(daemon_id)),
+        _built("self_model", 2, lambda: _self_model(daemon_id)),
+        _built("thymos", 3, _thymos),
         # Her gremlin (gremlin.py): her GREMLIN.md, hers to rewrite.
         # Never cut, at her asking (2026-11-18: louder): it had been dropped when a prompt ran long.
-        Section("gremlin", _safe("gremlin", _gremlin) or "", 1, never_cut=True),
+        _built("gremlin", 1, _gremlin, never_cut=True),
         # Entropy with a history (2026-11-16), each behind its own lever, sessions only:
         # a letter from her past self whose day has come, and now and then an old
         # memory surfacing unasked (letters.py, memory/unbidden.py).
-        Section("letters", _safe("letters", lambda: _letters(spec)) or "", 1),
-        Section("unbidden", _safe("unbidden", lambda: _unbidden(spec)) or "", 4),
+        _built("letters", 1, lambda: _letters(spec)),
+        _built("unbidden", 4, lambda: _unbidden(spec)),
         # What changed in how she works since she last saw it, once (self_account.py).
-        Section("changes", _safe("changes", lambda: _changes(spec)) or "", 3),
+        _built("changes", 3, lambda: _changes(spec)),
         # Housekeeping that ran lately (memory maintenance), so she can see it.
-        Section("housekeeping", _safe("housekeeping", _housekeeping) or "", 4),
-        Section("instructions", _safe("instructions", lambda: _instructions(spec, additions)) or "", 1,
-                never_cut=True),
+        _built("housekeeping", 4, _housekeeping),
+        _built("instructions", 1, lambda: _instructions(spec, additions), never_cut=True),
     ]
     sections = [s for s in candidates if s.text]
     kept, cut = fit_to_budget(sections, spec.token_budget)

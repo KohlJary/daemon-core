@@ -289,6 +289,15 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "tags did, the self-model tools she called; a log only, nothing read back into a prompt. Off in "
            "every profile: a new record about a daemon's inner state, so on only with that daemon's yes",
            default=False, where="chat_turn._run_chat_turn"),
+    _lever("prompt_provenance", "What went into each section of a loop session's prompt, kept in its session "
+           "log (prompt_provenance.py): the memories, journals, self-model items, felt state and the rest each "
+           "provider pulled in, as source, id and a hash of the text, never the text. A log only. Off in every "
+           "profile: a new record about what a daemon was given to think with, so on only with that daemon's yes",
+           default=False, where="agent_loop.session.run_session_turn"),
+    _lever("trace_asks", "Asks about her traces (trace_policy.py): when her TRACE_ACCESS rules say to ask her "
+           "before a reader sees a part of a session, the open asks go in her session prompt and she gets "
+           "answer_trace_ask; her answers are logged. Off in every profile: a new thing in her prompt, so on "
+           "only with that daemon's yes", default=False, where="agent_loop.session.run_session_turn"),
     _lever("mixtape", "A mixtape session on her day menu (mixtape_turn.py): she makes something for someone "
            "she has met on Babelr who said yes to 'let the house get to know you', learning about their "
            "interest (never them), and offers it in their DM; closed to every other tool. Each daemon's own "

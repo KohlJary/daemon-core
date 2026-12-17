@@ -175,3 +175,19 @@ def test_pinned_facts_lead_the_section(life, daemon_id, tmp_path, monkeypatch):
     text = build_self_context(daemon_id, USER, now=NOW)
     assert text.startswith("**Things I know now**")
     assert "broken memory writer" in text
+
+
+@pytest.mark.unit
+def test_what_went_in_is_noted_for_provenance(life, daemon_id):
+    """Inside agent_loop.assemble each row that went in is noted by table:id
+    (prompt_provenance, Plans 4984fe85); news-derived rows that stayed out aren't."""
+    import prompt_provenance as pp
+    with pp.collecting() as items:
+        build_self_context(daemon_id, USER, now=NOW)
+    ids = {(i["source"], i.get("id")) for i in items}
+    assert ("interest", "interests:i1") in ids and ("open_question", "open_questions:q1") in ids
+    assert ("lately", "dream:d1") in ids and ("lately", "reflection:r1") in ids
+    assert ("open_question", "open_questions:q2") not in ids, "the news one stayed out"
+    assert [i["source"] for i in items].count("opinion") == 1
+    assert [i["source"] for i in items].count("growth_edge") == 1
+    assert "light falls sideways" not in str(items) and "growing apart" not in str(items)

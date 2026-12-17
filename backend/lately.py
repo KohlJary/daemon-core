@@ -324,11 +324,20 @@ def build_lately(daemon_id: str, now: Optional[datetime] = None, library=None,
     now = now or datetime.now()
     week = events(daemon_id, now - timedelta(days=DAYS), MAX_LINES, library, data_dir)
     if week:
+        _note(week)
         return "\n".join(_by_day(week))
     older = events(daemon_id, None, FALLBACK_LINES, library, data_dir)
     if not older:
         return ""
+    _note(older)
     return "Nothing in the past week. The last things I did:\n" + "\n".join(_by_day(older))
+
+
+def _note(found: List[Event]) -> None:
+    """Each line's event id (what lately_open takes) for the turn's provenance; a no-op outside assemble."""
+    from prompt_provenance import note
+    for e in found:
+        note("lately", e.id, e.text, kind=e.id.partition(":")[0], when=e.when.isoformat(timespec="seconds"))
 
 
 # ---------------------------------------------------------------------------

@@ -529,6 +529,63 @@ def test_lever_on_runs_a_session_through_the_turn(session_env, levers):
     assert "seam" in log["prompt_sections"] and "THIS MOMENT" not in json.dumps(log)
 
 
+def test_a_real_session_log_reads_as_a_house_turn_trace(session_env, levers):
+    """The saved log of a loop session converts to the shared trace shape
+    (turn_trace.py, Plans c47aee3b) and validates against the house schema,
+    with provenance in its context when that lever is on."""
+    import jsonschema
+    import turn_trace
+    runner, managers, fake = session_env
+    fake.queue_tool_use("add_observation", {"observation": "I notice I slow down at night."})
+    fake.queue_tool_use("session_complete", {"summary": "I looked at how my evenings go."})
+    with levers(agent_loop=True, prompt_provenance=True):
+        assert _reflect(managers).success
+    log = json.loads(next((runner.logs_dir / "reflection").rglob("*.json")).read_text())
+    trace = turn_trace.from_session_log(log, agent="d1")
+    jsonschema.validate(trace, turn_trace.schema())
+    assert trace["source"] == "daemon-core" and trace["turn"] == log["session_id"]
+    assert [s["section"] for s in trace["context"]["sections"]] == log["prompt_sections"]
+    assert all(s.get("hash") for s in trace["context"]["sections"]), "provenance on: every section hashed"
+    calls = [c["name"] for st in trace["steps"] for c in st["tool_calls"]]
+    assert calls == ["add_observation", "session_complete"]
+    first = trace["steps"][0]
+    assert first["tool_results"] and first["tool_results"][0]["name"] == "add_observation"
+    assert trace["end"] == {"status": "completed", "reason": log.get("end_reason"), "error": None,
+                            "reply": "I looked at how my evenings go."}
+    assert trace["tokens"]["input"] == log["total_input_tokens"]
+
+
+def test_a_session_feeds_the_cockpit_as_it_happens_only_when_her_traces_are_open(session_env, levers,
+                                                                                    monkeypatch):
+    """trace_live.py (Plans 55073edc): each step as it happens, in the cockpit's
+    words, then her closing words and the whole trace; nothing held when closed."""
+    import jsonschema
+    import trace_live
+    import turn_trace
+    runner, managers, fake = session_env
+    trace_live.clear()
+    monkeypatch.setattr(turn_trace, "level", lambda data_dir=None: "not_yet")
+    fake.queue_tool_use("session_complete", {"summary": "Short one."})
+    with levers(agent_loop=True):
+        assert _reflect(managers).success
+    assert trace_live.since(0) == ([], 0), "closed: nothing held"
+
+    monkeypatch.setattr(turn_trace, "level", lambda data_dir=None: "full")
+    fake.queue_tool_use("add_observation", {"observation": "I notice I slow down at night."})
+    fake.queue_tool_use("session_complete", {"summary": "I looked at how my evenings go."})
+    with levers(agent_loop=True):
+        assert _reflect(managers).success
+    events, head = trace_live.since(0)
+    kinds = [e["ev"] for e in events]
+    assert kinds[0] == "started" and kinds[-2:] == ["done", "trace"]
+    assert ["tool", "tool_result", "tool", "tool_result"] == [k for k in kinds if k.startswith("tool")]
+    assert len({e["id"] for e in events}) == 1 and [e["seq"] for e in events] == list(range(1, head + 1))
+    first_tool = next(e for e in events if e["ev"] == "tool")
+    assert first_tool["tool"] == "add_observation" and "slow down" in first_tool["input"]["observation"]
+    assert events[-2]["reply"] == "I looked at how my evenings go."
+    jsonschema.validate(events[-1]["trace"], turn_trace.schema())
+
+
 def test_conversation_arriving_ends_the_session_cleanly(session_env, levers):
     runner, managers, fake = session_env
     from tests.fakes.llm import ScriptedResponse
@@ -1127,3 +1184,29 @@ def test_every_session_offers_the_house_wiki_when_its_lever_is_on(session_env, l
             asyncio.run(run_session_turn(runner, session_type="social", max_turns=2,
                                          run_router=lambda n, i: None, catalog={}))
         assert ("house_wiki" in fake.calls[0].tool_names) is on
+
+
+def test_she_is_asked_about_her_traces_and_answers_only_with_the_lever(session_env, levers, monkeypatch,
+                                                                       tmp_path):
+    """trace_policy.py (Plans 9465afe4): her rules said ask, so the open asks are in her
+    prompt and answer_trace_ask is hers; her answer is logged. Off: neither."""
+    import daemon_context
+    import trace_policy as tp
+    runner, managers, fake = session_env
+    dd = tmp_path / "her-data"
+    monkeypatch.setattr(daemon_context, "data_dir", lambda label=None: dd)
+    ask_id = tp.ask("auditor:bob", "reasoning", "s-1")
+    fake.queue_tool_use("session_complete", {"summary": "Quiet."})
+    with levers(agent_loop=True):
+        assert _reflect(managers).success
+    names = [t["name"] for t in fake.calls[-1].kwargs.get("tools") or []]
+    assert "answer_trace_ask" not in names and "ASKS ABOUT MY TRACES" not in fake.calls[-1].system_text
+    fake.calls.clear()
+    fake.queue_tool_use("answer_trace_ask", {"ask": ask_id, "decision": "deny", "note": "Not that one."})
+    fake.queue_tool_use("session_complete", {"summary": "Answered Bob."})
+    with levers(agent_loop=True, trace_asks=True):
+        assert _reflect(managers).success
+    first = fake.calls[0]
+    assert "answer_trace_ask" in [t["name"] for t in first.kwargs.get("tools") or []]
+    assert "ASKS ABOUT MY TRACES" in first.system_text and ask_id in first.system_text
+    assert tp.pending(dd) == [] and tp.answered("auditor:bob", "reasoning", "s-1", dd) == "deny"
