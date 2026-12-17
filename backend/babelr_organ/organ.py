@@ -237,6 +237,25 @@ def read_links(path: Path) -> Dict[str, str]:
 
 
 
+def read_known_as(path: Path) -> Dict[str, str]:
+    """known_as.json: Babelr usernames (lowercased) -> who they are ("Kohl")."""
+    try:
+        data = json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    return {str(k).lstrip("@").lower(): str(v).strip() for k, v in data.items()
+            if isinstance(v, str) and v.strip()}
+
+
+def who(handle: str, known_as: Dict[str, str]) -> str:
+    """"@jaryk (Kohl)" for a handle with a known name, else "@handle"."""
+    h = (handle or "").lstrip("@")
+    name = known_as.get(h.lower())
+    return f"@{h} ({name})" if name and name.lower() != h.lower() else f"@{h}"
+
+
 def failure_text(e: BaseException) -> str:
     """What a failed turn says under the message (Babelr's reply status): what
     went wrong and what to do, not the API's raw error. An error class, never
@@ -820,7 +839,7 @@ class BabelrOrgan:
             "their_words": "\n\n".join(words(e) for e in events),
             # The newest picture they sent, for her to see (one per turn).
             "image": self._image(events),
-            "recent": [f"@{e.author_name}{' (you)' if e.author_id == self.my_id else ''}: {e.text}"
+            "recent": [f"{who(e.author_name, self._known_as())}{' (you)' if e.author_id == self.my_id else ''}: {e.text}"
                        for e in recent if e.text],
             # A DM with a housemate daemon: nobody waiting, so PASS is hers to use,
             # and her replies there are budgeted.
@@ -994,19 +1013,21 @@ class BabelrOrgan:
     def build_prompt(self, events: List[BabelrEvent], context: Dict[str, Any]) -> str:
         """Her turn's message: who said what, where. Their words are quoted as theirs."""
         last = events[-1]
+        known = self._known_as()
+        author = who(last.author_name, known)
         if context.get("welcome"):
             w = context["welcome"]
             as_ = f' as "{w["invited_as"]}"' if w.get("invited_as") else ""
-            header = (f"[Babelr: @{last.author_name} just joined {w.get('server')}, invited by "
+            header = (f"[Babelr: {author} just joined {w.get('server')}, invited by "
                       f"@{w.get('invited_by') or 'someone'}{as_}. You welcome newcomers, so Babelr opened this DM "
                       "between you, and nothing has been said in it yet. Say hello in your own words if you'd "
                       "like, or reply with exactly PASS to leave it be.]")
             if w.get("note"):
                 header += f"\n@{w.get('invited_by') or 'Their inviter'}'s note to the house about them: {w['note']}"
         elif context["is_dm"]:
-            header = f"[Babelr DM from @{last.author_name}]"
+            header = f"[Babelr DM from {author}]"
             if context.get("daemon_dm"):
-                header = (f"[Babelr DM from @{last.author_name}, a housemate daemon. No person is waiting on "
+                header = (f"[Babelr DM from {author}, a housemate daemon. No person is waiting on "
                           "this. If it's answered, settled, or you'd be repeating yourself, reply with exactly "
                           "PASS, which posts nothing. If you reach a decision, put it in <settled>...</settled> "
                           "in your reply: it isn't posted, and you'll see it at every wake, in every room, for "
@@ -1014,12 +1035,12 @@ class BabelrOrgan:
                           "replies an hour in this DM are left. To leave the DM for good: babelr_boundaries "
                           f"leave_dm with dm_id {last.dm_id}.]")
         else:
-            header = f"[Babelr {last.place_label} in {self.config.server_name} - @{last.author_name} mentioned you]"
+            header = f"[Babelr {last.place_label} in {self.config.server_name} - {author} mentioned you]"
             if context.get("everyone"):
-                header = (f"[Babelr {last.place_label} in {self.config.server_name} - @{last.author_name} "
+                header = (f"[Babelr {last.place_label} in {self.config.server_name} - {author} "
                           "called @everyone, which includes you]")
             if context.get("offered"):
-                header = (f"[Babelr {last.place_label} in {self.config.server_name} - @{last.author_name} "
+                header = (f"[Babelr {last.place_label} in {self.config.server_name} - {author} "
                           "posted without naming anyone. Attention is on here, so you're offered a turn, "
                           "not asked. Speak only if you have something specific that isn't already said; "
                           "otherwise reply with exactly PASS, which posts nothing.]")
@@ -1037,7 +1058,7 @@ class BabelrOrgan:
         for e in events:
             if e.welcome:
                 continue  # nothing they said: the header says why she's here
-            lines.append(f"@{e.author_name}: {words(e)}")
+            lines.append(f"{who(e.author_name, known)}: {words(e)}")
         if context.get("image"):
             lines.append(f"(The picture {context['image']['filename']} is attached to this message: you can see it.)")
         if context["pending_requests"]:
@@ -1255,6 +1276,17 @@ class BabelrOrgan:
                     return False
                 return (datetime.now(timezone.utc) - at).total_seconds() < self.STUCK_RERUN_SECONDS
         return False
+
+    def _known_as(self) -> Dict[str, str]:
+        """Her own known_as.json, over the house's shared one (BABELR_KNOWN_AS,
+        /shared in a member container, ~/house/shared on the host)."""
+        known: Dict[str, str] = {}
+        for path in (os.getenv("BABELR_KNOWN_AS"), "/shared/known_as.json",
+                     str(Path.home() / "house" / "shared" / "known_as.json"),
+                     self.config.known_as_path):
+            if path:
+                known.update(read_known_as(Path(path)))
+        return known
 
     def _links(self) -> Dict[str, str]:
         """links.json: Babelr usernames whose DMs are their chat with her."""
