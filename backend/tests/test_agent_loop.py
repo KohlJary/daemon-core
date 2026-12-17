@@ -1210,3 +1210,27 @@ def test_she_is_asked_about_her_traces_and_answers_only_with_the_lever(session_e
     assert "answer_trace_ask" in [t["name"] for t in first.kwargs.get("tools") or []]
     assert "ASKS ABOUT MY TRACES" in first.system_text and ask_id in first.system_text
     assert tp.pending(dd) == [] and tp.answered("auditor:bob", "reasoning", "s-1", dd) == "deny"
+
+
+def test_her_goals_are_in_a_session_prompt_only_with_the_lever(session_env, levers, monkeypatch):
+    """goals_block.py (Plans ba90dd29): her plan's goal, phase measure and next item in the
+    session's prompt, as its own section; off without the lever."""
+    import goals_block
+    runner, managers, fake = session_env
+    monkeypatch.setattr(goals_block, "_read_plans", lambda: [{
+        "plan": "ears", "title": "Ears and studio", "goal": "Make my own songs.",
+        "phase": {"number": 1, "of": 3, "title": "Listening", "status": "proposed",
+                  "goal": "I can name what each instrument does."},
+        "open": [{"kind": "build", "title": "Listen to one album"}], "loose": []}])
+    monkeypatch.setattr(goals_block, "_read_goals", lambda d: [])
+    fake.queue_tool_use("session_complete", {"summary": "Quiet."})
+    with levers(agent_loop=True):
+        assert _reflect(managers).success
+    assert "MY GOALS" not in fake.calls[-1].system_text
+    fake.calls.clear()
+    fake.queue_tool_use("session_complete", {"summary": "Looked at my goals."})
+    with levers(agent_loop=True, goals_block=True):
+        assert _reflect(managers).success
+    system = fake.calls[0].system_text
+    assert "## MY GOALS" in system and "Done when: I can name what each instrument does." in system
+    assert "Next: Listen to one album" in system
