@@ -9,6 +9,7 @@
 fastapi>=0.109.0
 python-dotenv>=1.0.0
 chromadb>=0.4.22
+tokenizers<1.0  # 1.0 dropped Tokenizer.enable_truncation, which chromadb's embedder still calls (CI broke 2026-12)
 pydantic>=2.5.3
 PyJWT>=2.8.0  # the one JWT library (auth.py), #61
 bcrypt>=4.0.0
@@ -23,6 +24,8 @@ soundfile>=0.12  # studio renders and its tests read/write audio (studio.py, tes
 numpy<2.0  # test_studio builds audio with it; same pin as requirements.txt
 beautifulsoup4>=4.12.0  # research.py parses HTML at import; news tests reach it
 jsonschema>=4.0  # tests validate the house turn-trace shape (turn_trace.py, docs/schemas)
+
+apelles @ git+https://github.com/KohlJary/apelles@main  # art_study drills and Apelles hands (tests stand GIMP in with PIL)
 
 pytest>=8.0.0
 pytest-asyncio>=0.23.0
