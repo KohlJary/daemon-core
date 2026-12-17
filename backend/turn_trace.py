@@ -193,7 +193,13 @@ def _for(log: Dict[str, Any], agent: str, dd: Path, viewer: str, policy: Dict[st
         lvl = level(dd)
         if lvl not in ("ids", "full") or trace_policy.decide(policy, viewer, "structure") != "allow":
             return None
-        return _shaped(log, agent, lvl)
+        t = _shaped(log, agent, lvl)
+        withheld = [] if lvl == "full" else [p for p in trace_policy.PARTS if p != "structure"]
+        reason = f"redacted by the daemon's panel answer: {lvl}"
+        t["access"] = {"viewer": viewer, "policy": "panel", "posture": None,
+                       "shown": [p for p in trace_policy.PARTS if p not in withheld], "withheld": withheld,
+                       "why": {p: reason for p in withheld}, "asked": []}
+        return t
     return trace_policy.apply(from_session_log(log, agent), viewer, dd, policy, may_ask=may_ask)
 
 

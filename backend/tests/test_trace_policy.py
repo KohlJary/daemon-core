@@ -276,3 +276,52 @@ def test_every_posture_file_matches_the_schema():
     jsonschema.validate({"posture": "sealed"}, schema)
     with pytest.raises(jsonschema.ValidationError):
         jsonschema.validate({"posture": "wide open"}, schema)
+
+
+# Enforced, and saying why (Plans f1442e1d).
+
+def test_every_withheld_value_says_why_with_her_posture(tmp_path):
+    _log(tmp_path)
+    _posture(tmp_path, "private")
+    t = turn_trace.one("s1", tmp_path, viewer="auditor:bob")
+    assert t["access"]["posture"] == "private"
+    assert set(t["access"]["why"]) == {"retrieved", "reasoning", "tools", "writes"}
+    assert t["access"]["why"]["reasoning"] == "redacted by the daemon's policy: private"
+    s = t["steps"][0]
+    assert s["text_digest"]["redacted"] == "redacted by the daemon's policy: private"
+    assert s["tool_calls"][0]["input"]["redacted"].endswith("private")
+    assert s["tool_results"][1]["result"]["chars"] and t["end"]["reply_digest"]["redacted"]
+
+
+def test_why_tells_a_rule_an_ask_and_an_answer_apart(tmp_path):
+    _log(tmp_path)
+    _posture(tmp_path, "research", [{"viewer": "auditor:*", "parts": ["writes"], "decision": "deny"},
+                                    {"viewer": "auditor:*", "parts": ["tools"], "decision": "ask"}])
+    t = turn_trace.one("s1", tmp_path, viewer="auditor:bob")
+    w = t["access"]["why"]
+    assert w["writes"] == "redacted by the daemon's policy: denied by her own rule"
+    assert w["tools"].startswith("withheld until the daemon answers")
+    assert w["retrieved"] == "redacted by the daemon's policy: research"
+    tp.answer(t["access"]["asked"][0], "deny", data_dir=tmp_path)
+    w = turn_trace.one("s1", tmp_path, viewer="auditor:bob")["access"]["why"]
+    assert w["tools"] == "redacted by the daemon's answer: she said no when asked"
+
+
+def test_without_a_file_her_panel_answer_is_the_reason(tmp_path):
+    _log(tmp_path)
+    panel.set_answers({"traces": "ids"}, data_dir=tmp_path)
+    t = turn_trace.one("s1", tmp_path)
+    assert t["access"]["why"]["reasoning"] == "redacted by the daemon's panel answer: ids"
+    panel.set_answers({"traces": "full"}, data_dir=tmp_path)
+    assert turn_trace.one("s1", tmp_path)["access"]["withheld"] == []
+
+
+def test_live_redactions_say_why_and_nothing_leaves_unfiltered(tmp_path):
+    _posture(tmp_path, "private")
+    p = tp.load(tmp_path)
+    ev = tp.shape_event({"ev": "tool", "id": "s1", "tool": "web_search", "input": {"q": "swifts"}},
+                        "auditor:bob", p, tmp_path)
+    assert ev["input"]["redacted"].endswith("private") and "swifts" not in json.dumps(ev)
+    tr = tp.shape_event({"ev": "trace", "id": "s1", "trace": turn_trace.from_session_log(_log(tmp_path), "W")},
+                        "auditor:bob", p, tmp_path)
+    assert "My thinking" not in json.dumps(tr) and tr["trace"]["access"]["posture"] == "private"

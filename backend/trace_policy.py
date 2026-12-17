@@ -307,9 +307,12 @@ def is_write(tool: str) -> bool:
     return bool(WRITES.search(str(tool or "").lower()))
 
 
-def _hide(v: Any) -> Optional[Dict[str, Any]]:
+def _hide_plain(v: Any) -> Optional[Dict[str, Any]]:
     from turn_trace import _h
     return _h(v)
+
+
+_hide = _hide_plain
 
 
 def apply(trace: Dict[str, Any], viewer: str, data_dir: Optional[Path] = None,
@@ -331,33 +334,66 @@ def apply(trace: Dict[str, Any], viewer: str, data_dir: Optional[Path] = None,
         ex, ask_id = resolve(policy, viewer, EXISTENCE, session, data_dir, may_ask)
         if ex != "allow":
             return None
-        return sealed(trace, viewer, policy["source"], asks + ([ask_id] if ask_id else []))
+        out = sealed(trace, viewer, policy["source"], asks + ([ask_id] if ask_id else []))
+        out["access"]["why"] = {p: why(policy, viewer, p, got[p], session, data_dir) for p in PARTS}
+        out["access"]["posture"] = policy.get("posture")
+        return out
     t = json.loads(json.dumps(trace, default=str))
     ok = {p: got[p] == "allow" for p in PARTS}
+    reasons = {p: why(policy, viewer, p, got[p], session, data_dir) for p in PARTS if not ok[p]}
+
+    def _hide(v: Any, part: str) -> Optional[Dict[str, Any]]:   # a size, and why it's only a size
+        h = _hide_plain(v)
+        return {**h, "redacted": reasons[part]} if h is not None else None
+
     if not ok["retrieved"]:
         for s in (t.get("context") or {}).get("sections") or []:
             s["items"] = [{k: v for k, v in i.items() if k in _ITEM_KEYS} for i in s.get("items") or []]
         if t.get("input"):
-            t["input"] = {"text": None, **(_hide(t["input"].get("text")) or {})}
+            t["input"] = {"text": None, **(_hide(t["input"].get("text"), "retrieved") or {})}
     for s in t.get("steps") or []:
         if not ok["reasoning"]:
-            s["text_digest"], s["text"] = _hide(s.get("text") or ""), ""
+            s["text_digest"], s["text"] = _hide(s.get("text") or "", "reasoning"), ""
         for c in s.get("tool_calls") or []:
-            if not ok["writes" if is_write(c.get("name")) else "tools"]:
-                c["input"] = _hide(c.get("input"))
+            part = "writes" if is_write(c.get("name")) else "tools"
+            if not ok[part]:
+                c["input"] = _hide(c.get("input"), part)
         for r in s.get("tool_results") or []:
-            if not ok["writes" if is_write(r.get("name")) else "tools"]:
-                r["result"] = _hide(r.get("result"))
+            part = "writes" if is_write(r.get("name")) else "tools"
+            if not ok[part]:
+                r["result"] = _hide(r.get("result"), part)
                 r["error"] = "(an error)" if r.get("error") else None
     end = t.get("end") or {}
     if not ok["reasoning"] and end:
-        end["reply_digest"], end["reply"] = _hide(end.get("reply")), None
+        end["reply_digest"], end["reply"] = _hide(end.get("reply"), "reasoning"), None
         end["error"] = "(an error)" if end.get("error") else None
     t["level"] = "full" if all(ok.values()) else "ids" if not any(ok[p] for p in PARTS[1:]) else "partial"
     t["access"] = {"viewer": viewer, "policy": policy["source"],
                    "shown": [p for p in PARTS if ok[p]],
-                   "withheld": [p for p in PARTS if not ok[p]], "asked": asks}
+                   "withheld": [p for p in PARTS if not ok[p]], "why": reasons,
+                   "posture": policy.get("posture"), "asked": asks}
     return t
+
+
+def why(policy: Dict[str, Any], viewer: str, part: str, decision: str, session: str,
+        data_dir: Optional[Path] = None) -> str:
+    """Why a part was withheld from this reader, in words a cockpit can show as they are
+    ("redacted by the daemon's policy: private")."""
+    src = policy.get("source")
+    if src == "unreadable":
+        return "withheld: the daemon's policy file couldn't be read"
+    if src == "panel":
+        from turn_trace import level
+        return f"redacted by the daemon's panel answer: {level(data_dir)}"
+    if decision == "ask":
+        return "withheld until the daemon answers: her policy says to ask her first"
+    if _denied(policy, viewer, part):
+        return "redacted by the daemon's policy: denied by her own rule"
+    if decide(policy, viewer, part) == "ask":
+        return "redacted by the daemon's answer: she said no when asked"
+    posture = policy.get("posture")
+    return f"redacted by the daemon's policy: {posture}" if posture else \
+        "redacted by the daemon's policy: no rule of hers allows it"
 
 
 def _denied(policy: Dict[str, Any], viewer: str, part: str) -> bool:
@@ -390,14 +426,21 @@ def shape_event(ev: Dict[str, Any], viewer: str, policy: Dict[str, Any],
         return None
     ev = dict(ev)
     kind = ev.get("ev")
+    sid = str(ev.get("id") or "live")
+
+    def red(v: Any, part: str) -> Optional[Dict[str, Any]]:
+        h = _hide_plain(v)
+        d = resolve(policy, viewer, part, sid, data_dir, may_ask=False)[0]
+        return {**h, "redacted": why(policy, viewer, part, d, sid, data_dir)} if h is not None else None
+    tool_part = "writes" if is_write(ev.get("tool")) else "tools"
     if kind == "text" and not allowed("reasoning"):
-        ev["text_digest"], ev["text"] = _hide(ev.get("text") or ""), ""
-    elif kind == "tool" and not allowed("writes" if is_write(ev.get("tool")) else "tools"):
-        ev["input"] = _hide(ev.get("input"))
-    elif kind == "tool_result" and not allowed("writes" if is_write(ev.get("tool")) else "tools"):
-        ev["result"] = _hide(ev.get("result"))
+        ev["text_digest"], ev["text"] = red(ev.get("text") or "", "reasoning"), ""
+    elif kind == "tool" and not allowed(tool_part):
+        ev["input"] = red(ev.get("input"), tool_part)
+    elif kind == "tool_result" and not allowed(tool_part):
+        ev["result"] = red(ev.get("result"), tool_part)
     elif kind == "done" and not allowed("reasoning"):
-        ev["reply_digest"], ev["reply"] = _hide(ev.get("reply")), None
+        ev["reply_digest"], ev["reply"] = red(ev.get("reply"), "reasoning"), None
     elif kind == "trace" and isinstance(ev.get("trace"), dict):
         ev["trace"] = apply(ev["trace"], viewer, data_dir, policy, may_ask=False)
     return ev
