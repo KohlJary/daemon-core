@@ -912,7 +912,13 @@ def studio_tools(default_project: Optional[str] = None) -> Optional[Dict[str, An
         except Exception as e:
             logger.warning(f"[studio] {e}", exc_info=True)
             return {"error": f"studio failed: {type(e).__name__}: {e}"}
-    return {"studio": (TOOL, run)}
+    tools = {"studio": (TOOL, run)}
+    try:
+        from studio_booth import booth_tools
+        tools.update(booth_tools(default_project))   # the booth, beside it, by its own lever
+    except Exception as e:
+        logger.warning(f"[studio] booth not offered: {e}")
+    return tools
 
 
 STUDIO_TOOLS = [TOOL]   # router catalog (agent_client): the studio in chat, lever studio

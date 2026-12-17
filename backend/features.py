@@ -335,6 +335,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "repo and virtualenv) with Kohl's synths, General MIDI and a TR-808 kit, heard back by Acousmatic, "
            "each draft committed with her message (studio.py)",
            default=False, where="studio.handle"),
+    _lever("studio_booth", "Her vocal booth beside the studio (studio_booth.py): she writes a brief (style, "
+           "lyrics with delivery, the melody), Orphic renders a guide, ACE-Step covers it in takes under the GPU "
+           "coordinator, each take scored against what she wrote; her notes change the next pass's prompt, "
+           "misses repainted, takes comped bar by bar. On with her yes",
+           default=False, where="studio_booth.handle"),
     _lever("listening", "Her ears: the listen tool runs Acousmatic (its own repo and virtualenv) on Kohl's "
            "music library in the background, keeps each listening record, and lets her read them and look "
            "at their pictures (listening.py)",

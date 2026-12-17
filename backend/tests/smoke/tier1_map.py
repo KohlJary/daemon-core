@@ -427,6 +427,13 @@ LEVER_COVERAGE = {
         "note": "A workshop session with the lever on: studio help, then a render (Orphic faked) committed as a "
                 "draft with her message. Nothing starts on its own. Fast-suite: tests/test_studio.py.",
     },
+    "studio_booth": {
+        "depth": "none",
+        "tests": [],
+        "note": "Off by default (her yes first). Offered beside the studio in workshop sessions with both levers "
+                "on. Nothing starts on its own; takes and repaints hold the GPU (coordinator) for one pass. "
+                "Unit tests (test_studio_booth.py) fake ACE-Step and Orphic; a real pass needs the card.",
+    },
     "gmail": {
         "depth": "none",
         "tests": [],
