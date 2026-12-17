@@ -72,17 +72,17 @@ def test_paint_keeps_painting_score_and_chart(school):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / "painting.png").write_bytes(b"x")
         return {"final_image_path": str(folder / "painting.png"),
-                "score": {"value_error_overall": 0.8, "cells_exact": 0.4, "shape_overlay_mean": 0.9}}
+                "score": {"drill": "value-scale", "mode": "grays", "hits": 4, "mean_error": 12.5}}
     now = at("2026-12-18", 11)
     out = asyncio.run(L.handle({"action": "paint", "note": "the dark end ran"}, daemon_id="eris", data_dir=dd,
                                now=now, drill_runner=drill))
-    assert out["painted"] == "value_scale" and out["score"]["value_error_overall"] == 0.8
+    assert out["painted"] == "value_scale" and out["score"]["mean_error"] == 12.5
     assert calls == [("eris", None, "value_scale")]
     rec = L.records(dd)[0]
     assert rec["status"] == "painted" and rec["note"] == "the dark end ran" and rec["folder"].endswith("p1")
     assert (dd / "art_school" / "progress.png").stat().st_size > 1000
     md = (dd / "art_school" / "progress.md").read_text()
-    assert "| 2026-12-18 | value_scale | painted | 0.8 | 0.4 | the dark end ran |" in md
+    assert "| 2026-12-18 | value_scale | painted | 12.5 | 4 | the dark end ran |" in md
     again = asyncio.run(L.handle({"action": "paint"}, daemon_id="eris", data_dir=dd, now=now, drill_runner=drill))
     assert "already has its record" in again["error"]
     assert L.offer(now, school["book"], dd) == {"done": "2026-12-18"}

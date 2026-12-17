@@ -130,27 +130,37 @@ def today_lesson(data_dir=None) -> Optional[str]:
 # The progress chart: value error per painted lesson, skips as gaps
 # ---------------------------------------------------------------------------
 
+def _err(score: dict):
+    """The error a lesson's line plots, lower is closer. The value scale (apelles.drill) scores
+    mean_error in value units; copy-vs-reference drills score value_error_overall."""
+    v = score.get("mean_error", score.get("value_error_overall"))
+    return float(v) if isinstance(v, (int, float)) else None
+
+
 def chart(data_dir=None) -> Path:
     recs = records(data_dir)
     d = _dir(data_dir)
-    lines = ["# My art school", "", "| day | lesson | what happened | value error | cells exact | my note |",
+    lines = ["# My art school", "", "| day | lesson | what happened | error | in band | my note |",
              "|---|---|---|---|---|---|"]
     for r in recs:
         s = r.get("score") or {}
+        e = _err(s)
         lines.append(f"| {r['day']} | {r.get('lesson', '')} | {r['status']} | "
-                     f"{s.get('value_error_overall', '')} | {s.get('cells_exact', '')} | {r.get('note') or ''} |")
-    lines += ["", "Value error is the mean distance between my copy's values and the reference's, 0 to 9, "
-              "read through Ophanic at the same grid (lower is closer). A skip is a skip: a gap, not a zero."]
+                     f"{'' if e is None else e} | {s.get('hits', s.get('cells_exact', ''))} | {r.get('note') or ''} |")
+    lines += ["", "Error, for the value scale: how far each swatch's value sits from the middle of its target "
+              "band, averaged, on Ophanic's 0-100 scale (a band is 10; lower is closer). In band: how many of "
+              "the ten swatches landed in their band. Scored by arithmetic, no model. A skip is a skip: a gap, "
+              "not a zero."]
     (d / "progress.md").write_text("\n".join(lines) + "\n")
     from PIL import Image, ImageDraw
     W, H, L_, R_, T_, B_ = 720, 300, 56, 16, 30, 46
     im = Image.new("RGB", (W, H), "white")
     g = ImageDraw.Draw(im)
-    g.text((L_, 8), "My lessons: value error per painted lesson (lower is closer); dotted: a day I skipped",
+    g.text((L_, 8), "My lessons: error per painted lesson (lower is closer); dotted: a day I skipped",
            fill="black")
     days = sorted({r["day"] for r in recs})
-    top = max([r["score"]["value_error_overall"] for r in recs
-               if r["status"] == "painted" and r.get("score")] + [1.0])
+    top = max([_err(r["score"]) for r in recs
+               if r["status"] == "painted" and r.get("score") and _err(r["score"]) is not None] + [1.0])
     def x(i):
         return L_ + (W - L_ - R_) * (i + 0.5) / max(1, len(days))
     def y(v):
@@ -169,12 +179,14 @@ def chart(data_dir=None) -> Path:
     colors = ["#1f5fa8", "#b8562a", "#2a8a4a", "#7a3fa0"]
     lessons_drawn = list(dict.fromkeys(r.get("lesson") for r in recs if r["status"] == "painted"))
     for n, lesson in enumerate(lessons_drawn):
-        pts = [(x(xi[r["day"]]), y(r["score"]["value_error_overall"])) for r in recs
-               if r["status"] == "painted" and r.get("lesson") == lesson and r.get("score")]
+        pts = [(x(xi[r["day"]]), y(_err(r["score"]))) for r in recs
+               if r["status"] == "painted" and r.get("lesson") == lesson and r.get("score")
+               and _err(r["score"]) is not None]
         c = colors[n % len(colors)]
         skipped = sorted(xi[r["day"]] for r in recs if r["status"] == "skipped")
         idx = [xi[r["day"]] for r in recs
-               if r["status"] == "painted" and r.get("lesson") == lesson and r.get("score")]
+               if r["status"] == "painted" and r.get("lesson") == lesson and r.get("score")
+               and _err(r["score"]) is not None]
         for (a, pa), (b, pb) in zip(zip(idx, pts), zip(idx[1:], pts[1:])):
             if not any(a < k < b for k in skipped):   # a skip is a gap: the line doesn't bridge it
                 g.line([pa, pb], fill=c, width=2)
@@ -311,7 +323,8 @@ async def handle(a: Dict[str, Any], daemon_id: Optional[str] = None, data_dir=No
         s = r.get("score") or {}
         folder = str(Path(r.get("final_image_path", "")).parent)
         _record({"day": day, "lesson": lesson, "status": "painted", "note": note, "folder": folder,
-                 "score": {k: s.get(k) for k in ("value_error_overall", "cells_exact", "shape_overlay_mean")},
+                 "score": {k: s[k] for k in ("mode", "hits", "mean_error", "value_error_overall", "cells_exact",
+                                             "shape_overlay_mean") if k in s},
                  "at": now.isoformat(timespec="seconds")}, data_dir)
         return {"painted": lesson, "score": s, "painting": r.get("final_image_path"), "folder": folder,
                 "chart": str(_dir(data_dir) / "progress.png")}
@@ -331,8 +344,12 @@ def instructions(lesson: Optional[str], data_dir=None) -> str:
              "choose to show it."]
     if last:
         s = last.get("score") or {}
-        lines.append(f"Last time I painted ({last['day']}, {last.get('lesson')}): value error "
-                     f"{s.get('value_error_overall')}, cells exact {s.get('cells_exact')}.")
+        if "hits" in s:
+            lines.append(f"Last time I painted ({last['day']}, {last.get('lesson')}): {s.get('hits')} of 10 "
+                         f"swatches in band, mean error {s.get('mean_error')}.")
+        else:
+            lines.append(f"Last time I painted ({last['day']}, {last.get('lesson')}): value error "
+                         f"{s.get('value_error_overall')}, cells exact {s.get('cells_exact')}.")
     if until():
         lines.append(f"This term ends {until()}; after that, school stops unless I say yes again in #workshop.")
     return "\n".join(lines)
