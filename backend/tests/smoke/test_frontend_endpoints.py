@@ -24,29 +24,11 @@ NEW = "found by extract_frontend_endpoints.py; not listed in the audit cards"
 DECIDE = "needs Kohl's decision (see fix/tool-and-endpoint-drift report)"
 
 KNOWN_MISSING = {
-    # Admin: Activity -> Rhythm tab. The rhythm_phases/rhythm_records tables
-    # exist but no code reads or writes them; day phases now live in
-    # DayPhaseTracker. Rebuild the tab on that, or retire it.
-    **dict.fromkeys([
-        "GET /admin/rhythm/dates", "GET /admin/rhythm/phases", "PUT /admin/rhythm/phases",
-        "POST /admin/rhythm/phases/{param}/complete", "POST /admin/rhythm/phases/{param}/trigger",
-        "POST /admin/rhythm/regenerate-summary", "GET /admin/rhythm/stats",
-        "GET /admin/rhythm/status", "GET /admin/sessions/{param}",
-    ], f"{CARD_07}: Activity -> Rhythm tab has no backend; {DECIDE}"),
-    # Admin: Goals page still reads the legacy JSON goals API (questions,
-    # agenda, artifacts, initiatives, progress log). The data now lives in
-    # UnifiedGoalManager (/admin/goals); the page needs a redesign onto it,
-    # and synthesis artifacts have no store at all.
-    **dict.fromkeys([
-        "GET /goals/agenda", "GET /goals/agenda/{param}", "GET /goals/artifacts",
-        "GET /goals/artifacts/{param}", "GET /goals/initiatives",
-        "POST /goals/initiatives/{param}/respond", "GET /goals/next-actions",
-        "GET /goals/progress", "GET /goals/questions", "GET /goals/questions/{param}",
-        "GET /goals/review",
-    ], f"{NEW}: admin Goals page calls legacy /goals/*, backend is /admin/goals; {DECIDE}"),
-    # Admin: Settings -> Import and Data Management offer wiki / research /
-    # self-model import; the backend only imports conversations and users.
-    "POST /import/{param}/apply": f"{NEW}: no wiki/research/self-model importers exist; {DECIDE}",
+    # The Rhythm tab, the legacy Goals page and the wiki/research/self-model
+    # importers left the admin frontend in ae07aa8a (2026-12-16), so their
+    # /admin/rhythm/*, /goals/* and /import/{param}/apply calls went with them.
+    # One Rhythm-era call is still in admin-frontend/src/api/domains/misc.ts:
+    "GET /admin/sessions/{param}": f"{CARD_07}: a Rhythm-era call with no route; {DECIDE}",
     # TUI: extract observations from a journal needs an LLM extraction path
     # the parallel memory fix is reworking (memory.extract_user_observations).
     "POST /journal/{param}/extract-observations": f"{CARD_07} (TUI): no route; {DECIDE}",
