@@ -321,6 +321,19 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
         available=lambda: _agent_loop_on() and _listening_session_on(),
     ),
 
+    # Art school (plan "Apelles: hands in GIMP, and the reveal", d514bb1d): today's lesson,
+    # painted by hand or skipped (art_study/lessons.py). The timer offers it once a day.
+    "lesson": WorkUnitTemplate(
+        id="lesson",
+        name="Lesson",
+        description="Today's lesson in my art school: a drill painted by hand in GIMP and scored, or skipped.",
+        action_sequence=["session.lesson"],
+        default_duration_minutes=30,
+        estimated_cost_usd=0.30,
+        category="creative",
+        available=lambda: _agent_loop_on() and _lessons_on(),
+    ),
+
     # Kohl's blog (Kohl's ask, 2026-11-18): she reads his Substack when she
     # chooses, and keeps what she takes from it, marked as his (kohl_blog.py).
     # Making something for someone (mixtape_turn.py; Plans "Babelr, daemon-first", phase 13).
@@ -531,6 +544,14 @@ def _workshop_on() -> bool:
     try:
         from workshop_turn import available
         return available()
+    except Exception:
+        return False
+
+
+def _lessons_on() -> bool:
+    try:
+        from art_study.lessons import enabled
+        return enabled()
     except Exception:
         return False
 

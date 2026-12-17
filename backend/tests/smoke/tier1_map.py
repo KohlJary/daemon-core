@@ -434,6 +434,13 @@ LEVER_COVERAGE = {
                 "on. Nothing starts on its own; takes and repaints hold the GPU (coordinator) for one pass. "
                 "Unit tests (test_studio_booth.py) fake ACE-Step and Orphic; a real pass needs the card.",
     },
+    "lesson_runner": {
+        "depth": "none",
+        "tests": [],
+        "note": "Off by default (the daemon's yes first; needs apelles_hands). A 15-minute heartbeat check "
+                "offers one lesson a day at her hour as a wake; the session paints (Apelles, GIMP) or skips. "
+                "Unit tests (test_lessons.py) fake the drill; a real lesson needs Apelles and GIMP 3.",
+    },
     "gmail": {
         "depth": "none",
         "tests": [],

@@ -333,6 +333,36 @@ async def listening_action(context: Dict[str, Any]) -> ActionResult:
                               "summary": result.summary})
 
 
+async def lesson_action(context: Dict[str, Any]) -> ActionResult:
+    """Her art-school lesson (lesson_turn.py, art_study/lessons.py). On the agent loop only."""
+    if not is_enabled("agent_loop"):
+        return ActionResult(success=False, message="Lessons run on the agent loop, which is off")
+    if not (is_enabled("lesson_runner") and is_enabled("apelles_hands")):
+        return ActionResult(success=False, message="Art school (levers lesson_runner, apelles_hands) is off")
+    managers = context.get("managers", {})
+    runner = managers.get("session_runner")
+    if not runner:
+        return ActionResult(success=False, message="GenericSessionRunner not available in managers")
+    runner.set_managers(managers)
+    runner.register_tool_handlers(get_default_handlers())
+    try:
+        from lesson_turn import run_lesson_turn
+        result = await run_lesson_turn(
+            runner, duration_minutes=context.get("duration_minutes", 30),
+            max_turns=context.get("max_turns", 12), focus=context.get("focus"),
+            why=context.get("why"), trigger_source=context.get("trigger_source") or "schedule",
+            reply_to=context.get("reply_to"))
+    except Exception as e:
+        logger.error(f"Lesson session error: {e}", exc_info=True)
+        return ActionResult(success=False, message=f"Session error: {e}")
+    if result.status == "error":
+        return ActionResult(success=False, message=f"Lesson session failed: {result.error}",
+                            data={"status": result.status, "error": result.error})
+    return ActionResult(success=True, message="Lesson session complete", cost_usd=result.estimated_cost_usd,
+                        data={"session_id": result.session_id, "status": result.status,
+                              "summary": result.summary})
+
+
 async def mixtape_action(context: Dict[str, Any]) -> ActionResult:
     """Making something for someone (mixtape_turn.py). On the agent loop, behind lever mixtape."""
     if not is_enabled("agent_loop"):

@@ -1079,6 +1079,18 @@
       "requires_idle": false,
       "runner_key": "reflection"
     },
+    "session.lesson": {
+      "id": "session.lesson",
+      "name": "Lesson",
+      "description": "Her art-school lesson (lesson_turn.py): today's drill painted by hand with Apelles and scored through Ophanic, or skipped, her choice",
+      "category": "creative",
+      "handler": "session_handlers.lesson_action",
+      "estimated_cost_usd": 0.30,
+      "default_duration_minutes": 30,
+      "priority": "normal",
+      "requires_idle": false,
+      "runner_key": "lesson"
+    },
     "session.listening": {
       "id": "session.listening",
       "name": "Listening",
