@@ -451,3 +451,30 @@ class TestWelcomesPolled:
         organ.start()
         await organ.poll_once()
         assert not [c for c in babelr.calls if "welcome" in c[1]]
+
+
+class TestRememberPersonSaysWhatItKept:
+    """remember_person used to drop an attribute it couldn't keep and still answer
+    "Created a new entry": a write the daemon believed and the store never held."""
+
+    def test_an_unknown_type_is_named_not_dropped_quietly(self, daemon_id):
+        from handlers.peopledex import execute_peopledex_tool
+        name = f"Sam {uuid.uuid4().hex[:6]}"
+        r = asyncio.run(execute_peopledex_tool("remember_person", {
+            "name": name, "attributes": [{"type": "alias", "value": "Sammy"},
+                                         {"type": "pronoun", "value": "they/them"},
+                                         {"type": "note"}]}, daemon_id))
+        assert r["success"]
+        assert "pronoun: they/them" in r["result"]
+        assert "Not saved:" in r["result"] and "alias: Sammy" in r["result"] and "'name'" in r["result"]
+        assert "note: (no value)" in r["result"]
+
+    def test_a_new_name_for_someone_known_says_it_made_a_second_entry(self, daemon_id):
+        from handlers.peopledex import execute_peopledex_tool
+        first = f"Robin {uuid.uuid4().hex[:6]}"
+        asyncio.run(execute_peopledex_tool("remember_person", {"name": first}, daemon_id))
+        again = asyncio.run(execute_peopledex_tool("remember_person", {
+            "name": first, "attributes": [{"type": "role", "value": "gardener"}]}, daemon_id))
+        assert again["result"].startswith(f"Updated my records for {first}") and "new entry" not in again["result"]
+        other = asyncio.run(execute_peopledex_tool("remember_person", {"name": first + " Jones"}, daemon_id))
+        assert "new entry" in other["result"] and "merge_people" in other["result"]
