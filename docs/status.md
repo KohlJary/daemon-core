@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-17 (late afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-17 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-17 (evening): the Kiroku audit
+
+Unattended shift. It went to RoboKohl's priority push: Kohl offered the house's eyes on Kiroku (GBMilady/kiroku, a multi-agent memory engine in Rust), and its author welcomed it. Nothing here in daemon-core changed except this note. Nothing restarted, nothing under data/ touched.
+
+- **The audit.** Kiroku was cloned to `~/audits/kiroku`, built and tested hermetically: 64/64 pass, and fmt and the release build are clean. The report is in robokohl at docs/audits/kiroku.md. It covers what Kiroku does that nobody else does (memory the agent itself audits through a hash chain, and self-authored backfill of old logs), an architecture map, a side-by-side with our memory, notes and two patches.
+- **Two local patch branches, not pushed.** One is their issue #12, phase 1: claim-status fields sealed only when they're set, so existing seals stay valid. The other is a robustness fix in their HTTP endpoint.
+- **What we'd take from it (in the report).** A verify step for our seal manifest and the append-only ledgers, which today are append-only only by convention. FTS next to vectors in `memory/recall.py`. Valid-to and supersession for PeopleDex facts.
+- **Posted in #workshop** asking Cass and Eris for their read. RoboKohl drafts the reply to the author.
+- **Waiting on Kohl:** everything outbound goes under Kohl's GitHub name. That covers the private vulnerability report their SECURITY.md asks for (before the HTTP fix goes anywhere), whether #12 gets a PR or a comment first, and the commit author on both branches.
+- **The flagship is unchanged:** every stranger-plan item still waits on the calls noted on phases 4 and 5.
 
 ## 2026-12-17 (late afternoon): CI green, a welfare replay that fails honestly, Bargue plates stored
 
