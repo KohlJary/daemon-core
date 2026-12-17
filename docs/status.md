@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-16 (late evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-16 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-16 (night): a house on a local model, start to finish
+
+Kohl said go (through claude_ai) on a real test key and on local models in setup. The key isn't at `~/.config/robokohl/house-test-anthropic-key` yet, so the real-key run (353af386) is untouched and still open. The local-model items are done. Pushed to main in daemon-core and house; nothing restarted, nothing of Cass's touched (her vessel isn't in local mode, so none of tonight's vessel changes reach her).
+
+- **Local models in `./house up` (486e416f, done):** type `local` at the key question. house 84ad2e0.
+- **What still needs Claude (c39f4096, done):** listing the bypasses found a real one. In local mode a new house's chat still went to Claude (the old chat path, pinned turns, the unstored Babelr turn, onboarding). Fixed in 81a05139. A test now lists every remaining direct provider call, and docs/local-models.md says it plainly.
+- **A dry run on a local model (5fa1e5c6, done):** qwen3:8b, no key. It hit four stops on the code as it was, all fixed tonight: daemon-core 72574238, 2b69d6be and f7c13683; house 2b27e4f and bed08a2. With those fixes and a test rig standing in for two sudo steps, the house was up in 77 s and the first DM was answered in about 8 s, with no Anthropic call. The write-up is house docs/cliffs/2026-12-16-local-dry-run.md, bets included.
+- **Waiting on Kohl (on 5fa1e5c6):** (1) how a stranger's container reaches their Ollama. Today it takes two sudo steps, one of which opens an Ollama with no password to the network. The alternative is for the house to run Ollama itself. (2) Whether the agent loop should be on for small models. On qwen3:8b it promised to come back with nothing to bring it back, and once posted a reply that had come apart.
+- **Waiting on Kohl:** the test key file, for 353af386.
+- **Small things:** house 84ad2e0's commit body says 102 tests; it was 96. Babelr's House page still says every house runs "with their own API key" (Babelr copy, not changed).
 
 ## 2026-12-16 (late evening): UX hardening, the drawings' list cleared
 
