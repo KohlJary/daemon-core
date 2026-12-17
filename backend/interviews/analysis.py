@@ -65,8 +65,9 @@ class InterviewAnalyzer:
 
     def __init__(self, storage_dir: str = None):
         if storage_dir is None:
-            from config import DATA_DIR
-            base = DATA_DIR / "interviews"
+            # The daemon this work is for (Plans ca1eb782): DATA_DIR for the process's own.
+            from daemon_context import data_dir
+            base = data_dir() / "interviews"
         else:
             base = Path(storage_dir)
 

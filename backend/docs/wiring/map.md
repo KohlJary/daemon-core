@@ -248,7 +248,7 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `dreams/` | scripts.migrate_to_sqlite |
 | `files.json/` | refactor_scout.database |
 | `github/` | migrations |
-| `interviews/` | interviews.analysis, interviews.protocols, interviews.storage, main_sdk |
+| `interviews/` | interviews.storage, main_sdk |
 | `llm_bench/` | llm_bench.models |
 | `llm_recordings/` | benchmarks.runner |
 | `music/` | main_sdk, music.music_client |

@@ -78,8 +78,6 @@
    "migrations"
   ],
   "interviews": [
-   "interviews.analysis",
-   "interviews.protocols",
    "interviews.storage",
    "main_sdk"
   ],
