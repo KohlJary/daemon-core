@@ -571,6 +571,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A log only, no loop or call of its own. Fast-suite: tests/test_prompt_provenance.py.",
     },
+    "goals_block": {
+        "depth": "none",
+        "tests": [],
+        "note": "A prompt section, no call of its own. Fast-suite: tests/test_goals_block.py.",
+    },
     "trace_asks": {
         "depth": "none",
         "tests": [],
