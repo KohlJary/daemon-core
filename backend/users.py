@@ -621,11 +621,14 @@ class UserManager:
         Initialize the user manager.
 
         Args:
-            storage_dir: Directory for complex model files. If None, uses DATA_DIR/users.
+            storage_dir: Directory for complex model files. If None, the users folder of
+                the daemon this is built for: DATA_DIR/users for the process daemon, its own
+                DATA_DIR/daemons/<label>/users for another (Plans ca1eb782), so a second
+                daemon never reads the process daemon's models of the people it knows.
         """
-        from config import DATA_DIR
+        import daemon_context
         self.daemon_id = get_daemon_id()
-        self.storage_dir = Path(storage_dir) if storage_dir else DATA_DIR / "users"
+        self.storage_dir = Path(storage_dir) if storage_dir else daemon_context.data_dir() / "users"
         self.storage_dir.mkdir(parents=True, exist_ok=True)
 
     def _pdx(self) -> PeopleDexManager:
@@ -2233,11 +2236,19 @@ If this is early in your relationship, feel free to introduce yourself more full
 # =============================================================================
 
 _user_manager_instance: Optional[UserManager] = None
+_other_user_managers: Dict[str, UserManager] = {}
 
 
 def get_user_manager() -> UserManager:
-    """Get the singleton UserManager instance."""
+    """The UserManager of the daemon this work is for: the process daemon's singleton, or
+    inside another daemon's daemon_context, that daemon's own (Plans ca1eb782)."""
     global _user_manager_instance
+    import daemon_context
+    other = daemon_context.other_label()
+    if other is not None:
+        if other not in _other_user_managers:
+            _other_user_managers[other] = UserManager()
+        return _other_user_managers[other]
     if _user_manager_instance is None:
         _user_manager_instance = UserManager()
     return _user_manager_instance

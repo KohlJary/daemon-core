@@ -78,3 +78,18 @@ def test_building_her_writes_nothing_outside_her_own_folder(tmp_path):
     before = files()
     daemon_factory.build("wren", persist_dir=str(tmp_path / "chroma"))
     assert files() == before
+
+
+def test_a_user_manager_built_in_her_context_is_hers(tmp_path):
+    """Plans ca1eb782: UserManager's own default and get_user_manager() follow the context."""
+    from config import DATA_DIR
+    import users
+    assert users.UserManager().storage_dir == Path(DATA_DIR) / "users"
+    own = users.get_user_manager()
+    with daemon_context.use("wren"):
+        um = users.UserManager()
+        assert um.storage_dir == Path(DATA_DIR) / "daemons" / "wren" / "users"
+        mine = users.get_user_manager()
+        assert mine is not own and mine.daemon_id == um.daemon_id != own.daemon_id
+        assert users.get_user_manager() is mine
+    assert users.get_user_manager() is own
