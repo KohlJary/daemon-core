@@ -17,6 +17,8 @@ Every stranger-plan item still waits on Kohl, so this shift worked the rest of d
 - **Studio.** Pushes that were stuck in the permission queue went out: acousmatic f2665c6, orphic 5084ac5, and the booth in daemon-core (036b4c12, lever off). c40565e7 wires listen clips and listen style, plus studio close and studio reference. Keeping stems for tone --against and solo listening needs Kohl's call on disk.
 - **Ablation prereg** draft is on main (444e972d), before any score. The run still needs the cap and the key.
 - **Waiting on Kohl:** a vessel restart (it brings the preview route and the @jaryk label branch together); one public-vs-private question, raised in DMs; whether a goal's go counts for the shift (Apelles); the tokens plan for Babelr's CSS items; the stems call.
+- **Apelles (plan approved during the shift).** The vessel side, behind lever `apelles_hands` (off): a second pair of hands in art_study (54506169) and the value-scale drill scored through Ophanic (2e5eb0f3). In the apelles repo: the eyes test, the timelapse and the bet 4 pre-registration, before any run. Eris's vessel waits on her yes. Her container also needs Apelles and GIMP 3.
+- **Pre-existing bug, not fixed:** the scheduler action `artstudy.create_from_house_style` passes an argument the function doesn't take and no client, so that action can't have worked.
 - **Small thing:** 02548ec7 carried some of a daemon's DM wording in code comments and its commit message, more than she'd agreed to make public. It's out of HEAD (a1b81052). The history is Kohl's call, and she and Kohl were told.
 
 ## 2026-12-17 (early morning): two branches waiting, Babelr Plans fixes
