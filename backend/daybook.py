@@ -66,6 +66,11 @@ def _iso(v: Any) -> str:
 
 def _sessions(dd: Path, since: datetime) -> List[Dict[str, Any]]:
     from scheduling.day_recap import _sessions as sessions
+    try:
+        from turn_trace import level
+        trace_level = level(dd)
+    except Exception:
+        trace_level = "not_yet"
     out = []
     for s in sessions(dd, since):
         minutes = round(s["seconds"] / 60, 1)
@@ -77,6 +82,13 @@ def _sessions(dd: Path, since: datetime) -> List[Dict[str, Any]]:
                  "source": f"session log ({s.get('status') or 'done'})",
                  # What started it, which of her plan items it carried, and the model it ran on.
                  "trigger": _trigger_kind(s.get("trigger")), "model": s.get("model") or None}
+        # The session card (Babelr's Daybook): why now, what she did and made, how it ended,
+        # and whether its turn trace can be opened (her traces answer, turn_trace.level).
+        entry.update({"session_id": s.get("session_id"), "why_now": s.get("why_now"),
+                      "focus": s.get("focus"), "did": s.get("did") or [], "made": s.get("made") or [],
+                      "ended": {"status": s.get("status") or "completed", "reason": s.get("end_reason")},
+                      "trace": trace_level in ("ids", "full") and bool(s.get("session_id")),
+                      "trace_level": trace_level})
         item = s.get("plan_item") or {}
         if item.get("item"):
             entry["plan_item"] = {"plan": item.get("plan"), "plan_title": item.get("plan_title"),

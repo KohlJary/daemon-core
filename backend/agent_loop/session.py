@@ -197,6 +197,9 @@ def _session_result_cls():
         workspace_changed: List[str] = field(default_factory=list)
         folded: List[Dict[str, Any]] = field(default_factory=list)
         trigger: Optional[str] = None
+        # Why now, as given to her at the start (a wake she booked says it in her words); None
+        # when nothing was given and her schedule's default line stood in (the Daybook's card).
+        why_now: Optional[str] = None
         plan_item: Optional[Dict[str, Any]] = None
 
         def to_dict(self) -> Dict[str, Any]:
@@ -204,6 +207,7 @@ def _session_result_cls():
             data.update({
                 "kind": self.kind,
                 "trigger": self.trigger,
+                "why_now": self.why_now,
                 "plan_item": self.plan_item,
                 "agent_loop": True,
                 "end_reason": self.end_reason,
@@ -583,6 +587,7 @@ async def _run_session_turn(
     )
     result.trigger = session_trigger or SESSION_TRIGGER.get() or trigger_source
     result.plan_item = SESSION_PLAN_ITEM.get()
+    result.why_now = (why or "").strip()[:1000] or None
     result.summary = keep_narrative(outcome, runner)
     result.insights = _insights(outcome)
     result.withheld = outcome.withheld

@@ -34,6 +34,37 @@ def _data_dir(data_dir: Optional[Path]) -> Path:
     return Path(DATA_DIR)
 
 
+# Tools that are the session's own plumbing, not something she did.
+PLUMBING = {"session_complete", "extend_session", "find_tools", "start_session"}
+
+
+def _did(rec: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Her tool calls in a session, by name and count, most first (use_tool counts as the tool it ran)."""
+    counts: Dict[str, int] = {}
+    for t in rec.get("turns") or []:
+        for c in (t.get("tool_calls") or []) if isinstance(t, dict) else []:
+            if not isinstance(c, dict):
+                continue
+            name = str(c.get("name") or "?")
+            if name == "use_tool" and isinstance(c.get("input"), dict) and c["input"].get("name"):
+                name = str(c["input"]["name"])
+            if name not in PLUMBING:
+                counts[name] = counts.get(name, 0) + 1
+    return [{"tool": k, "n": v} for k, v in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))][:12]
+
+
+def _made(rec: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """What a session left: its artifacts (type and title) and the workspace files it changed."""
+    out: List[Dict[str, Any]] = []
+    for a in rec.get("artifacts") or []:
+        if isinstance(a, dict):
+            title = a.get("title") or (str(a.get("content") or "")[:120] or None)
+            out.append({"type": str(a.get("type") or "artifact"), "title": title})
+    for path in rec.get("workspace_changed") or []:
+        out.append({"type": "workspace", "title": str(path)})
+    return out[:20]
+
+
 def _sessions(data_dir: Path, since: datetime) -> List[Dict[str, Any]]:
     """Session log heads since `since`, oldest first."""
     out = []
@@ -58,7 +89,12 @@ def _sessions(data_dir: Path, since: datetime) -> List[Dict[str, Any]]:
                         "summary": (rec.get("summary") or "").strip(), "status": rec.get("status"),
                         "pick_up_next": rec.get("pick_up_next"), "at_cap": bool(rec.get("summarized_at_cap")),
                         "trigger": rec.get("trigger"), "model": rec.get("model"),
-                        "plan_item": rec.get("plan_item") if isinstance(rec.get("plan_item"), dict) else None})
+                        "plan_item": rec.get("plan_item") if isinstance(rec.get("plan_item"), dict) else None,
+                        # For the Daybook's session card (daybook.py): which session, why now,
+                        # what she did and made, how it ended.
+                        "session_id": rec.get("session_id"), "why_now": rec.get("why_now"),
+                        "focus": rec.get("focus"), "end_reason": rec.get("end_reason"),
+                        "did": _did(rec), "made": _made(rec)})
     return sorted(out, key=lambda s: s["at"])
 
 
