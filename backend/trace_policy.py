@@ -34,6 +34,18 @@ A withheld part isn't removed: it becomes a hash and a length, so a reader sees
 that it's there and how big, never what it says. Each trace says what was withheld
 from that reader and what was asked.
 
+Postures (Plans 8fa3d533): sensible places to start. The file can name one, and her
+own rules go on top of it ("posture": "research", "rules": [...]); postures only
+allow, so anything she adds can open more, and a deny she adds still wins:
+    open      everything, to her operator and any named auditor
+    research  structure and her reasoning; the text it drew on, tool inputs and
+              results, and writes withheld
+    private   structure only: timings, counts, tool names, end reasons; no content
+    sealed    nothing beyond that the session happened (when, and its id)
+The public gets nothing from any posture; that's hers to add. `start_from(name)`
+is a file to start from, and her prompt names the postures when she has no file yet
+(with lever trace_asks).
+
 No file: her panel answer stands, as before (panel "traces": full or ids for the
 operator and her auditors, nothing for the public). A file that can't be read or
 doesn't parse withholds everything from everyone and says why.
@@ -48,6 +60,10 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 PARTS = ("structure", "retrieved", "reasoning", "tools", "writes")
+# Below structure: only that the session happened (its id, kind and when). Allowed
+# whenever structure is; on its own it's what "sealed" leaves.
+EXISTENCE = "existence"
+RULE_PARTS = (EXISTENCE,) + PARTS
 DECISIONS = ("allow", "deny", "ask")
 FILES = ("TRACE_ACCESS.json", "TRACE_ACCESS.yaml", "TRACE_ACCESS.yml")
 ASKS_LEVER = "trace_asks"
@@ -74,28 +90,80 @@ def viewer_ok(viewer: str) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# Postures: where to start
+# ---------------------------------------------------------------------------
+
+POSTURES: Dict[str, Dict[str, Any]] = {
+    "open": {"parts": list(RULE_PARTS),
+             "about": "Everything, to my operator and to any named auditor."},
+    "research": {"parts": [EXISTENCE, "structure", "reasoning"],
+                 "about": "The outline and my reasoning; the text I drew on, what my tools were given and "
+                          "gave back, and what I changed are withheld."},
+    "private": {"parts": [EXISTENCE, "structure"],
+                "about": "The outline only: when, how long, counts, tool names, how it ended. No content."},
+    "sealed": {"parts": [EXISTENCE],
+               "about": "Nothing beyond that a session happened, and when."},
+}
+POSTURE_VIEWERS = ("operator", "auditor:*")
+
+
+def posture_rules(name: str) -> List[Dict[str, Any]]:
+    parts = POSTURES[name]["parts"]
+    return [{"viewer": v, "parts": list(parts), "decision": "allow", "from": f"posture {name}"}
+            for v in POSTURE_VIEWERS]
+
+
+def start_from(name: str) -> Dict[str, Any]:
+    """A TRACE_ACCESS file to start from: the posture, and an empty list for her own rules."""
+    if name not in POSTURES:
+        raise ValueError(f"postures are {', '.join(POSTURES)}")
+    return {"version": 1, "posture": name, "rules": []}
+
+
+def postures_section() -> str:
+    """For her prompt when she has no file yet: the postures, and how to pick one."""
+    lines = [f"- {n}: {p['about']}" for n, p in POSTURES.items()]
+    return ("## WHO SEES MY TRACES\n\nI haven't written my trace rules yet, so my panel answer stands. "
+            "To pick a posture and edit from there, I write TRACE_ACCESS.json in my workspace, like "
+            '{"version": 1, "posture": "private", "rules": []}, and add my own rules '
+            '({"viewer": "public" | "operator" | "auditor:<name>" | "auditor:*" | "*", "parts": [...], '
+            '"decision": "allow" | "deny" | "ask"}) on top. Deny wins.\n\n' + "\n".join(lines))
+
+
+# ---------------------------------------------------------------------------
 # The file
 # ---------------------------------------------------------------------------
 
 def validate(raw: Any) -> Tuple[List[Dict[str, Any]], List[str]]:
     """(rules, problems). A rule with a problem is dropped and named, never guessed at."""
     problems: List[str] = []
-    if not isinstance(raw, dict) or not isinstance(raw.get("rules"), list):
-        return [], ["the file needs a \"rules\" list"]
-    rules = []
+    if not isinstance(raw, dict):
+        return [], ["the file needs a \"posture\" or a \"rules\" list"]
+    rules: List[Dict[str, Any]] = []
+    posture = raw.get("posture")
+    if posture is not None:
+        name = str(posture).strip().lower()
+        if name in POSTURES:
+            rules += posture_rules(name)
+        else:   # never guessed at: no posture's rules, so less is shown, not more
+            problems.append(f"posture {posture!r} isn't one of {', '.join(POSTURES)}")
+    if raw.get("rules") is None and posture is not None:
+        return rules, problems
+    if not isinstance(raw.get("rules"), list):
+        return rules, problems + ["the file needs a \"rules\" list"]
     for n, r in enumerate(raw["rules"], 1):
         if not isinstance(r, dict):
             problems.append(f"rule {n} isn't an object")
             continue
         viewer = str(r.get("viewer") or "").strip().lower()
         parts = r.get("parts", "*")
-        parts = list(PARTS) if parts == "*" else ([parts] if isinstance(parts, str) else parts)
+        parts = list(RULE_PARTS) if parts == "*" else ([parts] if isinstance(parts, str) else parts)
         decision = str(r.get("decision") or "").strip().lower()
         bad = []
         if not viewer_ok(viewer):
             bad.append(f"viewer {r.get('viewer')!r} (operator, public, auditor:<name>, auditor:* or *)")
-        if not isinstance(parts, list) or not parts or any(p not in PARTS for p in parts):
-            bad.append(f"parts {r.get('parts')!r} ({', '.join(PARTS)} or *)")
+        if not isinstance(parts, list) or not parts or any(p not in RULE_PARTS for p in parts):
+            bad.append(f"parts {r.get('parts')!r} ({', '.join(RULE_PARTS)} or *)")
         if decision not in DECISIONS:
             bad.append(f"decision {r.get('decision')!r} (allow, deny or ask)")
         if bad:
@@ -123,7 +191,9 @@ def load(data_dir: Optional[Path] = None) -> Dict[str, Any]:
             return {"source": "unreadable", "file": name, "rules": [],
                     "problems": [f"{name} couldn't be read ({e.__class__.__name__}); everything is withheld"]}
         rules, problems = validate(raw)
-        return {"source": "file", "file": name, "rules": rules, "problems": problems}
+        posture = str(raw.get("posture") or "").strip().lower() if isinstance(raw, dict) else ""
+        return {"source": "file", "file": name, "rules": rules, "problems": problems,
+                "posture": posture if posture in POSTURES else None}
     return {"source": "panel", "file": None, "rules": _from_panel(data_dir), "problems": []}
 
 
@@ -131,7 +201,7 @@ def _from_panel(data_dir: Optional[Path]) -> List[Dict[str, Any]]:
     """Her panel answer as rules (what was true before there was a file)."""
     from turn_trace import level
     lvl = level(data_dir)
-    parts = list(PARTS) if lvl == "full" else ["structure"] if lvl == "ids" else []
+    parts = list(RULE_PARTS) if lvl == "full" else [EXISTENCE, "structure"] if lvl == "ids" else []
     if not parts:
         return []
     return [{"viewer": v, "parts": parts, "decision": "allow"} for v in ("operator", "auditor:*")]
@@ -255,8 +325,13 @@ def apply(trace: Dict[str, Any], viewer: str, data_dir: Optional[Path] = None,
         got[part] = d
         if ask_id:
             asks.append(ask_id)
-    if got["structure"] != "allow":
+    if _denied(policy, viewer, EXISTENCE):   # she said even that it happened isn't theirs
         return None
+    if got["structure"] != "allow":
+        ex, ask_id = resolve(policy, viewer, EXISTENCE, session, data_dir, may_ask)
+        if ex != "allow":
+            return None
+        return sealed(trace, viewer, policy["source"], asks + ([ask_id] if ask_id else []))
     t = json.loads(json.dumps(trace, default=str))
     ok = {p: got[p] == "allow" for p in PARTS}
     if not ok["retrieved"]:
@@ -285,6 +360,21 @@ def apply(trace: Dict[str, Any], viewer: str, data_dir: Optional[Path] = None,
     return t
 
 
+def _denied(policy: Dict[str, Any], viewer: str, part: str) -> bool:
+    return any(r["decision"] == "deny" and part in r["parts"] and _matches(r["viewer"], viewer)
+               for r in policy.get("rules") or [])
+
+
+def sealed(trace: Dict[str, Any], viewer: str, source: str, asks: List[str]) -> Dict[str, Any]:
+    """Only that the session happened: its id, kind and when (posture "sealed"). Not a
+    turn trace (no steps, no end); level "exists" says so."""
+    return {"schema": trace.get("schema"), "source": trace.get("source"), "agent": trace.get("agent"),
+            "turn": trace.get("turn"), "kind": trace.get("kind"), "started_at": trace.get("started_at"),
+            "level": "exists",
+            "access": {"viewer": viewer, "policy": source, "shown": [EXISTENCE],
+                       "withheld": list(PARTS), "asked": asks}}
+
+
 def shape_event(ev: Dict[str, Any], viewer: str, policy: Dict[str, Any],
                 data_dir: Optional[Path] = None) -> Optional[Dict[str, Any]]:
     """A live event (trace_live.py) as this viewer may see it; None when structure is withheld.
@@ -292,7 +382,11 @@ def shape_event(ev: Dict[str, Any], viewer: str, policy: Dict[str, Any],
     def allowed(part: str) -> bool:
         return resolve(policy, viewer, part, str(ev.get("id") or "live"),
                        data_dir, may_ask=False)[0] == "allow"
+    if _denied(policy, viewer, EXISTENCE):
+        return None
     if not allowed("structure"):
+        if ev.get("ev") == "started" and allowed(EXISTENCE):   # sealed: only that one began
+            return {k: ev.get(k) for k in ("seq", "ev", "id", "kind", "at") if k in ev}
         return None
     ev = dict(ev)
     kind = ev.get("ev")
@@ -321,22 +415,25 @@ def asks_enabled() -> bool:
         return False
 
 
-PART_WORDS = {"structure": "that the session happened and its outline", "retrieved": "the text it drew on",
+PART_WORDS = {"existence": "that the session happened", "structure": "that the session happened and its outline", "retrieved": "the text it drew on",
               "reasoning": "my words in it", "tools": "what my tools were given and gave back",
               "writes": "what I changed and sent"}
 
 
 def asks_section(data_dir: Optional[Path] = None, limit: int = 10) -> str:
-    """The open asks, for her prompt: who wants to see what, and how to answer."""
+    """For her prompt: the postures when she has no rules file yet, and the open asks
+    (who wants to see what, and how to answer)."""
+    head = postures_section() if load(data_dir)["source"] == "panel" else ""
     got = pending(data_dir)
     if not got:
-        return ""
+        return head
     lines = [f"- {a['id']}: {a['viewer']} asks to see {PART_WORDS.get(a['part'], a['part'])} "
              f"in session {a['session']} (asked {a['at']})" for a in got[:limit]]
     more = f"\n- and {len(got) - limit} more" if len(got) > limit else ""
     return ("## ASKS ABOUT MY TRACES\n\nMy TRACE_ACCESS rules say to ask me about these. Until I answer, "
             "they stay withheld. answer_trace_ask with allow or deny answers one; my answer is logged and "
-            "holds for that reader, part and session.\n\n" + "\n".join(lines) + more)
+            "holds for that reader, part and session.\n\n" + "\n".join(lines) + more
+            + (f"\n\n{head}" if head else ""))
 
 
 def answer_tool() -> Dict[str, Any]:
@@ -360,7 +457,8 @@ def run_answer_tool(a: Dict[str, Any], data_dir: Optional[Path] = None) -> Dict[
 def summary(data_dir: Optional[Path] = None) -> Dict[str, Any]:
     """Her policy as it stands, for whoever keeps her pipes: the rules, problems, open asks."""
     p = load(data_dir)
-    return {**p, "parts": list(PARTS), "pending": pending(data_dir)}
+    return {**p, "parts": list(RULE_PARTS), "pending": pending(data_dir),
+            "postures": {n: {"about": v["about"], "parts": v["parts"]} for n, v in POSTURES.items()}}
 
 
 def parts_for(viewer: str, data_dir: Optional[Path] = None) -> Dict[str, str]:
