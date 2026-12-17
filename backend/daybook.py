@@ -237,7 +237,11 @@ def _coming_up(dd: Path, with_why: bool) -> List[Dict[str, Any]]:
     return sorted(out, key=lambda i: order.index(i["phase"]) if i["phase"] in order else 99)
 
 
-def build(days: int = 7, data_dir: Optional[Path] = None, now: Optional[datetime] = None) -> Dict[str, Any]:
+def build(days: int = 7, data_dir: Optional[Path] = None, now: Optional[datetime] = None,
+          record_sources: Optional[Dict[str, Any]] = None,
+          db: Optional[sqlite3.Connection] = None) -> Dict[str, Any]:
+    """`record_sources` go to record.build (plans, reach_outs, repo) and `db` stands in for
+    her database: the demo daemon (demo_daemon.py) passes its own, so nothing live is read."""
     dd = _data_dir(data_dir)
     now = now or datetime.now()
     since_dt = now - timedelta(days=days)
@@ -253,8 +257,8 @@ def build(days: int = 7, data_dir: Optional[Path] = None, now: Optional[datetime
             unavailable.append(f"{name}: {e}")
 
     import record
-    take("record", lambda: record.build(days, data_dir=dd, now=now)["entries"])
-    c = _db(dd)
+    take("record", lambda: record.build(days, data_dir=dd, now=now, **(record_sources or {}))["entries"])
+    c = db if db is not None else _db(dd)
     threads: List[Dict[str, Any]] = []
     if said.get("sessions") == "yes":
         take("sessions", lambda: _sessions(dd, since_dt))
@@ -269,7 +273,8 @@ def build(days: int = 7, data_dir: Optional[Path] = None, now: Optional[datetime
             take("dreams", lambda: _dreams(c, since))
         if said.get("self_model") == "yes":
             take("self_model", lambda: _self_model(c, since))
-        c.close()
+        if db is None:
+            c.close()
     entries.sort(key=lambda e: str(e.get("at") or ""))
     kinds = {**record.KIND_WORDS, **KINDS}
     return {"daemon": os.getenv("CASS_DAEMON_NAME", "Cass"), "days": days, "answers": said,
