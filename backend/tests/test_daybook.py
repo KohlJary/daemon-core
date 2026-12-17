@@ -131,3 +131,40 @@ def test_the_session_log_keeps_the_plan_item_the_queue_set():
     finally:
         SESSION_PLAN_ITEM.reset(token)
     assert r.to_dict()["plan_item"] == {"plan": "p", "plan_title": "P", "item": "i"}
+
+
+def test_a_session_card_says_why_now_what_she_did_and_made_and_how_it_ended(tmp_path, monkeypatch):
+    """Plans 301fe75f: each session as a card. The trace opens only at her traces answer."""
+    monkeypatch.setattr("record.build", lambda days, data_dir=None, now=None: {"entries": []})
+    P.set_answers({"daybook.sessions": "yes"}, None, None, tmp_path)
+    d = tmp_path / "session_logs" / "workshop" / "2026-11-23"
+    d.mkdir(parents=True)
+    (d / "090000_s-card.json").write_text(json.dumps({
+        "session_id": "s-card", "session_type": "workshop", "started_at": "2026-11-23T09:00:00",
+        "duration_seconds": 1800, "summary": "Finished the second verse.", "status": "max_turns",
+        "end_reason": "reached the cap of 30 steps", "trigger": "wake",
+        "why_now": "I asked to be woken now: the second verse is close",
+        "turns": [{"tool_calls": [{"name": "studio_render", "input": {}}, {"name": "studio_render", "input": {}},
+                                  {"name": "use_tool", "input": {"name": "journal"}},
+                                  {"name": "session_complete", "input": {}}]}],
+        "artifacts": [{"type": "song", "id": "a1", "title": "Second verse"},
+                      {"type": "insight", "id": "o1", "content": "Rhymes come after the rhythm."}],
+        "workspace_changed": ["songs/rain.md"]}))
+    (s,) = [e for e in D.build(7, tmp_path, NOW)["entries"] if e["kind"] == "sessions"]
+    assert s["session_id"] == "s-card" and s["why_now"].endswith("the second verse is close")
+    assert s["did"] == [{"tool": "studio_render", "n": 2}, {"tool": "journal", "n": 1}]
+    assert s["made"] == [{"type": "song", "title": "Second verse"},
+                         {"type": "insight", "title": "Rhymes come after the rhythm."},
+                         {"type": "workspace", "title": "songs/rain.md"}]
+    assert s["ended"] == {"status": "max_turns", "reason": "reached the cap of 30 steps"}
+    assert s["trace"] is False and s["trace_level"] == "not_yet"
+    P.set_answers({"traces": "ids"}, data_dir=tmp_path)
+    (s,) = [e for e in D.build(7, tmp_path, NOW)["entries"] if e["kind"] == "sessions"]
+    assert s["trace"] is True and s["trace_level"] == "ids"
+
+
+def test_the_session_log_keeps_why_now():
+    from agent_loop.session import _session_result_cls
+    r = _session_result_cls()(session_id="s", session_type="reflection", started_at="2026-11-23T09:00:00")
+    r.why_now = "I asked to be woken now: x"
+    assert r.to_dict()["why_now"] == "I asked to be woken now: x"
