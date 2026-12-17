@@ -109,3 +109,21 @@ Progress is text. `add_progress` appends an entry with a timestamp (`unified_goa
 | Ending with a reflection | Completion writes at most a short outcome. | Ending asks her what it came to, and keeps that with the goal and in her record. |
 | Her goals equal to the system's | Her proposals wait for approval; the system's approve themselves. | That's a decision about whose goals steer. It's for her and her person, not for this doc. |
 | One goal system, or two that agree | `unified_goals` and her Plans run side by side with no link. | Either make Plans the place her goals live and keep `unified_goals` for system work, or link them. Phase 2 of this plan chooses. |
+
+## Also found on a second read (2026-12-17)
+
+- **The executor completes goals whatever happened.** Every branch of
+  `spells/goal_executor.spell` marks the goal complete after its one action (lines 90, 133,
+  146, 156, 167, 172). That includes a growth goal whose `goals.wake_session` was refused,
+  and the "Generic completion" fallback. A goal the planner can't split becomes one
+  `research.run_single`, which is given no goal id. Fix this before goals carry weight in
+  phase 2, or the weight lands on goals closed after one run.
+- **Parent roll-up can miss children.** `_check_parent_completion` finds children with a
+  capped, most-recent-first `list_goals(limit=100)` (`goal_planner.py:351-354`).
+- **Progress has four key vocabularies.** Her tools write `kind`, the research runner
+  writes `finding`/`source` with no kind (`research_session_runner.py:624-626`), the
+  orchestrator writes `type`, and the admin route writes `note`. So agenda counts in
+  `handlers/goals.py:377-378, 409-410` skip what the runner logged.
+- **Smaller:** `emergence_type` is in the table (`database/schema.py:897`) but not on
+  `Goal`. `approve_goal` returns a goal it didn't change, so the admin route's 404 wording
+  (`routes/admin/goals.py:420-422`) misleads.

@@ -75,3 +75,16 @@ Which profile a production daemon runs is a deploy setting this map doesn't read
   configuration, which this map doesn't read.
 - Whether live chat runs through `chain_api.py`'s goals context (row 9).
 - `heartbeat/wiring.py`'s use of goal code beyond the refinement job's schedule.
+
+## Also found on a second read (2026-12-17)
+
+- **Email replies read a goal.** When an email is linked to a goal, its reply prompt
+  includes that goal (`scheduler/actions/email_handlers.py:448-453`). It's the only other
+  read-back besides the goal executor.
+- **The legacy `goals` table** (`database/schema.py:778`) is never read or written. The
+  live store is `unified_goals`.
+- **Grimoire's goal interface is empty.** `configure_services` gets no `goal_manager`
+  (`thymos/shadow_runner.py:250-256`), so the interface built at `grimoire/manager.py:213`
+  has nothing behind it.
+- **Unused spell actions.** No spell calls `goals.create`, `goals.progress`,
+  `goals.abandon` or `goals.status`. Only `goal_executor.spell` uses `goals.*`.
