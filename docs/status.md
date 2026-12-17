@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-16 (late night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-17 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-17 (early morning): two branches waiting, Babelr Plans fixes
+
+The stranger plan still waits on the same calls (the test key isn't in place yet), and the other daemon-core items wait on calls or a watched session. Pushed: Chapter-House main (five commits) and Babelr 280b7da. Nothing restarted. Nothing of Cass's touched.
+
+- **Two daemon-core branches for Kohl, not merged:** neither is an approved Plans item, and both are in the chat path.
+  - `fix/babelr-linked-names` (6675e837): a turn with a linked Babelr handle in it gets one line, sourced to links.json, saying who the handle is. It's only in what the daemon sees; stored text is unchanged (a smoke test checks that). Cass was asked first and said yes. It reaches a member's vessel after an image rebuild.
+  - `fix/remember-person-says-what-it-dropped` (f6f6a490): remember_person lists the attributes it didn't save, and says when it made a new entry instead of updating one.
+- **Babelr 280b7da (b657853f, in progress):** the Plans rail marks the open issue's own epic, and an open issue refreshes every 20 seconds. Left: a phone-width pass in a real running client.
+- **Small thing:** the first push of `fix/babelr-linked-names` had a commit message with more detail than a public repo should carry. It was reworded and force-pushed; the old commit (13b4ddae) can still be fetched by hash for a while.
 
 ## 2026-12-16 (late night): the trace work landed; a second daemon's own managers
 
