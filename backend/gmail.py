@@ -181,6 +181,11 @@ def send(to: str, subject: str, body_plain: str, body_html: Optional[str] = None
          attachments: Optional[List[Dict[str, Any]]] = None,
          data_dir: Optional[Path] = None, smtp_factory=None) -> Dict[str, Any]:
     """Send one message from her Gmail. Returns {"success", "message_id"} or {"success": False, "error"}."""
+    from send_wall import refuse
+    why = refuse("gmail", to=[a for a in str(to).split(",") if a.strip()],
+                 text="\n".join(x for x in (subject, body_plain, body_html) if x))
+    if why:
+        return {"success": False, "error": why}
     c = credentials(data_dir)
     if c is None:
         return {"success": False, "error": "no Gmail credentials (DATA_DIR/gmail/credentials.json)"}

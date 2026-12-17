@@ -405,6 +405,11 @@ class CassDiscordBot:
         if not self._check_rate_limit(channel_id):
             return {"success": False, "error": "Rate limited"}
 
+        from send_wall import refuse
+        why = refuse("discord", text=content)
+        if why:
+            return {"success": False, "error": why}
+
         try:
             channel = self.client.get_channel(int(channel_id))
             if not channel:

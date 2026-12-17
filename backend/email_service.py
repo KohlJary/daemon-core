@@ -133,6 +133,10 @@ def send_outreach_email(
     Returns:
         Dict with success status and message_id or error
     """
+    from send_wall import refuse
+    why = refuse("outreach-email", to=to, text=f"{subject}\n{content}")
+    if why:
+        return {"success": False, "error": why}
     if not RESEND_API_KEY:
         logger.warning("Email not configured - RESEND_API_KEY not set")
         return {"success": False, "error": "Email not configured (RESEND_API_KEY missing)"}
