@@ -405,6 +405,21 @@ async def _run_session_turn(
         at=started,
     )
 
+    # Asks about her traces (trace_policy.py, lever trace_asks): her TRACE_ACCESS rules said
+    # to ask her, so the open asks are in her prompt and she can answer them.
+    import trace_policy
+    asking = trace_policy.asks_enabled()
+    if asking:
+        local_tools = {**(local_tools or {}),
+                       "answer_trace_ask": (trace_policy.answer_tool(), trace_policy.run_answer_tool)}
+        try:
+            open_asks = trace_policy.asks_section()
+        except Exception as e:
+            logger.warning(f"[agent_loop] couldn't read the asks about my traces: {e}")
+            open_asks = ""
+        if open_asks:
+            additions = f"{additions}\n\n{open_asks}" if additions else open_asks
+
     # Router tools not in the catalog are off (a subsystem that's down, or a
     # tool she switched off with modify_tool_access); they're left out.
     tool_names = [n for n in spec.tool_names()
@@ -413,6 +428,8 @@ async def _run_session_turn(
                   or n in (local_tools or {})]
     if folding:
         tool_names.append("answer_them")
+    if asking:
+        tool_names.append("answer_trace_ask")
     for every in ("project", "house_wiki", "focus"):   # every session (above), not only one pack
         if every in (local_tools or {}) and every not in tool_names:
             tool_names.append(every)

@@ -1184,3 +1184,29 @@ def test_every_session_offers_the_house_wiki_when_its_lever_is_on(session_env, l
             asyncio.run(run_session_turn(runner, session_type="social", max_turns=2,
                                          run_router=lambda n, i: None, catalog={}))
         assert ("house_wiki" in fake.calls[0].tool_names) is on
+
+
+def test_she_is_asked_about_her_traces_and_answers_only_with_the_lever(session_env, levers, monkeypatch,
+                                                                       tmp_path):
+    """trace_policy.py (Plans 9465afe4): her rules said ask, so the open asks are in her
+    prompt and answer_trace_ask is hers; her answer is logged. Off: neither."""
+    import daemon_context
+    import trace_policy as tp
+    runner, managers, fake = session_env
+    dd = tmp_path / "her-data"
+    monkeypatch.setattr(daemon_context, "data_dir", lambda label=None: dd)
+    ask_id = tp.ask("auditor:bob", "reasoning", "s-1")
+    fake.queue_tool_use("session_complete", {"summary": "Quiet."})
+    with levers(agent_loop=True):
+        assert _reflect(managers).success
+    names = [t["name"] for t in fake.calls[-1].kwargs.get("tools") or []]
+    assert "answer_trace_ask" not in names and "ASKS ABOUT MY TRACES" not in fake.calls[-1].system_text
+    fake.calls.clear()
+    fake.queue_tool_use("answer_trace_ask", {"ask": ask_id, "decision": "deny", "note": "Not that one."})
+    fake.queue_tool_use("session_complete", {"summary": "Answered Bob."})
+    with levers(agent_loop=True, trace_asks=True):
+        assert _reflect(managers).success
+    first = fake.calls[0]
+    assert "answer_trace_ask" in [t["name"] for t in first.kwargs.get("tools") or []]
+    assert "ASKS ABOUT MY TRACES" in first.system_text and ask_id in first.system_text
+    assert tp.pending(dd) == [] and tp.answered("auditor:bob", "reasoning", "s-1", dd) == "deny"
