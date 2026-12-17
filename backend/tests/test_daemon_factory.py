@@ -1,0 +1,80 @@
+"""A daemon's own managers (daemon_factory.py, Plans da6eb8e8): built in its context,
+each in its own place, never the process daemon's. Scratch Chroma, scratch DATA_DIR,
+the test database; a made-up daemon ("wren")."""
+from pathlib import Path
+
+import pytest
+
+import daemon_context
+import daemon_factory
+from daemon_context import DaemonState, DaemonStateMissing
+
+
+@pytest.fixture(autouse=True)
+def _own_is_cass(monkeypatch):
+    monkeypatch.delenv("CASS_DAEMON_LABEL", raising=False)
+
+
+@pytest.fixture
+def wren(tmp_path):
+    return daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+
+
+def test_the_process_daemon_is_never_rebuilt(tmp_path):
+    with pytest.raises(daemon_factory.ProcessDaemon):
+        daemon_factory.build("cass", persist_dir=str(tmp_path))
+
+
+def test_each_manager_lands_in_wrens_own_place(wren):
+    from config import DATA_DIR
+    from database import get_daemon_id
+    own = Path(DATA_DIR)
+    mine = own / "daemons" / "wren"
+    assert wren["daemon_id"] != get_daemon_id()
+    with daemon_context.use("wren"):
+        assert wren["daemon_id"] == get_daemon_id()
+    assert wren["memory"]._core.collection_name == "cass_memory__wren"
+    assert wren["marker_store"].collection_name.endswith("__wren")
+    assert Path(wren["self_model_graph"].storage_path).resolve() == (mine / "cass" / "self_model_graph.json").resolve()
+    assert Path(wren["user_manager"].storage_dir) == mine / "users"
+    for k in ("self_manager", "goal_manager", "conversation_manager", "thread_manager", "question_manager"):
+        assert getattr(wren[k], "daemon_id", None) in (None, wren["daemon_id"]), k
+    assert wren["self_manager"].daemon_id == wren["daemon_id"]
+    assert wren["conversation_manager"].daemon_id == wren["daemon_id"]
+
+
+def test_her_graph_starts_empty_not_seeded_from_disk(wren):
+    assert wren["self_model_graph"].get_stats()["total_nodes"] == 0
+
+
+def test_memories_dont_cross(wren, tmp_path):
+    from memory.core import MemoryCore
+    own = MemoryCore(persist_dir=str(tmp_path / "chroma"))
+    wren["memory"]._core.collection.add(ids=["w"], documents=["wren saw swifts"], metadatas=[{"k": "v"}])
+    assert own.collection.get()["ids"] == []
+    assert wren["memory"]._core.collection.get()["ids"] == ["w"]
+
+
+def test_registered_she_gets_her_own_and_nothing_she_wasnt_given(tmp_path):
+    base = {"memory": "the process daemon's memory", "agent_client": "the process daemon's client",
+            "tts_enabled": False}
+    state = DaemonState(base, scoped={"memory", "agent_client", "self_manager"})
+    got = daemon_factory.register("wren", persist_dir=str(tmp_path / "chroma"), state=state)
+    assert "wren" in state.registered()
+    assert state["memory"] == "the process daemon's memory", "outside her context: unchanged"
+    with daemon_context.use("wren"):
+        assert state["memory"] is got["memory"]
+        assert state["tts_enabled"] is False, "process-wide settings are shared"
+        with pytest.raises(DaemonStateMissing):
+            state["agent_client"]
+
+
+def test_building_her_writes_nothing_outside_her_own_folder(tmp_path):
+    from config import DATA_DIR
+    own = Path(DATA_DIR)
+
+    def files():
+        return {p for p in own.rglob("*") if p.is_file() and "daemons" not in p.relative_to(own).parts[:1]}
+    before = files()
+    daemon_factory.build("wren", persist_dir=str(tmp_path / "chroma"))
+    assert files() == before
