@@ -273,6 +273,9 @@ class RelayClient:
         in_reply_to: Optional[str] = None,
     ) -> bool:
         """Send an email via the relay server."""
+        from send_wall import refuse
+        if refuse("relay-email", to=to, text="\n".join(x for x in (subject, body_plain, body_html) if x)):
+            return False
         import uuid
         request_id = str(uuid.uuid4())
 

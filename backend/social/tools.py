@@ -8,6 +8,7 @@ PeopleDex by handle (people.py).
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, Optional
@@ -258,6 +259,10 @@ async def _send(platform: str, kind: str, text: str, to: Optional[str], tags, cl
         return _fail(held)
     if kind == "reply" and not to:
         return _fail("A reply needs the post it answers (to).")
+    from send_wall import refuse
+    why = refuse(platform, to=["@" + m for m in re.findall(r"@([\w.-]+)", text)], text=text)
+    if why:
+        return _fail(why)
     if platform == "bluesky":
         ref = await client.post(text, reply_to=to)
     else:
@@ -540,6 +545,10 @@ async def _dm_tool(tool_name, a, platform, daemon_id, data_dir, client, dex, mem
         held = limits.check(platform, "new_conversation" if convo.get("new") else "dm", data_dir)
         if held:
             return _fail(held)
+        from send_wall import refuse
+        why = refuse(platform + "-dm", to=convo.get("with") or target, text=text)
+        if why:
+            return _fail(why)
         ref = await client.send_dm(convo["id"], text)
         who = convo.get("with") or target.lstrip("@")
         kept = _kept_or_not(platform, who, data_dir)

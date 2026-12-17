@@ -347,6 +347,11 @@ class EmailManager:
 
         Returns dict with success status and message_id or error.
         """
+        from send_wall import refuse
+        why = refuse("email", to=[to] + ([reply_to] if reply_to else []),
+                     text="\n".join(x for x in (subject, body_plain, body_html) if x))
+        if why:
+            return {"success": False, "error": why}
         email_id = str(uuid.uuid4())
         request_id = str(uuid.uuid4())
         now = datetime.now().isoformat()
