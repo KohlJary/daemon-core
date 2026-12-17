@@ -422,6 +422,8 @@ CALL_SITES: dict[str, CallSite] = _sites(
              "Evaluate a generated image (vision)", "per iteration", text_only=False, priority="low"),
     CallSite("art_study.plan_refinement", claude(SONNET), "Plan refinement",
              "Plan an image refinement", "per iteration", priority="low"),
+    CallSite("art_study.apelles_round", claude_internal(), "Apelles round",
+             "Paint by hand in GIMP: read the canvas as text, make the next calls", "per round", priority="low"),
 
     # --- Wonderland / world ----------------------------------------------
     CallSite("wonderland.decide_action", from_caller("ExplorationAgent model (CLAUDE_INTERNAL_MODEL)", f"anthropic:{HAIKU}"),
