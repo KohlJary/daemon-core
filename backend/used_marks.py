@@ -1,0 +1,125 @@
+"""
+Which context items a turn drew on, marked by how we know (plan "Show the
+work", phase 2, item a33e2afb; the write-up is docs/research/used-marks.md).
+
+A prototype, not wired into any turn. `marks()` takes the items that went into
+a turn's context (with their text, which only exists in the vessel at turn
+time) and what the turn produced (the reply, each tool call's input), and
+returns one mark per item it can say something about. A mark never carries
+text: the item's source, id and hash, the method, and counts.
+
+Two methods, each labelled on the mark, so the auditor's view never says more
+than its evidence:
+
+- "overlap": the output repeats a run of at least PHRASE_WORDS words from the
+  item (normalized, and not made only of common words). It means "repeats
+  wording from", not "relied on": a paraphrase is missed, and a reply can
+  repeat an item it didn't need.
+- "declared": the output carries a citation tag, [[ctx:ID]], naming the item.
+  Only exists if the daemon was asked to cite, which changes her prompt (her
+  yes first). Models cite things they didn't use and skip things they did, so
+  it's the model's claim, shown as hers.
+- "both": the two agree on the item.
+
+A declared tag naming an id that wasn't in the context is returned separately
+("declared_unknown"): a citation to something she wasn't given.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+PHRASE_WORDS = 5
+CITE_RE = re.compile(r"\[\[ctx:([A-Za-z0-9_.:-]{1,80})\]\]")
+_WORD_RE = re.compile(r"[a-z0-9]+(?:'[a-z]+)?")
+
+# Words that, alone, make a shared run meaningless ("i think that it is").
+COMMON = frozenset("""
+a about after again all also am an and any are as at be because been before being but by can could
+did do does doing don't for from had has have having he her here hers him his how i i'm if in into is
+it it's its just like me more most my no not now of on one only or other our out over same she so some
+such than that that's the their them then there these they this those through to too under up very was
+we were what when where which while who why will with would you your yours really thing things think
+feel know get got go going want way much many well still even back
+""".split())
+
+
+def words(text: str) -> List[str]:
+    return _WORD_RE.findall((text or "").lower())
+
+
+def _runs(ws: List[str], n: int) -> Set[Tuple[str, ...]]:
+    return {tuple(ws[i:i + n]) for i in range(len(ws) - n + 1)
+            if not all(w in COMMON for w in ws[i:i + n])}
+
+
+def _longest_shared(a: List[str], b: List[str], floor: int) -> int:
+    """Longest run of words both share, at least `floor` long (0 if none)."""
+    seed = _runs(a, floor) & _runs(b, floor)
+    if not seed:
+        return 0
+    best, n = floor, floor + 1
+    while n <= min(len(a), len(b)) and (_runs(a, n) & _runs(b, n)):
+        best, n = n, n + 1
+    return best
+
+
+def declared(outputs: Iterable[Tuple[str, str]]) -> Dict[str, List[str]]:
+    """{id: [where...]} for every [[ctx:ID]] tag in the outputs."""
+    out: Dict[str, List[str]] = {}
+    for where, text in outputs:
+        for m in CITE_RE.finditer(text or ""):
+            out.setdefault(m.group(1), [])
+            if where not in out[m.group(1)]:
+                out[m.group(1)].append(where)
+    return out
+
+
+def _outputs(reply: Optional[str], tool_inputs: Iterable[Tuple[str, Any]]) -> List[Tuple[str, str]]:
+    outs = [("reply", reply or "")]
+    for name, inp in tool_inputs or []:
+        outs.append((f"tool:{name}", inp if isinstance(inp, str) else repr(inp)))
+    return outs
+
+
+def marks(items: List[Dict[str, Any]], reply: Optional[str] = None,
+          tool_inputs: Iterable[Tuple[str, Any]] = (), phrase_words: int = PHRASE_WORDS) -> Dict[str, Any]:
+    """Mark the items a turn's output drew on, by method.
+
+    items: [{"source", "id"?, "hash"?, "text"}], as a provider noted them plus
+    the text it put in. Items without an id can be marked by overlap only.
+    Returns {"marks": [...], "declared_unknown": [...], "method_note": str}.
+    """
+    outs = _outputs(reply, tool_inputs)
+    cites = declared(outs)
+    out_words = [(where, words(text)) for where, text in outs]
+    result: List[Dict[str, Any]] = []
+    seen_ids: Set[str] = set()
+    for it in items:
+        iid = str(it["id"]) if it.get("id") is not None else None
+        if iid:
+            seen_ids.add(iid)
+        iw = words(it.get("text") or "")
+        where_overlap, longest = [], 0
+        for where, ow in out_words:
+            n = _longest_shared(iw, ow, phrase_words)
+            if n:
+                where_overlap.append(where)
+                longest = max(longest, n)
+        where_declared = cites.get(iid, []) if iid else []
+        if not where_overlap and not where_declared:
+            continue
+        method = "both" if where_overlap and where_declared else ("overlap" if where_overlap else "declared")
+        mark: Dict[str, Any] = {"source": it.get("source"), "id": iid, "hash": it.get("hash"), "method": method}
+        if where_overlap:
+            mark["overlap"] = {"where": where_overlap, "longest_run_words": longest}
+        if where_declared:
+            mark["declared"] = {"where": where_declared}
+        result.append(mark)
+    unknown = sorted(i for i in cites if i not in seen_ids)
+    return {
+        "marks": result,
+        "declared_unknown": unknown,
+        "method_note": (f"overlap = repeats a run of {phrase_words}+ words (misses paraphrase); "
+                        "declared = the model's own citation tag, shown as its claim"),
+    }
