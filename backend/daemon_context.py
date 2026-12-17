@@ -16,8 +16,10 @@ process's own daemon reads and writes the same dict as always; another daemon ge
 own layer, and a key that belongs to a daemon (its memory, self-model, managers) never
 falls through to the process daemon's. Read it and it raises instead.
 
-Not yet per daemon: the managers themselves (nothing builds a second daemon's yet),
-memory (Chroma), files under DATA_DIR, rhythm and budget. Those are the next steps of
+Since then: memory (Chroma, c4eca5d2) and most files under DATA_DIR (ca1eb782) are per
+daemon, and daemon_factory.build(label) makes a daemon's own managers (its memory,
+self-model, people, goals, conversations, ledger) for DaemonState. Not yet per daemon:
+its LLM clients and tool executors, the chat entry points, rhythm and budget. Those are the next steps of
 the plan (ca1eb782, c4eca5d2, 73e9c66e); until they land, nothing outside tests enters
 a context or registers a daemon.
 """
