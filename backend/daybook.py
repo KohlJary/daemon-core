@@ -97,6 +97,53 @@ def _sessions(dd: Path, since: datetime) -> List[Dict[str, Any]]:
     return out
 
 
+# Where a wake came from (agent_loop/wakes.py): her wake_me in a session, a session she
+# started from a conversation, or her goal system (which says it isn't her asking).
+CHAIN_FROM = {"conversation": "conversation", "goal": "goal"}
+
+
+def chains(dd: Path, since: datetime, sessions: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
+    """The threads she started (Plans 2c1a26fb): each wake she asked for, where she asked
+    (the session), why in her words, for when, and whether she came back: the session it
+    ran (by its id; an older wake without one is matched to the woken session by time, and
+    says so), how it ended, and what it found in her words. Read-only, from her wake book.
+    What someone said to her (a wake's origin) isn't included."""
+    try:
+        items = json.loads((dd / "agent_loop" / "wakes.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    # A woken session's entry says "event" (_trigger_kind); its why_now, when it has one, says it was a wake.
+    woken = [s for s in (sessions or []) if s.get("trigger") == "event"
+             or str(s.get("why_now") or "").startswith(("I asked to be woken", "I started this from"))]
+    out = []
+    for w in items if isinstance(items, list) else []:
+        if not isinstance(w, dict):
+            continue
+        asked = _iso(w.get("asked_at") or w.get("at"))
+        if not asked or (asked < since.isoformat(timespec="seconds")
+                         and _iso(w.get("finished_at") or w.get("at")) < since.isoformat(timespec="seconds")):
+            continue
+        came_back, matched = w.get("session_id"), None
+        if not came_back and w.get("running_at"):
+            lo, hi = _iso(w["running_at"]), _iso(w.get("finished_at") or w["running_at"])
+            hit = next((s for s in woken if lo[:16] <= s["at"][:16] <= hi), None)
+            if hit and hit.get("session_id"):
+                came_back, matched = hit["session_id"], "time"
+        asked_in = str(w.get("asked_in") or "")
+        out.append({
+            "id": w.get("id"), "from": CHAIN_FROM.get(str(w.get("started_from") or ""), "wake_me"),
+            "asked_at": asked, "asked_in": asked_in if asked_in not in ("", "goal_executor") else None,
+            "why": w.get("why"), "activity": w.get("activity"), "focus": w.get("focus"),
+            "for": _iso(w.get("at")), "status": w.get("status"),
+            "came_back_at": _iso(w.get("running_at") or w.get("started_at")) or None,
+            "came_back_in": came_back, "matched_by": matched,
+            "ended": w.get("ended"), "found": w.get("summary"),
+            "result": w.get("result") if w.get("status") == "failed" else None,
+        })
+    out.sort(key=lambda c: c["asked_at"])
+    return out
+
+
 def _journals(c: sqlite3.Connection, since: str) -> List[Dict[str, Any]]:
     rows = c.execute("SELECT date, journal_type, content, created_at FROM journals "
                      "WHERE created_at >= ? ORDER BY created_at", (since,)).fetchall()
@@ -208,8 +255,13 @@ def build(days: int = 7, data_dir: Optional[Path] = None, now: Optional[datetime
     import record
     take("record", lambda: record.build(days, data_dir=dd, now=now)["entries"])
     c = _db(dd)
+    threads: List[Dict[str, Any]] = []
     if said.get("sessions") == "yes":
         take("sessions", lambda: _sessions(dd, since_dt))
+        try:   # the threads she started: her wakes, drawn across days (Plans 2c1a26fb)
+            threads = chains(dd, since_dt, [e for e in entries if e.get("kind") == "sessions"])
+        except Exception as e:
+            unavailable.append(f"threads: {e}")
     if c is not None:
         if said.get("journals") == "yes":
             take("journals", lambda: _journals(c, since))
@@ -222,4 +274,4 @@ def build(days: int = 7, data_dir: Optional[Path] = None, now: Optional[datetime
     kinds = {**record.KIND_WORDS, **KINDS}
     return {"daemon": os.getenv("CASS_DAEMON_NAME", "Cass"), "days": days, "answers": said,
             "kinds": kinds, "entries": entries, "unavailable": unavailable,
-            "coming_up": _coming_up(dd, said.get("sessions") == "yes")}
+            "coming_up": _coming_up(dd, said.get("sessions") == "yes"), "threads": threads}

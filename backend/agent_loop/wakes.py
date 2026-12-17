@@ -257,7 +257,7 @@ class WakeBook:
         self._save(items)
 
     def finish(self, wake_id: str, status: str, result: str = "", ended: Optional[str] = None,
-               summary: Optional[str] = None) -> None:
+               summary: Optional[str] = None, session_id: Optional[str] = None) -> None:
         items = self._load()
         for w in items:
             if w.get("id") == wake_id:
@@ -267,6 +267,8 @@ class WakeBook:
                     w["ended"] = ended
                 if summary:
                     w["summary"] = " ".join(str(summary).split())[:SUMMARY_KEPT]
+                if session_id:   # the session it ran, so the Daybook can draw the thread (daybook.chains)
+                    w["session_id"] = str(session_id)
                 w["finished_at"] = datetime.now().isoformat(timespec="seconds")
         self._save(items)
 
@@ -310,7 +312,8 @@ async def run_wake(w: Dict[str, Any], book: Optional[WakeBook] = None) -> Any:
     data = getattr(result, "data", None) or {}
     book.finish(w["id"], DONE if ok else FAILED, getattr(result, "message", "") or "",
                 ended=data.get("status") if isinstance(data, dict) else None,
-                summary=data.get("summary") if isinstance(data, dict) else None)
+                summary=data.get("summary") if isinstance(data, dict) else None,
+                session_id=data.get("session_id") if isinstance(data, dict) else None)
     return result
 
 
