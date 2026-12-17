@@ -1740,8 +1740,9 @@ async def _babelr_reply_or_retry(result, turn, place: str, dm: bool = False) -> 
 
 async def _babelr_unstored_turn(events, context):
     """Her turn when her terms say `remember: false`: tools, no history, no memory."""
-    from websocket_handlers import execute_tools_safely, max_tool_iterations
-    response = await agent_client.send_message(context["prompt"], intro_guidance=BABELR_PUBLIC_GUIDANCE)
+    from websocket_handlers import conversation_client, execute_tools_safely, max_tool_iterations
+    client = conversation_client(agent_client)
+    response = await client.send_message(context["prompt"], intro_guidance=BABELR_PUBLIC_GUIDANCE)
     response_text = response.text or ""
     turn_chain = response.chain
     tool_iteration = 0
@@ -1752,7 +1753,7 @@ async def _babelr_unstored_turn(events, context):
         tool_results = await execute_tools_safely(
             execute_tool_batch, response.tool_uses, tool_ctx, TOOL_EXECUTORS
         )
-        response = await agent_client.continue_with_tool_results(tool_results, chain=turn_chain)
+        response = await client.continue_with_tool_results(tool_results, chain=turn_chain)
         turn_chain = response.chain or turn_chain
         if response.text:
             response_text = response.text
@@ -1760,8 +1761,8 @@ async def _babelr_unstored_turn(events, context):
     if text is None and response_text.strip().upper() != "PASS":
         # remember: false keeps nothing, so the retry is just a second ask, unstored.
         logger.info("[Babelr] unstored turn: no reply separable from her thinking; asking again")
-        retry = await agent_client.send_message(context["prompt"] + "\n\n" + BABELR_RETRY_NUDGE,
-                                                intro_guidance=BABELR_PUBLIC_GUIDANCE)
+        retry = await client.send_message(context["prompt"] + "\n\n" + BABELR_RETRY_NUDGE,
+                                          intro_guidance=BABELR_PUBLIC_GUIDANCE)
         text = _babelr_final(retry.text or "")
     return text
 
@@ -1781,7 +1782,7 @@ async def stop_heartbeat_on_shutdown():
 
 @app.on_event("startup")
 async def startup_event():
-    global agent_client, ollama_client, openai_client, current_user_id
+    global agent_client, ollama_client, openai_client, current_user_id, current_llm_provider
 
     # Validate requirements before proceeding
     validate_startup_requirements()
@@ -2171,6 +2172,9 @@ async def startup_event():
     agent_client = clients["agent_client"]
     ollama_client = clients["ollama_client"]
     openai_client = clients["openai_client"]
+    from llm_config import local_model
+    if local_model() and ollama_client:
+        current_llm_provider = LLM_PROVIDER_LOCAL
 
     # Preload TTS voice for faster first response
     from tts import is_available as tts_available

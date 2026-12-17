@@ -2946,6 +2946,12 @@ When in doubt, respond with text first. You can always use a tool in a follow-up
                 "num_ctx": 8192,
             }
         }
+        from llm_config import local_model, ollama_num_ctx
+        if local_model():
+            # One context size for every call (llm_config.ollama_num_ctx): at 8192 the
+            # front of the chat prompt (the daemon's identity) was cut, and a size of its
+            # own made Ollama reload the model on every switch.
+            request_json["options"]["num_ctx"] = ollama_num_ctx()
 
         if tools:
             request_json["tools"] = tools

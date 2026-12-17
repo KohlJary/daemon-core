@@ -147,10 +147,14 @@ def init_llm_clients(
     )
 
     # Initialize Ollama client for local mode
-    if OLLAMA_ENABLED:
+    from llm_config import local_model
+    if OLLAMA_ENABLED or local_model():
         from agent_client import OllamaClient
         logger.info("Initializing Ollama client for local LLM...")
         ollama_client = OllamaClient(daemon_name=daemon_name, daemon_id=daemon_id)
+        if local_model():
+            # LLM_LOCAL_MODEL: chat runs on the one local model like everything else.
+            ollama_client.model = local_model()
         logger.info(f"Ollama ready (model: {ollama_client.model})")
 
     # Initialize OpenAI client if enabled

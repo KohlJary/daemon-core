@@ -338,6 +338,7 @@ ANTHROPIC_API_KEY=your_key_here      # Required (or use Ollama)
 OPENAI_ENABLED=true                   # Optional (off by default)
 OPENAI_API_KEY=your_key_here
 OLLAMA_ENABLED=true                   # Local models, no API bill (off by default)
+LLM_LOCAL_MODEL=qwen3:8b              # Everything on one local model, no key needed (docs/local-models.md)
 CASS_FEATURE_HEARTBEAT=1              # Each autonomous piece is off until you name it (see "What runs on its own")
 AUTONOMY_CALLS_PER_HOUR=60            # Model calls per autonomous piece per hour
 ```

@@ -136,6 +136,11 @@ def init_websocket_state(
     _state["agent_client"] = agent_client
     _state["openai_client"] = openai_client
     _state["ollama_client"] = ollama_client
+    from llm_config import local_model
+    if local_model() and ollama_client:
+        # LLM_LOCAL_MODEL: the active provider is the local one from the start
+        # (a house with no API key has nothing else to answer with).
+        _state["current_llm_provider"] = LLM_PROVIDER_LOCAL
     _state["response_processor"] = response_processor
     _state["tool_executors"] = tool_executors
     _state["create_tool_context"] = create_tool_context_fn
@@ -181,6 +186,15 @@ def set_tts_state(enabled: bool, voice: str = "kirsty", provider: str = "piper")
     _state["tts_enabled"] = enabled
     _state["tts_voice"] = voice
     _state["tts_provider"] = provider
+
+
+def conversation_client(default):
+    """The client a conversational call outside the chat turn should use: the local
+    one under LLM_LOCAL_MODEL (llm_config.local_model), else `default`."""
+    from llm_config import local_model
+    if local_model() and _state["ollama_client"]:
+        return _state["ollama_client"]
+    return default
 
 
 def update_llm_clients(agent_client=None, openai_client=None, ollama_client=None):
@@ -892,7 +906,7 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = None):
                 try:
                     # Generate introduction using the LLM
                     if USE_AGENT_SDK and agent_client:
-                        response = await agent_client.send_message(
+                        response = await conversation_client(agent_client).send_message(
                             message="[New user just created their profile. Please introduce yourself warmly.]",
                             memory_context=intro_context,
                             project_id=None,
@@ -990,7 +1004,7 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = None):
                     if USE_AGENT_SDK and agent_client:
                         if message:
                             # User responded - continue the demo conversation
-                            response = await agent_client.send_message(
+                            response = await conversation_client(agent_client).send_message(
                                 message=message,
                                 memory_context=f"[Onboarding demo conversation with {profile.display_name}. Continue the collaborative exchange, showing genuine partnership.]",
                                 project_id=None,
@@ -1003,7 +1017,7 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = None):
                                 relationship=profile_data.get("relationship", profile.relationship),
                                 profile_context=profile_context
                             )
-                            response = await agent_client.send_message(
+                            response = await conversation_client(agent_client).send_message(
                                 message="[Start the onboarding demo by proposing a collaborative exercise based on what you know about this person.]",
                                 memory_context=demo_context,
                                 project_id=None,
