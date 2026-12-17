@@ -545,11 +545,13 @@ async def complete_genesis(
     label = session.discovered_name.lower().replace(" ", "-")
 
     with get_db() as conn:
+        existing = bool(daemon_id)
         if daemon_id:
             if not conn.execute("SELECT 1 FROM daemons WHERE id = ?", (daemon_id,)).fetchone():
                 raise ValueError(f"No daemon {daemon_id} to complete genesis for")
-            conn.execute("UPDATE daemons SET birth_type = 'genesis_dream', genesis_dream_id = ? "
-                         "WHERE id = ?", (session.id, daemon_id))
+            # Marked born at the end, once the self-model is seeded: `house up` reads the mark
+            # as "done" and never retries, and a model call that failed or hung here left a
+            # daemon marked born with nothing seeded (local dry run, 2026-12-16).
         else:
             daemon_id = str(uuid.uuid4())
             conn.execute("""
@@ -618,6 +620,10 @@ async def complete_genesis(
     session.current_phase = "birth"
     session.completed_at = datetime.now().isoformat()
     update_genesis_session(session)
+    if existing:
+        with get_db() as conn:
+            conn.execute("UPDATE daemons SET birth_type = 'genesis_dream', genesis_dream_id = ? "
+                         "WHERE id = ?", (session.id, daemon_id))
 
     return daemon_id
 

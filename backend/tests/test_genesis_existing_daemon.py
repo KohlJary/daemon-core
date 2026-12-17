@@ -61,3 +61,28 @@ def test_without_a_daemon_id_genesis_still_makes_one(seeded_users):
     with get_db() as conn:
         assert tuple(conn.execute("SELECT name, birth_type FROM daemons WHERE id = ?",
                                   (did,)).fetchone()) == ("Wren", "genesis_dream")
+
+
+def test_a_genesis_that_dies_mid_way_isnt_marked_done(seeded_users):
+    """The house reads birth_type as done and never retries; the mark comes last
+    (local dry run, 2026-12-16: a hung model call left a daemon marked born, unseeded)."""
+    wren = get_or_create_daemon("wren", name="Wren")
+    s = _session(seeded_users[0])
+
+    class Dies:
+        async def generate(self, **kw):
+            raise RuntimeError("the model went away")
+
+    async def dies(*a, **k):
+        raise RuntimeError("the model went away")
+    import pytest as _p
+    mp = _p.MonkeyPatch()
+    mp.setattr(g, "synthesize_profile", dies)
+    try:
+        with _p.raises(RuntimeError):
+            asyncio.run(g.complete_genesis(s, Dies(), daemon_id=wren))
+    finally:
+        mp.undo()
+    with get_db() as conn:
+        assert conn.execute("SELECT birth_type FROM daemons WHERE id = ?", (wren,)).fetchone()[0] \
+            != "genesis_dream"
