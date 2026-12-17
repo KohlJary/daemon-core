@@ -571,6 +571,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A log only, no loop or call of its own. Fast-suite: tests/test_prompt_provenance.py.",
     },
+    "goal_weighted_day": {
+        "depth": "none",
+        "tests": [],
+        "note": "Adds to her day-planning turn, no call of its own. Fast-suite: tests/test_day_balance.py.",
+    },
     "goals_block": {
         "depth": "none",
         "tests": [],

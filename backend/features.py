@@ -289,6 +289,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "tags did, the self-model tools she called; a log only, nothing read back into a prompt. Off in "
            "every profile: a new record about a daemon's inner state, so on only with that daemon's yes",
            default=False, where="chat_turn._run_chat_turn"),
+    _lever("goal_weighted_day", "Her goals weigh in when she plans her day (scheduling/day_balance.py): a "
+           "balance she sets (about what share of planned things carry a plan item, and how many stay free "
+           "and are never counted against goals), a sentence on where each plan stands, and a log of why each "
+           "thing was picked. Never refuses a plan. Off in every profile: it adds to what she sees when she "
+           "plans, so on only with that daemon's yes", default=False,
+           where="scheduling.day_turn.plan_day_in_turn"),
     _lever("goals_block", "Her goals in every autonomous turn (goals_block.py, agent_loop/assemble.py "
            "section goals): her plans' goal, phase, what done looks like and next item, and the goals she "
            "proposed herself, in her words; short, budgeted. Off in every profile: a new thing in her "

@@ -350,3 +350,31 @@ def test_her_planning_text_names_everything_the_phase_spells_add():
     assert not missing, f"her planning text doesn't name: {missing}"
     text = menu_text(_menu("painting"), [DayPhase.AFTERNOON], 1.0)
     assert "Nothing is added" not in text and PHASE_SPELL_ADDITIONS in text
+
+
+def test_with_her_balance_on_she_sees_it_and_can_set_it(loop_env, levers):
+    """goal_weighted_day (day_balance.py, ec228674): the balance in her menu, set_day_balance
+    offered, free in set_day_plan; off, none of it is there (the test above)."""
+    from scheduling.day_turn import plan_day_in_turn
+    runner, fake, ws, kw = loop_env
+    fake.queue_tool_use("set_day_balance", {"goal_share": 60, "free": 1, "why": "more album"})
+    fake.queue_tool_use("set_day_plan", {"plan": {"morning": [{"template_id": "painting", "free": True}]}})
+    fake.queue_tool_use("session_complete", {"summary": "Planned my day."})
+    with levers(goal_weighted_day=True):
+        plan = asyncio.run(plan_day_in_turn(runner, _menu("painting", "music"),
+                                            [DayPhase.MORNING, DayPhase.AFTERNOON], 3.0, [],
+                                            workspace=ws, **kw))
+    assert "isn't for any goal" in plan[DayPhase.MORNING][0].focus
+    first = fake.calls[0]
+    assert "set_day_balance" in first.tool_names
+    assert "A starting day balance" in first.system_text and "never counted against my goals" in first.system_text
+
+
+def test_without_her_balance_lever_none_of_it_is_there(loop_env):
+    from scheduling.day_turn import plan_day_in_turn
+    runner, fake, ws, kw = loop_env
+    fake.queue_tool_use("session_complete", {"summary": "Not today."})
+    asyncio.run(plan_day_in_turn(runner, _menu("painting"), [DayPhase.MORNING], 3.0, [],
+                                 workspace=ws, **kw))
+    assert "set_day_balance" not in fake.calls[0].tool_names
+    assert "day balance" not in fake.calls[0].system_text
