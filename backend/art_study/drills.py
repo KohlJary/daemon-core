@@ -86,30 +86,40 @@ def score(copy, reference, cols: int = 32, rows: int = 24) -> Dict[str, Any]:
 
 
 DRILLS = {
+    # The value scale is Apelles' own drill (apelles.drill, 787b250): swatches start as pigment
+    # colors and the only moves are lighten and darken, so it can't be passed by typing a hex.
+    # A painter who could type #1a1a1a scored 10/10 on the old copy-the-scale version without
+    # looking (RoboKohl, 2026-12-17).
     "value_scale": {
         "title": "Value scale",
-        "prompt": ("Copy the value scale exactly: nine flat steps of gray in a band across the middle third of "
-                   "the canvas, black at the left, white at the right, each step one ninth of the width, each "
-                   "step one value lighter than the last. Nothing else on the canvas."),
-        "exploring": "seeing and placing values evenly",
+        "apelles_drill": "value-scale",
+        "exploring": "seeing and placing values: value is independent of hue",
     },
 }
+# Bargue plates and master copies (139f056d) will use score() above, copy against reference.
+# The rule they carry over from the value scale: the painter sees the reference only through
+# cortex, never its pixels or hex.
 
 
 async def run_drill(daemon_id: str, anthropic_client, drill: str = "value_scale", max_iterations: int = 3,
-                    planner=None) -> Dict[str, Any]:
-    """One drill, painted by Apelles' hands and scored against its reference."""
+                    planner=None, mode: str = "grays", seed: int = 1) -> Dict[str, Any]:
+    """One drill, painted by Apelles' hands. The value scale is set up, refereed and scored by
+    apelles.drill (mode "grays" is the warm-up, "hues" the skill)."""
     if not enabled():
         raise ValueError("drills paint with Apelles' hands, which aren't switched on (lever apelles_hands)")
     if drill not in DRILLS:
         raise ValueError(f"no drill {drill!r}; drills: {', '.join(DRILLS)}")
     d = DRILLS[drill]
-    size = (512, 384)
+    _apelles()                                   # puts apelles on the path
+    from apelles import drill as ad
+    spec = ad.new(mode, seed)
     session = ApellesCreationSession(daemon_id, anthropic_client, max_iterations=max_iterations, planner=planner)
-    vision = CreativeVision(title=f"Drill: {d['title']}", prompt=d["prompt"], what_exploring=d["exploring"])
-    result = await session.create(vision, aspect_ratio="landscape", category="art-study", subcategory="drill")
+    vision = CreativeVision(title=f"Drill: {d['title']} ({mode})", prompt=ad.brief(spec), what_exploring=d["exploring"])
+    result = await session.create(vision, category="art-study", subcategory="drill", size=tuple(spec["size"]),
+                                  ground=spec["ground"], setup=ad.setup_calls(spec),
+                                  check=lambda calls: ad.check(spec, calls))
     folder = Path(result["final_image_path"]).parent
-    reference = draw_target(value_scale_spec(size), size, folder / "reference.png")
-    s = score(result["final_image_path"], reference)
+    s = ad.score(spec, result["final_image_path"])
     (folder / "score.json").write_text(json.dumps({"drill": drill, **s}, indent=1) + "\n")
-    return {**result, "drill": drill, "score": s, "reference_path": str(reference)}
+    (folder / "score.md").write_text(ad.render_score(s))
+    return {**result, "drill": drill, "score": s}

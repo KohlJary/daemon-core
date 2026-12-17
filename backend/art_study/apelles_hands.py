@@ -149,9 +149,15 @@ class ApellesCreationSession:
         return text_of(response)
 
     async def create(self, vision: CreativeVision, aspect_ratio: str = "square",
-                     category: str = "art-study", subcategory: str = "house-style") -> dict:
+                     category: str = "art-study", subcategory: str = "house-style",
+                     size: Optional[tuple] = None, ground: str = "#ffffff",
+                     setup: Optional[List[Dict[str, Any]]] = None, check=None) -> dict:
+        """setup: calls painted first, by the exercise rather than the painter (a drill's starting
+        swatches); they're repainted under every round. check(calls) raises translate.CallError on a
+        call the exercise doesn't allow (a drill refuses typed colors); refused calls aren't painted."""
         cortex, session, translate = _apelles()
-        size = SIZES.get(aspect_ratio, SIZES["square"])
+        size = tuple(size) if size else SIZES.get(aspect_ratio, SIZES["square"])
+        setup = list(setup or [])
         root = _images_root() / self.piece_id
         calls: List[Dict[str, Any]] = []
         canvas: Optional[Path] = None
@@ -163,7 +169,10 @@ class ApellesCreationSession:
                 from PIL import Image
                 root.mkdir(parents=True, exist_ok=True)
                 canvas = root / "ground.png"
-                Image.new("RGB", size, "#ffffff").save(canvas)
+                Image.new("RGB", size, ground).save(canvas)
+                if setup:
+                    canvas = Path(await asyncio.to_thread(session.paint, setup, root / "setup", size, ground,
+                                                          4, "the exercise", vision.title))
             rd = cortex.perceive(str(canvas), previous=previous_read, fold=True)
             reading = cortex.render(rd, previous=previous_read)
             plan = _parse(await self.planner(_plan_prompt(vision, size, reading, calls, n, self.max_iterations, error)))
@@ -177,6 +186,8 @@ class ApellesCreationSession:
             error = None
             if new:
                 try:
+                    if check:
+                        check(new)                            # the exercise's own rules (a drill's moves)
                     for c in new:
                         translate.translate(c, size)          # refuses a bad call before GIMP runs
                 except (translate.CallError, ValueError) as e:
@@ -185,7 +196,7 @@ class ApellesCreationSession:
             if new:
                 calls = calls + new
                 outdir = root / f"round-{n}"
-                painting = await asyncio.to_thread(session.paint, calls, outdir, size, "#ffffff",
+                painting = await asyncio.to_thread(session.paint, setup + calls, outdir, size, ground,
                                                    4, house_identity.daemon_name(), vision.title)
                 previous_read = rd
                 canvas = Path(painting)
