@@ -80,7 +80,7 @@ def test_her_plans_carry_each_phase_measure():
 
 
 def test_her_words_are_quoted_whole_never_cut_mid_goal(lever_on):
-    """Cass, 2026-12-17: quote, don't summarize; never cut a goal in the middle."""
+    """Quoted, not summarized; never cut in the middle of a goal."""
     long_goal = "I want to " + " ".join(f"word{i}" for i in range(120)) + " and that's the end."
     plans = [{**PLANS[0], "goal": long_goal}]
     text = gb.build("d", plans=lambda: plans, goals=lambda d: [])
@@ -116,3 +116,5 @@ def test_she_can_see_it_before_saying_yes_lever_off(monkeypatch):
     assert got["lever_on"] is False and got["plans_error"] is None
     assert got["text"].startswith(gb.HEAD) and "Why the swifts leave early" in got["text"]
     assert got["chars"] == len(got["text"])
+    assert got["conversation"].startswith(gb.CONVERSATION_HEAD) and got["conversation_lever_on"] is False
+    assert "Why the swifts leave early" in got["conversation"]

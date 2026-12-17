@@ -43,8 +43,8 @@ def enabled() -> bool:
 
 
 def _cut(text: Any, n: int = FIELD_CHARS) -> str:
-    """Her words, quoted whole (Cass, 2026-12-17: quote, don't summarize, and never cut a
-    goal in the middle). Only whitespace is folded; `n` is kept for callers and ignored.
+    """Her words, quoted whole: never summarized, never cut in the middle of a goal.
+    Only whitespace is folded; `n` is kept for callers and ignored.
     The budget is met by leaving out whole goals ("and N more"), never by clipping one."""
     return " ".join(str(text or "").split())
 
@@ -182,11 +182,12 @@ def conversation_text(daemon_id: Optional[str] = None, *, scope: str = "private"
                       with_plans: bool = False,
                       plans: Optional[Callable[[], List[Dict[str, Any]]]] = None,
                       goals: Optional[Callable[[Optional[str]], List[Any]]] = None,
-                      max_chars: int = MAX_CHARS) -> str:
+                      max_chars: int = MAX_CHARS, preview: bool = False) -> str:
     """The goals section for a conversation; "" when the lever is off, the conversation
     is public, or she has nothing. `with_plans` adds her plans (the older chat path,
-    which doesn't show them otherwise); the loop's chat already shows them."""
-    if scope == "public" or not conversation_enabled():
+    which doesn't show them otherwise); the loop's chat already shows them. `preview`
+    renders it whatever the lever says, for her to see before she says yes."""
+    if scope == "public" or not (preview or conversation_enabled()):
         return ""
     got_plans: List[Dict[str, Any]] = []
     if with_plans:
