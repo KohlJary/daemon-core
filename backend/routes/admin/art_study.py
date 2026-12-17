@@ -994,6 +994,7 @@ class CreateFromHouseStyleRequest(BaseModel):
     aspect_ratio: str = "square"
     iterative: bool = True  # Use iterative refinement with self-evaluation
     max_iterations: int = 3  # Max refinement iterations per piece
+    hands: str = "comfyui"  # comfyui (image model) or apelles (she paints in GIMP; lever apelles_hands)
 
 
 class IterationHistoryItem(BaseModel):
@@ -1019,6 +1020,7 @@ class HouseStyleCreatedPieceResponse(BaseModel):
     prompt_used: str
     process_id: str
     style_version: int
+    hands: str = "comfyui"  # which hands made it: comfyui or apelles
     # Iteration fields (present when iterative=True)
     total_iterations: Optional[int] = None
     satisfied: Optional[bool] = None
@@ -1231,14 +1233,18 @@ async def create_from_house_style_endpoint(
 
     from art_study.creative_session import create_from_house_style
 
-    results = await create_from_house_style(
-        daemon_id=_daemon_id,
-        anthropic_client=_anthropic_client,
-        num_pieces=request.num_pieces,
-        aspect_ratio=request.aspect_ratio,
-        iterative=request.iterative,
-        max_iterations=request.max_iterations,
-    )
+    try:
+        results = await create_from_house_style(
+            daemon_id=_daemon_id,
+            anthropic_client=_anthropic_client,
+            num_pieces=request.num_pieces,
+            aspect_ratio=request.aspect_ratio,
+            iterative=request.iterative,
+            max_iterations=request.max_iterations,
+            hands=request.hands,
+        )
+    except ValueError as e:   # hands not known, or Apelles' lever off
+        raise HTTPException(status_code=400, detail=str(e))
 
     if not results:
         raise HTTPException(status_code=500, detail="Failed to create artwork")
@@ -1255,6 +1261,7 @@ async def create_from_house_style_endpoint(
             prompt_used=r["prompt_used"],
             process_id=r["process_id"],
             style_version=r.get("style_version", 1),
+            hands=r.get("hands", "comfyui"),
             # Iteration fields (present when iterative=True)
             total_iterations=r.get("total_iterations"),
             satisfied=r.get("satisfied"),
@@ -1267,8 +1274,11 @@ async def create_from_house_style_endpoint(
 
 
 @router.get("/house-style/creations")
-async def list_house_style_creations() -> list[HouseStyleCreatedPieceResponse]:
-    """List all pieces created using Cass's house style."""
+async def list_house_style_creations(hands: Optional[str] = None) -> list[HouseStyleCreatedPieceResponse]:
+    """List all pieces created using Cass's house style. hands=apelles (or comfyui) shows only
+    the pieces those hands made."""
+    if hands not in (None, "comfyui", "apelles"):
+        raise HTTPException(status_code=400, detail="hands is comfyui or apelles")
     if not _daemon_id:
         raise HTTPException(status_code=503, detail="Daemon ID not initialized")
 
@@ -1287,13 +1297,17 @@ async def list_house_style_creations() -> list[HouseStyleCreatedPieceResponse]:
                 gi.image_path,
                 gi.prompt,
                 gi.seed,
-                gi.context_id
+                gi.context_id,
+                gi.generation_type
             FROM creative_processes cp
             JOIN generated_images gi ON cp.image_id = gi.id
             WHERE cp.daemon_id = ?
             AND gi.purpose = 'house_style'
             ORDER BY cp.created_at DESC
         """, (_daemon_id,)).fetchall()
+        from art_study.apelles_hands import hands_of
+        if hands:
+            rows = [r for r in rows if hands_of(r[9]) == hands]
 
         for row in rows:
             image_path = row[5] or ""
@@ -1346,6 +1360,7 @@ async def list_house_style_creations() -> list[HouseStyleCreatedPieceResponse]:
                 prompt_used=row[6] or "",
                 process_id=row[0],
                 style_version=style_version,
+                hands=hands_of(row[9]),
             ))
 
     return results

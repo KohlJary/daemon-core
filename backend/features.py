@@ -289,6 +289,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "tags did, the self-model tools she called; a log only, nothing read back into a prompt. Off in "
            "every profile: a new record about a daemon's inner state, so on only with that daemon's yes",
            default=False, where="chat_turn._run_chat_turn"),
+    _lever("apelles_hands", "Apelles as a second pair of hands in art_study (art_study/apelles_hands.py): the "
+           "daemon paints in GIMP herself, call by call, from Ophanic's text read of the canvas, every call "
+           "with its why and what she saw, logged and replayable; ComfyUI stays as the other hands, and each "
+           "piece records which made it. Off in every profile: new work under a daemon's name, so on only "
+           "with that daemon's yes", default=False, where="art_study.creative_session.create_from_house_style"),
     _lever("goal_weighted_day", "Her goals weigh in when she plans her day (scheduling/day_balance.py): a "
            "balance she sets (about what share of planned things carry a plan item, and how many stay free "
            "and are never counted against goals), a sentence on where each plan stands, and a log of why each "

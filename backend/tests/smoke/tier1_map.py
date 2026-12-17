@@ -578,6 +578,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A log only, no loop or call of its own. Fast-suite: tests/test_prompt_provenance.py.",
     },
+    "apelles_hands": {
+        "depth": "none",
+        "tests": [],
+        "note": "A choice inside art_study's creation path, no loop of its own. Fast-suite: tests/test_apelles_hands.py.",
+    },
     "goal_weighted_day": {
         "depth": "none",
         "tests": [],

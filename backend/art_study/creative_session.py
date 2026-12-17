@@ -475,9 +475,14 @@ async def create_from_house_style(
     aspect_ratio: str = "square",
     iterative: bool = True,
     max_iterations: int = 3,
+    hands: str = "comfyui",
 ) -> list[dict]:
     """
     Create artwork using Cass's personal house style.
+
+    hands: "comfyui" (an image model paints from a prompt, the default) or "apelles" (the
+    daemon paints in GIMP herself, call by call; art_study/apelles_hands.py, lever
+    apelles_hands). Each piece records which hands made it.
 
     Unlike create_from_synthesis (which uses a single artist's influence),
     this uses Cass's synthesized personal style - the combination of elements
@@ -499,6 +504,14 @@ async def create_from_house_style(
     Returns:
         List of created pieces with paths and creative process records
     """
+    if hands not in ("comfyui", "apelles"):
+        raise ValueError(f"hands is comfyui or apelles, not {hands!r}")
+    if hands == "apelles":
+        from .apelles_hands import enabled as apelles_on
+        if not apelles_on():
+            raise ValueError("Apelles' hands aren't switched on (lever apelles_hands)")
+        iterative = True   # Apelles always paints in rounds
+
     from .house_style import get_style_prompt_context
     from .persistence import get_personal_style, list_adopted_elements
 
@@ -539,6 +552,7 @@ async def create_from_house_style(
     if iterative:
         # Use iterative creation with self-evaluation and refinement
         from .iterative_creation import IterativeCreationSession, CreativeVision
+        from .apelles_hands import ApellesCreationSession
 
         for comp in compositions:
             try:
@@ -553,7 +567,8 @@ async def create_from_house_style(
                     what_exploring=comp.get("exploration", ""),
                 )
 
-                session = IterativeCreationSession(
+                session_cls = ApellesCreationSession if hands == "apelles" else IterativeCreationSession
+                session = session_cls(
                     daemon_id=daemon_id,
                     anthropic_client=anthropic_client,
                     max_iterations=max_iterations,
@@ -600,6 +615,8 @@ async def create_from_house_style(
                     "total_iterations": result["total_iterations"],
                     "satisfied": result["satisfied"],
                     "iteration_history": result["iterations"],
+                    "hands": result.get("hands", "comfyui"),
+                    **({"log_path": result["log_path"]} if result.get("log_path") else {}),
                 })
 
                 logger.info(
