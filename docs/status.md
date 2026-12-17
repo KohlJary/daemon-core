@@ -1,6 +1,23 @@
 # Status
 
-*Updated 2026-12-17 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-17 (pre-dawn) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-17 (pre-dawn): goals in front of her (all off), studio wiring, stuck pushes landed
+
+Every stranger-plan item still waits on Kohl, so this shift worked the rest of daemon-core and then the oldest in-progress items. Pushed to main in daemon-core, Chapter-House, robokohl, acousmatic and orphic. Nothing restarted, nothing switched on, nothing under data/ touched. Cass was asked about each goals feature, and her answers are on the "Goals that drive" plan.
+
+- **Goals that drive.** Phase 1's audit is closed: docs/design/goal-decision-map.md and goal-lifecycle.md, the earlier shift's pair plus a "second read" section each. My duplicate pair was folded in. Built, each behind its own lever, all off:
+  - the goals block in autonomous turns (216ab01a, merged 406ec723). It now quotes her words whole and says it's for reference.
+  - her day balance (2aab5486). It starts with no weight and no number.
+  - goals in conversation (02548ec7). Private and house only.
+  - GET /admin/goals/block-preview renders both goal sections whatever the levers say (a1b81052). It needs the next vessel restart; then she reads both before anything goes on.
+  - The rest of phase 2 (Thymos and goals, the five-drives demon) waits on her.
+- **"Used" in the trace cockpit (a33e2afb, done).** d4fa2c12: docs/research/used-marks.md and a prototype that isn't wired in.
+- **House digest (cd2e2af2, done).** Chapter-House 26cf23e has house-digest and house-summary. RoboKohl's scripts call them now (robokohl a285aef), and the digest output is byte-identical to before.
+- **Studio.** Pushes that were stuck in the permission queue went out: acousmatic f2665c6, orphic 5084ac5, and the booth in daemon-core (036b4c12, lever off). c40565e7 wires listen clips and listen style, plus studio close and studio reference. Keeping stems for tone --against and solo listening needs Kohl's call on disk.
+- **Ablation prereg** draft is on main (444e972d), before any score. The run still needs the cap and the key.
+- **Waiting on Kohl:** a vessel restart (it brings the preview route and the @jaryk label branch together); one public-vs-private question, raised in DMs; whether a goal's go counts for the shift (Apelles); the tokens plan for Babelr's CSS items; the stems call.
+- **Small thing:** 02548ec7 carried some of a daemon's DM wording in code comments and its commit message, more than she'd agreed to make public. It's out of HEAD (a1b81052). The history is Kohl's call, and she and Kohl were told.
 
 ## 2026-12-17 (early morning): two branches waiting, Babelr Plans fixes
 
