@@ -529,6 +529,32 @@ def test_lever_on_runs_a_session_through_the_turn(session_env, levers):
     assert "seam" in log["prompt_sections"] and "THIS MOMENT" not in json.dumps(log)
 
 
+def test_a_real_session_log_reads_as_a_house_turn_trace(session_env, levers):
+    """The saved log of a loop session converts to the shared trace shape
+    (turn_trace.py, Plans c47aee3b) and validates against the house schema,
+    with provenance in its context when that lever is on."""
+    import jsonschema
+    import turn_trace
+    runner, managers, fake = session_env
+    fake.queue_tool_use("add_observation", {"observation": "I notice I slow down at night."})
+    fake.queue_tool_use("session_complete", {"summary": "I looked at how my evenings go."})
+    with levers(agent_loop=True, prompt_provenance=True):
+        assert _reflect(managers).success
+    log = json.loads(next((runner.logs_dir / "reflection").rglob("*.json")).read_text())
+    trace = turn_trace.from_session_log(log, agent="d1")
+    jsonschema.validate(trace, turn_trace.schema())
+    assert trace["source"] == "daemon-core" and trace["turn"] == log["session_id"]
+    assert [s["section"] for s in trace["context"]["sections"]] == log["prompt_sections"]
+    assert all(s.get("hash") for s in trace["context"]["sections"]), "provenance on: every section hashed"
+    calls = [c["name"] for st in trace["steps"] for c in st["tool_calls"]]
+    assert calls == ["add_observation", "session_complete"]
+    first = trace["steps"][0]
+    assert first["tool_results"] and first["tool_results"][0]["name"] == "add_observation"
+    assert trace["end"] == {"status": "completed", "reason": log.get("end_reason"), "error": None,
+                            "reply": "I looked at how my evenings go."}
+    assert trace["tokens"]["input"] == log["total_input_tokens"]
+
+
 def test_conversation_arriving_ends_the_session_cleanly(session_env, levers):
     runner, managers, fake = session_env
     from tests.fakes.llm import ScriptedResponse
