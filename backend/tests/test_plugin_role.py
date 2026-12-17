@@ -76,6 +76,6 @@ def test_every_listed_route_exists():
     """A typo in the list would silently reach nothing: each entry is a real GET."""
     pytest.importorskip("slowapi")  # walks main_sdk, which needs the full runtime deps (CI "full" job)
     from main_sdk import app  # noqa: F401  heavy, but the only way to see every mounted route
-    mounted = {(m, p[len("/admin"):] if p.startswith("/admin/") else p)
-               for m, p in ((m, getattr(r, "path", "")) for r in app.routes for m in getattr(r, "methods", ()) or ())}
+    from route_guard import iter_mounted_routes  # flattens FastAPI's lazily-included routers (0.16x+)
+    mounted = {(m, p[len("/admin"):] if p.startswith("/admin/") else p) for m, p, _, _ in iter_mounted_routes(app)}
     assert PLUGIN_ROUTES <= mounted, PLUGIN_ROUTES - mounted
