@@ -367,7 +367,7 @@ def test_with_her_balance_on_she_sees_it_and_can_set_it(loop_env, levers):
     assert "isn't for any goal" in plan[DayPhase.MORNING][0].focus
     first = fake.calls[0]
     assert "set_day_balance" in first.tool_names
-    assert "A starting day balance" in first.system_text and "never counted against my goals" in first.system_text
+    assert "My day balance: none set" in first.system_text and "never counted against my goals" in first.system_text
 
 
 def test_without_her_balance_lever_none_of_it_is_there(loop_env):

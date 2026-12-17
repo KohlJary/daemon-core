@@ -576,6 +576,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Adds to her day-planning turn, no call of its own. Fast-suite: tests/test_day_balance.py.",
     },
+    "goals_in_conversation": {
+        "depth": "none",
+        "tests": [],
+        "note": "A chat context section, no call of its own. Fast-suite: tests/test_goals_in_conversation.py.",
+    },
     "goals_block": {
         "depth": "none",
         "tests": [],
