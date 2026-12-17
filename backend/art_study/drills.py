@@ -67,13 +67,9 @@ def score(copy, reference, cols: int = 32, rows: int = 24) -> Dict[str, Any]:
             ys = slice(gy * rows // 3, (gy + 1) * rows // 3)
             xs = slice(gx * cols // 3, (gx + 1) * cols // 3)
             regions[f"r{gy + 1}c{gx + 1}"] = round(float(diff[ys, xs].mean()), 2)
-    overlays = []
-    for n, s in enumerate(rr.shapes):
-        if s.share < LARGE:
-            continue
-        labs = [int(rc.labels[y, x]) for y, x in s.cells if rc.labels[y, x] >= 0]
-        best = max(labs.count(l) for l in set(labs)) if labs else 0
-        overlays.append({"shape": s.letter, "value": s.value, "share_in_one_copy_shape": round(best / len(s.cells), 3)})
+    overlays = _overlay(rr, rc)
+    reverse = _overlay(rc, rr)
+    edges = _edges(rr.edge, rc.edge)
     return {
         "grid": f"{cols}x{rows}",
         "value_error_overall": round(float(diff.mean()), 3),
@@ -81,8 +77,55 @@ def score(copy, reference, cols: int = 32, rows: int = 24) -> Dict[str, Any]:
         "cells_exact": round(float((diff == 0).mean()), 3),
         "shape_overlay_mean": round(sum(o["share_in_one_copy_shape"] for o in overlays) / len(overlays), 3) if overlays else None,
         "shapes": overlays,
-        "how": "cortex.perceive on both at the same grid; value digits 0-9; no model",
+        # Both ways (2026-12-17): a blank canvas is one shape, so every reference shape lands
+        # "in one copy shape" and the forward mean is 1.0. Measured from the copy's side, the
+        # blank's one shape spreads over all of the reference's.
+        "shape_overlay_reverse_mean": _mean(reverse),
+        "shape_overlay_both": min(_mean(overlays) or 0, _mean(reverse) or 0) if overlays and reverse else None,
+        **edges,
+        "how": "cortex.perceive on both at the same grid; value digits 0-9; edges: the reference's edge "
+               "cells against the copy's, one cell of slack; no model",
     }
+
+
+def _mean(overlays: List[Dict[str, Any]]) -> Optional[float]:
+    return round(sum(o["share_in_one_copy_shape"] for o in overlays) / len(overlays), 3) if overlays else None
+
+
+def _overlay(a, b) -> List[Dict[str, Any]]:
+    """For each large shape in read `a`, the share of its cells that read `b` puts in one shape."""
+    out = []
+    for s in a.shapes:
+        if s.share < LARGE:
+            continue
+        labs = [int(b.labels[y, x]) for y, x in s.cells if b.labels[y, x] >= 0]
+        best = max(labs.count(l) for l in set(labs)) if labs else 0
+        out.append({"shape": s.letter, "value": s.value, "share_in_one_copy_shape": round(best / len(s.cells), 3)})
+    return out
+
+
+def _edges(ref_edge, copy_edge) -> Dict[str, Any]:
+    """Edge cells of the reference against the copy's, each allowed one cell of slack.
+
+    The channel a blank can't pass (Bargue outline plates are mostly paper, so value error
+    barely tells a blank from a copy). An edge cell is one at or above the reference's own
+    median edge + 2 (at least 3), so paper grain isn't an edge; the copy is held to the same
+    threshold. Recall: the share of the reference's edges the copy has; precision: the share
+    of the copy's edges the reference has; edge_f1 combines them. A blank scores 0."""
+    import numpy as np
+    t = max(3, int(np.median(ref_edge)) + 2)
+    er, ec = ref_edge >= t, copy_edge >= t
+
+    def grow(m):
+        o = m.copy()
+        o[1:] |= m[:-1]; o[:-1] |= m[1:]; o[:, 1:] |= m[:, :-1]; o[:, :-1] |= m[:, 1:]
+        return o
+    recall = float((er & grow(ec)).sum() / er.sum()) if er.sum() else None
+    precision = float((ec & grow(er)).sum() / ec.sum()) if ec.sum() else 0.0
+    f1 = (2 * recall * precision / (recall + precision)) if recall and precision else 0.0
+    return {"edge_threshold": t, "edge_cells_reference": int(er.sum()),
+            "edge_recall": None if recall is None else round(recall, 3),
+            "edge_precision": round(precision, 3), "edge_f1": round(f1, 3)}
 
 
 DRILLS = {
