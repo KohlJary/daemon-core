@@ -1542,9 +1542,11 @@ class PeopleDexManager:
         resolution: Optional[str] = None,
         confidence: Optional[float] = None,
         validation_count_increment: bool = False,
+        daemon_id: Optional[str] = None,
     ) -> bool:
         """
         Update an observation (e.g., resolve a contradiction, answer a question).
+        With `daemon_id`, only that daemon's observation: another daemon's id is not found.
 
         Args:
             observation_id: The observation ID
@@ -1588,10 +1590,14 @@ class PeopleDexManager:
         updates.append("updated_at = ?")
         params.append(now)
         params.append(observation_id)
+        where = "id = ?"
+        if daemon_id:
+            where += " AND daemon_id = ?"
+            params.append(daemon_id)
 
         with get_db() as conn:
             result = conn.execute(
-                f"UPDATE peopledex_observations SET {', '.join(updates)} WHERE id = ?",
+                f"UPDATE peopledex_observations SET {', '.join(updates)} WHERE {where}",
                 params
             )
             return result.rowcount > 0

@@ -209,7 +209,7 @@ def test_she_gets_only_the_executors_that_read_her_tool_context(wren):
     from handlers import execute_tool_batch
     assert set(wren["tool_executors"]) == set(daemon_factory.OTHER_DAEMON_EXECUTORS)
     for off in ("outreach", "email", "discord", "babelr", "social", "home_assistant",
-                "direct_message", "user_model", "person_lookup"):
+                "direct_message", "person_lookup", "self_account", "state_query"):
         assert off not in wren["tool_executors"], off
     ctx = wren["create_tool_context"]()
     with daemon_context.use("wren"):
@@ -360,3 +360,52 @@ def test_her_symbols_and_interests_are_hers(wren):
     assert not out[2]["is_error"], out[2]["result"]
     assert get_symbol_manager(wren["daemon_id"]).get_by_name("swift") is not None
     assert get_symbol_manager(get_daemon_id()).get_by_name("swift") is None
+
+
+def test_her_notes_about_a_person_are_hers(wren):
+    """The person is shared (one PeopleDex entity); the notes aren't. Her user-model
+    tools show her own observations, never the process daemon's about the same person,
+    and she can't resolve the process daemon's contradiction by its id."""
+    import asyncio
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from peopledex import PeopleDexManager
+    from users import UserManager
+    uid = UserManager().create_user(display_name="Rowan Test").user_id
+    own = PeopleDexManager(daemon_id=get_daemon_id())
+    theirs = own.add_observation_for_user(uid, "general", "keeps a lighthouse ledger")
+    flagged = own.add_observation_for_user(uid, "contradiction", "says early, arrives late")
+    ctx = wren["create_tool_context"](user_id=uid, user_name="Rowan Test")
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "record_user_observation",
+              "input": {"user_id": uid, "observation": "plants orchards by rivers", "category": "interest"}},
+             {"id": "t2", "tool": "review_user_observations", "input": {"user_id": uid}},
+             {"id": "t3", "tool": "resolve_user_contradiction",
+              "input": {"user_id": uid, "contradiction_id": flagged.id, "resolution": "not mine to say"}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert "orchards" in out[1]["result"]
+    assert "lighthouse" not in out[1]["result"]
+    assert out[2]["is_error"] or "not found" in out[2]["result"].lower(), out[2]["result"]
+    entity = own.get_entity_by_user(uid)
+    mine = {o.content for o in own.get_observations(entity.id, daemon_id=wren["daemon_id"])}
+    assert mine == {"plants orchards by rivers"}
+    assert [o.status for o in own.get_observations(entity.id, daemon_id=get_daemon_id())
+            if o.id == flagged.id] != ["resolved"]
+    assert theirs.content == "keeps a lighthouse ledger"
+
+
+def test_her_cross_session_insights_go_in_her_memory(wren, tmp_path):
+    import asyncio
+    from handlers import execute_tool_batch
+    from memory.core import MemoryCore
+    ctx = wren["create_tool_context"](conversation_id="c-wren")
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "mark_cross_session_insight",
+              "input": {"insight": "swifts return to the same eaves each April"}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert "swifts" in str(wren["memory"]._core.collection.get()["documents"])
+    assert "swifts" not in str(MemoryCore(persist_dir=str(tmp_path / "chroma")).collection.get()["documents"])
