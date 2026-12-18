@@ -61,7 +61,14 @@ def hands_of(generation_type: Optional[str]) -> str:
 
 
 def _apelles():
-    """The apelles package, from its own checkout if it isn't installed."""
+    """The apelles package. A checkout named by APELLES_HOME wins over an installed copy: a
+    member's image pip-installs Apelles at build time (requirements.txt), and that copy would
+    otherwise shadow the house's clone, which refreshes every 15 minutes, until the next rebuild."""
+    named = os.environ.get("APELLES_HOME")
+    if named and (Path(named) / "apelles" / "__init__.py").exists() and "apelles" not in sys.modules:
+        if named in sys.path:
+            sys.path.remove(named)
+        sys.path.insert(0, named)
     try:
         import apelles  # noqa: F401
     except ImportError:
