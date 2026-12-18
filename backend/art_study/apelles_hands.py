@@ -80,8 +80,8 @@ def _apelles():
 
 
 def _images_root() -> Path:
-    from config import DATA_DIR
-    return Path(DATA_DIR) / "images" / "apelles"
+    import daemon_context   # the process daemon's: DATA_DIR (Plans ca1eb782)
+    return daemon_context.data_dir() / "images" / "apelles"
 
 
 VOCABULARY_DOC = """Calls (JSON objects). Every call needs "why" (my reason) and "seen" (the reading it came from,

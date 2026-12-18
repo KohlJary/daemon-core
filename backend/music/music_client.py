@@ -224,8 +224,8 @@ class MusicClient:
 
     def __init__(self, base_url: str = ACESTEP_API_URL):
         self.base_url = base_url
-        from config import DATA_DIR
-        self.output_dir = DATA_DIR / "music"
+        import daemon_context   # DATA_DIR/music for the process's own daemon (Plans ca1eb782)
+        self.output_dir = daemon_context.data_dir() / "music"
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.library = MusicLibrary(self.output_dir)
 
@@ -616,13 +616,20 @@ class MusicClient:
         ))
 
 
-# Singleton instance
+# Singleton instance (the process daemon's); other daemons get one each (Plans ca1eb782).
 _music_client: Optional[MusicClient] = None
+_other_music_clients: dict = {}
 
 
 def get_music_client() -> MusicClient:
-    """Get or create the music client singleton."""
+    """Get or create the music client for the daemon this work is for."""
     global _music_client
+    import daemon_context
+    other = daemon_context.other_label()
+    if other:
+        if other not in _other_music_clients:
+            _other_music_clients[other] = MusicClient()
+        return _other_music_clients[other]
     if _music_client is None:
         _music_client = MusicClient()
     return _music_client

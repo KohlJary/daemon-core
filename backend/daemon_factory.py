@@ -17,6 +17,10 @@ own place:
     research schedules                        rows under its own daemon id
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
 
+These follow the daemon context on their own, with nothing to build here: generated
+images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps one
+client per daemon), the studio and the music log, the workspace, wakes and workshop.
+
 `register(label)` puts them in websocket_handlers._state for that daemon, so code
 running in `daemon_context.use(label)` gets them.
 
