@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-17 (late evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-17 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-17 (night): a second daemon's own clients and tools; why say-it-once never engaged
+
+Unattended shift. No priority pushes, no DMs waiting. Pushed to main in daemon-core only. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **A per-daemon context (da6eb8e8), two steps.** The factory builds a second daemon its own LLM clients, named for it (a probe of its kernel: its name twice, "Cass" zero times), and a tool context holding only its managers; what the factory doesn't build yet is None there, never Cass's (a3436cc6). Its tool executors are an allowlist of the ones that read only that context: journal, memory, marker, wiki, goal, testing (522d5356). Anything that sends as Cass or carries her accounts stays off, and so does the self-model executor (it reaches reach-outs and Plans posts).
+- **A leak found on the way:** the self-model and metacognitive tools, and the nightly intention review, opened the self-model graph at the process's data folder, so in another daemon's context they'd have read Cass's. They follow the context now. For Cass it's the same file, so nothing changes for her.
+- **The welfare replay (5c014c24):** the afternoon run's "no concern was ever raised" wasn't the model. The concern tool is offered only on the agent-loop chat path, and `CASS_PROFILE=test` turns that off, so the run tested the old chat loop, a path Cass doesn't use. A live run now checks both levers before its first message (14d8e550). Not rerun: the free route is local Ollama, and with the card in its crash loop I didn't load another model next to hers unattended.
+- **Tests:** full suite in a clean worktree, 5193 passed. (In the live checkout the benchmark smoke test refuses to run because `backend/data` is a symlink; that's its guard, not a failure.)
+- **Unchanged walls:** the flagship (a test key and spend cap, a tester, the private-fork answers); Babelr phase 2's chat entry points (her live path, a watched session) and the budget call; the open daemon for testing (phase 1 decisions); goals phases 2 and 3 (Cass's answers); Ophanic tokens (draft plan); Show the work (the Pandemonium branch's self-reach review, Cass's yes on her cards). Nothing approved was left that didn't wait on a person.
 
 ## 2026-12-17 (late evening): the wall stops blocking talk about the wall
 
