@@ -17,6 +17,7 @@ own place:
     roadmap milestones                        DATA_DIR/daemons/<label>/roadmap
     its wiki (a git repo of its own)          DATA_DIR/daemons/<label>/wiki
     research schedules                        rows under its own daemon id
+    research and solo reflection sessions     rows under its own daemon id
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
     the consciousness-testing stores          DATA_DIR/daemons/<label>/testing
 
@@ -30,20 +31,23 @@ running in `daemon_context.use(label)` gets them.
 It also builds the daemon's LLM clients (agent_client, and ollama_client and
 openai_client where the vessel has them on), named for the daemon and keyed to its
 id, so the kernel they build says its name; and `create_tool_context`, which hands a
-tool only this daemon's managers. Managers the factory doesn't build yet ( projects, research and reflection runners and queues, the interview
-dispatcher, world state) are None in its tool context: a tool that needs one fails,
+tool only this daemon's managers. Managers the factory doesn't build yet (projects, web research, the research and
+reflection runners and queues, the interview dispatcher, world state) are None in its tool context: a tool that needs one fails,
 it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
 testing, self_model, recall, letters, commitments, interest,
 symbol, user_model, peopledex, insight, stakeholder, activity, dream, calendar, task, roadmap,
-research_scheduler, interview). A goal or roadmap manager built
+research_scheduler, interview, research_session, solo_reflection). A goal or roadmap manager built
 for another daemon treats an id that isn't its daemon's as missing; the research
 scheduler loads only its daemon's rows, so another's schedule ids aren't there. Its
 requests wait for approval: nothing runs a second daemon's scheduler yet, so an
 approved one doesn't fire. Interview protocols and analyses are files in its own
-folder; with no dispatcher built, run_interview refuses, so it calls no outside model. PeopleDex keeps the people themselves
+folder; with no dispatcher built, run_interview refuses, so it calls no outside model. Its research and solo reflection sessions are rows under
+its own id; with no runner, initiate_autonomous_research refuses and
+request_solo_reflection says nothing would start it, so neither spends a token.
+start_research_session only opens a timed record (web search stays off). PeopleDex keeps the people themselves
 (names, handles, facts) shared across daemons by design, and each daemon's notes
 about them (observations, moments, patterns) under its own id; for another daemon
 the user-model tools read and change only its own notes.
@@ -94,6 +98,8 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         from calendar_manager import CalendarManager
         from task_manager import TaskManager
         from roadmap import RoadmapManager
+        from research_session import ResearchSessionManager
+        from solo_reflection import SoloReflectionManager
 
         dd = daemon_context.data_dir()
         (dd / "cass").mkdir(parents=True, exist_ok=True)
@@ -115,6 +121,8 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             "calendar_manager": CalendarManager(daemon_id),
             "task_manager": TaskManager(daemon_id),
             "roadmap_manager": RoadmapManager(daemon_id),
+            "research_session_manager": ResearchSessionManager(daemon_id),
+            "reflection_manager": SoloReflectionManager(daemon_id),
         }
         from wiki import WikiStorage, WikiRetrieval
         from research_scheduler import ResearchScheduler
@@ -152,8 +160,7 @@ def _llm_clients(daemon_id: str) -> Dict[str, Any]:
 # ToolContext fields create_tool_context fills from main_sdk globals that this factory
 # doesn't build per daemon yet. They stay None in a daemon's tool context.
 TOOL_CONTEXT_NOT_BUILT = (
-    "research_manager",
-    "research_session_manager", "research_runner", "reflection_manager", "project_manager",
+    "research_manager", "research_runner", "project_manager",
     "research_queue", "proposal_queue", "reflection_runner_getter", "interview_dispatcher",
     "world_state_source",
 )
@@ -164,7 +171,7 @@ TOOL_CONTEXT_NOT_BUILT = (
 OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model",
                           "recall", "letters", "commitments", "interest", "symbol",
                           "user_model", "peopledex", "insight", "stakeholder", "activity", "dream", "calendar", "task", "roadmap",
-                          "research_scheduler", "interview")
+                          "research_scheduler", "interview", "research_session", "solo_reflection")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -183,6 +190,19 @@ async def _own_self_model_tool(tool_name: str, tool_input: Dict, **kw) -> Dict[s
                 "error": f"{tool_name} isn't available to this daemon yet: it acts through another daemon's accounts."}
     from handlers import execute_self_model_tool
     return await execute_self_model_tool(tool_name=tool_name, tool_input=tool_input, **kw)
+
+
+async def _own_solo_reflection_tool(tool_name: str, tool_input: Dict, reflection_manager=None,
+                                    reflection_runner=None, **kw) -> Dict[str, Any]:
+    """execute_solo_reflection_tool with no runner. Its no-runner reply to
+    request_solo_reflection says the session will start later; nothing starts one for
+    this daemon, so it says that instead. Reading its own sessions is unchanged."""
+    if tool_name == "request_solo_reflection":
+        return {"success": False,
+                "error": "Solo reflection sessions don't run for this daemon yet: nothing would start one."}
+    from handlers import execute_solo_reflection_tool
+    return await execute_solo_reflection_tool(tool_name=tool_name, tool_input=tool_input,
+                                              reflection_manager=reflection_manager, reflection_runner=None)
 
 
 def _tool_executors() -> Dict[str, Any]:
@@ -219,6 +239,8 @@ def _tool_executors() -> Dict[str, Any]:
         "roadmap": handlers.execute_roadmap_tool,
         "research_scheduler": handlers.execute_research_scheduler_tool,
         "interview": handlers.execute_interview_tool,
+        "research_session": handlers.execute_research_session_tool,
+        "solo_reflection": _own_solo_reflection_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
@@ -247,6 +269,8 @@ def _tool_context_fn(v: Dict[str, Any], dd):
             task_manager=v["task_manager"],
             roadmap_manager=v["roadmap_manager"],
             research_scheduler=v["research_scheduler"],
+            research_session_manager=v["research_session_manager"],
+            reflection_manager=v["reflection_manager"],
             consciousness_test_runner=v["consciousness_test_runner"],
             fingerprint_analyzer=v["fingerprint_analyzer"],
             drift_detector=v["drift_detector"],

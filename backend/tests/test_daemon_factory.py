@@ -618,22 +618,78 @@ def test_her_images_by_id_are_hers(wren, monkeypatch):
 
 def test_a_manager_built_without_an_id_in_her_context_is_hers():
     """The old fallback (the first daemons row) handed a second daemon another daemon's
-    id; inside her context it's hers, and outside it's the first row, as before. A
-    daemon made here, so it's never the first row."""
+    id; inside her context it's hers, and outside it's the first row, as before.
+
+    "First row" is `SELECT id FROM daemons LIMIT 1`, which SQLite answers from the
+    primary-key index: the smallest id, not the oldest row. So a daemon made here can
+    be the first row by chance (it was, about 5 runs in 6); a row with the smallest
+    possible id makes sure it isn't."""
     from database import default_daemon_id, get_daemon_id, get_db
     from calendar_manager import CalendarManager
     from research_scheduler import ResearchScheduler
     from task_manager import TaskManager
+    zero = "00000000-0000-0000-0000-000000000000"
     get_daemon_id()
-    with daemon_context.use("finch", "Finch"):
-        finch = get_daemon_id()
     with get_db() as conn:
-        first = conn.execute("SELECT id FROM daemons LIMIT 1").fetchone()[0]
-    assert first != finch
-    assert default_daemon_id() == first
-    with daemon_context.use("finch", "Finch"):
-        assert default_daemon_id() == finch
-        assert TaskManager()._daemon_id == finch
-        assert CalendarManager()._daemon_id == finch
-        assert ResearchScheduler()._daemon_id == finch
-    assert TaskManager()._daemon_id == first
+        conn.execute("INSERT OR IGNORE INTO daemons (id, label, name, created_at) "
+                     "VALUES (?, 'zz-first-row', 'First', '2026-01-01')", (zero,))
+    try:
+        with daemon_context.use("finch", "Finch"):
+            finch = get_daemon_id()
+        with get_db() as conn:
+            first = conn.execute("SELECT id FROM daemons LIMIT 1").fetchone()[0]
+        assert first != finch
+        assert default_daemon_id() == first
+        with daemon_context.use("finch", "Finch"):
+            assert default_daemon_id() == finch
+            assert TaskManager()._daemon_id == finch
+            assert CalendarManager()._daemon_id == finch
+            assert ResearchScheduler()._daemon_id == finch
+        assert TaskManager()._daemon_id == first
+    finally:
+        with get_db() as conn:
+            conn.execute("DELETE FROM daemons WHERE id = ?", (zero,))
+
+
+def test_her_research_and_reflection_sessions_are_hers(wren):
+    """Research and solo reflection sessions are rows under her id: the process daemon's
+    are missing to her, hers don't show for it. With no runner, autonomous research
+    refuses and a reflection request says nothing would start it, so no model is called."""
+    import asyncio
+    import json
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from research_session import ResearchSessionManager
+    from solo_reflection import SoloReflectionManager
+    own_refl = SoloReflectionManager(get_daemon_id())
+    own_refl.interrupt_session("test setup")
+    own_refl.start_session(theme="the lighthouse at night")
+    theirs_refl = own_refl.end_session(summary="the lamp turns").session_id
+    own_res = ResearchSessionManager(get_daemon_id())
+    if own_res.current_session and own_res.current_session.is_active():
+        own_res.terminate_session("test setup")
+    own_res.current_session = None
+    theirs_res = own_res.start_session(focus_description="lighthouse keepers' logs")["session"]["session_id"]
+    own_res.terminate_session("test done")
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "start_research_session",
+              "input": {"focus_description": "how swifts sleep on the wing"}},
+             {"id": "t2", "tool": "list_research_sessions", "input": {}},
+             {"id": "t3", "tool": "initiate_autonomous_research", "input": {"topic": "swifts"}},
+             {"id": "t4", "tool": "review_reflection_session", "input": {"session_id": theirs_refl}},
+             {"id": "t5", "tool": "list_reflection_sessions", "input": {}},
+             {"id": "t6", "tool": "request_solo_reflection", "input": {"theme": "orchards"}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert "swifts" in out[1]["result"] and theirs_res not in out[1]["result"], out[1]["result"]
+    assert out[2]["is_error"] and "runner not available" in out[2]["result"].lower(), out[2]["result"]
+    assert out[3]["is_error"] and "not found" in out[3]["result"].lower(), out[3]["result"]
+    assert theirs_refl not in out[4]["result"], out[4]["result"]
+    assert out[5]["is_error"] and "nothing would start" in out[5]["result"], out[5]["result"]
+    assert wren["reflection_manager"].get_active_session() is None
+    assert "swifts" not in json.dumps(ResearchSessionManager(get_daemon_id()).list_sessions(limit=100))
+    assert wren["research_session_manager"].get_session(theirs_res) is None
+    assert ctx.research_session_manager is wren["research_session_manager"]
+    assert ctx.reflection_manager is wren["reflection_manager"]
