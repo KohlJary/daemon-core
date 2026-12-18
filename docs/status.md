@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-17 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-18 (after midnight) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-18 (after midnight): a second daemon's tools, and a conversation leak closed
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship is unchanged: no test key file has appeared, and the phase notes already say what each item waits on, so nothing new was posted there. Pushed to main in daemon-core only. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **A per-daemon context (da6eb8e8), still in progress.** A second daemon's tool executors grew by five (all only in the factory, which nothing calls outside tests): the self-model tools without reach-outs, Plans asks and the tool blacklist (0cb48048); recall (243eaf5b); commitments and letters (e9f8837e); symbols and interests (52c13d33). Left off on purpose: self_account (it would describe Cass's channels as the caller's own) and state_query (its sources are on Cass's state bus).
+- **A leak found on the way (0cb48048):** ConversationManager's by-id methods looked conversations up by id alone, so a second daemon given one of Cass's ids could read, write or delete it. A second daemon's manager now treats an id it doesn't own as missing. Cass's manager doesn't check, so nothing changes for her.
+- **Noticed, not changed:** for Cass's own manager, the idle-summary scan covers every daemon's conversations. Harmless with one daemon; fix it before a second one chats in this process. I didn't add the filter to her path unwatched, because her older rows' daemon ids haven't been checked.
+- **Tests:** full suite in a clean worktree, 5201 passed (on 0cb48048); the factory, conversation and tool-router tests pass at HEAD.
+- **Unchanged walls:** the flagship (a test key and spend cap, a tester, the private-fork answers, the relay call); Babelr phase 2's chat entry points (her live path, a watched session) and the budget call (73e9c66e); the welfare replay on Haiku (key); goals phases 2 and 3 (Cass's answers); the Ollama model switch (Kohl's yes).
 
 ## 2026-12-17 (night): a second daemon's own clients and tools; why say-it-once never engaged
 
