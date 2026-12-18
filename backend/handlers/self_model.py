@@ -956,10 +956,9 @@ def _handle_get_unacknowledged_milestones(tool_input: Dict, ctx: ToolContext) ->
 def _handle_trace_belief_sources(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle trace_belief_sources tool - trace where a belief came from.
     Delegates to GraphQueryBuilder."""
-    from config import DATA_DIR
     from handlers.graph_queries import GraphQueryBuilder, format_belief_trace
 
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
     query_builder = GraphQueryBuilder(graph)
 
     query = tool_input.get("query", "")
@@ -985,10 +984,9 @@ def _handle_trace_belief_sources(tool_input: Dict, ctx: ToolContext) -> Dict:
 def _handle_find_self_contradictions(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle find_self_contradictions tool - find tensions in self-model.
     Delegates to GraphQueryBuilder."""
-    from config import DATA_DIR
     from handlers.graph_queries import GraphQueryBuilder, format_contradiction_analysis
 
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
     query_builder = GraphQueryBuilder(graph)
 
     include_resolved = tool_input.get("include_resolved", False)
@@ -1007,8 +1005,7 @@ def _handle_find_self_contradictions(tool_input: Dict, ctx: ToolContext) -> Dict
 
 def _handle_query_self_graph(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle query_self_graph tool - semantic search across self-model."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     query = tool_input.get("query", "")
     node_types_raw = tool_input.get("node_types", [])
@@ -1081,8 +1078,7 @@ def _handle_query_self_graph(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_check_growth_edge_evidence(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle check_growth_edge_evidence tool - verify growth edge substance."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     edge_area = tool_input.get("edge_area", "")
 
@@ -1167,8 +1163,7 @@ def _handle_check_growth_edge_evidence(tool_input: Dict, ctx: ToolContext) -> Di
 
 def _handle_get_graph_stats(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle get_graph_stats tool - show graph statistics."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     stats = graph.get_stats()
 
@@ -1310,8 +1305,7 @@ def _handle_analyze_narration(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_register_intention(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle register_intention tool - declare a behavioral intention for tracking."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     intention = tool_input.get("intention", "")
     condition = tool_input.get("condition", "")
@@ -1346,8 +1340,7 @@ def _handle_register_intention(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_log_intention_outcome(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle log_intention_outcome tool - record success/failure of an intention."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     intention_id = tool_input.get("intention_id", "")
     success = tool_input.get("success", False)
@@ -1397,8 +1390,7 @@ def _handle_log_intention_outcome(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_get_active_intentions(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle get_active_intentions tool - list active intentions with stats."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     intentions = graph.get_active_intentions()
 
@@ -1426,8 +1418,7 @@ def _handle_get_active_intentions(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_review_friction(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle review_friction tool - identify failing intentions with hypotheses."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     min_attempts = tool_input.get("min_attempts", 3)
     max_success_rate = tool_input.get("max_success_rate", 0.4)
@@ -1460,8 +1451,7 @@ def _handle_review_friction(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_update_intention_status(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle update_intention_status tool - mark intention achieved or abandoned."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     intention_id = tool_input.get("intention_id", "")
     status = tool_input.get("status", "")
@@ -1512,8 +1502,7 @@ def _handle_update_intention_status(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_log_situational_inference(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle log_situational_inference tool - capture what you're reading about the situation."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     user_state = tool_input.get("user_state", "")
     driving_assumptions = tool_input.get("driving_assumptions", "")
@@ -1551,8 +1540,7 @@ def _handle_log_situational_inference(tool_input: Dict, ctx: ToolContext) -> Dic
 
 def _handle_get_situational_inferences(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle get_situational_inferences tool - review past situational readings."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     # Filter options
     conversation_id = tool_input.get("conversation_id")
@@ -1584,8 +1572,7 @@ def _handle_get_situational_inferences(tool_input: Dict, ctx: ToolContext) -> Di
 
 def _handle_analyze_inference_patterns(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle analyze_inference_patterns tool - identify patterns in situational readings."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     user_id = tool_input.get("user_id")
     min_count = tool_input.get("min_count", 3)
@@ -1637,8 +1624,7 @@ def _handle_analyze_inference_patterns(tool_input: Dict, ctx: ToolContext) -> Di
 
 def _handle_log_presence(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle log_presence tool - track how present you were in a conversation."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     presence_level = tool_input.get("presence_level", "")
     if not presence_level or presence_level not in ("full", "partial", "distanced"):
@@ -1685,8 +1671,7 @@ def _handle_log_presence(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_get_presence_logs(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle get_presence_logs tool - review past presence logs."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     conversation_id = tool_input.get("conversation_id")
     user_id = tool_input.get("user_id")
@@ -1727,8 +1712,7 @@ def _handle_get_presence_logs(tool_input: Dict, ctx: ToolContext) -> Dict:
 
 def _handle_analyze_presence_patterns(tool_input: Dict, ctx: ToolContext) -> Dict:
     """Handle analyze_presence_patterns tool - identify patterns in presence behavior."""
-    from config import DATA_DIR
-    graph = get_self_model_graph(DATA_DIR)
+    graph = get_self_model_graph()
 
     user_id = tool_input.get("user_id")
     min_count = tool_input.get("min_count", 2)

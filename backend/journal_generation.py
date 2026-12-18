@@ -746,9 +746,8 @@ async def _review_intentions_for_date(date_str: str, conversations: list):
 
     try:
         from self_model_graph import get_self_model_graph
-        from config import DATA_DIR
 
-        graph = get_self_model_graph(DATA_DIR)
+        graph = get_self_model_graph()
         intentions = graph.get_active_intentions()
 
         if not intentions:

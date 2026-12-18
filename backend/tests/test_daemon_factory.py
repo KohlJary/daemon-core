@@ -56,9 +56,9 @@ def test_memories_dont_cross(wren, tmp_path):
 
 
 def test_registered_she_gets_her_own_and_nothing_she_wasnt_given(tmp_path):
-    base = {"memory": "the process daemon's memory", "agent_client": "the process daemon's client",
+    base = {"memory": "the process daemon's memory", "tool_executors": "the process daemon's tools",
             "tts_enabled": False}
-    state = DaemonState(base, scoped={"memory", "agent_client", "self_manager"})
+    state = DaemonState(base, scoped={"memory", "tool_executors", "self_manager"})
     got = daemon_factory.register("wren", persist_dir=str(tmp_path / "chroma"), state=state)
     assert "wren" in state.registered()
     assert state["memory"] == "the process daemon's memory", "outside her context: unchanged"
@@ -66,7 +66,7 @@ def test_registered_she_gets_her_own_and_nothing_she_wasnt_given(tmp_path):
         assert state["memory"] is got["memory"]
         assert state["tts_enabled"] is False, "process-wide settings are shared"
         with pytest.raises(DaemonStateMissing):
-            state["agent_client"]
+            state["tool_executors"]
 
 
 def test_building_her_writes_nothing_outside_her_own_folder(tmp_path):
@@ -132,3 +132,71 @@ def test_her_testing_stores_are_hers(wren):
     assert wren["memory_coherence_tests"].memory is wren["memory"]
     assert wren["consciousness_test_runner"].fingerprint_analyzer is wren["fingerprint_analyzer"]
     assert wren["drift_detector"].fingerprint_analyzer is wren["fingerprint_analyzer"]
+
+
+def test_her_llm_clients_say_her_name_and_id(wren):
+    """Plans da6eb8e8: her own clients, named for her and keyed to her id, so the
+    kernel they build is hers; never the process daemon's client."""
+    from database import get_daemon_id
+    client = wren["agent_client"]
+    assert client is not None
+    assert client.daemon_name == "Wren"
+    assert client.daemon_id == wren["daemon_id"] != get_daemon_id()
+
+
+def test_a_daemon_built_without_a_name_is_called_by_its_label(tmp_path):
+    juniper = daemon_factory.build("juniper", persist_dir=str(tmp_path / "chroma"))
+    assert juniper["agent_client"].daemon_name == "Juniper"
+
+
+def test_her_tool_context_carries_only_her_managers(wren):
+    """Every manager in her tool context is one the factory built for her; the ones
+    it doesn't build yet are None, never the process daemon's."""
+    import dataclasses
+    ctx = wren["create_tool_context"](user_id="u1", user_name="Sam", scope="public")
+    assert ctx.daemon_id == wren["daemon_id"]
+    assert (ctx.user_id, ctx.user_name, ctx.scope) == ("u1", "Sam", "public")
+    hers = {id(v) for v in wren.values()}
+    plain = {"scope", "user_id", "user_name", "conversation_id", "project_id", "daemon_id", "storage_dir"}
+    for f in dataclasses.fields(ctx):
+        value = getattr(ctx, f.name)
+        if f.name in daemon_factory.TOOL_CONTEXT_NOT_BUILT:
+            assert value is None, f.name
+        elif f.name not in plain:
+            assert value is None or id(value) in hers, f.name
+    assert ctx.memory is wren["memory"]
+    assert ctx.graph is wren["self_model_graph"]
+    from config import DATA_DIR
+    assert ctx.storage_dir == Path(DATA_DIR) / "daemons" / "wren" / "testing"
+
+
+def test_registered_her_tool_context_and_client_are_hers(tmp_path):
+    base = {"agent_client": "the process daemon's client",
+            "create_tool_context": "the process daemon's factory"}
+    state = DaemonState(base, scoped={"agent_client", "create_tool_context", "tool_executors"})
+    got = daemon_factory.register("wren", persist_dir=str(tmp_path / "chroma"), state=state)
+    with daemon_context.use("wren"):
+        assert state["agent_client"] is got["agent_client"]
+        assert state["create_tool_context"] is got["create_tool_context"]
+        with pytest.raises(DaemonStateMissing):
+            state["tool_executors"]
+    assert state["agent_client"] == "the process daemon's client"
+
+
+def test_her_self_model_tools_read_her_graph_not_the_process_daemons(wren, monkeypatch):
+    """The self-model and metacognitive handlers opened the graph at the process's
+    DATA_DIR, so in her context they read the process daemon's self-model. They
+    follow the context now (the same file as before for the process daemon)."""
+    from config import DATA_DIR
+    from self_model_graph import get_self_model_graph
+    from handlers import self_model as sm, metacognitive
+    own = get_self_model_graph()
+    assert own is get_self_model_graph(Path(DATA_DIR)), "the process daemon's file is unchanged"
+    stats = {**wren["self_model_graph"].get_stats(), "total_nodes": 4242}
+    monkeypatch.setattr(wren["self_model_graph"], "get_stats", lambda: stats)
+    with daemon_context.use("wren"):
+        assert get_self_model_graph() is wren["self_model_graph"]
+        assert metacognitive._graph() is wren["self_model_graph"]
+        got = sm._handle_get_graph_stats({}, wren["create_tool_context"]())
+    assert "4242" in got["result"]
+    assert own is not wren["self_model_graph"]
