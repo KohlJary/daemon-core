@@ -360,6 +360,19 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
         available=lambda: _dwarf_fortress_on(),
     ),
 
+    # A weekly standup (standup_turn.py; plan "Goals that drive", phase 3): last week's
+    # book and her goals; she may propose her week in Plans with her own tool.
+    "standup": WorkUnitTemplate(
+        id="standup",
+        name="My Week",
+        description="Look back at last week's book and my goals, and if I want, propose this week as a plan of mine for a single yes.",
+        action_sequence=["session.standup"],
+        default_duration_minutes=20,
+        estimated_cost_usd=0.15,
+        category="reflection",
+        available=lambda: _standup_on(),
+    ),
+
     "kohl_blog": WorkUnitTemplate(
         id="kohl_blog",
         name="Kohl's Blog",
@@ -560,6 +573,14 @@ def _listening_session_on() -> bool:
     try:
         from features import is_enabled
         return is_enabled("listening") and is_enabled("listening_session")
+    except Exception:
+        return False
+
+
+def _standup_on() -> bool:
+    try:
+        from standup_turn import available
+        return available()
     except Exception:
         return False
 

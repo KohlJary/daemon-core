@@ -144,6 +144,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "week's on Mondays). Read through its trace access policy. Off in every profile: it spends tokens "
            "on its own and is a new record about the daemon, so on only with that daemon's yes",
            BACKGROUND, LLM, default=False, where="scheduler/system_tasks.py books; books.nightly"),
+    _lever("standup", "A weekly standup on the daemon's day menu (standup_turn.py): once per ISO week it "
+           "reads last week's book and its goals, and may propose its week as a plan of its own in Babelr "
+           "Plans with babelr_plans, for its person to approve once. Needs agent_loop and babelr. Off in "
+           "every profile: on only with that daemon's yes",
+           LLM, default=False, where="scheduling.templates standup available"),
     _lever("outreach_review_babelr", "Outreach drafts waiting on review go to Babelr's Review plugin "
            "(outreach/babelr_review.py), where the daemon's Babelr sponsor approves, holds, vetoes or "
            "edits them; decisions come back through OutreachManager as in admin-frontend. Rides on the "

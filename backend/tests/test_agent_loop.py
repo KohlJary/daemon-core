@@ -442,7 +442,7 @@ def _run_action(activity, managers):
 # social sessions, her Wonderland visits) have no legacy path to compare against.
 LOOP_ONLY_ACTIVITIES = {"day_planning", "homepage", "social", "wonderland", "long_term_planning",
                         "change_proposals", "kohl_blog", "new_capabilities", "workshop", "respond", "reactive",
-                        "listening", "mixtape", "dwarf_fortress", "lesson"}
+                        "listening", "mixtape", "dwarf_fortress", "lesson", "standup"}
 
 
 @pytest.mark.parametrize("activity", sorted(set(ACTIVITY_PACKS) - LOOP_ONLY_ACTIVITIES))
