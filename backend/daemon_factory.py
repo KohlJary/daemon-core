@@ -25,13 +25,21 @@ client per daemon), the studio and the music log, the workspace, wakes and works
 `register(label)` puts them in websocket_handlers._state for that daemon, so code
 running in `daemon_context.use(label)` gets them.
 
+It also builds the daemon's LLM clients (agent_client, and ollama_client and
+openai_client where the vessel has them on), named for the daemon and keyed to its
+id, so the kernel they build says its name; and `create_tool_context`, which hands a
+tool only this daemon's managers. Managers the factory doesn't build yet (calendar,
+tasks, roadmap, projects, research and reflection runners and queues, the interview
+dispatcher, world state) are None in its tool context: a tool that needs one fails,
+it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
+
 What it doesn't build, on purpose:
-  - the LLM clients, tool executors and the helper functions main_sdk builds around
-    the process daemon's managers (agent_client, tool_executors, create_tool_context,
-    process_inline_tags, ...). Reading one in another daemon's context raises
-    DaemonStateMissing (daemon_context.DaemonState), so a half-wired daemon fails
-    loudly instead of thinking with the process daemon's. They come with the chat
-    entry points.
+  - the tool executors and the helper functions main_sdk builds around the process
+    daemon's managers (tool_executors, process_inline_tags, ...). Some executors
+    carry the process daemon's own accounts (email, Discord, Babelr, Home Assistant),
+    so which ones a second daemon gets is its own step. Reading one in another
+    daemon's context raises DaemonStateMissing (daemon_context.DaemonState), so a
+    half-wired daemon fails loudly instead of acting as the process daemon.
   - the process daemon. Its managers are main_sdk's; `build` refuses its label.
   - a seeded self-model. startup.init_heavy_components fills an empty graph from the
     data already on disk, which for the process daemon is its own history; for a new
@@ -97,12 +105,67 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             "protocol_manager": ProtocolManager(storage_dir=str(dd / "interviews" / "protocols")),
         })
         values.update(_testing_stores(dd, values))
+        values.update(_llm_clients(daemon_id))
+        values["create_tool_context"] = _tool_context_fn(values, dd)
         try:
             from state_bus import get_state_bus
             values["state_bus"] = get_state_bus(daemon_id)
         except Exception:   # optional, as in init_websocket_state
             pass
         return values
+
+
+def _llm_clients(daemon_id: str) -> Dict[str, Any]:
+    """The daemon's own clients, the way startup.init_llm_clients builds the process
+    daemon's, with its name (house_identity follows the context) and its id. Called
+    inside its context."""
+    from house_identity import daemon_name
+    from startup import init_llm_clients
+    return init_llm_clients(daemon_name=daemon_name(), daemon_id=daemon_id)
+
+
+# ToolContext fields create_tool_context fills from main_sdk globals that this factory
+# doesn't build per daemon yet. They stay None in a daemon's tool context.
+TOOL_CONTEXT_NOT_BUILT = (
+    "calendar_manager", "task_manager", "roadmap_manager", "research_manager",
+    "research_session_manager", "research_runner", "reflection_manager", "project_manager",
+    "research_queue", "proposal_queue", "reflection_runner_getter", "interview_dispatcher",
+    "world_state_source",
+)
+
+
+def _tool_context_fn(v: Dict[str, Any], dd):
+    """main_sdk.create_tool_context's signature, filled only from this daemon's own
+    managers (TOOL_CONTEXT_NOT_BUILT stay None)."""
+    from handlers import ToolContext
+
+    def create_tool_context(user_id=None, user_name=None, conversation_id=None,
+                            project_id=None, scope: str = "private"):
+        return ToolContext(
+            scope=scope, user_id=user_id, user_name=user_name,
+            conversation_id=conversation_id, project_id=project_id,
+            daemon_id=v["daemon_id"],
+            memory=v["memory"],
+            conversation_manager=v["conversation_manager"],
+            token_tracker=v["token_tracker"],
+            self_manager=v["self_manager"],
+            graph=v["self_model_graph"],
+            user_manager=v["user_manager"],
+            wiki_storage=v["wiki_storage"],
+            marker_store=v["marker_store"],
+            goal_manager=v["goal_manager"],
+            research_scheduler=v["research_scheduler"],
+            consciousness_test_runner=v["consciousness_test_runner"],
+            fingerprint_analyzer=v["fingerprint_analyzer"],
+            drift_detector=v["drift_detector"],
+            authenticity_scorer=v["authenticity_scorer"],
+            storage_dir=dd / "testing",
+            interview_analyzer=v["interview_analyzer"],
+            protocol_manager=v["protocol_manager"],
+            state_bus=v.get("state_bus"),
+            longitudinal_manager=v["longitudinal_test_manager"],
+        )
+    return create_tool_context
 
 
 def _testing_stores(dd, v: Dict[str, Any]) -> Dict[str, Any]:

@@ -34,9 +34,8 @@ def _graph():
     """The shared self-model graph. Intentions, stakes and preference tests
     live there (the same methods the register_intention/document_stake/
     record_preference_test tools use), not on SelfManager."""
-    from config import DATA_DIR
     from self_model_graph import get_self_model_graph
-    return get_self_model_graph(DATA_DIR)
+    return get_self_model_graph()
 
 
 def _match_intention_id(graph, intention_id: Optional[str]) -> Optional[str]:
@@ -195,10 +194,9 @@ async def execute_observation(obs: ParsedObservation, ctx: MetacognitiveContext)
 
         elif obs.target == "context":
             # Situational inference
-            from config import DATA_DIR
             from self_model_graph import get_self_model_graph
 
-            graph = get_self_model_graph(DATA_DIR)
+            graph = get_self_model_graph()
             confidence = "high" if (obs.confidence and obs.confidence >= 0.8) else "moderate" if (obs.confidence and obs.confidence >= 0.5) else "low"
 
             # Parse content - format: "user_state | driving_assumptions" or just content
@@ -398,10 +396,9 @@ async def execute_note(note: ParsedNote, ctx: MetacognitiveContext) -> Dict:
 
         elif note.note_type == "presence":
             # Presence log
-            from config import DATA_DIR
             from self_model_graph import get_self_model_graph
 
-            graph = get_self_model_graph(DATA_DIR)
+            graph = get_self_model_graph()
             level = note.level or "full"
 
             if level not in ("full", "partial", "distanced"):
@@ -694,10 +691,9 @@ async def execute_narration(narration: ParsedNarration, ctx: MetacognitiveContex
     Logs narration/deflection patterns for self-monitoring.
     """
     try:
-        from config import DATA_DIR
         from self_model_graph import get_self_model_graph
 
-        graph = get_self_model_graph(DATA_DIR)
+        graph = get_self_model_graph()
 
         if hasattr(graph, 'log_narration_context'):
             result = graph.log_narration_context(
