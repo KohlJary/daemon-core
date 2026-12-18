@@ -35,11 +35,11 @@ it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
-testing). The rest stay off for now: some send as the process daemon or carry its
-accounts (outreach, email, Discord, Babelr, social, Home Assistant), and the
-self-model executor reaches reach-outs, Plans posts and the process-wide tool
-blacklist. A tool whose executor is off answers "No executor registered"
-(handlers.tool_router.route_tool); it never runs as the process daemon.
+testing, self_model). The rest stay off for now: they send as the process daemon or
+carry its accounts (outreach, email, Discord, Babelr, social, Home Assistant). The
+self-model executor comes without SELF_MODEL_TOOLS_OFF (reach-outs, Plans posts, the
+process-wide tool blacklist). A tool whose executor is off answers "No executor
+registered" (handlers.tool_router.route_tool); it never runs as the process daemon.
 
 What it doesn't build, on purpose:
   - the helper functions main_sdk builds around the process daemon's managers
@@ -143,7 +143,25 @@ TOOL_CONTEXT_NOT_BUILT = (
 
 # Executors a daemon other than the process's own gets: each one's handler reads only
 # the tool context. Widen it one executor at a time, after reading the handler.
-OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing")
+OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model")
+
+# Self-model tools that reach past the daemon's own self-model, so another daemon
+# doesn't get them: reach_out and reach_out_channel message the process daemon's
+# primary partner through its accounts; request_architectural_change posts in Plans
+# as the process daemon; modify_tool_access writes the process-wide tool blacklist.
+# Every other self-model handler reads and writes only the tool context's graph and
+# self_manager, or rows under the daemon's own id (research focus, research triggers).
+SELF_MODEL_TOOLS_OFF = ("reach_out", "reach_out_channel", "request_architectural_change",
+                        "modify_tool_access")
+
+
+async def _own_self_model_tool(tool_name: str, tool_input: Dict, **kw) -> Dict[str, Any]:
+    """execute_self_model_tool, minus SELF_MODEL_TOOLS_OFF."""
+    if tool_name in SELF_MODEL_TOOLS_OFF:
+        return {"success": False,
+                "error": f"{tool_name} isn't available to this daemon yet: it acts through another daemon's accounts."}
+    from handlers import execute_self_model_tool
+    return await execute_self_model_tool(tool_name=tool_name, tool_input=tool_input, **kw)
 
 
 def _tool_executors() -> Dict[str, Any]:
@@ -155,6 +173,7 @@ def _tool_executors() -> Dict[str, Any]:
         "wiki": handlers.execute_wiki_tool,
         "goal": handlers.execute_goal_tool,
         "testing": handlers.execute_testing_tool,
+        "self_model": _own_self_model_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
