@@ -209,13 +209,79 @@ def test_she_gets_only_the_executors_that_read_her_tool_context(wren):
     from handlers import execute_tool_batch
     assert set(wren["tool_executors"]) == set(daemon_factory.OTHER_DAEMON_EXECUTORS)
     for off in ("outreach", "email", "discord", "babelr", "social", "home_assistant",
-                "direct_message", "self_model", "user_model", "person_lookup"):
+                "direct_message", "user_model", "person_lookup"):
         assert off not in wren["tool_executors"], off
     ctx = wren["create_tool_context"]()
     with daemon_context.use("wren"):
         out = asyncio.run(execute_tool_batch(
-            [{"id": "t1", "tool": "get_graph_stats", "input": {}}], ctx, wren["tool_executors"]))
+            [{"id": "t1", "tool": "send_email", "input": {}}], ctx, wren["tool_executors"]))
     assert out[0]["is_error"] and "No executor registered" in out[0]["result"]
+
+
+def test_her_self_model_tools_write_her_graph(wren):
+    """The self-model executor, on her own self-model: an observation she records lands
+    in her graph and her profile, never the process daemon's."""
+    import asyncio
+    from handlers import execute_tool_batch
+    from self_model_graph import get_self_model_graph
+    own = get_self_model_graph()
+    before = own.get_stats()["total_nodes"]
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "record_self_observation",
+              "input": {"observation": "I like the sound of rain on tin", "category": "preference"}},
+             {"id": "t2", "tool": "review_self_model", "input": {"focus": "observations"}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert not out[1]["is_error"], out[1]["result"]
+    assert "rain on tin" in out[1]["result"]
+    assert wren["self_model_graph"].get_stats()["total_nodes"] >= 1
+    assert own.get_stats()["total_nodes"] == before
+    assert "rain on tin" not in str(own.to_dict() if hasattr(own, "to_dict") else "")
+
+
+def test_her_self_model_tools_that_act_through_another_daemons_accounts_are_off(wren, monkeypatch):
+    """reach_out (the process daemon's partner and accounts), request_architectural_change
+    (a Plans post as the process daemon) and modify_tool_access (the process-wide
+    blacklist) are refused before any handler runs."""
+    import asyncio
+    from handlers import execute_tool_batch
+    from handlers import self_model as sm
+    ran = []
+    for name in daemon_factory.SELF_MODEL_TOOLS_OFF:
+        monkeypatch.setitem(sm.TOOL_HANDLERS, name, lambda i, c, n=name: ran.append(n) or {"success": True})
+    ctx = wren["create_tool_context"]()
+    calls = [{"id": f"t{i}", "tool": n, "input": {"reason": "x", "message": "hi", "title": "t"}}
+             for i, n in enumerate(daemon_factory.SELF_MODEL_TOOLS_OFF)]
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(calls, ctx, wren["tool_executors"]))
+    assert ran == []
+    for r in out:
+        assert r["is_error"] and "isn't available to this daemon" in r["result"], r
+
+
+def test_her_conversations_dont_reach_the_process_daemons(wren):
+    """ConversationManager looks conversations up by id alone. In her context, an id
+    that isn't hers reads as missing and can't be written or deleted; her own work."""
+    from conversations import ConversationManager
+    own = ConversationManager()
+    theirs = own.create_conversation(title="the process daemon's").id
+    own.add_message(theirs, "user", "something private")
+    mine_mgr = wren["conversation_manager"]
+    with daemon_context.use("wren"):
+        mine = mine_mgr.create_conversation(title="wren's").id
+        assert mine_mgr.add_message(mine, "user", "hello")
+        assert mine_mgr.load_conversation(mine).messages[0].content == "hello"
+        assert mine_mgr.load_conversation(theirs) is None
+        assert mine_mgr.add_message(theirs, "user", "planted") is False
+        assert mine_mgr.get_recent_messages(theirs) == []
+        assert mine_mgr.get_message_count(theirs) == 0
+        assert mine_mgr.delete_conversation(theirs) is False
+        assert theirs not in mine_mgr.get_idle_conversations_needing_summary(idle_minutes=-1, min_unsummarized=0)
+    got = own.load_conversation(theirs)
+    assert [m.content for m in got.messages] == ["something private"], "unchanged"
+    assert own.load_conversation(mine) is not None, "the process daemon's manager doesn't check"
 
 
 def test_her_goal_tool_runs_on_her_goals(wren):

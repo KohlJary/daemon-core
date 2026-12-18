@@ -10,6 +10,8 @@ from typing import List, Dict, Optional
 from dataclasses import dataclass, asdict
 import uuid
 
+import functools
+
 from database import get_db, json_serialize, json_deserialize, get_daemon_id
 
 
@@ -90,6 +92,22 @@ class Conversation:
         )
 
 
+def _owned(empty):
+    """A by-id method of another daemon's ConversationManager answers `empty` (as if the
+    id didn't exist) for a conversation that isn't that daemon's. These look a
+    conversation up by id alone, so without it a second daemon handed one of the
+    process daemon's ids would read, write or delete it (Plans da6eb8e8). The process
+    daemon's own manager is unchanged: it never checks."""
+    def wrap(fn):
+        @functools.wraps(fn)
+        def inner(self, conversation_id, *args, **kwargs):
+            if self._scoped and not self._owns(conversation_id):
+                return empty() if callable(empty) else empty
+            return fn(self, conversation_id, *args, **kwargs)
+        return inner
+    return wrap
+
+
 class ConversationManager:
     """
     Manages multiple conversations with SQLite persistence.
@@ -104,7 +122,17 @@ class ConversationManager:
         Args:
             storage_dir: Ignored - kept for API compatibility. Database path is in config.
         """
+        import daemon_context
         self.daemon_id = get_daemon_id()
+        # Built for a daemon other than the process's own: by-id methods check the
+        # conversation is this daemon's (_owned). Off for the process daemon.
+        self._scoped = daemon_context.other_label() is not None
+
+    def _owns(self, conversation_id: str) -> bool:
+        with get_db() as conn:
+            row = conn.execute("SELECT daemon_id FROM conversations WHERE id = ?",
+                               (conversation_id,)).fetchone()
+        return row is not None and row[0] == self.daemon_id
 
     def _emit_conversation_event(self, event_type: str, data: dict) -> None:
         """Emit a conversation event to the state bus."""
@@ -176,6 +204,7 @@ class ConversationManager:
             is_continuous=is_continuous
         )
 
+    @_owned(None)
     def load_conversation(self, conversation_id: str) -> Optional[Conversation]:
         """Load a conversation by ID"""
         with get_db() as conn:
@@ -236,6 +265,7 @@ class ConversationManager:
                 is_continuous=bool(row['is_continuous'])
             )
 
+    @_owned(False)
     def add_message(
         self,
         conversation_id: str,
@@ -399,6 +429,7 @@ class ConversationManager:
                 for row in cursor.fetchall()
             ]
 
+    @_owned(False)
     def delete_conversation(self, conversation_id: str) -> bool:
         """Delete a conversation (messages cascade automatically)"""
         with get_db() as conn:
@@ -411,6 +442,7 @@ class ConversationManager:
 
         return True
 
+    @_owned(0)
     def get_message_count(self, conversation_id: str) -> int:
         """Get number of messages in a conversation"""
         with get_db() as conn:
@@ -420,6 +452,7 @@ class ConversationManager:
             )
             return cursor.fetchone()[0]
 
+    @_owned(False)
     def update_title(self, conversation_id: str, new_title: str) -> bool:
         """Update a conversation's title"""
         with get_db() as conn:
@@ -442,6 +475,7 @@ class ConversationManager:
 
         return True
 
+    @_owned(False)
     def assign_to_project(
         self,
         conversation_id: str,
@@ -468,6 +502,7 @@ class ConversationManager:
 
         return True
 
+    @_owned(False)
     def assign_to_user(
         self,
         conversation_id: str,
@@ -595,6 +630,7 @@ class ConversationManager:
 
         return results[:limit]
 
+    @_owned(list)
     def get_recent_messages(
         self,
         conversation_id: str,
@@ -622,6 +658,7 @@ class ConversationManager:
             messages.reverse()
             return messages
 
+    @_owned(list)
     def get_unsummarized_messages(
         self,
         conversation_id: str,
@@ -667,6 +704,7 @@ class ConversationManager:
                 for row in cursor.fetchall()
             ]
 
+    @_owned(False)
     def mark_messages_summarized(
         self,
         conversation_id: str,
@@ -693,6 +731,7 @@ class ConversationManager:
 
         return True
 
+    @_owned(False)
     def needs_auto_summary(
         self,
         conversation_id: str,
@@ -710,6 +749,7 @@ class ConversationManager:
 
             return (row['messages_since_last_summary'] or 0) >= threshold
 
+    @_owned(False)
     def update_working_summary(
         self,
         conversation_id: str,
@@ -737,6 +777,7 @@ class ConversationManager:
 
         return True
 
+    @_owned(None)
     def get_working_summary(self, conversation_id: str) -> Optional[str]:
         """Get the working summary for a conversation, as it should reach her prompt.
 
@@ -786,10 +827,12 @@ class ConversationManager:
                 FROM conversations c
                 WHERE c.messages_since_last_summary >= ?
                   AND (SELECT MAX(m.timestamp) FROM messages m WHERE m.conversation_id = c.id) < ?
-            """, (min_unsummarized, cutoff_time))
+            """ + (" AND c.daemon_id = ?" if self._scoped else ""),
+                (min_unsummarized, cutoff_time) + ((self.daemon_id,) if self._scoped else ()))
 
             return [row['id'] for row in cursor.fetchall()]
 
+    @_owned(False)
     def exclude_message(
         self,
         conversation_id: str,
@@ -805,6 +848,7 @@ class ConversationManager:
 
             return cursor.rowcount > 0
 
+    @_owned(None)
     def get_message_by_timestamp(
         self,
         conversation_id: str,
