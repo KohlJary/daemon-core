@@ -693,3 +693,35 @@ def test_her_research_and_reflection_sessions_are_hers(wren):
     assert wren["research_session_manager"].get_session(theirs_res) is None
     assert ctx.research_session_manager is wren["research_session_manager"]
     assert ctx.reflection_manager is wren["reflection_manager"]
+
+
+def test_her_world_context_is_hers_and_carries_no_ones_location(wren, tmp_path):
+    """Her world observations go in her own self-model; her world context is her own
+    rollups and observations. A person's location is stored per person, not per
+    daemon, so she doesn't get it: not for whoever she's talking to, not by user id."""
+    import asyncio
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from sources.world_state_source import WorldStateSource
+    from users import UserManager
+    uid = UserManager().create_user(display_name="Rowan Location").user_id
+    WorldStateSource(get_daemon_id(), str(tmp_path)).update_user_location(uid, city="Lighthouse Point")
+    assert wren["world_state_source"].get_user_location_summary(uid) == "Lighthouse Point", \
+        "the store is shared; the executor is what withholds it"
+    ctx = wren["create_tool_context"](user_id=uid)
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "record_world_observation",
+              "input": {"observation": "the swifts came back early", "category": "trend"}},
+             {"id": "t2", "tool": "get_world_context", "input": {}},
+             {"id": "t3", "tool": "get_world_context", "input": {"user_id": uid}}],
+            ctx, wren["tool_executors"]))
+    for r in out:
+        assert not r["is_error"], r["result"]
+    for r in out[1:]:
+        assert "Lighthouse Point" not in r["result"] and "User Location" not in r["result"], r["result"]
+        assert "swifts came back early" in r["result"], r["result"]
+    mine = [o.observation for o in wren["self_manager"].get_observations_by_category("world_awareness")]
+    assert any("swifts" in o for o in mine)
+    assert ctx.world_state_source is wren["world_state_source"]
+    assert wren["world_state_source"]._daemon_id == wren["daemon_id"]

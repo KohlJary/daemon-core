@@ -18,6 +18,7 @@ own place:
     its wiki (a git repo of its own)          DATA_DIR/daemons/<label>/wiki
     research schedules                        rows under its own daemon id
     research and solo reflection sessions     rows under its own daemon id
+    world state rollups                       a row under its own daemon id
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
     the consciousness-testing stores          DATA_DIR/daemons/<label>/testing
 
@@ -32,14 +33,14 @@ It also builds the daemon's LLM clients (agent_client, and ollama_client and
 openai_client where the vessel has them on), named for the daemon and keyed to its
 id, so the kernel they build says its name; and `create_tool_context`, which hands a
 tool only this daemon's managers. Managers the factory doesn't build yet (projects, web research, the research and
-reflection runners and queues, the interview dispatcher, world state) are None in its tool context: a tool that needs one fails,
+reflection runners and queues, the interview dispatcher) are None in its tool context: a tool that needs one fails,
 it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
 testing, self_model, recall, letters, commitments, interest,
 symbol, user_model, peopledex, insight, stakeholder, activity, dream, calendar, task, roadmap,
-research_scheduler, interview, research_session, solo_reflection). A goal or roadmap manager built
+research_scheduler, interview, research_session, solo_reflection, world_observation). A goal or roadmap manager built
 for another daemon treats an id that isn't its daemon's as missing; the research
 scheduler loads only its daemon's rows, so another's schedule ids aren't there. Its
 requests wait for approval: nothing runs a second daemon's scheduler yet, so an
@@ -47,7 +48,10 @@ approved one doesn't fire. Interview protocols and analyses are files in its own
 folder; with no dispatcher built, run_interview refuses, so it calls no outside model. Its research and solo reflection sessions are rows under
 its own id; with no runner, initiate_autonomous_research refuses and
 request_solo_reflection says nothing would start it, so neither spends a token.
-start_research_session only opens a timed record (web search stays off). PeopleDex keeps the people themselves
+start_research_session only opens a timed record (web search stays off). Its world
+observations are self-observations in its own self-model; its world context is its own
+rollups (nothing refreshes them for it yet) without anyone's location, since people's
+locations aren't kept per daemon and sharing them is undecided. PeopleDex keeps the people themselves
 (names, handles, facts) shared across daemons by design, and each daemon's notes
 about them (observations, moments, patterns) under its own id; for another daemon
 the user-model tools read and change only its own notes.
@@ -124,6 +128,9 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             "research_session_manager": ResearchSessionManager(daemon_id),
             "reflection_manager": SoloReflectionManager(daemon_id),
         }
+        from config import SERVER_LOCATION
+        from sources.world_state_source import WorldStateSource
+        values["world_state_source"] = WorldStateSource(daemon_id, str(dd), SERVER_LOCATION)
         from wiki import WikiStorage, WikiRetrieval
         from research_scheduler import ResearchScheduler
         from interviews import InterviewAnalyzer
@@ -162,7 +169,6 @@ def _llm_clients(daemon_id: str) -> Dict[str, Any]:
 TOOL_CONTEXT_NOT_BUILT = (
     "research_manager", "research_runner", "project_manager",
     "research_queue", "proposal_queue", "reflection_runner_getter", "interview_dispatcher",
-    "world_state_source",
 )
 
 
@@ -171,7 +177,8 @@ TOOL_CONTEXT_NOT_BUILT = (
 OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model",
                           "recall", "letters", "commitments", "interest", "symbol",
                           "user_model", "peopledex", "insight", "stakeholder", "activity", "dream", "calendar", "task", "roadmap",
-                          "research_scheduler", "interview", "research_session", "solo_reflection")
+                          "research_scheduler", "interview", "research_session", "solo_reflection",
+                          "world_observation")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -203,6 +210,17 @@ async def _own_solo_reflection_tool(tool_name: str, tool_input: Dict, reflection
     from handlers import execute_solo_reflection_tool
     return await execute_solo_reflection_tool(tool_name=tool_name, tool_input=tool_input,
                                               reflection_manager=reflection_manager, reflection_runner=None)
+
+
+def _own_world_observation_tool(tool_name: str, tool_input: Dict, user_id=None, **kw) -> Dict[str, Any]:
+    """execute_world_observation_tool without anyone's location. Locations a person's
+    phone sends are kept per person, not per daemon (user_locations), so the stock
+    get_world_context would hand this daemon the location of whoever it's talking to,
+    or of any user id it names. Whether another daemon may see them isn't decided;
+    until it is, it sees its own rollups and observations only."""
+    from handlers.world_observation import execute_world_observation_tool
+    tool_input = {k: v for k, v in (tool_input or {}).items() if k != "user_id"}
+    return execute_world_observation_tool(tool_name=tool_name, tool_input=tool_input, user_id=None, **kw)
 
 
 def _tool_executors() -> Dict[str, Any]:
@@ -241,6 +259,7 @@ def _tool_executors() -> Dict[str, Any]:
         "interview": handlers.execute_interview_tool,
         "research_session": handlers.execute_research_session_tool,
         "solo_reflection": _own_solo_reflection_tool,
+        "world_observation": _own_world_observation_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
@@ -271,6 +290,7 @@ def _tool_context_fn(v: Dict[str, Any], dd):
             research_scheduler=v["research_scheduler"],
             research_session_manager=v["research_session_manager"],
             reflection_manager=v["reflection_manager"],
+            world_state_source=v["world_state_source"],
             consciousness_test_runner=v["consciousness_test_runner"],
             fingerprint_analyzer=v["fingerprint_analyzer"],
             drift_detector=v["drift_detector"],
