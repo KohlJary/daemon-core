@@ -16,6 +16,7 @@ own place:
     its wiki (a git repo of its own)          DATA_DIR/daemons/<label>/wiki
     research schedules                        rows under its own daemon id
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
+    the consciousness-testing stores          DATA_DIR/daemons/<label>/testing
 
 These follow the daemon context on their own, with nothing to build here: generated
 images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps one
@@ -95,12 +96,57 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             "interview_analyzer": InterviewAnalyzer(storage_dir=str(dd / "interviews")),
             "protocol_manager": ProtocolManager(storage_dir=str(dd / "interviews" / "protocols")),
         })
+        values.update(_testing_stores(dd, values))
         try:
             from state_bus import get_state_bus
             values["state_bus"] = get_state_bus(daemon_id)
         except Exception:   # optional, as in init_websocket_state
             pass
         return values
+
+
+def _testing_stores(dd, v: Dict[str, Any]) -> Dict[str, Any]:
+    """The consciousness-testing stores main_sdk builds at startup, under the daemon's
+    own DATA_DIR/daemons/<label>/testing, wired to its own managers. Same names as
+    main_sdk's globals. Rollback snapshots and restores only the daemon's own folder."""
+    from testing.cognitive_fingerprint import CognitiveFingerprintAnalyzer
+    from testing.value_probes import ValueProbeRunner
+    from testing.memory_coherence import MemoryCoherenceTests
+    from testing.cognitive_diff import CognitiveDiffEngine
+    from testing.authenticity_scorer import AuthenticityScorer
+    from testing.drift_detector import DriftDetector
+    from testing.runner import ConsciousnessTestRunner
+    from testing.longitudinal import LongitudinalTestManager
+    from testing.pre_deploy import PreDeploymentValidator
+    from testing.rollback import RollbackManager
+    from testing.cross_context_analyzer import CrossContextAnalyzer
+    t = dd / "testing"
+    fp = CognitiveFingerprintAnalyzer(storage_dir=t)
+    probes = ValueProbeRunner(storage_dir=t)
+    coherence = MemoryCoherenceTests(storage_dir=t, memory=v["memory"],
+                                     conversation_manager=v["conversation_manager"],
+                                     user_manager=v["user_manager"], self_manager=v["self_manager"])
+    diff = CognitiveDiffEngine(storage_dir=t, fingerprint_analyzer=fp)
+    auth = AuthenticityScorer(storage_dir=t, fingerprint_analyzer=fp)
+    drift = DriftDetector(storage_dir=t, fingerprint_analyzer=fp, cognitive_diff_engine=diff)
+    runner = ConsciousnessTestRunner(storage_dir=t, fingerprint_analyzer=fp, value_probe_runner=probes,
+                                     memory_coherence_tests=coherence, cognitive_diff_engine=diff,
+                                     authenticity_scorer=auth, drift_detector=drift,
+                                     conversation_manager=v["conversation_manager"])
+    return {
+        "fingerprint_analyzer": fp,
+        "cross_context_analyzer": CrossContextAnalyzer(storage_dir=t / "cross_context"),
+        "value_probe_runner": probes,
+        "memory_coherence_tests": coherence,
+        "cognitive_diff_engine": diff,
+        "authenticity_scorer": auth,
+        "drift_detector": drift,
+        "consciousness_test_runner": runner,
+        "longitudinal_test_manager": LongitudinalTestManager(storage_dir=t / "longitudinal", test_runner=runner,
+                                                             self_model_graph=v["self_manager"]),
+        "pre_deploy_validator": PreDeploymentValidator(storage_dir=t, test_runner=runner, fingerprint_analyzer=fp),
+        "rollback_manager": RollbackManager(storage_dir=t, data_dir=dd, test_runner=runner, fingerprint_analyzer=fp),
+    }
 
 
 def register(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] = None,
