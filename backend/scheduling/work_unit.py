@@ -137,6 +137,8 @@ class WorkUnit:
     run_at: Optional[str] = None
     # The plan item it carries, {"plan": slug, "plan_title", "item": title}, if she named one.
     plan_item: Optional[Dict[str, Any]] = None
+    # Which of her five drives it answers (scheduling/drives.py), when the lever's on.
+    drive: Optional[str] = None
 
     def __post_init__(self):
         if self.created_at is None:
@@ -268,6 +270,7 @@ class WorkUnit:
             "action_results": self.action_results,
             "run_at": self.run_at,
             "plan_item": self.plan_item,
+            "drive": self.drive,
             "trigger": self.trigger,
         }
 
@@ -300,6 +303,7 @@ class WorkUnit:
             action_results=data.get("action_results", []),
             run_at=data.get("run_at"),
             plan_item=data.get("plan_item"),
+            drive=data.get("drive"),
         )
 
 

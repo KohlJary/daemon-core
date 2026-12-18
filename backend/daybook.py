@@ -89,6 +89,8 @@ def _sessions(dd: Path, since: datetime) -> List[Dict[str, Any]]:
                       "ended": {"status": s.get("status") or "completed", "reason": s.get("end_reason")},
                       "trace": trace_level in ("ids", "full") and bool(s.get("session_id")),
                       "trace_level": trace_level})
+        if s.get("drive"):   # which of her five drives it answered, and why (scheduling/drives.py)
+            entry["drive"] = s["drive"]
         item = s.get("plan_item") or {}
         if item.get("item"):
             entry["plan_item"] = {"plan": item.get("plan"), "plan_title": item.get("plan_title"),

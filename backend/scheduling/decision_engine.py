@@ -183,6 +183,9 @@ class DecisionContext:
     identity_summary: str = ""
     values: List[str] = field(default_factory=list)
 
+    # Her five drives, when the five_drives lever is on (drives.py); empty otherwise.
+    drives: List[Any] = field(default_factory=list)
+
     @property
     def can_schedule(self) -> bool:
         """Can Cass schedule new work right now?"""
@@ -377,6 +380,9 @@ class SchedulingDecisionEngine:
             phases_context=phases_context,
             budget_remaining=context.remaining_budget,
         )
+        if context.drives:
+            from .drives import ENGINE_ASK, text as drives_text
+            prompt += "\n\n" + drives_text(context.drives, naming="each choice") + ENGINE_ASK
 
         try:
             from llm_caller import create_message
@@ -438,8 +444,10 @@ class SchedulingDecisionEngine:
                                 work_unit = template.instantiate()
                                 work_unit.focus = item.get("focus")
                                 work_unit.motivation = item.get("motivation", "")
+                                self._name_drive(work_unit, item.get("drive"))
                                 result[phase].append(work_unit)
 
+                self._record_drives("plan_day", [u for units in result.values() for u in units])
                 logger.info(
                     f"Parsed day plan: {sum(len(units) for units in result.values())} "
                     f"work units across {len([p for p in result if result[p]])} phases"
@@ -505,6 +513,17 @@ class SchedulingDecisionEngine:
                 article_derived=False,
             )
             context.open_questions = questions
+
+        # Her five drives (drives.py), behind the five_drives lever
+        self._heard = None
+        from . import drives as drives_mod
+        if drives_mod.enabled():
+            try:
+                context.drives = drives_mod.hear(self.daemon_id, self_manager=self._self_manager,
+                                                 now=context.current_time)
+                self._heard = context.drives
+            except Exception as e:
+                logger.warning(f"[decision] couldn't hear her drives: {e}")
 
         # Budget info
         if self._budget:
@@ -613,6 +632,13 @@ class SchedulingDecisionEngine:
                 factors["variety"] * 0.10 +
                 factors["priority"] * 0.10
             )
+
+            # Her drives (drives.py): how loud the drives this answers are, heard. They
+            # order her options; she still chooses among them.
+            if context.drives:
+                from .drives import pull
+                factors["drives"] = pull(candidate.template_id, context.drives)
+                total = total * 0.75 + factors["drives"] * 0.25
 
             scored.append(ScoredCandidate(
                 work_unit=candidate,
@@ -809,6 +835,9 @@ class SchedulingDecisionEngine:
             current_time=context.current_time.strftime("%H:%M on %A"),
             budget_remaining=context.remaining_budget,
         )
+        if context.drives:
+            from .drives import ENGINE_ASK, text as drives_text
+            prompt += "\n\n" + drives_text(context.drives, naming="your choice") + ENGINE_ASK
 
         try:
             from llm_caller import create_message
@@ -859,6 +888,8 @@ class SchedulingDecisionEngine:
                         work_unit = scored.work_unit
                         work_unit.focus = data.get("focus")
                         work_unit.motivation = data.get("motivation", "")
+                        self._name_drive(work_unit, data.get("drive"))
+                        self._record_drives("decide_next_work", [work_unit])
                         return work_unit
 
         except json.JSONDecodeError:
@@ -871,6 +902,25 @@ class SchedulingDecisionEngine:
             return work_unit
 
         return None
+
+    def _name_drive(self, work_unit: WorkUnit, named: Any) -> None:
+        """The drive a choice answers: the one she named, else the loudest it serves (drives.py)."""
+        heard = getattr(self, "_heard", None)
+        if not heard:
+            return
+        from .drives import DRIVES, drive_for
+        named = str(named or "").strip().lower()
+        work_unit.drive = named if named in DRIVES else drive_for(work_unit.template_id, heard)
+        work_unit._drive_named_by = "her" if named in DRIVES else ("menu" if work_unit.drive else None)
+
+    def _record_drives(self, where: str, units: List[WorkUnit]) -> None:
+        heard = getattr(self, "_heard", None)
+        if not heard:
+            return
+        from .drives import record
+        record(where, heard, [{"template_id": u.template_id, "drive": u.drive,
+                               "named_by": getattr(u, "_drive_named_by", None),
+                               "why": u.motivation} for u in units])
 
     def record_work_completed(self, work_unit: WorkUnit) -> None:
         """Record that work was completed, for variety tracking."""

@@ -142,6 +142,9 @@ SESSION_TRIGGER: "contextvars.ContextVar[Optional[str]]" = contextvars.ContextVa
 # set beside SESSION_TRIGGER; it goes in the session log, so the daybook can say which.
 SESSION_PLAN_ITEM: "contextvars.ContextVar[Optional[Dict[str, Any]]]" = contextvars.ContextVar(
     "session_plan_item", default=None)
+# Which of her five drives the session answers, and her why ({"name", "why"}; scheduling/drives.py).
+SESSION_DRIVE: "contextvars.ContextVar[Optional[Dict[str, Any]]]" = contextvars.ContextVar(
+    "session_drive", default=None)
 
 
 def session_call_site(session_type: str) -> str:
@@ -201,6 +204,7 @@ def _session_result_cls():
         # when nothing was given and her schedule's default line stood in (the Daybook's card).
         why_now: Optional[str] = None
         plan_item: Optional[Dict[str, Any]] = None
+        drive: Optional[Dict[str, Any]] = None
 
         def to_dict(self) -> Dict[str, Any]:
             data = super().to_dict()
@@ -209,6 +213,7 @@ def _session_result_cls():
                 "trigger": self.trigger,
                 "why_now": self.why_now,
                 "plan_item": self.plan_item,
+                **({"drive": self.drive} if self.drive else {}),
                 "agent_loop": True,
                 "end_reason": self.end_reason,
                 "model": self.model,
@@ -604,6 +609,7 @@ async def _run_session_turn(
     )
     result.trigger = session_trigger or SESSION_TRIGGER.get() or trigger_source
     result.plan_item = SESSION_PLAN_ITEM.get()
+    result.drive = SESSION_DRIVE.get()
     result.why_now = (why or "").strip()[:1000] or None
     result.summary = keep_narrative(outcome, runner)
     result.insights = _insights(outcome)

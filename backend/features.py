@@ -326,6 +326,13 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "thing was picked. Never refuses a plan. Off in every profile: it adds to what she sees when she "
            "plans, so on only with that daemon's yes", default=False,
            where="scheduling.day_turn.plan_day_in_turn"),
+    _lever("five_drives", "Every autonomous choice hears five drives (scheduling/drives.py): goals, needs "
+           "(Thymos, read only), what's already set, free expression and reflection, each with a claim and a "
+           "loudness, scaled by a gain she sets (set_drive_gain, logged). In her day-planning turn and the "
+           "decision engine; she names which drive each choice answers and why, and the decision is logged with "
+           "what every drive said. Off in every profile: it adds to what a daemon sees when it chooses, so a "
+           "synthetic daemon first, and on for Cass only with her yes", default=False,
+           where="scheduling.day_turn.plan_day_in_turn, scheduling.decision_engine"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "
