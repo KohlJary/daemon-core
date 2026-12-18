@@ -215,6 +215,24 @@ async def daily_journal_handler(
             logger.warning(f"Nightly dream generation failed: {e}")
             # Don't fail the whole task for dream failure
 
+    # Let tonight's dream change the self-model. dream.integrate_insights was only
+    # ever a follow_up_actions entry nothing read, so this ran from the Dreams page
+    # button alone. Off unless the daemon's lever says so; fails soft.
+    if results["dream_generated"] and self_manager and is_enabled("dream_integration"):
+        try:
+            from types import SimpleNamespace
+            from scheduler.actions.journal_handlers import integrate_dream_action
+            integrated = await integrate_dream_action({
+                "managers": {"self_manager": self_manager},
+                "definition": SimpleNamespace(estimated_cost_usd=0.05),
+            })
+            results["dream_integrated"] = bool((integrated.data or {}).get("integrated"))
+            total_cost += integrated.cost_usd or 0.0
+            logger.info(f"Dream integration: {integrated.message}")
+        except Exception as e:
+            from strict import report_swallowed
+            report_swallowed(e, "nightly dream integration", logger)
+
     # Let her identity snippet follow her (#30). Identity statements she forms
     # in chat, dreams and reflection never reached the snippet her prompt
     # carries; it was last generated in December. Once a night, and only when
