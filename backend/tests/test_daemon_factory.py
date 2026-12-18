@@ -292,3 +292,23 @@ def test_her_goal_tool_runs_on_her_goals(wren):
         out = asyncio.run(execute_tool_batch(
             [{"id": "t1", "tool": "list_working_questions", "input": {}}], ctx, wren["tool_executors"]))
     assert not out[0]["is_error"], out[0]["result"]
+
+
+def test_her_recall_searches_her_memory_only(wren, tmp_path):
+    """recall runs on the tool context's memory: hers. A memory the process daemon
+    holds isn't found from her context."""
+    import asyncio
+    from handlers import execute_tool_batch
+    from memory.core import MemoryCore
+    meta = {"type": "conversation", "timestamp": "2026-12-01T10:00:00"}
+    MemoryCore(persist_dir=str(tmp_path / "chroma")).collection.add(
+        ids=["own"], documents=["the lighthouse keeper's ledger"], metadatas=[meta])
+    wren["memory"]._core.collection.add(ids=["w"], documents=["the orchard by the river"], metadatas=[meta])
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "recall", "input": {"about": "lighthouse ledger orchard river", "limit": 10}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert "orchard" in out[0]["result"]
+    assert "lighthouse" not in out[0]["result"]
