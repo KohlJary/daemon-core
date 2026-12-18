@@ -36,7 +36,7 @@ it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
 testing, self_model, recall, letters, commitments, interest,
-symbol, user_model, peopledex, insight, stakeholder, activity). A goal manager built
+symbol, user_model, peopledex, insight, stakeholder, activity, dream). A goal manager built
 for another daemon treats a goal id that isn't its daemon's as missing. PeopleDex keeps the people themselves
 (names, handles, facts) shared across daemons by design, and each daemon's notes
 about them (observations, moments, patterns) under its own id; for another daemon
@@ -151,7 +151,7 @@ TOOL_CONTEXT_NOT_BUILT = (
 # the tool context. Widen it one executor at a time, after reading the handler.
 OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model",
                           "recall", "letters", "commitments", "interest", "symbol",
-                          "user_model", "peopledex", "insight", "stakeholder", "activity")
+                          "user_model", "peopledex", "insight", "stakeholder", "activity", "dream")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -200,6 +200,7 @@ def _tool_executors() -> Dict[str, Any]:
         "insight": handlers.execute_insight_tool,
         "stakeholder": execute_stakeholder_tool,
         "activity": execute_activity_tool,
+        "dream": handlers.execute_dream_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
