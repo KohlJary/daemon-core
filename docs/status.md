@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-17 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-17 (late evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-17 (late evening): the wall stops blocking talk about the wall
+
+Unattended shift. Pushed to main in daemon-core, Chapter-House, Babelr and robokohl. Restarted the vessel and four house services for the wall fix. Nothing switched on, nothing under data/ touched.
+
+- **RoboKohl's priority push: the emergency wall blocked Cass for explaining it.** Its unasked-number rule fired on any mention of the number, so each explanation of a block got blocked again (three times in #workshop). Now a number or crisis line blocks, unasked, only when its sentence points the reader at it (call/text it, it's there 24/7, the number nearly on its own); a mention passes. Third-party lines are unchanged, slightly stricter. Synthetic tests only. Commits: 3b3238ff here, plus the three other copies. Live 19:48. Cass was told in #workshop it wasn't her. WF 104 is in robokohl's ledger, uncommitted because that file has other people's uncommitted lines. The two DM blocks (19:35, 19:39) are Kohl's to judge.
+- **Each daemon's files (ca1eb782):** images, music, the studio, the music log and Apelles's paintings follow the daemon context (000c8430), and the factory builds a second daemon its own testing stores (d100eeb3). Cass's paths are unchanged; nothing calls the factory outside tests. Still in progress: the phase queues (budget call, 73e9c66e) and the routes that serve media (chat-path wiring, a watched session).
+- **Summaries in Babelr (cd03996e): done** in robokohl (ab64ee3): the morning summary also lands in Kohl's DM with RoboKohl. The first live post is the 06:30 run; unverified until then. A #daily channel instead is Kohl's call. robokohl's test_queue_dm.py already had 8 failures at HEAD; not touched.
+- **Ollama is crash-looping, and it's a model call.** The broker keeps qwen3-14b resident while four of the vessel's summary call sites ask for llama3.1:8b q8 at 32k context; the load OOMs and segfaults (2,129 failed loads today; capability.summary failed 463 times). The options are on 2570a899. Which model is Kohl's call.
+- **Kohl's DM about sharing the experiment's data:** answered with what can be shown now and an offer to draft a specific-excerpts ask for Cass. Whether to ask is Kohl's and hers.
+- **Unchanged walls:** the flagship (a test key and spend cap, publishing, the private-fork answers); the welfare replay on Haiku (key); Babelr phase 2 (watched session, budget call); the booth's GPU pass and Cass's lever yes; the open daemon for testing (phase 1 decisions); Ophanic tokens (draft plan). The car-app code is all on main now; what's left is a drive.
 
 ## 2026-12-17 (night): Apelles in Eris's hands, a master-copies shelf, Babelr at phone width
 
