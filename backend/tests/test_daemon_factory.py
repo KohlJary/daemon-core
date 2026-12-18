@@ -587,3 +587,30 @@ def test_her_schedule_requests_and_interview_protocols_are_hers(wren):
     mine = Path(DATA_DIR) / "daemons" / "wren" / "interviews" / "protocols"
     assert [p.name for p in ProtocolManager(storage_dir=str(mine)).list_all()] == ["orchard"]
     assert "orchard" not in [p.name for p in ProtocolManager().list_all()]
+
+
+def test_her_images_by_id_are_hers(wren, monkeypatch):
+    """refine, variations and upscale look a source image up by id; from her context
+    the process daemon's image is missing, before anything reaches ComfyUI."""
+    import asyncio
+    import uuid
+    from database import get_daemon_id, get_db
+    from handlers import image_generation as ig
+    import image_generation.comfyui_client as cc
+
+    class NoComfy:
+        def __init__(self, *a, **k):
+            raise AssertionError("reached ComfyUI")
+    monkeypatch.setattr(cc, "ComfyUIClient", NoComfy)
+    theirs = str(uuid.uuid4())
+    with get_db() as conn:
+        conn.execute("INSERT INTO generated_images (id, daemon_id, prompt, purpose, image_path, created_at)"
+                     " VALUES (?, ?, 'a lighthouse', 'autonomous', '/nowhere.png', '2026-12-18')",
+                     (theirs, get_daemon_id()))
+    with daemon_context.use("wren"):
+        for fn, extra in ((ig.handle_refine_image, {"prompt": "x"}),
+                          (ig.handle_upscale_image, {})):
+            got = asyncio.run(fn({"image_id": theirs, **extra}, daemon_id=wren["daemon_id"]))
+            assert got.get("error", "").startswith("Image not found"), (fn.__name__, got)
+    assert ig._by_id("SELECT 1 FROM generated_images", theirs, get_daemon_id()) == \
+        ("SELECT 1 FROM generated_images WHERE id = ?", (theirs,))
