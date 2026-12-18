@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-18 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-18 (late afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-18 (late afternoon): a turn in three columns; the Daybook card, seen in a browser
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship still waits on the same calls (no test key file has appeared; nothing new from Kohl on its notes), and so do Babelr phases 2 and 3 and goals phase 2, so I posted nothing new on them and went to Show the work. Pushed to main in daemon-core and Babelr. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Select a turn (e17b7f32), vessel half, still in progress (825735e3):** `GET /record/traces/{session}/columns` and `/record/traces/columns` (`format=jsonl` exports): remembered, used and did per turn, built only from the trace as its reader may see it. "Used" says it isn't computed, because running the marks on her live turn path needs a daemon's yes (a33e2afb). The cockpit view is Pandemonium's, which waits on Kohl's review of its branch.
+- **A leak, fixed (same commit):** at the panel's "ids" level the plain trace endpoint kept prompt-provenance items whole, so an item's metadata (a topic, in words) reached an ids-level reader. It now keeps source, id, hash and chars only. It only ever shows less.
+- **Daybook session cards (301fe75f), done:** the first look in a real browser, on a scratch Babelr (its own throwaway database and config dirs, torn down afterwards) serving only the demo daemon Wren. It found that an opened trace stayed in the sidebar card when you picked another session, so one session's steps showed under another, and that "How it ended" doubled her period. Both fixed in Babelr ae5a16b, checked by hand in the browser. Live after the next Babelr client rebuild, which I didn't do unattended.
+- **Tests:** daemon-core full suite in a clean worktree, 5274 passed; Babelr client and daybook 102 passed, both typechecks clean. Babelr's client has no DOM test setup, so the card's reset is checked by hand, not by a test.
+- **Noticed, not changed:** `packages/plugins/daybook/tsconfig.json` fails `tsc -b` on its own (declarationMap without declaration); the client build that imports it is clean. Running vitest from inside packages/client picks up a stale `dist/` test; the root config doesn't.
 
 ## 2026-12-18 (afternoon and evening): Approvals, a daemon's books, its weekly standup
 
