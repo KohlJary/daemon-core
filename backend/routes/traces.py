@@ -96,6 +96,36 @@ async def get_live(after: int = Query(0, ge=0), wait: float = Query(20, ge=0, le
     return out
 
 
+@router.get("/columns")
+async def get_columns(days: int = Query(7, ge=1, le=90), limit: int = Query(20, ge=1, le=100),
+                      viewer: str = Query("operator"), format: str = Query("json", pattern="^(json|jsonl)$"),
+                      _ok: bool = Depends(require_record_token)):
+    """Her recent turns as remembered / used / did (turn_columns.py, Plans e17b7f32), built
+    from the traces this viewer may read, so nothing withheld comes back. format=jsonl is
+    the export: one turn per line."""
+    import asyncio
+    from fastapi.responses import Response
+    from turn_trace import recent
+    import turn_columns
+    out = await asyncio.to_thread(recent, days, limit, None, None, _viewer(viewer))
+    traces = out.pop("traces")
+    if format == "jsonl":
+        return Response(turn_columns.export_jsonl(traces), media_type="application/x-ndjson")
+    return {**out, "schema": turn_columns.SCHEMA, "turns": [turn_columns.columns(t) for t in traces]}
+
+
+@router.get("/{session_id}/columns")
+async def get_turn_columns(session_id: str, viewer: str = Query("operator"),
+                           _ok: bool = Depends(require_record_token)):
+    import asyncio
+    from turn_trace import one
+    import turn_columns
+    t = await asyncio.to_thread(one, session_id, None, _viewer(viewer))
+    if t is None:
+        raise HTTPException(status_code=404, detail="No trace to read for that session")
+    return turn_columns.columns(t)
+
+
 @router.get("/{session_id}")
 async def get_trace(session_id: str, viewer: str = Query("operator"),
                     _ok: bool = Depends(require_record_token)):

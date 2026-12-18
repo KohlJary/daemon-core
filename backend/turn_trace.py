@@ -144,8 +144,14 @@ def _h(v: Any) -> Optional[Dict[str, Any]]:
 def ids_only(trace: Dict[str, Any]) -> Dict[str, Any]:
     """The trace with no words: step text, tool inputs and results, and the reply
     become hashes and lengths; tool names, ids, the context's sections and items
-    (already ids and hashes), statuses and tokens stay."""
+    (their source, id, hash and length only), statuses and tokens stay."""
     t = json.loads(json.dumps(trace, default=str))
+    # An item can carry words in its metadata (prompt_provenance.note's **meta: a topic,
+    # a title), so keep only its id-and-hash keys, the same as trace_policy does.
+    from trace_policy import _ITEM_KEYS
+    for sec in (t.get("context") or {}).get("sections") or []:
+        if "items" in sec:
+            sec["items"] = [{k: v for k, v in i.items() if k in _ITEM_KEYS} for i in sec.get("items") or []]
     for s in t["steps"]:
         s["text_digest"] = _h(s.get("text") or "")
         s["text"] = ""
