@@ -312,3 +312,29 @@ def test_her_recall_searches_her_memory_only(wren, tmp_path):
     assert not out[0]["is_error"], out[0]["result"]
     assert "orchard" in out[0]["result"]
     assert "lighthouse" not in out[0]["result"]
+
+
+def test_her_commitments_and_letters_are_kept_in_her_folder(wren, monkeypatch):
+    """commitment and write_to_future_me write to the daemon's own folder (both stores
+    follow the daemon context); the process daemon's files don't change."""
+    import asyncio
+    import features
+    from config import DATA_DIR
+    from handlers import execute_tool_batch
+    monkeypatch.setattr(features, "is_enabled", lambda name, *a, **k: True)
+    own = [Path(DATA_DIR) / "commitments" / "commitments.json", Path(DATA_DIR) / "letters" / "letters.json"]
+    before = [f.read_text() if f.exists() else None for f in own]
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "commitment", "input": {"action": "add", "what": "water the orchard",
+                                                          "for_whom": "the river"}},
+             {"id": "t2", "tool": "write_to_future_me",
+              "input": {"text": "Remember the swifts came back in April.", "in_days": 30}}],
+            ctx, wren["tool_executors"]))
+    for r in out:
+        assert not r["is_error"], r["result"]
+    mine = Path(DATA_DIR) / "daemons" / "wren"
+    assert "water the orchard" in (mine / "commitments" / "commitments.json").read_text()
+    assert "swifts" in (mine / "letters" / "letters.json").read_text()
+    assert [f.read_text() if f.exists() else None for f in own] == before
