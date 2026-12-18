@@ -33,13 +33,19 @@ tasks, roadmap, projects, research and reflection runners and queues, the interv
 dispatcher, world state) are None in its tool context: a tool that needs one fails,
 it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
+`tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
+handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
+testing). The rest stay off for now: some send as the process daemon or carry its
+accounts (outreach, email, Discord, Babelr, social, Home Assistant), and the
+self-model executor reaches reach-outs, Plans posts and the process-wide tool
+blacklist. A tool whose executor is off answers "No executor registered"
+(handlers.tool_router.route_tool); it never runs as the process daemon.
+
 What it doesn't build, on purpose:
-  - the tool executors and the helper functions main_sdk builds around the process
-    daemon's managers (tool_executors, process_inline_tags, ...). Some executors
-    carry the process daemon's own accounts (email, Discord, Babelr, Home Assistant),
-    so which ones a second daemon gets is its own step. Reading one in another
-    daemon's context raises DaemonStateMissing (daemon_context.DaemonState), so a
-    half-wired daemon fails loudly instead of acting as the process daemon.
+  - the helper functions main_sdk builds around the process daemon's managers
+    (process_inline_tags, the summary and title generators, ...). Reading one in
+    another daemon's context raises DaemonStateMissing (daemon_context.DaemonState),
+    so a half-wired daemon fails loudly instead of acting as the process daemon.
   - the process daemon. Its managers are main_sdk's; `build` refuses its label.
   - a seeded self-model. startup.init_heavy_components fills an empty graph from the
     data already on disk, which for the process daemon is its own history; for a new
@@ -107,6 +113,7 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         values.update(_testing_stores(dd, values))
         values.update(_llm_clients(daemon_id))
         values["create_tool_context"] = _tool_context_fn(values, dd)
+        values["tool_executors"] = _tool_executors()
         try:
             from state_bus import get_state_bus
             values["state_bus"] = get_state_bus(daemon_id)
@@ -132,6 +139,24 @@ TOOL_CONTEXT_NOT_BUILT = (
     "research_queue", "proposal_queue", "reflection_runner_getter", "interview_dispatcher",
     "world_state_source",
 )
+
+
+# Executors a daemon other than the process's own gets: each one's handler reads only
+# the tool context. Widen it one executor at a time, after reading the handler.
+OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing")
+
+
+def _tool_executors() -> Dict[str, Any]:
+    import handlers
+    found = {
+        "journal": handlers.execute_journal_tool,
+        "memory": handlers.execute_memory_tool,
+        "marker": handlers.execute_marker_tool,
+        "wiki": handlers.execute_wiki_tool,
+        "goal": handlers.execute_goal_tool,
+        "testing": handlers.execute_testing_tool,
+    }
+    return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
 
 def _tool_context_fn(v: Dict[str, Any], dd):

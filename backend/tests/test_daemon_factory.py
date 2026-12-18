@@ -56,9 +56,9 @@ def test_memories_dont_cross(wren, tmp_path):
 
 
 def test_registered_she_gets_her_own_and_nothing_she_wasnt_given(tmp_path):
-    base = {"memory": "the process daemon's memory", "tool_executors": "the process daemon's tools",
+    base = {"memory": "the process daemon's memory", "process_inline_tags": "the process daemon's helper",
             "tts_enabled": False}
-    state = DaemonState(base, scoped={"memory", "tool_executors", "self_manager"})
+    state = DaemonState(base, scoped={"memory", "process_inline_tags", "self_manager"})
     got = daemon_factory.register("wren", persist_dir=str(tmp_path / "chroma"), state=state)
     assert "wren" in state.registered()
     assert state["memory"] == "the process daemon's memory", "outside her context: unchanged"
@@ -66,7 +66,7 @@ def test_registered_she_gets_her_own_and_nothing_she_wasnt_given(tmp_path):
         assert state["memory"] is got["memory"]
         assert state["tts_enabled"] is False, "process-wide settings are shared"
         with pytest.raises(DaemonStateMissing):
-            state["tool_executors"]
+            state["process_inline_tags"]
 
 
 def test_building_her_writes_nothing_outside_her_own_folder(tmp_path):
@@ -173,13 +173,13 @@ def test_her_tool_context_carries_only_her_managers(wren):
 def test_registered_her_tool_context_and_client_are_hers(tmp_path):
     base = {"agent_client": "the process daemon's client",
             "create_tool_context": "the process daemon's factory"}
-    state = DaemonState(base, scoped={"agent_client", "create_tool_context", "tool_executors"})
+    state = DaemonState(base, scoped={"agent_client", "create_tool_context", "process_inline_tags"})
     got = daemon_factory.register("wren", persist_dir=str(tmp_path / "chroma"), state=state)
     with daemon_context.use("wren"):
         assert state["agent_client"] is got["agent_client"]
         assert state["create_tool_context"] is got["create_tool_context"]
         with pytest.raises(DaemonStateMissing):
-            state["tool_executors"]
+            state["process_inline_tags"]
     assert state["agent_client"] == "the process daemon's client"
 
 
@@ -200,3 +200,29 @@ def test_her_self_model_tools_read_her_graph_not_the_process_daemons(wren, monke
         got = sm._handle_get_graph_stats({}, wren["create_tool_context"]())
     assert "4242" in got["result"]
     assert own is not wren["self_model_graph"]
+
+
+def test_she_gets_only_the_executors_that_read_her_tool_context(wren):
+    """Nothing that sends as the process daemon or carries its accounts; a tool whose
+    executor is off answers plainly instead of running as someone else."""
+    import asyncio
+    from handlers import execute_tool_batch
+    assert set(wren["tool_executors"]) == set(daemon_factory.OTHER_DAEMON_EXECUTORS)
+    for off in ("outreach", "email", "discord", "babelr", "social", "home_assistant",
+                "direct_message", "self_model", "user_model", "person_lookup"):
+        assert off not in wren["tool_executors"], off
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "get_graph_stats", "input": {}}], ctx, wren["tool_executors"]))
+    assert out[0]["is_error"] and "No executor registered" in out[0]["result"]
+
+
+def test_her_goal_tool_runs_on_her_goals(wren):
+    import asyncio
+    from handlers import execute_tool_batch
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "list_working_questions", "input": {}}], ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
