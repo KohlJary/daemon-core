@@ -90,6 +90,7 @@ def _sessions(data_dir: Path, since: datetime) -> List[Dict[str, Any]]:
                         "pick_up_next": rec.get("pick_up_next"), "at_cap": bool(rec.get("summarized_at_cap")),
                         "trigger": rec.get("trigger"), "model": rec.get("model"),
                         "plan_item": rec.get("plan_item") if isinstance(rec.get("plan_item"), dict) else None,
+                        "drive": rec.get("drive") if isinstance(rec.get("drive"), dict) else None,
                         # For the Daybook's session card (daybook.py): which session, why now,
                         # what she did and made, how it ended.
                         "session_id": rec.get("session_id"), "why_now": rec.get("why_now"),

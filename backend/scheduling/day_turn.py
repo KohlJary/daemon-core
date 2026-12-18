@@ -65,15 +65,23 @@ SET_DAY_PLAN_DEF: Dict[str, Any] = {
 }
 
 
-def set_day_plan_def(weighted: bool = False) -> Dict[str, Any]:
-    """set_day_plan's definition; with her day balance on (day_balance.py), a thing can be marked free."""
-    if not weighted:
+def set_day_plan_def(weighted: bool = False, drives: bool = False) -> Dict[str, Any]:
+    """set_day_plan's definition; with her day balance on (day_balance.py), a thing can be marked free;
+    with her five drives on (drives.py), a thing can name the drive it answers."""
+    if not (weighted or drives):
         return SET_DAY_PLAN_DEF
     import copy
-    from .day_balance import FREE_PROP
     d = copy.deepcopy(SET_DAY_PLAN_DEF)
-    d["input_schema"]["properties"]["plan"]["additionalProperties"]["items"]["properties"]["free"] = FREE_PROP
-    d["description"] += " A thing marked free is free time, carries no plan item, and isn't counted against my goals."
+    props = d["input_schema"]["properties"]["plan"]["additionalProperties"]["items"]["properties"]
+    if weighted:
+        from .day_balance import FREE_PROP
+        props["free"] = FREE_PROP
+        d["description"] += " A thing marked free is free time, carries no plan item, and isn't counted against my goals."
+    if drives:
+        from .drives import DRIVE_PROP
+        props["drive"] = DRIVE_PROP
+        d["description"] += (" A thing can name which of my five drives it answers (drive); its why is "
+                             "kept with what each drive said.")
     return d
 
 
@@ -253,8 +261,9 @@ class DayPlanTool:
     def __init__(self, candidates: Sequence[Any], phases: Sequence[Any], workspace,
                  session_id_ref: Optional[Dict[str, str]] = None,
                  plans: Optional[Sequence[Dict[str, Any]]] = None, now=None, data_dir=None,
-                 budget_remaining: Optional[float] = None):
+                 budget_remaining: Optional[float] = None, drives: Optional[Sequence[Any]] = None):
         self.budget_remaining = budget_remaining
+        self.drives = list(drives) if drives is not None else None   # what each said (drives.py)
         self.plans = list(plans or [])
         self.now = now
         self.data_dir = data_dir
@@ -303,6 +312,14 @@ class DayPlanTool:
                          "motivation": item.get("motivation") or "", "at": at, "plan_item": carried}
                 if free:   # day_balance.py: free time, never counted against her goals
                     entry["free"] = True
+                if self.drives is not None:   # drives.py: the drive it answers, hers or the loudest it serves
+                    named = str(item.get("drive") or "").strip().lower() or None
+                    from .drives import DRIVES, drive_for
+                    if named and named not in DRIVES:
+                        return {"error": f"{tid} in {phase}: drive is one of {', '.join(DRIVES)}. "
+                                         "Nothing was set."}
+                    entry["drive"] = named or drive_for(tid, self.drives)
+                    entry["drive_named_by"] = "her" if named else ("menu" if entry["drive"] else None)
                 chosen.setdefault(home, []).append(entry)
         if unknown:
             return {"error": f"Not on my menu today: {', '.join(unknown)}. Nothing was set; "
@@ -330,6 +347,16 @@ class DayPlanTool:
                 day_balance.record(chosen, self.intention, self.data_dir, self.now)
         except Exception as e:
             logger.warning(f"[day_turn] couldn't weigh the plan against her balance: {e}")
+        drove = ""
+        if self.drives is not None:   # the decision, with what every drive said (drives.py)
+            from . import drives as drives_mod
+            winner = drives_mod.record(
+                "day_plan", self.drives,
+                [{"template_id": i["template_id"], "drive": i.get("drive"), "named_by": i.get("drive_named_by"),
+                  "why": i.get("motivation")} for v in chosen.values() for i in v],
+                self.data_dir, self.now)
+            if winner:
+                drove = f" Most of this plan answers {drives_mod.DRIVE_WORDS[winner]}."
         short = ""
         try:  # her day shape never refuses a plan; it says where this one falls short
             from .day_shape import shortfall
@@ -350,7 +377,7 @@ class DayPlanTool:
         except Exception as e:
             logger.warning(f"[day_turn] couldn't say what the plan takes: {e}")
         return (f"Plan set: {count} thing(s) across {len([v for v in chosen.values() if v])} phase(s)."
-                + fits + balance + (f" {wrote}" if wrote else "") + short)
+                + fits + balance + drove + (f" {wrote}" if wrote else "") + short)
 
     def _write(self, chosen: Dict[str, List[Dict[str, Any]]]) -> Optional[str]:
         today = datetime.now().strftime("%A, %Y-%m-%d")
@@ -370,6 +397,8 @@ class DayPlanTool:
                     line += f" [{i['plan_item']['plan_title']}: {i['plan_item']['item']}]"
                 if i.get("free"):
                     line += " [free]"
+                if i.get("drive"):
+                    line += f" [{i['drive']}]"
                 if i["focus"]:
                     line += f": {i['focus']}"
                 if i["motivation"]:
@@ -401,6 +430,7 @@ class DayPlanTool:
                 unit.focus = i["focus"]
                 unit.motivation = i["motivation"]
                 unit.run_at = i.get("at")
+                unit.drive = i.get("drive")
                 carried = i.get("plan_item")
                 if carried:
                     unit.plan_item = carried
@@ -436,7 +466,15 @@ async def plan_day_in_turn(runner, candidates: Sequence[Any], phases: Sequence[A
     except Exception as e:
         logger.warning(f"[day_turn] couldn't read her plans: {e}")
         plans = None
-    tool = DayPlanTool(candidates, phases, workspace, plans=plans, budget_remaining=budget_remaining)
+    from . import drives as drives_mod
+    heard = None
+    if drives_mod.enabled():   # five drives, one decision (drives.py); she decides
+        try:
+            heard = drives_mod.hear()
+        except Exception as e:
+            logger.warning(f"[day_turn] couldn't hear her drives: {e}")
+    tool = DayPlanTool(candidates, phases, workspace, plans=plans, budget_remaining=budget_remaining,
+                       drives=heard)
     from . import day_recap
     try:
         usage = day_recap.usage_line()
@@ -470,6 +508,8 @@ async def plan_day_in_turn(runner, candidates: Sequence[Any], phases: Sequence[A
         toward = ""
     if toward:
         additions = toward + "\n\n" + additions
+    if heard is not None:
+        additions = drives_mod.text(heard) + "\n\n" + additions
     try:  # a focus flag up a long time is shown to her, never cleared (world_events.py)
         import features
         from world_events import LEVER as WORLD_LEVER, stale_focus_note
@@ -494,11 +534,13 @@ async def plan_day_in_turn(runner, candidates: Sequence[Any], phases: Sequence[A
         max_turns=turn_kwargs.pop("max_turns", 10),
         why=turn_kwargs.pop("why", "it's time to plan my day"),
         workspace=workspace,
-        local_tools={"set_day_plan": (set_day_plan_def(weighted), tool),
+        local_tools={"set_day_plan": (set_day_plan_def(weighted, heard is not None), tool),
                      "set_day_shape": (day_shape.SET_DAY_SHAPE_DEF, day_shape.set_shape),
                      "set_routine": (routines.SET_ROUTINE_DEF, routines.set_routine),
                      **({"set_day_balance": (day_balance.SET_DAY_BALANCE_DEF, day_balance.set_balance)}
-                        if weighted else {})},
+                        if weighted else {}),
+                     **({"set_drive_gain": (drives_mod.SET_DRIVE_GAIN_DEF, drives_mod.set_gain)}
+                        if heard is not None else {})},
         initial_message=("Time to plan the rest of my day. My menu is in my instructions; "
                          "set_day_plan when I've chosen."),
         **turn_kwargs,

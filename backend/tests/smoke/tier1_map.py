@@ -617,6 +617,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Adds to her day-planning turn, no call of its own. Fast-suite: tests/test_day_balance.py.",
     },
+    "five_drives": {
+        "depth": "none",
+        "tests": [],
+        "note": "Adds to her day-planning turn and the decision engine's prompts, no call of its own. Fast-suite: tests/test_drives.py.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
