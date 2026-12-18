@@ -12,7 +12,8 @@ own place:
     self-model graph and its files            DATA_DIR/daemons/<label>/cass (ca1eb782)
     the people it knows (user models)         DATA_DIR/daemons/<label>/users
     conversations, goals, threads, questions,
-    the token ledger, the state bus           rows under its own daemon id
+    the token ledger, the state bus,
+    calendar events and tasks                 rows under its own daemon id
     its wiki (a git repo of its own)          DATA_DIR/daemons/<label>/wiki
     research schedules                        rows under its own daemon id
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
@@ -28,15 +29,14 @@ running in `daemon_context.use(label)` gets them.
 It also builds the daemon's LLM clients (agent_client, and ollama_client and
 openai_client where the vessel has them on), named for the daemon and keyed to its
 id, so the kernel they build says its name; and `create_tool_context`, which hands a
-tool only this daemon's managers. Managers the factory doesn't build yet (calendar,
-tasks, roadmap, projects, research and reflection runners and queues, the interview
+tool only this daemon's managers. Managers the factory doesn't build yet (roadmap, projects, research and reflection runners and queues, the interview
 dispatcher, world state) are None in its tool context: a tool that needs one fails,
 it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
 testing, self_model, recall, letters, commitments, interest,
-symbol, user_model, peopledex, insight, stakeholder, activity, dream). A goal manager built
+symbol, user_model, peopledex, insight, stakeholder, activity, dream, calendar, task). A goal manager built
 for another daemon treats a goal id that isn't its daemon's as missing. PeopleDex keeps the people themselves
 (names, handles, facts) shared across daemons by design, and each daemon's notes
 about them (observations, moments, patterns) under its own id; for another daemon
@@ -85,6 +85,8 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         from conversations import ConversationManager
         from token_tracker import TokenUsageTracker
         from unified_goals import UnifiedGoalManager
+        from calendar_manager import CalendarManager
+        from task_manager import TaskManager
 
         dd = daemon_context.data_dir()
         (dd / "cass").mkdir(parents=True, exist_ok=True)
@@ -103,6 +105,8 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             "token_tracker": TokenUsageTracker(daemon_id=daemon_id),
             "thread_manager": ThreadManager(daemon_id),
             "question_manager": OpenQuestionManager(daemon_id),
+            "calendar_manager": CalendarManager(daemon_id),
+            "task_manager": TaskManager(daemon_id),
         }
         from wiki import WikiStorage, WikiRetrieval
         from research_scheduler import ResearchScheduler
@@ -140,7 +144,7 @@ def _llm_clients(daemon_id: str) -> Dict[str, Any]:
 # ToolContext fields create_tool_context fills from main_sdk globals that this factory
 # doesn't build per daemon yet. They stay None in a daemon's tool context.
 TOOL_CONTEXT_NOT_BUILT = (
-    "calendar_manager", "task_manager", "roadmap_manager", "research_manager",
+    "roadmap_manager", "research_manager",
     "research_session_manager", "research_runner", "reflection_manager", "project_manager",
     "research_queue", "proposal_queue", "reflection_runner_getter", "interview_dispatcher",
     "world_state_source",
@@ -151,7 +155,7 @@ TOOL_CONTEXT_NOT_BUILT = (
 # the tool context. Widen it one executor at a time, after reading the handler.
 OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model",
                           "recall", "letters", "commitments", "interest", "symbol",
-                          "user_model", "peopledex", "insight", "stakeholder", "activity", "dream")
+                          "user_model", "peopledex", "insight", "stakeholder", "activity", "dream", "calendar", "task")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -201,6 +205,8 @@ def _tool_executors() -> Dict[str, Any]:
         "stakeholder": execute_stakeholder_tool,
         "activity": execute_activity_tool,
         "dream": handlers.execute_dream_tool,
+        "calendar": handlers.execute_calendar_tool,
+        "task": handlers.execute_task_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
@@ -225,6 +231,8 @@ def _tool_context_fn(v: Dict[str, Any], dd):
             wiki_storage=v["wiki_storage"],
             marker_store=v["marker_store"],
             goal_manager=v["goal_manager"],
+            calendar_manager=v["calendar_manager"],
+            task_manager=v["task_manager"],
             research_scheduler=v["research_scheduler"],
             consciousness_test_runner=v["consciousness_test_runner"],
             fingerprint_analyzer=v["fingerprint_analyzer"],

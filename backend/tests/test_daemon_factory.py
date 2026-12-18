@@ -488,3 +488,35 @@ def test_her_dreams_are_hers(wren):
     assert mine in out[0]["result"] and theirs not in out[0]["result"], out[0]["result"]
     assert out[1]["is_error"] or "no dream found" in out[1]["result"].lower(), out[1]["result"]
     assert "not mine" not in str(DreamManager(get_daemon_id()).get_dream(theirs))
+
+
+def test_her_calendar_and_tasks_are_hers(wren):
+    """Events and tasks are rows under her daemon id: hers land there, and the process
+    daemon's for the same person aren't found from her context."""
+    import asyncio
+    from datetime import datetime, timedelta
+    from calendar_manager import CalendarManager
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from task_manager import TaskManager
+    from users import UserManager
+    uid = UserManager().create_user(display_name="Rowan Calendar").user_id
+    soon = datetime.now() + timedelta(days=1)
+    CalendarManager(get_daemon_id()).create_event(uid, "lighthouse inspection", soon)
+    TaskManager(get_daemon_id()).add(uid, "oil the lighthouse lamp")
+    ctx = wren["create_tool_context"](user_id=uid)
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "create_event",
+              "input": {"title": "orchard walk", "start_time": soon.isoformat()}},
+             {"id": "t2", "tool": "add_task", "input": {"description": "graft the pear tree"}},
+             {"id": "t3", "tool": "search_events", "input": {"query": "lighthouse"}},
+             {"id": "t4", "tool": "list_tasks", "input": {}}],
+            ctx, wren["tool_executors"]))
+    for r in out[:2]:
+        assert not r["is_error"], r["result"]
+    assert "inspection" not in out[2]["result"]
+    assert "pear" in out[3]["result"] and "lamp" not in out[3]["result"], out[3]["result"]
+    assert [e.title for e in CalendarManager(wren["daemon_id"]).search_events(uid, "orchard")] == ["orchard walk"]
+    assert not CalendarManager(get_daemon_id()).search_events(uid, "orchard")
+    assert wren["calendar_manager"] is ctx.calendar_manager and wren["task_manager"] is ctx.task_manager
