@@ -35,7 +35,7 @@ it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
-testing, self_model). The rest stay off for now: they send as the process daemon or
+testing, self_model, recall). The rest stay off for now: they send as the process daemon or
 carry its accounts (outreach, email, Discord, Babelr, social, Home Assistant). The
 self-model executor comes without SELF_MODEL_TOOLS_OFF (reach-outs, Plans posts, the
 process-wide tool blacklist). A tool whose executor is off answers "No executor
@@ -143,7 +143,8 @@ TOOL_CONTEXT_NOT_BUILT = (
 
 # Executors a daemon other than the process's own gets: each one's handler reads only
 # the tool context. Widen it one executor at a time, after reading the handler.
-OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model")
+OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model",
+                          "recall")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -166,6 +167,7 @@ async def _own_self_model_tool(tool_name: str, tool_input: Dict, **kw) -> Dict[s
 
 def _tool_executors() -> Dict[str, Any]:
     import handlers
+    from handlers.recall import execute_recall_tool
     found = {
         "journal": handlers.execute_journal_tool,
         "memory": handlers.execute_memory_tool,
@@ -174,6 +176,7 @@ def _tool_executors() -> Dict[str, Any]:
         "goal": handlers.execute_goal_tool,
         "testing": handlers.execute_testing_tool,
         "self_model": _own_self_model_tool,
+        "recall": execute_recall_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
