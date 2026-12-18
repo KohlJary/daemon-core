@@ -25,6 +25,17 @@ ASPECT_RATIOS = {
 }
 
 
+def _by_id(select: str, image_id: str, daemon_id: str):
+    """`select ... WHERE id = ?` for a source image. Run for a daemon other than the
+    process's own (Plans da6eb8e8), an image that isn't that daemon's is missing, as
+    goals and roadmap items are. The process daemon reads as it always has: its older
+    rows may carry the "cass" default rather than its id."""
+    import daemon_context
+    if daemon_context.other_label() is not None:
+        return f"{select} WHERE id = ? AND daemon_id = ?", (image_id, daemon_id)
+    return f"{select} WHERE id = ?", (image_id,)
+
+
 def _state_when_made(state_bus) -> Optional[Dict[str, Any]]:
     out: Dict[str, Any] = {}
     if state_bus is not None:
@@ -265,8 +276,7 @@ async def handle_refine_image(
     # Look up the source image
     with get_db() as conn:
         cursor = conn.execute(
-            "SELECT image_path, style, purpose FROM generated_images WHERE id = ?",
-            (image_id,)
+            *_by_id("SELECT image_path, style, purpose FROM generated_images", image_id, daemon_id)
         )
         row = cursor.fetchone()
         if not row:
@@ -374,8 +384,7 @@ async def handle_create_variations(
     # Look up the source image
     with get_db() as conn:
         cursor = conn.execute(
-            "SELECT image_path, prompt, negative_prompt, style, purpose FROM generated_images WHERE id = ?",
-            (image_id,)
+            *_by_id("SELECT image_path, prompt, negative_prompt, style, purpose FROM generated_images", image_id, daemon_id)
         )
         row = cursor.fetchone()
         if not row:
@@ -486,8 +495,7 @@ async def handle_upscale_image(
     # Look up the source image
     with get_db() as conn:
         cursor = conn.execute(
-            "SELECT image_path, purpose FROM generated_images WHERE id = ?",
-            (image_id,)
+            *_by_id("SELECT image_path, purpose FROM generated_images", image_id, daemon_id)
         )
         row = cursor.fetchone()
         if not row:
