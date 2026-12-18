@@ -388,9 +388,22 @@ class UnifiedGoalManager:
         Args:
             daemon_id: UUID of the daemon. If None, uses default Cass daemon.
         """
+        import daemon_context
         self._daemon_id = daemon_id
         if not self._daemon_id:
             self._load_default_daemon()
+        # Built for a daemon other than the process's own: by-id methods treat a goal
+        # (or capability gap) that isn't this daemon's as missing. Off for the process
+        # daemon, which reads as it always has.
+        self._scoped = daemon_context.other_label() is not None
+
+    def _foreign(self, goal_id: str, table: str = "unified_goals") -> bool:
+        """True when this manager is scoped and `goal_id` isn't its daemon's."""
+        if not self._scoped:
+            return False
+        with get_db() as conn:
+            row = conn.execute(f"SELECT daemon_id FROM {table} WHERE id = ?", (goal_id,)).fetchone()
+        return row is None or row[0] != self._daemon_id
 
     def _load_default_daemon(self):
         """This house's daemon (Cass in Kohl's house; see database.daemon.get_daemon_id)."""
@@ -553,6 +566,8 @@ class UnifiedGoalManager:
 
     def get_goal(self, goal_id: str) -> Optional[Goal]:
         """Get a goal by ID"""
+        if self._foreign(goal_id):
+            return None
         with get_db() as conn:
             cursor = conn.execute("""
                 SELECT * FROM unified_goals WHERE id = ?
@@ -588,6 +603,8 @@ class UnifiedGoalManager:
         outcome_summary: Optional[str] = None,
     ) -> Optional[Goal]:
         """Update a goal's fields"""
+        if self._foreign(goal_id):
+            return None
         now = datetime.now().isoformat()
 
         # Build update query dynamically
@@ -666,6 +683,8 @@ class UnifiedGoalManager:
 
     def delete_goal(self, goal_id: str) -> bool:
         """Delete a goal"""
+        if self._foreign(goal_id):
+            return False
         with get_db() as conn:
             cursor = conn.execute(
                 "DELETE FROM unified_goals WHERE id = ?", (goal_id,)
@@ -725,6 +744,8 @@ class UnifiedGoalManager:
 
     def approve_goal(self, goal_id: str, approved_by: str) -> Optional[Goal]:
         """Approve a proposed goal for execution"""
+        if self._foreign(goal_id):
+            return None
         now = datetime.now().isoformat()
         with get_db() as conn:
             conn.execute("""
@@ -753,6 +774,8 @@ class UnifiedGoalManager:
 
     def reject_goal(self, goal_id: str, reason: str) -> Optional[Goal]:
         """Reject a proposed goal"""
+        if self._foreign(goal_id):
+            return None
         now = datetime.now().isoformat()
         with get_db() as conn:
             conn.execute("""
@@ -819,6 +842,8 @@ class UnifiedGoalManager:
         self, goal_id: str, reason: Optional[str] = None
     ) -> Optional[Goal]:
         """Mark goal as abandoned"""
+        if self._foreign(goal_id):
+            return None
         now = datetime.now().isoformat()
         with get_db() as conn:
             conn.execute("""
@@ -858,6 +883,8 @@ class UnifiedGoalManager:
         self, source_id: str, target_id: str, link_type: str
     ) -> bool:
         """Add a link between two goals"""
+        if self._foreign(source_id) or self._foreign(target_id):
+            return False
         now = datetime.now().isoformat()
         with get_db() as conn:
             try:
@@ -873,6 +900,8 @@ class UnifiedGoalManager:
         self, source_id: str, target_id: str, link_type: str
     ) -> bool:
         """Remove a link between two goals"""
+        if self._foreign(source_id):
+            return False
         with get_db() as conn:
             cursor = conn.execute("""
                 DELETE FROM goal_links
@@ -950,6 +979,8 @@ class UnifiedGoalManager:
         self, gap_id: str, resolution: str
     ) -> Optional[CapabilityGap]:
         """Mark a capability gap as resolved"""
+        if self._foreign(gap_id, "capability_gaps"):
+            return None
         now = datetime.now().isoformat()
         with get_db() as conn:
             conn.execute("""
@@ -1451,6 +1482,8 @@ class UnifiedGoalManager:
         Returns:
             True if linked successfully, False otherwise
         """
+        if self._foreign(goal_id):
+            return False
         # Validate role
         valid_roles = [r.value for r in StakeholderRole]
         if role not in valid_roles:
@@ -1488,6 +1521,8 @@ class UnifiedGoalManager:
         Returns:
             True if unlinked, False if link didn't exist
         """
+        if self._foreign(goal_id):
+            return False
         with get_db() as conn:
             cursor = conn.execute("""
                 DELETE FROM goal_stakeholders
@@ -1505,6 +1540,8 @@ class UnifiedGoalManager:
         Returns:
             List of stakeholder dicts with entity info and role
         """
+        if self._foreign(goal_id):
+            return []
         with get_db() as conn:
             cursor = conn.execute("""
                 SELECT

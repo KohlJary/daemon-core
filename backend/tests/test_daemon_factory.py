@@ -409,3 +409,57 @@ def test_her_cross_session_insights_go_in_her_memory(wren, tmp_path):
     assert not out[0]["is_error"], out[0]["result"]
     assert "swifts" in str(wren["memory"]._core.collection.get()["documents"])
     assert "swifts" not in str(MemoryCore(persist_dir=str(tmp_path / "chroma")).collection.get()["documents"])
+
+
+def test_her_goal_manager_treats_anothers_goal_ids_as_missing(wren):
+    """Lists were already hers; by-id reads and writes now are too. The process
+    daemon's own manager is unchanged (unscoped)."""
+    from database import get_daemon_id
+    from unified_goals import UnifiedGoalManager
+    own = UnifiedGoalManager(get_daemon_id())
+    theirs = own.create_goal(title="keep the lighthouse lit", goal_type="work",
+        description="A goal written for this test, long enough to pass the fifty-character rule.",
+        completion_criteria=["the first thing is done", "the second thing is done"])
+    gm = wren["goal_manager"]
+    mine = gm.create_goal(title="plant the orchard", goal_type="work",
+        description="A goal written for this test, long enough to pass the fifty-character rule.",
+        completion_criteria=["the first thing is done", "the second thing is done"])
+    assert gm.get_goal(theirs.id) is None
+    assert gm.update_goal(theirs.id, title="renamed") is None
+    assert gm.add_progress(theirs.id, {"kind": "note"}) is None
+    assert gm.abandon_goal(theirs.id, "not mine") is None
+    assert gm.delete_goal(theirs.id) is False
+    assert gm.add_goal_link(mine.id, theirs.id, "depends_on") is False
+    assert gm.link_stakeholder(theirs.id, "e1", "contact") is False
+    assert gm.get_stakeholders(theirs.id) == []
+    after = own.get_goal(theirs.id)
+    assert after.title == "keep the lighthouse lit" and after.status == theirs.status and not after.progress
+    assert gm.update_goal(mine.id, title="plant the orchard by the river").title.endswith("river")
+    assert own.get_goal(mine.id) is not None
+
+
+def test_her_stakeholder_and_activity_tools_run_on_her_own(wren):
+    import asyncio
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from unified_goals import UnifiedGoalManager
+    theirs = UnifiedGoalManager(get_daemon_id()).create_goal(title="keep the lighthouse lit", goal_type="work",
+        description="A goal written for this test, long enough to pass the fifty-character rule.",
+        completion_criteria=["the first thing is done", "the second thing is done"])
+    mine = wren["goal_manager"].create_goal(title="plant the orchard", goal_type="work",
+        description="A goal written for this test, long enough to pass the fifty-character rule.",
+        completion_criteria=["the first thing is done", "the second thing is done"])
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "link_stakeholder",
+              "input": {"goal_id": mine.id, "person_name": "Rowan Orchard", "role": "contact"}},
+             {"id": "t2", "tool": "link_stakeholder",
+              "input": {"goal_id": theirs.id, "person_name": "Rowan Orchard", "role": "contact"}},
+             {"id": "t3", "tool": "get_recent_activity", "input": {}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert out[1]["is_error"] or "not found" in out[1]["result"].lower(), out[1]["result"]
+    assert not out[2]["is_error"], out[2]["result"]
+    assert wren["goal_manager"].get_stakeholders(mine.id)
+    assert UnifiedGoalManager(get_daemon_id()).get_stakeholders(theirs.id) == []

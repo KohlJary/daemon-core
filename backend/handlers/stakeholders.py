@@ -103,12 +103,11 @@ async def _link_stakeholder(
         entity_name = entity.primary_name
     else:
         # Create new entity
+        # (This passed source_type, source_id and confidence, which create_entity
+        # has never taken, so linking anyone not already in PeopleDex failed.)
         entity_id = peopledex.create_entity(
             primary_name=person_name,
             entity_type=EntityType.PERSON,
-            source_type="goal_research",
-            source_id=goal_id,
-            confidence=0.7,  # Lower confidence for auto-created
         )
         entity_name = person_name
 
