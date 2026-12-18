@@ -550,3 +550,40 @@ def test_her_roadmap_items_and_milestones_are_hers(wren):
     assert "orchard" in out[1]["result"] and "lighthouse" not in out[1]["result"], out[1]["result"]
     assert rm._milestones_file == Path(DATA_DIR) / "daemons" / "wren" / "roadmap" / "milestones.json"
     assert own._milestones_file == Path(DATA_DIR) / "roadmap" / "milestones.json"
+
+
+def test_her_schedule_requests_and_interview_protocols_are_hers(wren):
+    """A schedule request of the process daemon's is missing to her (cancel can't reach
+    it, list doesn't show it); her protocols are files in her folder; run_interview
+    refuses without a dispatcher, so she calls no outside model."""
+    import asyncio
+    import json
+    from config import DATA_DIR
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from interviews.protocols import ProtocolManager
+    from research_scheduler import ResearchScheduler
+    own = ResearchScheduler(daemon_id=get_daemon_id())
+    theirs = own.request_session(focus_description="the lighthouse keepers' logs")["schedule_id"]
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "request_scheduled_research",
+              "input": {"focus_description": "how swifts sleep on the wing"}},
+             {"id": "t2", "tool": "cancel_schedule_request", "input": {"schedule_id": theirs}},
+             {"id": "t3", "tool": "list_my_schedule_requests", "input": {}},
+             {"id": "t4", "tool": "create_interview_protocol",
+              "input": {"name": "orchard", "version": "1", "research_question": "what grows",
+                        "context_framing": "a walk", "prompts": [{"id": "p1", "name": "one", "text": "hi"}]}},
+             {"id": "t5", "tool": "run_interview", "input": {"protocol_id": "anything"}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert out[1]["is_error"] and "not found" in out[1]["result"].lower(), out[1]["result"]
+    assert "swifts" in out[2]["result"] and "lighthouse" not in out[2]["result"], out[2]["result"]
+    assert own.schedules[theirs].status.value == "pending_approval"
+    assert "swifts" not in json.dumps(ResearchScheduler(daemon_id=get_daemon_id()).list_my_requests())
+    assert not out[3]["is_error"], out[3]["result"]
+    assert out[4]["is_error"] and "dispatcher not available" in out[4]["result"], out[4]["result"]
+    mine = Path(DATA_DIR) / "daemons" / "wren" / "interviews" / "protocols"
+    assert [p.name for p in ProtocolManager(storage_dir=str(mine)).list_all()] == ["orchard"]
+    assert "orchard" not in [p.name for p in ProtocolManager().list_all()]

@@ -37,8 +37,13 @@ it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
 testing, self_model, recall, letters, commitments, interest,
-symbol, user_model, peopledex, insight, stakeholder, activity, dream, calendar, task, roadmap). A goal or roadmap manager built
-for another daemon treats an id that isn't its daemon's as missing. PeopleDex keeps the people themselves
+symbol, user_model, peopledex, insight, stakeholder, activity, dream, calendar, task, roadmap,
+research_scheduler, interview). A goal or roadmap manager built
+for another daemon treats an id that isn't its daemon's as missing; the research
+scheduler loads only its daemon's rows, so another's schedule ids aren't there. Its
+requests wait for approval: nothing runs a second daemon's scheduler yet, so an
+approved one doesn't fire. Interview protocols and analyses are files in its own
+folder; with no dispatcher built, run_interview refuses, so it calls no outside model. PeopleDex keeps the people themselves
 (names, handles, facts) shared across daemons by design, and each daemon's notes
 about them (observations, moments, patterns) under its own id; for another daemon
 the user-model tools read and change only its own notes.
@@ -158,7 +163,8 @@ TOOL_CONTEXT_NOT_BUILT = (
 # the tool context. Widen it one executor at a time, after reading the handler.
 OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model",
                           "recall", "letters", "commitments", "interest", "symbol",
-                          "user_model", "peopledex", "insight", "stakeholder", "activity", "dream", "calendar", "task", "roadmap")
+                          "user_model", "peopledex", "insight", "stakeholder", "activity", "dream", "calendar", "task", "roadmap",
+                          "research_scheduler", "interview")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -211,6 +217,8 @@ def _tool_executors() -> Dict[str, Any]:
         "calendar": handlers.execute_calendar_tool,
         "task": handlers.execute_task_tool,
         "roadmap": handlers.execute_roadmap_tool,
+        "research_scheduler": handlers.execute_research_scheduler_tool,
+        "interview": handlers.execute_interview_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
