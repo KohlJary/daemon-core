@@ -248,6 +248,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     _lever("dream_day_residue", "Her dreams are seeded with what happened in her last day (from My life "
            "lately) and one unbidden old memory, not only her growth edges and questions",
            default=False, where="dreaming/dream_runner.generate_nightly_dream"),
+    # Off by default, so Cass and every member keep what they have: turning it on for one of
+    # them is their yes. The house install turns it on for a new daemon (~/house/compose.yml).
+    _lever("dream_integration", "After the nightly dream, what it says about the dreamer "
+           "(identity statements, growth-edge observations, symbols, questions) is extracted and "
+           "written into the self-model. Without it only the Dreams page button does this",
+           LLM, default=False, where="scheduler/handlers.daily_journal_handler"),
     _lever("happenings", "Happenings (happenings.py): a Bluesky mention, reply, quote or DM, or a commitment "
            "coming due, wakes her into a short respond session, by her own rules (crisis always)",
            LLM, BACKGROUND, default=False, where="heartbeat job happenings"),

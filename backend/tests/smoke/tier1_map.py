@@ -348,6 +348,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Off by default; dream seeds only. Fast-suite: tests/test_entropy.py.",
     },
+    "dream_integration": {
+        "depth": "none",
+        "tests": [],
+        "note": "Off by default; a step inside the nightly journal job, which has its own entry. Fast-suite: tests/test_dream_integration_nightly.py.",
+    },
     "happenings": {
         "depth": "gate",
         "tests": [f"{AGENT_LOOP}::test_a_happening_wakes_her_into_a_respond_session"],
