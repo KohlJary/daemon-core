@@ -463,3 +463,28 @@ def test_her_stakeholder_and_activity_tools_run_on_her_own(wren):
     assert not out[2]["is_error"], out[2]["result"]
     assert wren["goal_manager"].get_stakeholders(mine.id)
     assert UnifiedGoalManager(get_daemon_id()).get_stakeholders(theirs.id) == []
+
+
+def test_her_dreams_are_hers(wren):
+    """The dream tool's manager follows the context: the process daemon's dreams are
+    neither listed nor recallable from hers."""
+    import asyncio
+    from database import get_daemon_id
+    from dreaming.integration import DreamManager
+    from handlers import execute_tool_batch
+    ex = lambda text: [{"speaker": "dreamer", "text": text}]
+    theirs = DreamManager(get_daemon_id()).store_dream(ex("a lighthouse in the fog"), {})
+    mine = DreamManager(wren["daemon_id"]).store_dream(ex("an orchard under swifts"), {})
+    from handlers.dreams import get_dream_manager
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        assert get_dream_manager()._daemon_id == wren["daemon_id"]
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "list_dreams", "input": {"limit": 50}},
+             {"id": "t2", "tool": "recall_dream", "input": {"dream_id": theirs}},
+             {"id": "t3", "tool": "add_dream_reflection",
+              "input": {"dream_id": theirs, "reflection": "not mine"}}],
+            ctx, wren["tool_executors"]))
+    assert mine in out[0]["result"] and theirs not in out[0]["result"], out[0]["result"]
+    assert out[1]["is_error"] or "no dream found" in out[1]["result"].lower(), out[1]["result"]
+    assert "not mine" not in str(DreamManager(get_daemon_id()).get_dream(theirs))

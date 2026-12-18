@@ -14,8 +14,21 @@ import json
 _dream_manager = None
 
 
+_other_dream_managers: Dict[str, object] = {}
+
+
 def get_dream_manager():
-    """Lazy-load dream manager to avoid circular imports"""
+    """Lazy-load dream manager to avoid circular imports. In another daemon's context
+    (daemon_context.use), that daemon's own: the process-wide one below binds to the
+    first daemon row, which is the process's own daemon."""
+    import daemon_context
+    if daemon_context.other_label() is not None:
+        from database import get_daemon_id
+        from dreaming.integration import DreamManager
+        daemon_id = get_daemon_id()
+        if daemon_id not in _other_dream_managers:
+            _other_dream_managers[daemon_id] = DreamManager(daemon_id)
+        return _other_dream_managers[daemon_id]
     global _dream_manager
     if _dream_manager is None:
         from dreaming.integration import DreamManager
