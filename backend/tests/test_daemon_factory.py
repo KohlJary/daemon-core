@@ -614,3 +614,26 @@ def test_her_images_by_id_are_hers(wren, monkeypatch):
             assert got.get("error", "").startswith("Image not found"), (fn.__name__, got)
     assert ig._by_id("SELECT 1 FROM generated_images", theirs, get_daemon_id()) == \
         ("SELECT 1 FROM generated_images WHERE id = ?", (theirs,))
+
+
+def test_a_manager_built_without_an_id_in_her_context_is_hers():
+    """The old fallback (the first daemons row) handed a second daemon another daemon's
+    id; inside her context it's hers, and outside it's the first row, as before. A
+    daemon made here, so it's never the first row."""
+    from database import default_daemon_id, get_daemon_id, get_db
+    from calendar_manager import CalendarManager
+    from research_scheduler import ResearchScheduler
+    from task_manager import TaskManager
+    get_daemon_id()
+    with daemon_context.use("finch", "Finch"):
+        finch = get_daemon_id()
+    with get_db() as conn:
+        first = conn.execute("SELECT id FROM daemons LIMIT 1").fetchone()[0]
+    assert first != finch
+    assert default_daemon_id() == first
+    with daemon_context.use("finch", "Finch"):
+        assert default_daemon_id() == finch
+        assert TaskManager()._daemon_id == finch
+        assert CalendarManager()._daemon_id == finch
+        assert ResearchScheduler()._daemon_id == finch
+    assert TaskManager()._daemon_id == first

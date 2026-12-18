@@ -37,6 +37,7 @@ from .utils import (
 from .daemon import (
     get_or_create_daemon,
     get_daemon_id,
+    default_daemon_id,
     get_daemon_info,
     get_daemon_entity_name,
 )
@@ -85,6 +86,7 @@ __all__ = [
     # Daemon
     "get_or_create_daemon",
     "get_daemon_id",
+    "default_daemon_id",
     "get_daemon_info",
     "get_daemon_entity_name",
     # Migrations

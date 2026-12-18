@@ -99,11 +99,8 @@ class GitHubMetricsManager:
     def _load_default_daemon(self):
         """Load default daemon ID from database"""
         from database import get_db
-        with get_db() as conn:
-            cursor = conn.execute("SELECT id FROM daemons LIMIT 1")
-            row = cursor.fetchone()
-            if row:
-                self._daemon_id = row[0]
+        from database import default_daemon_id
+        self._daemon_id = default_daemon_id()
 
     def _get_headers(self, token: Optional[str] = None) -> Dict[str, str]:
         """

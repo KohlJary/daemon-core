@@ -161,11 +161,8 @@ async def integrate_dream_action(context: Dict[str, Any]) -> ActionResult:
     if not daemon_id:
         daemon_id = getattr(self_manager, 'daemon_id', None)
     if not daemon_id:
-        from database import get_db
-        with get_db() as conn:
-            cursor = conn.execute("SELECT id FROM daemons LIMIT 1")
-            row = cursor.fetchone()
-            daemon_id = row[0] if row else None
+        from database import default_daemon_id
+        daemon_id = default_daemon_id()
 
     if not daemon_id:
         return ActionResult(
