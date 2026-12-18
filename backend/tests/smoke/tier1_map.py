@@ -185,6 +185,11 @@ LEVER_COVERAGE = {
     },
     "outreach_auto_approve": {"depth": "none", "tests": [], "note": "A check inside ReviewQueue, not a "
                               "loop: nothing to run in smoke. Fast-suite: tests/test_outreach_auto_approve.py."},
+    "outreach_review_babelr": {"depth": "partial", "tests": [
+        "tests/smoke/test_outreach_review_babelr.py::test_one_review_cycle",
+        "tests/smoke/test_outreach_review_babelr.py::test_bridge_starts_only_with_its_lever"],
+        "note": "One sync pass each way against a fake Babelr Review and the real OutreachManager; the "
+                "loop on the organ's client doesn't run. Fast-suite: tests/test_outreach_babelr_review.py."},
     "wonderland_actions": {
         "depth": "runs",
         "tests": [f"{CYCLES}::test_need_spell_novelty_care_wonderland"],

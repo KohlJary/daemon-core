@@ -139,7 +139,7 @@ from `get_temple_codex_kernel` (agent_client.py:78); autonomous sessions use
 | Babelr: DMs, channels, posting | babelr_organ/ | `babelr` | answers what comes in; posts through her tools |
 | Reach-out | reach_out.py | `reach_out` | **yes**: nightly, by Babelr DM (:365) or email (:676) |
 | Email | email_organ.py, gmail.py | `gmail`; inbox checks `phase_email` | inbox checks yes; sending through a tool |
-| Outreach drafts | outreach/review_queue.py | auto-approve only with `outreach_auto_approve` | no: a person approves (routes/admin/outreach.py:102) |
+| Outreach drafts | outreach/review_queue.py | auto-approve only with `outreach_auto_approve` | no: a person approves (routes/admin/outreach.py:102, or Babelr's Review with `outreach_review_babelr`) |
 | Bluesky, Tumblr | social/ | `bluesky`, `tumblr`; watcher `social_watch` | the watcher reads on its own; posts only through a tool |
 | Discord | discord_bot/, handlers/discord.py | `discord` | answers @mentions |
 | Home Assistant | handlers/home_assistant.py | `home_assistant` | a 60 s refresh reads; acts through a tool |
