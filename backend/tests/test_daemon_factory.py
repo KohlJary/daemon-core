@@ -338,3 +338,25 @@ def test_her_commitments_and_letters_are_kept_in_her_folder(wren, monkeypatch):
     assert "water the orchard" in (mine / "commitments" / "commitments.json").read_text()
     assert "swifts" in (mine / "letters" / "letters.json").read_text()
     assert [f.read_text() if f.exists() else None for f in own] == before
+
+
+def test_her_symbols_and_interests_are_hers(wren):
+    """Symbols and interests are rows under the daemon's id; a symbol she adds isn't
+    the process daemon's, and the process daemon's can't be reached by name from hers."""
+    import asyncio
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from symbols import get_symbol_manager
+    get_symbol_manager(get_daemon_id()).add_symbol(name="lighthouse", meaning="the process daemon's")
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "add_symbol", "input": {"name": "swift", "meaning": "returning"}},
+             {"id": "t2", "tool": "explore_symbol", "input": {"symbol": "lighthouse"}},
+             {"id": "t3", "tool": "list_interests", "input": {}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert "No symbol found" in out[1]["result"]
+    assert not out[2]["is_error"], out[2]["result"]
+    assert get_symbol_manager(wren["daemon_id"]).get_by_name("swift") is not None
+    assert get_symbol_manager(get_daemon_id()).get_by_name("swift") is None
