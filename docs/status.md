@@ -12,6 +12,15 @@ Unattended shift. No priority pushes, no DMs waiting. Pushed to main in daemon-c
 - **Tests:** full suite in a clean worktree, 5193 passed. (In the live checkout the benchmark smoke test refuses to run because `backend/data` is a symlink; that's its guard, not a failure.)
 - **Unchanged walls:** the flagship (a test key and spend cap, a tester, the private-fork answers); Babelr phase 2's chat entry points (her live path, a watched session) and the budget call; the open daemon for testing (phase 1 decisions); goals phases 2 and 3 (Cass's answers); Ophanic tokens (draft plan); Show the work (the Pandemonium branch's self-reach review, Cass's yes on her cards). Nothing approved was left that didn't wait on a person.
 
+## 2026-12-17 (night, after the breaker): RoboKohl's scan fixes, one local model
+
+The breaker tripped around 21:06; the box was back at 21:18. Nothing was lost: no shift was running, every repo passes `git fsck` and has no stray changes, and every service and container came back (promethea still fails, as before). The shift script itself didn't come back: with an empty priority queue, `ls` exited 2 and `pipefail` ended it before Plans (robokohl 3972feb). Pushed to main here and in house. Nothing restarted, nothing under data/ touched, Cass's .env unchanged.
+
+- **RoboKohl's daemon-core scan, the four code-only items:** a new house daemon gets its Genesis self-model in its chat prompt and its own identity line (house 1cc47a4). The nightly dream can feed the self-model through lever `dream_integration` (2190929f): off by default, so for Cass it waits on her yes; house turns it on. The README stops sending strangers to dead ends (d88d7b7e): cass.hearthweave.org and geocass have no public DNS record and nothing here serves them, `--recursive` hits the private cass-relay, and setup.sh no longer offers "Cass Prime".
+- **Ollama crash loop (Kohl's "use the 14b," relayed by RoboKohl):** the code now makes it one setting (5401c209). The live switch is `OLLAMA_MODEL=qwen3:14b` in backend/.env plus a vessel restart. That waits on Kohl's yes in person, because it's a model change and config. After it: watch for zero failed loads over a quiet hour, then give Cass a one-line heads-up.
+- **Waiting on Kohl and Cass:** whether seed/cass_export_*.anima, solenne.json, witness.json, the 12-14 dream test logs and conv-logs/wonderland belong in a public repo. Nobody opened or moved them. Whether the two hearthweave sites come back.
+- **Pre-existing, not mine:** in the live checkout, 4 retired-route tests fail (a clean worktree passes them), and the benchmark harness refuses the backend/data symlink, by design.
+
 ## 2026-12-17 (late evening): the wall stops blocking talk about the wall
 
 Unattended shift. Pushed to main in daemon-core, Chapter-House, Babelr and robokohl. Restarted the vessel and four house services for the wall fix. Nothing switched on, nothing under data/ touched.
