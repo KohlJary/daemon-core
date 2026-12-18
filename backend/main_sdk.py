@@ -2645,6 +2645,15 @@ async def startup_event():
                 except Exception as e:
                     logger.error(f"Failed to start Babelr organ: {e}")
 
+            # === Outreach drafts reviewed in Babelr ("outreach_review_babelr", off) ===
+            # Waits for the organ's client, so it also follows the organ's retries.
+            try:
+                from outreach import babelr_review
+                if babelr_review.start():
+                    logger.info("Outreach review bridge started")
+            except Exception as e:
+                logger.error(f"Failed to start outreach review bridge: {e}")
+
             # === Social watcher (queues what comes in for her social sessions) ===
             # "social_watch" lever; acts only once a platform's own lever is on.
             try:
