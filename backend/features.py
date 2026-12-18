@@ -139,6 +139,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     _lever("outreach_auto_approve", "Outreach drafts of a type with a good track record skip review "
            "and go straight to approved", BACKGROUND, INTEGRATION,
            where="outreach/review_queue.py ReviewQueue._can_auto_approve"),
+    _lever("books", "A daemon's daily and weekly books (books.py): each night the memory writer writes "
+           "yesterday from its own session logs and goal progress, in its voice, kept in its data (and last "
+           "week's on Mondays). Read through its trace access policy. Off in every profile: it spends tokens "
+           "on its own and is a new record about the daemon, so on only with that daemon's yes",
+           BACKGROUND, LLM, default=False, where="scheduler/system_tasks.py books; books.nightly"),
     _lever("outreach_review_babelr", "Outreach drafts waiting on review go to Babelr's Review plugin "
            "(outreach/babelr_review.py), where the daemon's Babelr sponsor approves, holds, vetoes or "
            "edits them; decisions come back through OutreachManager as in admin-frontend. Rides on the "

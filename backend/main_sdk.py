@@ -676,6 +676,9 @@ app.include_router(daybook_router)
 # Her sessions as house turn traces, at the level she chose (routes/traces.py, turn_trace.py)
 from routes.traces import router as traces_router
 app.include_router(traces_router)
+# Its daily and weekly books, through the same access policy (routes/books.py, books.py)
+from routes.books import router as books_router
+app.include_router(books_router)
 
 # What she keeps about you, for Babelr, only with her yes (routes/people_about.py)
 from routes.people_about import router as people_about_router

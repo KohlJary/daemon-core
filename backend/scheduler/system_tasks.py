@@ -17,6 +17,7 @@ from .handlers import (
     github_metrics_handler,
     idle_summarization_handler,
     place_days_handler,
+    books_handler,
     daily_journal_handler,
     autonomous_research_handler,
     goal_refinement_handler,
@@ -105,6 +106,18 @@ def register_system_tasks(
         ))
         logger.info("Registered: place_days (every hour)")
 
+    # A daemon's books - 00:20 daily (books.py; last week's too on Mondays)
+    if is_enabled("books"):
+        scheduler.register_system_task(create_task(
+            name="books",
+            category=TaskCategory.SYSTEM,
+            priority=TaskPriority.LOW,
+            handler=books_handler,
+            cron="20 0 * * *",  # 00:20 daily, after the journal
+            estimated_cost_usd=0.02,
+        ))
+        logger.info("Registered: books (00:20 daily)")
+
     # Daily journal - 00:05 daily (5 minutes after midnight)
     if (managers.get("generate_missing_journals") and is_enabled("job_daily_journal")
             and not heartbeat_owns("daily_journal")):
@@ -190,6 +203,12 @@ def get_system_task_config() -> Dict[str, Dict[str, Any]]:
             "description": "A line in her voice per house channel's day, for her lately block",
             "interval": "every hour",
             "estimated_cost": "$0.00-0.01",
+            "category": "system",
+        },
+        "books": {
+            "description": "The daemon's daily book (and weekly, on Mondays), in its voice",
+            "interval": "00:20 daily",
+            "estimated_cost": "$0.00-0.02",
             "category": "system",
         },
         "daily_journal": {
