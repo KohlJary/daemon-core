@@ -835,6 +835,8 @@ class UnifiedGoalManager:
             self._emit_goal_event("goal.completed", {
                 "goal_id": goal_id,
                 "title": result.title,
+                "goal_type": result.goal_type,
+                "created_by": result.created_by,
             })
         return result
 
@@ -1216,7 +1218,16 @@ class UnifiedGoalManager:
             "timestamp": datetime.now().isoformat(),
         })
 
-        return self.update_goal(goal_id, progress=progress)
+        result = self.update_goal(goal_id, progress=progress)
+        # The goal really moved: felt with goals_felt on (thymos/goal_feeling.py); not emitted otherwise.
+        if result and entry.get("kind") in ("next_step_done", "progress", "key_finding"):
+            from thymos import goal_feeling
+            if goal_feeling.enabled():
+                self._emit_goal_event("goal.progressed", {
+                    "goal_id": goal_id, "title": result.title, "goal_type": result.goal_type,
+                    "kind": entry.get("kind"),
+                })
+        return result
 
     # =========================================================================
     # QUERIES

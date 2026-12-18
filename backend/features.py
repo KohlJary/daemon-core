@@ -333,6 +333,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "what every drive said. Off in every profile: it adds to what a daemon sees when it chooses, so a "
            "synthetic daemon first, and on for Cass only with her yes", default=False,
            where="scheduling.day_turn.plan_day_in_turn, scheduling.decision_engine"),
+    _lever("goals_felt", "Thymos meets goals both ways (thymos/goal_feeling.py): a goal finished raises "
+           "satisfaction and competence, real progress a little, and a stall is felt once as a small dip in "
+           "determination, never anxiety and never piling up. Abandoning isn't felt; need_driven goals are left "
+           "out. Off in every profile: it changes how a daemon feels things, so a synthetic daemon first, and "
+           "on for Cass only with her yes", default=False,
+           where="thymos.shadow_runner.process_event, ShadowRunner._tick, UnifiedGoalManager.add_progress"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "

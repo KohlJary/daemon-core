@@ -404,7 +404,10 @@
    "heard_by": [
     "goal_orchestrator"
    ],
-   "mentioned_by": []
+   "mentioned_by": [
+    "thymos.goal_feeling",
+    "thymos/thymos_config.json"
+   ]
   },
   "goal.created": {
    "emitted_by": [
@@ -421,6 +424,16 @@
    ],
    "heard_by": [],
    "mentioned_by": []
+  },
+  "goal.progressed": {
+   "emitted_by": [
+    "unified_goals"
+   ],
+   "heard_by": [],
+   "mentioned_by": [
+    "thymos.goal_feeling",
+    "thymos/thymos_config.json"
+   ]
   },
   "goal.question_created": {
    "emitted_by": [],

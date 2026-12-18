@@ -544,6 +544,9 @@ class ThymosRunner:
         # Rest while nobody's talking
         await self._apply_idle_recovery()
 
+        # A goal stalled is felt once (goal_feeling.py, lever goals_felt; never nags)
+        await self._check_goal_stalls()
+
         # Auto-care: simulate addressing urgent needs (shadow mode)
         if self.auto_care_enabled:
             await self._apply_auto_care(time.time())
@@ -568,6 +571,20 @@ class ThymosRunner:
 
         # Save state
         await self._save_state()
+
+    async def _check_goal_stalls(self) -> None:
+        from . import goal_feeling
+        if not goal_feeling.enabled():
+            return
+        now = datetime.now()
+        last = getattr(self, "_goal_stalls_checked_at", None)
+        if last is not None and now - last < goal_feeling.CHECK_EVERY:
+            return
+        self._goal_stalls_checked_at = now
+        try:
+            await goal_feeling.check_stalls(self.daemon_id, self.process_event, now=now)
+        except Exception as e:
+            report_swallowed(e, "goal stall check", logger)
 
     def _note_conversation(self) -> None:
         """A conversation event came in: the quiet stretch, if any, is over."""
@@ -695,6 +712,9 @@ class ThymosRunner:
         from .config import get_config
         affect_delta = need_delta = None
         resolved = get_config().resolve_events(event_type, data)
+        # Goal events only with goals_felt on, and never for need_driven goals (goal_feeling.py)
+        from .goal_feeling import filter_resolved
+        resolved = filter_resolved(resolved, data or {})
         for name in resolved:
             affect_delta = self.dynamics.event_to_affect_delta(name, data)
             need_delta = self.dynamics.event_to_need_delta(name, data)

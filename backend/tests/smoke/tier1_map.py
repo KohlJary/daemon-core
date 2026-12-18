@@ -622,6 +622,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Adds to her day-planning turn and the decision engine's prompts, no call of its own. Fast-suite: tests/test_drives.py.",
     },
+    "goals_felt": {
+        "depth": "none",
+        "tests": [],
+        "note": "Thymos deltas for goal events and a stall check on its existing tick, no call of its own. Fast-suite: tests/test_goal_feeling.py.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
