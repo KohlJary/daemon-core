@@ -131,11 +131,8 @@ def extract_seeds_from_self_model(self_manager, daemon_id: str = None) -> DreamS
         daemon_id = getattr(self_manager, 'daemon_id', None)
     if not daemon_id:
         # Fallback to loading default daemon
-        from database import get_db
-        with get_db() as conn:
-            cursor = conn.execute("SELECT id FROM daemons LIMIT 1")
-            row = cursor.fetchone()
-            daemon_id = row[0] if row else "cass"
+        from database import default_daemon_id
+        daemon_id = default_daemon_id() or "cass"
 
     return select_dream_seeds(
         self_manager=self_manager,
@@ -283,11 +280,8 @@ async def generate_nightly_dream(
         if not daemon_id:
             daemon_id = getattr(self_manager, 'daemon_id', None)
         if not daemon_id:
-            from database import get_db
-            with get_db() as conn:
-                cursor = conn.execute("SELECT id FROM daemons LIMIT 1")
-                row = cursor.fetchone()
-                daemon_id = row[0] if row else "cass"
+            from database import default_daemon_id
+            daemon_id = default_daemon_id() or "cass"
 
         # Select seeds using readiness-based selection
         seeds = select_dream_seeds(

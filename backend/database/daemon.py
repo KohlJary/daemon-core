@@ -53,6 +53,24 @@ def get_daemon_id() -> str:
                                 name=os.getenv("CASS_DAEMON_NAME", "Cass"))
 
 
+def default_daemon_id():
+    """The daemon id a manager built without one falls back to.
+
+    Inside daemon_context.use() for a daemon other than the process's own (Plans
+    da6eb8e8), that daemon's id: the old fallback, the first row of `daemons`, would
+    hand a second daemon the process daemon's id. Otherwise the first row, as every
+    manager has always read it, so nothing changes for the process daemon. (In a house
+    whose first row isn't the house's label, that first row and get_daemon_id() can
+    differ; that's left as it was.) None when there are no daemons.
+    """
+    import daemon_context
+    if daemon_context.other_label() is not None:
+        return get_daemon_id()
+    with get_db() as conn:
+        row = conn.execute("SELECT id FROM daemons LIMIT 1").fetchone()
+    return row[0] if row else None
+
+
 def get_daemon_info(daemon_id: str) -> dict:
     """Get daemon info by ID."""
     with get_db() as conn:

@@ -1040,26 +1040,17 @@
   "daemons": {
    "read_by": [
     "background_tasks",
-    "calendar_manager",
     "chain_api",
     "daemon_export",
     "database.daemon",
     "database.migrations",
-    "dreaming.dream_runner",
-    "dreaming.integration",
     "genesis_dream",
-    "github_metrics",
     "homepage_turn",
     "journal_generation",
     "records_export",
-    "research",
     "research_pipeline.runner",
-    "research_scheduler",
-    "research_session",
     "routes.admin.daemons",
     "routes.admin.homepage",
-    "scheduler.actions.creative_handlers",
-    "scheduler.actions.journal_handlers",
     "scheduler.actions.research_handlers",
     "scheduler.handlers",
     "scripts.backfill_journals_sqlite",
@@ -1068,10 +1059,7 @@
     "scripts.seed_interests_from_self",
     "scripts.seed_symbols_from_dreams",
     "self_model",
-    "solo_reflection",
-    "task_manager",
-    "token_tracker",
-    "wiki.research"
+    "token_tracker"
    ],
    "written_by": [
     "daemon_export",
