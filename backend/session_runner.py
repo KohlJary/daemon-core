@@ -188,7 +188,7 @@ class BaseSessionRunner(ABC):
         use_haiku: bool = True,
         haiku_model: Optional[str] = None,
         ollama_base_url: str = "http://localhost:11434",
-        ollama_model: str = "llama3.1:8b-instruct-q8_0",
+        ollama_model: Optional[str] = None,
         self_manager=None,
         self_model_graph=None,
         token_tracker=None,
@@ -218,6 +218,9 @@ class BaseSessionRunner(ABC):
             haiku_model = CLAUDE_INTERNAL_MODEL
         self.haiku_model = haiku_model
         self.ollama_url = ollama_base_url
+        if not ollama_model:
+            from config import OLLAMA_CHAT_MODEL
+            ollama_model = OLLAMA_CHAT_MODEL
         self.ollama_model = ollama_model
 
         # Initialize Anthropic client if using Haiku

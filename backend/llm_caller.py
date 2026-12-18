@@ -933,6 +933,12 @@ async def ollama_raw(
         assignment = default
     body = dict(payload)
     body["model"] = assignment.model_id
+    # The shared context size, as _OllamaCall uses: a different num_ctx rebuilds the runner.
+    options = dict(body.get("options") or {})
+    if "num_ctx" not in options:
+        from llm_config import ollama_num_ctx
+        options["num_ctx"] = ollama_num_ctx()
+    body["options"] = options
     # No hidden thinking here either (as in _OllamaCall): qwen3 thinks by default
     # on /api/chat, into a separate field, and when that runs to num_predict the
     # reply comes back empty. Eris's Babelr replies did (2026-11-24: Kohl's DM,

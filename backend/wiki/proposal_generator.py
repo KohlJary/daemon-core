@@ -48,7 +48,7 @@ class ProposalGenerator:
         self._scheduler = scheduler
         self._proposal_queue = proposal_queue
         self._ollama_url = ollama_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        self._ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+        self._ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
 
     def generate(
         self,

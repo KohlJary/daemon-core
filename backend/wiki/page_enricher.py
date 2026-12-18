@@ -94,7 +94,7 @@ class PageEnricher:
         self._wiki_storage = wiki_storage
         self._memory = memory
         self._ollama_url = ollama_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        self._ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+        self._ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
 
     def find_stub_pages(self, min_content_length: int = 200, limit: int = 10) -> List:
         """Find pages with content shorter than min_content_length."""
@@ -261,7 +261,7 @@ class PageResearcher:
         self._wiki_storage = wiki_storage
         self._memory = memory
         self._ollama_url = ollama_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        self._ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+        self._ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
 
     async def _search_web(self, topic: str) -> List[Dict]:
         """Search web for information about the topic (research search interface, #60)."""

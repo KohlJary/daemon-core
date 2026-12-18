@@ -812,7 +812,7 @@ If you don't have much context, write what you can infer and note what you'd lik
     import os
 
     ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    ollama_model = os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+    ollama_model = os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
 
     try:
         from llm_caller import call_llm, ModelAssignment
@@ -2417,7 +2417,7 @@ async def execute_proposal(proposal_id: str) -> Dict:
     try:
         import os
         ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        ollama_model = os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+        ollama_model = os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
         print(f"  Using Ollama at {ollama_url} with model {ollama_model}")
 
         # Gather content from created pages for richer summary
@@ -2623,7 +2623,7 @@ Write in first person as {house_identity.daemon_name()} reflecting on this resea
     # Call Ollama
     import os
     ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-    ollama_model = os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+    ollama_model = os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
 
     try:
         from llm_caller import call_llm_sync, ModelAssignment
