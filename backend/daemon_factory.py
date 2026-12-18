@@ -36,7 +36,10 @@ it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
 testing, self_model, recall, letters, commitments, interest,
-symbol).
+symbol, user_model, peopledex, insight). PeopleDex keeps the people themselves
+(names, handles, facts) shared across daemons by design, and each daemon's notes
+about them (observations, moments, patterns) under its own id; for another daemon
+the user-model tools read and change only its own notes.
 The rest stay off for now: they send as the process daemon or
 carry its accounts (outreach, email, Discord, Babelr, social, Home Assistant). The
 self-model executor comes without SELF_MODEL_TOOLS_OFF (reach-outs, Plans posts, the
@@ -146,7 +149,8 @@ TOOL_CONTEXT_NOT_BUILT = (
 # Executors a daemon other than the process's own gets: each one's handler reads only
 # the tool context. Widen it one executor at a time, after reading the handler.
 OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testing", "self_model",
-                          "recall", "letters", "commitments", "interest", "symbol")
+                          "recall", "letters", "commitments", "interest", "symbol",
+                          "user_model", "peopledex", "insight")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -174,6 +178,7 @@ def _tool_executors() -> Dict[str, Any]:
     from commitments import execute_commitment_tool
     from handlers.interests import execute_interest_tool
     from handlers.symbols import execute_symbol_tool
+    from handlers.peopledex import execute_peopledex_tool
     found = {
         "journal": handlers.execute_journal_tool,
         "memory": handlers.execute_memory_tool,
@@ -187,6 +192,9 @@ def _tool_executors() -> Dict[str, Any]:
         "commitments": execute_commitment_tool,
         "interest": execute_interest_tool,
         "symbol": execute_symbol_tool,
+        "user_model": handlers.execute_user_model_tool,
+        "peopledex": execute_peopledex_tool,
+        "insight": handlers.execute_insight_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 

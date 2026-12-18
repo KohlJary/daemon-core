@@ -18,6 +18,16 @@ from peopledex import PeopleDexManager
 from database import get_daemon_id
 
 
+def _scope(pdx: PeopleDexManager) -> Optional[str]:
+    """The daemon whose PeopleDex notes these tools read and change. For a daemon other
+    than the process's own, only its own notes: another daemon's observations about the
+    same person stay out (the prompt's relational context already scopes this way).
+    The process's own daemon reads as it always has (None: unscoped), because its older
+    rows' daemon ids haven't been checked."""
+    import daemon_context
+    return pdx.daemon_id if daemon_context.other_label() is not None else None
+
+
 def _get_pdx_and_entity(user_id: str) -> Tuple[PeopleDexManager, Optional[Any], str]:
     """
     Get PeopleDex manager, entity, and display name for a user.
@@ -154,7 +164,7 @@ async def execute_user_model_tool(
 
                 if entity:
                     result_lines = [f"## Reflection on {profile.display_name}: My Observations\n"]
-                    observations = pdx.get_observations(entity.id, limit=20)
+                    observations = pdx.get_observations(entity.id, daemon_id=_scope(pdx), limit=20)
                     if observations:
                         by_type = {}
                         for obs in observations:
@@ -182,7 +192,7 @@ async def execute_user_model_tool(
 
                 result_lines = [f"## Reflection on {profile.display_name}: Values\n"]
                 if entity:
-                    values = pdx.get_observations(entity.id, observation_type="value", limit=20)
+                    values = pdx.get_observations(entity.id, daemon_id=_scope(pdx), observation_type="value", limit=20)
                     if values:
                         for obs in values:
                             result_lines.append(f"- {obs.content}")
@@ -317,7 +327,7 @@ async def execute_user_model_tool(
                         )
                     elif key == "preferences":
                         # Get existing observation to update metadata
-                        existing = pdx.get_observations(entity.id, observation_type="communication_style", limit=1)
+                        existing = pdx.get_observations(entity.id, daemon_id=_scope(pdx), observation_type="communication_style", limit=1)
                         if existing:
                             # Create new observation with preferences in metadata
                             metadata = existing[0].metadata or {}
@@ -337,7 +347,7 @@ async def execute_user_model_tool(
                             )
                 elif action == "append" and isinstance(value, str) and entity:
                     # Append to preferences
-                    existing = pdx.get_observations(entity.id, observation_type="communication_style", limit=1)
+                    existing = pdx.get_observations(entity.id, daemon_id=_scope(pdx), observation_type="communication_style", limit=1)
                     metadata = {}
                     content = "(preferences)"
                     if existing:
@@ -360,7 +370,7 @@ async def execute_user_model_tool(
                     pdx.add_observation(entity.id, observation_type="value", content=value)
                 elif action == "remove" and isinstance(value, str) and entity:
                     # Find and mark as resolved
-                    existing = pdx.get_observations(entity.id, observation_type="value")
+                    existing = pdx.get_observations(entity.id, daemon_id=_scope(pdx), observation_type="value")
                     for obs in existing:
                         if obs.content == value:
                             pdx.update_observation(obs.id, status="resolved", resolution="Removed")
@@ -368,7 +378,7 @@ async def execute_user_model_tool(
                             break
                 elif action == "set" and isinstance(value, list) and entity:
                     # Mark old values as resolved, add new ones
-                    existing = pdx.get_observations(entity.id, observation_type="value")
+                    existing = pdx.get_observations(entity.id, daemon_id=_scope(pdx), observation_type="value")
                     old_value = [obs.content for obs in existing]
                     for obs in existing:
                         pdx.update_observation(obs.id, status="resolved", resolution="Replaced")
@@ -440,10 +450,10 @@ async def execute_user_model_tool(
                 observation_type = category_map.get(category, category)
 
             if category:
-                observations = pdx.get_observations(entity.id, observation_type=observation_type, limit=limit)
+                observations = pdx.get_observations(entity.id, daemon_id=_scope(pdx), observation_type=observation_type, limit=limit)
                 result_lines = [f"## Observations about {entity.primary_name} [{category}]\n"]
             else:
-                observations = pdx.get_observations(entity.id, limit=limit)
+                observations = pdx.get_observations(entity.id, daemon_id=_scope(pdx), limit=limit)
                 result_lines = [f"## Recent Observations about {entity.primary_name}\n"]
 
             if observations:
@@ -486,8 +496,8 @@ async def execute_user_model_tool(
                 }
 
             # Get all observations
-            observations = pdx.get_observations(entity.id, limit=50)
-            moments = pdx.get_moments(entity.id, limit=20)
+            observations = pdx.get_observations(entity.id, daemon_id=_scope(pdx), limit=50)
+            moments = pdx.get_moments(entity.id, daemon_id=_scope(pdx), limit=20)
             meta = pdx.get_relationship_meta(entity.id)
 
             # Group observations by type
@@ -580,8 +590,8 @@ async def execute_user_model_tool(
 
             # Get relationship data from PeopleDex
             meta = pdx.get_relationship_meta(entity.id)
-            patterns = pdx.get_relationship_patterns(entity.id)
-            shaping = pdx.get_mutual_shaping(entity.id)
+            patterns = pdx.get_relationship_patterns(entity.id, daemon_id=_scope(pdx))
+            shaping = pdx.get_mutual_shaping(entity.id, daemon_id=_scope(pdx))
 
             # Group patterns by type
             actual_patterns = [p for p in patterns if p.pattern_type == "pattern"]
@@ -765,6 +775,7 @@ async def execute_user_model_tool(
 
             if pdx.update_observation(
                 observation_id=contradiction_id,
+                daemon_id=_scope(pdx),
                 status="resolved",
                 resolution=resolution
             ):
