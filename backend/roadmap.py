@@ -243,14 +243,28 @@ class RoadmapManager:
         Args:
             daemon_id: UUID of the daemon. If None, uses default Cass daemon.
         """
+        import daemon_context
         self._daemon_id = daemon_id
         if not self._daemon_id:
             self._load_default_daemon()
+        # Built for a daemon other than the process's own: by-id methods treat an item
+        # that isn't this daemon's as missing, and milestones live in its own folder.
+        # Off for the process daemon, which works as it always has.
+        self._scoped = daemon_context.other_label() is not None
+        self._own_dir = daemon_context.data_dir() if self._scoped else None
 
     def _load_default_daemon(self):
         """This house's daemon (Cass in Kohl's house; see database.daemon.get_daemon_id)."""
         from database.daemon import get_daemon_id
         self._daemon_id = get_daemon_id()
+
+    def _foreign(self, item_id: str) -> bool:
+        """True when this manager is scoped and `item_id` isn't its daemon's."""
+        if not self._scoped:
+            return False
+        with get_db() as conn:
+            row = conn.execute("SELECT daemon_id FROM roadmap_items WHERE id = ?", (item_id,)).fetchone()
+        return row is None or row[0] != self._daemon_id
 
     def _load_item_links(self, item_id: str) -> List[Dict]:
         """Load links for an item from database"""
@@ -269,6 +283,8 @@ class RoadmapManager:
     def _milestones_file(self) -> Path:
         if self._milestones_dir is not None:
             path = Path(self._milestones_dir)
+        elif self._own_dir is not None:
+            path = Path(self._own_dir) / "roadmap"
         else:
             from config import DATA_DIR
             path = DATA_DIR / "roadmap"
@@ -359,6 +375,8 @@ class RoadmapManager:
 
     def load_item(self, item_id: str) -> Optional[WorkItem]:
         """Load an item by ID"""
+        if self._foreign(item_id):
+            return None
         with get_db() as conn:
             cursor = conn.execute("""
                 SELECT id, title, description, status, priority, item_type,
@@ -408,6 +426,8 @@ class RoadmapManager:
         emergence_type: Optional[str] = None,
     ) -> Optional[WorkItem]:
         """Update an existing item"""
+        if self._foreign(item_id):
+            return None
         now = datetime.now().isoformat()
 
         with get_db() as conn:
@@ -456,6 +476,8 @@ class RoadmapManager:
 
     def delete_item(self, item_id: str) -> bool:
         """Delete an item and its links"""
+        if self._foreign(item_id):
+            return False
         with get_db() as conn:
             conn.execute("DELETE FROM roadmap_links WHERE source_id = ? OR target_id = ?",
                         (item_id, item_id))
@@ -721,6 +743,8 @@ class RoadmapManager:
         For bidirectional relationships (parent/child, blocks/depends_on),
         this also creates the inverse link on the target.
         """
+        if self._foreign(source_id) or self._foreign(target_id):
+            return None
         source = self.load_item(source_id)
         target = self.load_item(target_id)
 
@@ -789,6 +813,8 @@ class RoadmapManager:
         Remove a link between two items.
         Also removes the inverse link if applicable.
         """
+        if self._foreign(source_id) or self._foreign(target_id):
+            return None
         source = self.load_item(source_id)
         if not source:
             return None
@@ -834,6 +860,8 @@ class RoadmapManager:
         Get all links for an item, with resolved titles.
         Returns both outgoing links and computed blocking status.
         """
+        if self._foreign(item_id):
+            return {"error": "Item not found"}
         item = self.load_item(item_id)
         if not item:
             return {"error": "Item not found"}
