@@ -138,3 +138,19 @@ def test_the_gallery_filters_by_hands(daemon_id):
     only = c.get(path, params={"hands": "apelles"}).json()
     assert only and all(p["hands"] == "apelles" for p in only)
     assert c.get(path, params={"hands": "crayons"}).status_code == 400
+
+
+def test_a_named_checkout_wins_over_an_installed_copy(monkeypatch, tmp_path):
+    """A member's image pip-installs Apelles; APELLES_HOME (the house clone, refreshed every 15
+    minutes) has to win, or her hands stay on the build-time copy until the next rebuild."""
+    import sys
+    pkg = tmp_path / "apelles"
+    pkg.mkdir()
+    (pkg / "__init__.py").write_text("")
+    monkeypatch.setenv("APELLES_HOME", str(tmp_path))
+    monkeypatch.setattr(sys, "path", list(sys.path))
+    for name in [m for m in sys.modules if m == "apelles" or m.startswith("apelles.")]:
+        monkeypatch.delitem(sys.modules, name)
+    with pytest.raises(ImportError):   # the stand-in checkout has no cortex: proof it was the one used
+        AH._apelles()
+    assert sys.path[0] == str(tmp_path)
