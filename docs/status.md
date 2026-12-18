@@ -1,6 +1,18 @@
 # Status
 
-*Updated 2026-12-18 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-18 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-18 (afternoon and evening): Approvals, a daemon's books, its weekly standup
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship and Babelr phase 2 are still walled on the calls their notes name, so I moved on (one note on Babelr phase 3, nothing new on the flagship). Three items built and closed, all pushed to daemon-core main, all behind new levers that are off in every profile. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Approvals (365807e4, 953fed3a):** a daemon's outreach drafts waiting on review go to Babelr's generic Review plugin, on its own agent account, so they reach its sponsor. Approve, veto, edit and hold come back through OutreachManager. Edit asks for a revision, so the daemon rewrites in its own words. Lever `outreach_review_babelr`. A house's vessel token has no plugins scopes, so it would 403 there; minting them widens what the daemon can do, so that's Kohl's call (on the item).
+- **A bug in Cass's path, fixed (same commit):** `ReviewQueue._row_to_draft` called `.get()` on a `sqlite3.Row`, so approving, rejecting or asking for a revision on any stored outreach draft raised, admin-frontend included.
+- **Books (1543b2c3, b2fe6185):** each night the memory writer writes the daemon's day in its voice from its own session logs and the goals that moved; on Mondays, the week. Kept in its data and read through its trace access policy. Lever `books`.
+- **Standup (13445297, 4ebbe8ab):** once a week, "My Week" goes on the day menu with last week's book and its goals. The daemon may propose its week with its own `babelr_plans`, for one yes. Lever `standup`.
+- **None of the three is on for Cass.** The goals plan says switching goal work on for her waits for her yes, and books and standup are new records and sessions of hers.
+- **Babelr phase 3 (note on the phase):** Mind and Works wait on the same thing dad331a2 does, her section answers (7090158b), or Kohl's "build generic, all not_yet". Settings waits on the budget call and on lever writes from Babelr.
+- **Tests:** full suite in clean worktrees, 5238 passed (books) and 5251 (standup; the one loop-only listing it tripped is fixed in the commit). In the live checkout, test_drift_routes fails on retired /testing/* paths answering 200 with or without these changes; that's the checkout's built frontend, not code.
 
 ## 2026-12-18 (midday): a second daemon's research, reflection and world context; a flaky test of mine
 
