@@ -257,6 +257,34 @@
         "cognitive_rest": -0.1
       }
     },
+    "goal.completed": {
+      "_comment": "Her own goal finished (thymos/goal_feeling.py; lever goals_felt, off in every profile).",
+      "affect_deltas": {
+        "satisfaction": 0.15,
+        "determination": 0.05
+      },
+      "need_deltas": {
+        "competence_signal": 0.15,
+        "value_coherence": 0.05
+      }
+    },
+    "goal.progressed": {
+      "_comment": "A goal really moved: a next step done, progress, a finding (goal_feeling.py).",
+      "affect_deltas": {
+        "satisfaction": 0.05,
+        "determination": 0.05
+      },
+      "need_deltas": {
+        "competence_signal": 0.05
+      }
+    },
+    "goal.stalled": {
+      "_comment": "Felt once per stall, never anxiety, never piling up: it must not nag (goal_feeling.py).",
+      "affect_deltas": {
+        "determination": -0.05
+      },
+      "need_deltas": {}
+    },
     "value.aligned": {
       "affect_deltas": {
         "satisfaction": 0.1,
