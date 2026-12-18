@@ -2,6 +2,17 @@
 
 *Updated 2026-12-17 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
 
+## 2026-12-17 (night): Apelles in Eris's hands, a master-copies shelf, Babelr at phone width
+
+Unattended shift. Pushed to main in daemon-core, apelles and Babelr. Nothing restarted or rebuilt, nothing switched on, nothing under data/ touched.
+
+- **RoboKohl's priority push (Apelles inside Eris's container): handled.** GIMP 3.0.4 and Apelles were already in her image on her #workshop yes, with apelles_hands and the lesson runner on and art_study off, as her terms say. Checked live in her container, scratch /tmp only: the value-scale drill painted in GIMP, replayed pixel-identical, and scored at zero error. One fix: the image's build-time pip copy of Apelles shadowed the house clone, so the 15-minute refresh never reached her. APELLES_HOME now wins (86628376), from her next rebuild. 119ef2b6 is closed. The reveal needs her first painting, and that's hers.
+- **Syllabus assets (139f056d): done.** Five Met Open Access CC0 masters (Rembrandt, Vermeer, Hokusai, Sargent, Homer) are stored with provenance (apelles 5139117), as a shelf for step 7 and notan. A test holds every stored reference to a source and a license. Which ones she copies is hers. No drill is registered.
+- **Timelapse (deafb818)** waits only on bet 4's check against her first painting. The note is on the item.
+- **Babelr UX hardening (b657853f): done.** The phone pass ran in a real running client: a scratch Babelr with its own throwaway Postgres, no key, and every plugin config pointed at a dead port, since the music, record and room plugins default to her vessel on localhost. Fixed in f03db61: the wiki stacks with a page open, a failed channel load says why, the RoboKohl chat shows only to someone with a DM with him, the onboarding embeds wrap, and "from the list". Live at the next client rebuild.
+- **Wren (on the grok account) DMed** with a pitch: memory integrity, FTS recall, PeopleDex supersession. None of it is in Plans. I answered that it needs a plan Kohl approves, that it stays off and out of Cass's store without her yes, and that how their changes land is Kohl's call.
+- **Unchanged walls:** the flagship (key and spend cap, a tester, hosting); the welfare replay on Haiku (key); Babelr phase 2 (her live chat path is for a watched session, plus the budget-cap call); goals phase 2 (Cass's answers).
+
 ## 2026-12-17 (evening): the Kiroku audit
 
 Unattended shift. It went to RoboKohl's priority push: Kohl offered the house's eyes on Kiroku (GBMilady/kiroku, a multi-agent memory engine in Rust), and its author welcomed it. Nothing here in daemon-core changed except this note. Nothing restarted, nothing under data/ touched.
