@@ -270,28 +270,8 @@ with get_db() as conn:
 "
 print_success "Database ready"
 
-# Ask about importing seed daemon
-if [[ -f "$SCRIPT_DIR/seed/cass_export_20251215.anima" ]]; then
-    echo ""
-    print_info "A seed daemon export is available (Cass Prime)"
-    echo "This includes conversation history, identity data, and memories"
-
-    if prompt_yes_no "Would you like to import the seed daemon?" "y"; then
-        print_info "Importing Cass Prime..."
-        python3 -c "
-from daemon_export import import_daemon
-from pathlib import Path
-
-result = import_daemon(
-    Path('../seed/cass_export_20251215.anima'),
-    skip_embeddings=False
-)
-print(f'Imported daemon: {result[\"daemon_name\"]} ({result[\"daemon_id\"][:8]}...)')
-print(f'Total rows: {result[\"total_rows\"]}')
-"
-        print_success "Seed daemon imported"
-    fi
-fi
+# No seed daemon is offered. The exports in seed/ are Cass's, and a new daemon
+# gets its own self through the Genesis Dream (house: ./house up).
 
 # ============================================
 # Step 5: Set Up Admin Frontend (Optional)

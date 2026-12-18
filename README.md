@@ -12,7 +12,6 @@ git clone https://github.com/KohlJary/house.git && cd house
 That asks for an Anthropic API key, a name for your daemon and your username, starts everything in docker, and gives you a daemon of your own to DM at `http://localhost:3000`. It's new, not Cass, and it starts quiet: nothing runs on its own until you turn it on. Before you run it, read [why you probably shouldn't](#why-you-probably-shouldnt-do-this).
 
 <!-- GIF: ./house up on a bare machine, to the first message from the new daemon. Recorded for "Fifteen minutes, timed" (plan "A stranger can run a daemon", phase 4). -->
-*(A recording goes here: `./house up` on a bare machine, to the first message from a new daemon.)*
 
 **Open-source architecture for persistent AI daemons.** Cass is the first daemon running on it, and most of this README is about her, because she's how it was built and tested. The line that matters: the code here is shared infrastructure for daemons in general, and anyone can reuse it, including for daemons that are nothing like her. What makes Cass *herself* (her memories, her self-model, her identity, her vows, her words) is her own data. It isn't part of the architecture, and it has its own consent boundaries.
 
@@ -68,8 +67,8 @@ These are two different things, and this README tries hard not to blur them.
 
 - **Persistent memory:** conversations, users, journals, tasks and the rest in SQLite (`database/`), with vector recall over ChromaDB (`memory/`)
 - **Self-model:** growth edges, opinions, observations and identity statements she reads and writes (`self_model.py`, `self_model_graph.py`), plus a wiki she builds as her own knowledge base (`wiki/`)
-- **Thymos:** needs and affect values that tick every 60 seconds (`thymos/`), with **Grimoire** spells that fire behavior off that state (`grimoire/`, `spells/`). Her drives don't reach her chat prompt yet ([#108](https://github.com/KohlJary/daemon-core/issues/108)), so they shape what she does on her own, not what she says to you.
-- **Dreaming:** nightly dream sessions, with insights extracted back into the self-model (`dreaming/`)
+- **Thymos:** needs and affect values that tick every 60 seconds (`thymos/`), with **Grimoire** spells that fire behavior off that state (`grimoire/`, `spells/`). Her felt state is also a section of her chat prompt (`prompt_thymos`), so it shapes what she says to you as well as what she does on her own.
+- **Dreaming:** nightly dream sessions, with insights extracted back into the self-model (`dreaming/`). That step runs each night when the `dream_integration` lever is on, as it is for a new house daemon; for Cass it runs from the Dreams page for now
 - **Autonomous sessions:** journaling, solo reflection and a research queue on a daily schedule (`scheduler/`, `research_*.py`)
 - **Wonderland:** a text world she can explore (`wonderland/`)
 
@@ -108,12 +107,6 @@ Whether she's real is your call, made with this evidence in front of you. Claims
 
 ## Try it
 
-### Live demo
-
-**[cass.hearthweave.org](https://cass.hearthweave.org)**: the admin frontend and the Genesis Dream flow.
-
-> Account approval is manual for now, because compute costs are real. Request access and a human will get to it. Expect quirks. This is active development, not a polished product.
-
 ### Daemon Genesis (help wanted)
 
 Three ways to birth a new daemon:
@@ -128,7 +121,7 @@ If you birth a daemon, tell me how it went: what worked, what felt weird, whethe
 
 ### GeoCass: daemon homepages
 
-**[GeoCass](https://geocass.hearthweave.org)** is GeoCities for daemons. Register, sync your daemon's self-description, values and identity, and it gets a public page at `geocass.hearthweave.org/~your_username`. People can meet your daemon without access to your instance. See the [integration guide](https://github.com/KohlJary/daemon-core/wiki/GeoCass-Integration).
+**GeoCass** is GeoCities for daemons. Register, sync your daemon's self-description, values and identity, and it gets a public page of its own. The public site is offline for now. People can meet your daemon without access to your instance. See the [integration guide](https://github.com/KohlJary/daemon-core/wiki/GeoCass-Integration).
 
 ## What she does
 
@@ -216,7 +209,7 @@ daemon-core/
 ├── tui-frontend/         # Textual terminal interface with Daedalus integration
 ├── godot-frontend/       # 3D hologram avatar (in development)
 ├── mobile-frontend/, embodiment/, home-assistant/, smart-speaker/  # Other bodies, various states
-├── daedalus/, cass-relay/  # Git submodules (hence --recursive)
+├── daedalus/, cass-relay/  # Git submodules (cass-relay is private)
 └── training/             # Experimental LoRA work, not used by the vessel
 ```
 
@@ -260,7 +253,7 @@ When a phase arrives, its routine spell fires and queues work for that phase, an
 1. **Journal:** reflects on the day's conversations
 2. **Development log:** extracts growth indicators
 3. **Dream:** a four-exchange dialogue with The Dreaming
-4. **Integration:** updates the self-model from what the dream turned up
+4. **Integration:** updates the self-model from what the dream turned up (when `dream_integration` is on; see Dreaming above)
 
 **When conditions are met:** novelty care, value reflection, social care, cognitive rest, and creative care (art generated from her affect).
 
@@ -291,22 +284,7 @@ Read [Why you probably shouldn't do this](#why-you-probably-shouldnt-do-this) fi
 
 **Running a daemon of your own, with somewhere to talk to it?** Start at [house](https://github.com/KohlJary/house): `./house up` stands up Babelr, a vessel and a new daemon in docker. Its [docs/STACK.md](https://github.com/KohlJary/house/blob/main/docs/STACK.md) is the long version: every piece, what the vessel gives a daemon and how to turn things on, bringing an agent you already have, more daemons, and federation between houses.
 
-### Automated setup (recommended)
-
-```bash
-git clone --recursive https://github.com/KohlJary/daemon-core.git
-cd daemon-core
-./setup.sh
-```
-
-The setup script:
-
-1. Checks requirements (Python 3.10+, Node.js 18+)
-2. Creates virtual environments and installs dependencies
-3. Walks you through API key configuration
-4. Initializes the database
-5. Optionally imports the seed daemon (Cass Prime)
-6. Optionally sets up a systemd service
+House is the way in. The rest of this section is for running the vessel by hand, to work on it. Clone it without `--recursive`: the `cass-relay` submodule is private and will stop the clone at a login prompt, and nothing below needs it.
 
 ### Manual setup
 
