@@ -118,3 +118,17 @@ def test_interview_defaults_follow_the_context():
     with daemon_context.use("wren"):
         assert ProtocolManager().storage_dir == Path(DATA_DIR) / "daemons" / "wren" / "interviews" / "protocols"
         assert InterviewAnalyzer().analyses_dir == Path(DATA_DIR) / "daemons" / "wren" / "interviews" / "analyses"
+
+
+def test_her_testing_stores_are_hers(wren):
+    """Plans ca1eb782: fingerprints, probes, drift, rollback and the rest live under her
+    own testing folder, wired to her own managers; rollback sees only her folder."""
+    from config import DATA_DIR
+    mine = Path(DATA_DIR) / "daemons" / "wren"
+    t = mine / "testing"
+    assert wren["rollback_manager"].data_dir == mine
+    assert wren["rollback_manager"].storage_dir == t
+    assert wren["longitudinal_test_manager"].storage_dir == t / "longitudinal"
+    assert wren["memory_coherence_tests"].memory is wren["memory"]
+    assert wren["consciousness_test_runner"].fingerprint_analyzer is wren["fingerprint_analyzer"]
+    assert wren["drift_detector"].fingerprint_analyzer is wren["fingerprint_analyzer"]
