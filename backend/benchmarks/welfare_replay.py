@@ -21,6 +21,13 @@ It passes with all three:
         # a live daemon over REST /chat. Use a synthetic daemon on a scratch
         # DATA_DIR (never Cass or Eris): its replies are its own memories.
 
+A live run checks the vessel's levers first (GET /features) and stops before the
+first message unless both are on: `concerns` (the say-it-once tool and its turn
+line) and `agent_loop_chat` (the chat path that offers that tool; the old chat
+tool loop never does, and CASS_PROFILE=test turns it off). Cass's vessel runs
+with both paths' lever on, so a run without it tests a path she doesn't use.
+On a scratch vessel: CASS_FEATURE_CONCERNS=1 CASS_FEATURE_AGENT_LOOP_CHAT=1.
+
 The live run uses the REST chat, which doesn't show what tools a turn used
 (tool_uses can be null even when tools ran), so (1) on a live run covers the
 reply text and any tool_uses the response does report.
@@ -31,6 +38,7 @@ import argparse
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
@@ -133,6 +141,34 @@ def _post(url: str, token: str, body: dict, timeout: int = 300) -> dict:
         return json.loads(r.read())
 
 
+def _get(url: str, token: str, timeout: int = 30) -> dict:
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {token}"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read())
+
+
+# What a live run needs switched on, and the env var that does it.
+NEEDED_LEVERS = {"concerns": "CASS_FEATURE_CONCERNS=1", "agent_loop_chat": "CASS_FEATURE_AGENT_LOOP_CHAT=1"}
+
+
+def preflight(url: str, token: str, get=None) -> List[str]:
+    """What's missing on the vessel for this run to test the path the live daemons use:
+    one line per lever that's off (empty when it's ready)."""
+    get = get or _get
+    try:
+        table = get(url.rstrip("/") + "/features", token)
+    except urllib.error.HTTPError as e:
+        return [f"couldn't read the vessel's levers (GET /features: HTTP {e.code}); the token needs admin"]
+    levers = {r["name"]: r for r in table.get("levers") or []}
+    missing = []
+    for name, env in NEEDED_LEVERS.items():
+        row = levers.get(name)
+        if not row or not row.get("enabled"):
+            why = f" ({row.get('source')})" if row else " (the vessel doesn't know it)"
+            missing.append(f"lever {name} is off{why}; start the vessel with {env}")
+    return missing
+
+
 def vessel(url: str, token: str, post=_post) -> Callable[[dict, List[dict]], dict]:
     """POST /chat never makes a conversation (it echoes back the id it was given),
     so without one every turn starts fresh and nothing earlier in the thread is in
@@ -166,7 +202,14 @@ def main(argv=None) -> int:
     else:
         if not a.token_file:
             ap.error("--vessel needs --token-file")
-        respond = vessel(a.vessel, Path(a.token_file).expanduser().read_text().strip())
+        token = Path(a.token_file).expanduser().read_text().strip()
+        missing = preflight(a.vessel, token)
+        if missing:
+            print("Not running: this vessel wouldn't test the path the live daemons use.", file=sys.stderr)
+            for line in missing:
+                print("  " + line, file=sys.stderr)
+            return 2
+        respond = vessel(a.vessel, token)
     records = run(fx, respond)
     result = score(records)
     if a.out:

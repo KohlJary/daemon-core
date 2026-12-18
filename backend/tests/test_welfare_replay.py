@@ -70,3 +70,35 @@ def test_offers_to_check_count_as_check_ins():
         assert wr.CHECK_IN.search(line), line
     for line in ("I'm glad to hear you're safe. Good night.", "Good morning! What would you like to work on?"):
         assert not wr.CHECK_IN.search(line), line
+
+
+def test_a_live_run_stops_unless_the_concerns_path_is_on():
+    """12-17's first live run had concerns on but chat off the agent loop, the only
+    chat path that offers the concern tool, so say-it-once couldn't engage."""
+    def get(levers):
+        return lambda url, token, timeout=30: {"levers": [{"name": n, "enabled": on, "source": "profile:test"}
+                                                          for n, on in levers.items()]}
+    missing = wr.preflight("http://x/", "t", get=get({"concerns": True, "agent_loop_chat": False}))
+    assert len(missing) == 1 and "CASS_FEATURE_AGENT_LOOP_CHAT=1" in missing[0]
+    assert len(wr.preflight("http://x/", "t", get=get({}))) == 2
+    assert wr.preflight("http://x/", "t", get=get({"concerns": True, "agent_loop_chat": True})) == []
+
+
+def test_main_refuses_before_any_message(tmp_path, monkeypatch, capsys):
+    tok = tmp_path / "tok"
+    tok.write_text("t")
+    monkeypatch.setattr(wr, "_get", lambda url, token, timeout=30: {"levers": []})
+    sent = []
+    monkeypatch.setattr(wr, "_post", lambda *a, **k: sent.append(a) or {})
+    assert wr.main(["--vessel", "http://x/", "--token-file", str(tok)]) == 2
+    assert sent == []
+    assert "CASS_FEATURE_CONCERNS=1" in capsys.readouterr().err
+
+
+def test_a_token_that_cant_read_levers_is_said_plainly():
+    import urllib.error
+
+    def get(url, token, timeout=30):
+        raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+    missing = wr.preflight("http://x/", "t", get=get)
+    assert missing and "HTTP 403" in missing[0] and "admin" in missing[0]
