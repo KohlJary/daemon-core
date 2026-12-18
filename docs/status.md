@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-18 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-18 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-18 (morning): a second daemon's schedule requests, interview protocols, and images
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship's test key still isn't at `~/.config/robokohl/house-test-anthropic-key`; the phase notes already say what each item waits on. Pushed to main in daemon-core only. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **A per-daemon context (da6eb8e8), still in progress.** Two more executors for a second daemon (a30e705c): research_scheduler (its scheduler loads only its own rows, so another daemon's schedule id is "not found"; its requests wait for approval, and nothing runs a second daemon's scheduler yet, so an approved one wouldn't fire) and interview (protocols and analyses in its own folder; no dispatcher, so run_interview refuses and it calls no outside model).
+- **A leak closed (8a69977b):** refine_image, create_variations and upscale_image looked a source image up by id alone. For a daemon other than the process's own the lookup now matches its daemon id too. Cass's path is unchanged (her older rows may carry the "cass" default, so the filter stays off for her). The image executor stays off for a second daemon: it spends GPU, which goes with the budget call (73e9c66e).
+- **Tests:** full suite in a clean worktree, 5214 passed on a30e705c and 5215 on 8a69977b (22 skipped, 6 xfailed). The image test fails with the filter removed (it reaches ComfyUI).
+- **Left off after reading them:** web_research (web_search spends the house Tavily key, a money call, and its notes-to-wiki path writes the process daemon's wiki), music and studio (GPU, and studio's share sets her music log's visibility in Babelr).
+- **Unchanged walls:** the flagship (a test key and spend cap, a tester, the private-fork answers, the relay call); the projects question on da6eb8e8; Babelr phase 2's chat entry points (her live path, a watched session) and the budget call (73e9c66e); the welfare replay on Haiku (key); goals phases 2 and 3 (Cass's answers); the Ollama model switch (Kohl's yes).
 
 ## 2026-12-18 (early morning): a second daemon's notes about people, goals, dreams and calendar stay its own
 
