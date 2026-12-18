@@ -85,6 +85,17 @@ async def place_days_handler() -> HandlerResult:
         return HandlerResult(success=False, message=f"place days failed: {e}")
 
 
+async def books_handler() -> HandlerResult:
+    """A daemon's books (books.py): yesterday's, and last week's on Mondays.
+    Cost: one summarizer call per book written; a day with nothing on the record costs none."""
+    try:
+        from books import nightly
+        got = await nightly()
+        return HandlerResult(success=True, message=f"books: {got}", data=got)
+    except Exception as e:
+        return HandlerResult(success=False, message=f"books failed: {e}")
+
+
 async def idle_summarization_handler(
     conversation_manager,
     memory,

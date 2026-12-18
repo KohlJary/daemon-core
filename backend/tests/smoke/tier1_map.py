@@ -185,6 +185,11 @@ LEVER_COVERAGE = {
     },
     "outreach_auto_approve": {"depth": "none", "tests": [], "note": "A check inside ReviewQueue, not a "
                               "loop: nothing to run in smoke. Fast-suite: tests/test_outreach_auto_approve.py."},
+    "books": {"depth": "runs", "tests": [
+        "tests/smoke/test_books_job.py::test_books_job_runs_one_cycle",
+        "tests/smoke/test_books_job.py::test_books_job_registers_only_with_its_lever"],
+        "note": "The job's handler writes yesterday's book from a session log against the fake LLM. "
+                "Fast-suite: tests/test_books.py."},
     "outreach_review_babelr": {"depth": "partial", "tests": [
         "tests/smoke/test_outreach_review_babelr.py::test_one_review_cycle",
         "tests/smoke/test_outreach_review_babelr.py::test_bridge_starts_only_with_its_lever"],
