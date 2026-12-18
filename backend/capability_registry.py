@@ -62,7 +62,7 @@ class CapabilityRegistry:
         daemon_id: str,
         chroma_client,
         ollama_base_url: str = "http://localhost:11434",
-        ollama_model: str = "llama3.1:8b",
+        ollama_model: Optional[str] = None,
     ):
         """
         Initialize the capability registry.
@@ -76,6 +76,9 @@ class CapabilityRegistry:
         self._daemon_id = daemon_id
         self._chroma_client = chroma_client
         self._ollama_base_url = ollama_base_url
+        if not ollama_model:
+            from config import OLLAMA_MODEL
+            ollama_model = OLLAMA_MODEL
         self._ollama_model = ollama_model
         self._collection: Optional["Collection"] = None
         self._lock = asyncio.Lock()

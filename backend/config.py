@@ -209,8 +209,12 @@ Use an appropriate gesture/emote tag naturally.
 # Set OLLAMA_ENABLED=true in .env to use local models for internal tasks (summarization, journaling)
 OLLAMA_ENABLED = os.getenv("OLLAMA_ENABLED", "false").lower() == "true"
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")  # Model for summarization/journaling
-OLLAMA_CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "llama3.1:8b-instruct-q8_0")  # Model for chat (can be different)
+# One local model for everything unless a setting says otherwise: two different models
+# can't both stay resident on a 16 GB card, and every switch reloads the runner (12-17:
+# summaries asked for llama3.1 while the broker kept qwen3:14b loaded; 2,129 failed loads).
+OLLAMA_MODEL_FALLBACK = "llama3.1:8b-instruct-q8_0"
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", OLLAMA_MODEL_FALLBACK)  # Model for summarization/journaling
+OLLAMA_CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL") or OLLAMA_MODEL  # Sessions' local model; OLLAMA_MODEL unless set
 
 # Tmux Configuration
 # Explicit socket path is needed when running as systemd service with PrivateTmp=yes

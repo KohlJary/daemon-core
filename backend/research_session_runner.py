@@ -650,7 +650,7 @@ class ResearchSessionRunner(BaseSessionRunner):
         use_haiku: bool = True,
         haiku_model: Optional[str] = None,
         ollama_base_url: str = "http://localhost:11434",
-        ollama_model: str = "llama3.1:8b-instruct-q8_0",
+        ollama_model: Optional[str] = None,
         self_manager=None,
         self_model_graph=None,
         token_tracker=None,

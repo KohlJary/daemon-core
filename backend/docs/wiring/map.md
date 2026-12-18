@@ -287,7 +287,7 @@ Places the map can't read literally:
 - `coherence_monitor.py:544`: emit_event() with a computed event name
 - `grimoire/runtime.py:440`: emit_event() with a computed event name
 - `scheduling/day_phase.py:318`: StateDelta(event=...) with a computed event name
-- `session_runner.py:410`: StateDelta(emotional_delta=...) built elsewhere
+- `session_runner.py:413`: StateDelta(emotional_delta=...) built elsewhere
 - `state_bus.py:162`: emit_event() with a computed event name
 - `websocket_handlers.py:469`: StateDelta(emotional_delta=...) built elsewhere
 - `wonderland/world_simulation.py:101`: _emit_event() with a computed event name

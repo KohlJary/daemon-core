@@ -1237,7 +1237,7 @@ class ResearchScheduler:
         import json
 
         ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        ollama_model = os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+        ollama_model = os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
 
         # Build context from pages
         pages_text = ""
@@ -1735,7 +1735,7 @@ exploration: true
         import os
 
         ollama_url = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        ollama_model = os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+        ollama_model = os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
 
         # Build context
         web_text = ""

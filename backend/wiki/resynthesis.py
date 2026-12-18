@@ -179,7 +179,7 @@ Respond in JSON format:
         self.storage = wiki_storage
         self.memory = memory
         self.ollama_url = ollama_url or os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
-        self.ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0")
+        self.ollama_model = ollama_model or os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK)
         self.max_context_chars = max_context_chars
         self.token_tracker = token_tracker
 

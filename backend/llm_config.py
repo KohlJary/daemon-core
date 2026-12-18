@@ -179,7 +179,7 @@ def local_only() -> DefaultPolicy:
 def ollama_env() -> DefaultPolicy:
     """Ollama OLLAMA_MODEL, no OLLAMA_ENABLED check and no fallback (wiki)."""
     def policy():
-        return ModelAssignment("ollama", os.getenv("OLLAMA_MODEL", "llama3.1:8b-instruct-q8_0"))
+        return ModelAssignment("ollama", os.getenv("OLLAMA_MODEL", __import__("config").OLLAMA_MODEL_FALLBACK))
     policy.describe = "ollama:OLLAMA_MODEL (no fallback)"
     return policy
 
