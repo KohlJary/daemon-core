@@ -520,3 +520,33 @@ def test_her_calendar_and_tasks_are_hers(wren):
     assert [e.title for e in CalendarManager(wren["daemon_id"]).search_events(uid, "orchard")] == ["orchard walk"]
     assert not CalendarManager(get_daemon_id()).search_events(uid, "orchard")
     assert wren["calendar_manager"] is ctx.calendar_manager and wren["task_manager"] is ctx.task_manager
+
+
+def test_her_roadmap_items_and_milestones_are_hers(wren):
+    """A roadmap item of the process daemon's is missing to her, by id and through
+    links; her milestones file is in her own folder, not the process daemon's."""
+    import asyncio
+    from config import DATA_DIR
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from roadmap import RoadmapManager
+    own = RoadmapManager(get_daemon_id())
+    theirs = own.create_item(title="relight the lighthouse")
+    rm = wren["roadmap_manager"]
+    mine = rm.create_item(title="plant the orchard")
+    assert rm.load_item(theirs.id) is None
+    assert rm.update_item(theirs.id, title="renamed") is None
+    assert rm.delete_item(theirs.id) is False
+    assert rm.add_link(mine.id, theirs.id, "depends_on") is None
+    assert rm.get_item_links(theirs.id) == {"error": "Item not found"}
+    assert own.load_item(theirs.id).title == "relight the lighthouse"
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "get_roadmap_item", "input": {"item_id": theirs.id}},
+             {"id": "t2", "tool": "list_roadmap_items", "input": {}}],
+            ctx, wren["tool_executors"]))
+    assert out[0]["is_error"] or "not found" in out[0]["result"].lower(), out[0]["result"]
+    assert "orchard" in out[1]["result"] and "lighthouse" not in out[1]["result"], out[1]["result"]
+    assert rm._milestones_file == Path(DATA_DIR) / "daemons" / "wren" / "roadmap" / "milestones.json"
+    assert own._milestones_file == Path(DATA_DIR) / "roadmap" / "milestones.json"
