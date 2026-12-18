@@ -5,6 +5,7 @@ people; nothing leaves the machine.
 """
 import asyncio
 import json
+import re
 
 import pytest
 
@@ -140,6 +141,7 @@ def test_a_private_profile_gets_the_full_range_but_not_past_a_no(isolated, monke
 
 # --- governed out is never assembled ----------------------------------------
 
+_STAMP = re.compile(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:[+-]\d\d:\d\d|Z)?")
 SENTINELS = ("Harbor Lane", "04011", "207-555", "MS", "12,400", "Tom Ashe", "kids", "52", "grew up")
 
 
@@ -147,10 +149,11 @@ SENTINELS = ("Harbor Lane", "04011", "207-555", "MS", "12,400", "Tom Ashe", "kid
 def test_what_a_public_preset_governs_out_is_nowhere_in_the_result_or_the_log(isolated, preset):
     out, _ = run("Brindle Ashe", preset, for_self=True)
     assert out["success"]
-    blob = json.dumps(out)
+    # Timestamps blanked first: "52" is a sentinel, and a minute or second can be 52.
+    blob = _STAMP.sub("<at>", json.dumps(out))
     for s in SENTINELS:
         assert s not in blob, (preset, s)
-    log = (isolated / "person_lookup" / "lookups.jsonl").read_text()
+    log = _STAMP.sub("<at>", (isolated / "person_lookup" / "lookups.jsonl").read_text())
     # The searches carry the hint words she was given ("murals"); never what was found.
     for s in SENTINELS + ("book spines", "north wall"):
         assert s not in log, (preset, s)
