@@ -105,3 +105,36 @@ def test_left_off_reads_only_this_daemons_session_logs(tmp_path):
     assert "the Discipline sketch" in left_off("curiosity", now=now)
     with daemon_context.use("wren"):
         assert left_off("curiosity", now=now) is None
+
+
+def test_images_music_studio_per_daemon(tmp_path, monkeypatch):
+    """Batch 5: generated images, music, the studio, the music log and Apelles's
+    paintings. The process daemon's paths are exactly DATA_DIR's as before."""
+    import music_log
+    import studio
+    from art_study import apelles_hands
+    from image_generation import comfyui_client
+    from music import music_client as mc
+
+    monkeypatch.setattr(mc, "_music_client", None)
+    monkeypatch.setattr(mc, "_other_music_clients", {})
+    monkeypatch.setenv("IMAGE_OUTPUT_DIR", str(tmp_path / "override"))
+    w = tmp_path / "daemons" / "wren"
+
+    own_music = mc.get_music_client()
+    assert own_music.output_dir == tmp_path / "music"
+    assert comfyui_client.ComfyUIClient().output_dir == str(tmp_path / "override")
+    assert studio._root() == tmp_path / "studio"
+    assert music_log._data() == tmp_path
+    assert apelles_hands._images_root() == tmp_path / "images" / "apelles"
+
+    with daemon_context.use("wren"):
+        wren_music = mc.get_music_client()
+        assert wren_music is not own_music and wren_music is mc.get_music_client()
+        assert wren_music.output_dir == w / "music"
+        # The env override is the process daemon's; wren's images stay in its folder.
+        assert comfyui_client.ComfyUIClient().output_dir == str(w / "images")
+        assert studio._root() == w / "studio"
+        assert music_log._data() == w
+        assert apelles_hands._images_root() == w / "images" / "apelles"
+    assert mc.get_music_client() is own_music

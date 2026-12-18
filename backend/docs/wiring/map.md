@@ -251,7 +251,7 @@ Every event is also written to the bus's event log, which these read back (`get_
 | `interviews/` | interviews.storage, main_sdk |
 | `llm_bench/` | llm_bench.models |
 | `llm_recordings/` | benchmarks.runner |
-| `music/` | main_sdk, music.music_client |
+| `music/` | main_sdk |
 | `patterns.json/` | home_intelligence |
 | `phase_queues.json/` | main_sdk |
 | `plugin_access.jsonl/` | routes.admin.auth |

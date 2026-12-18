@@ -88,8 +88,7 @@
    "benchmarks.runner"
   ],
   "music": [
-   "main_sdk",
-   "music.music_client"
+   "main_sdk"
   ],
   "patterns.json": [
    "home_intelligence"

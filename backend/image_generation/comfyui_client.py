@@ -38,8 +38,8 @@ ASPECT_RATIOS = {
 
 
 def _data_dir() -> Path:
-    from config import DATA_DIR
-    return DATA_DIR
+    import daemon_context   # the daemon this work is for: DATA_DIR for the process's own (Plans ca1eb782)
+    return daemon_context.data_dir()
 
 class ComfyUIClient:
     """
@@ -64,10 +64,11 @@ class ComfyUIClient:
         """
         self.base_url = base_url or os.getenv("COMFYUI_URL", DEFAULT_COMFYUI_URL)
         self.model = model or os.getenv("COMFYUI_MODEL", DEFAULT_MODEL)
-        self.output_dir = output_dir or os.getenv(
-            "IMAGE_OUTPUT_DIR",
-            str(_data_dir() / "images")
-        )
+        import daemon_context
+        # IMAGE_OUTPUT_DIR is the process daemon's override; another daemon's images
+        # always go in its own folder (Plans ca1eb782).
+        env_dir = None if daemon_context.other_label() else os.getenv("IMAGE_OUTPUT_DIR")
+        self.output_dir = output_dir or env_dir or str(_data_dir() / "images")
 
         # Ensure output directory exists
         Path(self.output_dir).mkdir(parents=True, exist_ok=True)
