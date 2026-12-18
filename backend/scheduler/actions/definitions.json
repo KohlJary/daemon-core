@@ -229,6 +229,18 @@
       "requires_idle": false,
       "runner_key": "reactive"
     },
+    "session.standup": {
+      "id": "session.standup",
+      "name": "My Week",
+      "description": "Her weekly standup: last week's book and her goals; she may propose her week in Plans with her own babelr_plans tool; on the agent loop",
+      "category": "reflection",
+      "handler": "session_handlers.standup_action",
+      "estimated_cost_usd": 0.15,
+      "default_duration_minutes": 20,
+      "priority": "normal",
+      "requires_idle": false,
+      "runner_key": "standup"
+    },
     "session.kohl_blog": {
       "id": "session.kohl_blog",
       "name": "Kohl's Blog",

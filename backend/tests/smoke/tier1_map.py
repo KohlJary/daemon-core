@@ -403,6 +403,13 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Nothing starts on its own; her project tool's run calls it. Fast-suite: tests/test_workshop.py runs the real bubblewrap sandbox (no network, only the project).",
     },
+    "standup": {
+        "depth": "gate",
+        "tests": [f"{AGENT_LOOP}::test_standup_session_sees_last_week_and_counts_once"],
+        "note": "One standup session through the registry with the fake LLM: it opens with last week's "
+                "book and counts as this week's, so the menu stops offering it. Proposing in Plans is "
+                "her babelr_plans tool, not run here. Fast-suite: tests/test_standup.py.",
+    },
     "kohl_blog": {
         "depth": "gate",
         "tests": [f"{AGENT_LOOP}::test_kohl_blog_session_reads_and_keeps"],

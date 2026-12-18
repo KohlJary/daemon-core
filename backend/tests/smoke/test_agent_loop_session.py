@@ -619,3 +619,31 @@ def test_news_opens_her_social_session_and_answers_by_topic(app, fake_llm, lever
     assert "[Labor] Warehouse strike wins a contract" in fake_llm.calls[0].system_text
     answer = json.dumps(fake_llm.calls[1].messages[-1])
     assert "Warehouse strike wins a contract" in answer and "by_topic" in answer
+
+
+def test_standup_session_sees_last_week_and_counts_once(app, fake_llm, levers, monkeypatch, tmp_path):
+    """standup (Plans "Goals that drive", 13445297): one session through the registry. It opens
+    with last week's book; it's this week's standup afterwards, so the menu stops offering it."""
+    from datetime import datetime, timedelta
+    import books
+    import standup_turn
+    from scheduler.actions import get_action_registry
+    real_additions, real_mark = standup_turn.additions, standup_turn.mark
+    monkeypatch.setattr(standup_turn, "additions", lambda: real_additions(data_dir=tmp_path))
+    monkeypatch.setattr(standup_turn, "mark", lambda sid, st: real_mark(sid, st, data_dir=tmp_path))
+    today = datetime.now().date()
+    monday = today - timedelta(days=today.weekday() + 7)
+    p = books.weekly_path(monday, tmp_path)
+    p.parent.mkdir(parents=True)
+    p.write_text("# Week\n\nA week of reading about sleep.\n\n---\nWritten by x.\n")
+
+    fake_llm.queue_tool_use("session_complete", {"summary": "No plan this week; I'm still reading."})
+    with levers(agent_loop=True, standup=True, babelr=True):
+        result = app.portal.call(lambda: get_action_registry().execute("session.standup", duration_minutes=5))
+    assert result.success, result.message
+    first = fake_llm.calls[0]
+    assert "## MY WEEK" in first.system_text and "A week of reading about sleep." in first.system_text
+    assert "Written by x." not in first.system_text
+    assert standup_turn.done_this_week(data_dir=tmp_path)
+    with levers(standup=True, agent_loop=True, babelr=True):
+        assert standup_turn.available(data_dir=tmp_path) is False

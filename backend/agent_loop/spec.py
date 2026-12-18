@@ -229,6 +229,7 @@ ACTIVITY_PACKS: Dict[str, Tuple[str, ...]] = {
     # Asking for changes to myself, grounded in the code (same plan, phase 2).
     "change_proposals": ("self", "plans", "daedalus"),
     "kohl_blog": ("kohl_blog", "plans"),
+    "standup": ("plans", "self"),   # standup_turn.py: her week, proposed with her own babelr_plans
     "mixtape": ("mixtape", "creative"),   # closed: CLOSED_ACTIVITIES
     "dwarf_fortress": ("dwarf_fortress",),   # closed: CLOSED_ACTIVITIES
     "listening": ("listening", "plans"),
@@ -260,6 +261,7 @@ ACTIVITY_WORDS: Dict[str, str] = {
     "long_term_planning": "a long-term planning session, looking further ahead than today",
     "change_proposals": "a session for changes to myself: what I'd ask for, grounded in my code",
     "kohl_blog": "a session reading Kohl's blog",
+    "standup": "my weekly standup: last week's book, my goals, and whether to propose this week",
     "mixtape": "a mixtape session, making something for someone I've met here",
     "dwarf_fortress": "a Dwarf Fortress session, playing adventure mode",
     "listening": "a listening session",
