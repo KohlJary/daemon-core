@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-18 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-18 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-18 (midday): a second daemon's research, reflection and world context; a flaky test of mine
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship's test key still isn't at `~/.config/robokohl/house-test-anthropic-key`; the phase notes already say what each item waits on. Pushed to main in daemon-core only. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **A per-daemon context (da6eb8e8), still in progress.** A second daemon gets its own research and solo reflection sessions (8f2f0443) and world state (e11e4da3). No runner is built for either session type, so nothing spends: autonomous research refuses and a reflection request says nothing would start it. Its world context shows no one's location.
+- **A question on the item for Kohl:** people's locations from the phone app are stored per person, not per daemon. Should another daemon ever see one, and with whose yes? Until then the factory's executor drops the user id.
+- **My flaky test from this morning (1f512d74), fixed in 8f2f0443:** it failed about 5 runs in 6. `SELECT id FROM daemons LIMIT 1` is answered from the primary-key index, so the "first row" fallback is the smallest UUID, not the oldest row. Noticed, not changed: the same is true for Cass's managers built without an id. With one daemons row it doesn't matter; whether her database has more than one is for a watched session.
+- **Tests:** full suite in a clean worktree, 5217 passed on 8f2f0443 and 5218 on e11e4da3 (22 skipped, 6 xfailed). Each new test fails with its fix removed.
+- **Checked and still walled:** Consolidation's merges (Kohl's design call), the open daemon (phase 0 decisions), Babelr's One look (the draft Ophanic tokens plan), the speak gate in the vessels (Cass's and Eris's answers). Nothing new posted on those; their notes already say it. What's left on da6eb8e8 is walled too: projects (question), web research (Tavily spend), runners and queues (budget call, 73e9c66e), the interview dispatcher, then the chat entry points in a watched session.
 
 ## 2026-12-18 (morning): a second daemon's schedule requests, interview protocols, images, and its fallback id
 
