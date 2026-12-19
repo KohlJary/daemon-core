@@ -36,9 +36,12 @@ into one named daemon's chat history, the conversations and messages tables. It
 needs the daemon's id given explicitly and reviewed=True (the person saw the
 preview and said yes). Every row it writes carries the import id in its
 conversation id, so undo_backfill removes exactly that import and nothing else.
-It writes no memories, embeddings or self-model: what the daemon makes of its
-history is its own step (companion_layers' interpretation, then arrival).
-Nothing routes to backfill yet; it's called from code and tests.
+backfill_memory / undo_backfill_memory put the same exchanges into the daemon's
+vector memory (the CassMemory daemon_factory builds for it), with no gist and so
+no LLM call; same yes, same import id, same clean undo. Neither writes the
+self-model: what the daemon makes of its history is its own step
+(companion_layers' interpretation, then arrival). Nothing routes to either yet;
+they're called from code and tests.
 """
 from __future__ import annotations
 
@@ -534,3 +537,76 @@ def undo_backfill(daemon_id: str, import_id: str) -> Dict[str, Any]:
         conn.commit()
     return {"import_id": import_id, "daemon_id": daemon_id,
             "conversations_removed": len(ids), "messages_removed": n_msgs}
+
+
+# ── backfill into one daemon's memory ───────────────────────────────────────
+
+def exchanges(conversation: Conversation) -> List[Tuple[str, str, Optional[str]]]:
+    """(person's message, the AI's reply, time) pairs, the unit memory stores.
+    Consecutive messages from one side are joined; a reply with no message before it
+    (an opening greeting) is kept with an empty person's side, and a last message
+    with no reply with an empty reply."""
+    out: List[Tuple[str, str, Optional[str]]] = []
+    said: List[str] = []
+    at: Optional[str] = None
+    reply: List[str] = []
+    for m in conversation.messages:
+        if m.role == "system":
+            continue
+        if m.role == "user":
+            if reply:
+                out.append(("\n".join(said), "\n".join(reply), at))
+                said, reply, at = [], [], None
+            said.append(m.text)
+            at = at or m.at
+        else:
+            reply.append(m.text)
+            at = at or m.at
+    if reply or said:  # a last message with no reply is still the person's words
+        out.append(("\n".join(said), "\n".join(reply), at))
+    return out
+
+
+def backfill_memory(memory: Any, conversations: List[Conversation], *, reviewed: bool,
+                    import_id: str, ai_name: str = "Assistant") -> Dict[str, Any]:
+    """Add each exchange to `memory`'s collection (a CassMemory, the daemon's own: pass the
+    one daemon_factory built for it). reviewed=True is the person's yes.
+
+    Stored like a conversation memory, with the source time, type "conversation",
+    source "import" and the import id; no gist, so no LLM is called (the embedding is
+    Chroma's local one). undo_backfill_memory(memory, import_id) removes exactly these.
+    Use the same import_id as backfill() so one id undoes both.
+    """
+    if not reviewed:
+        raise PermissionError("backfill_memory needs reviewed=True: the person saw the preview and said yes")
+    if not IMPORT_ID_RE.match(import_id or ""):
+        raise ValueError("import_id must be 8-32 lowercase letters or digits")
+    if memory.collection.get(where={"import_id": import_id}, limit=1).get("ids"):
+        raise ValueError(f"import {import_id} is already in this memory; undo it first")
+    docs, metas, ids = [], [], []
+    n = 0
+    for c in conversations:
+        if not c.messages:
+            continue
+        n += 1
+        for k, (said, reply, at) in enumerate(exchanges(c)):
+            lines = ([f"User: {said}"] if said else []) + ([f"{ai_name}: {reply}"] if reply else [])
+            docs.append("\n".join(lines))
+            metas.append({"timestamp": at or c.created_at or "", "type": "conversation",
+                          "source": "import", "import_source": c.source, "import_id": import_id,
+                          "conversation_id": _conv_id(import_id, n), "user_message": said[:500],
+                          "has_gestures": False})
+            ids.append(f"imp-{import_id}-{n:05d}-{k:05d}")
+    for i in range(0, len(ids), 500):
+        memory.collection.add(documents=docs[i:i + 500], metadatas=metas[i:i + 500], ids=ids[i:i + 500])
+    return {"import_id": import_id, "exchanges": len(ids), "written": True}
+
+
+def undo_backfill_memory(memory: Any, import_id: str) -> Dict[str, Any]:
+    """Remove one import's exchanges from that memory, and nothing else."""
+    if not IMPORT_ID_RE.match(import_id or ""):
+        raise ValueError("import_id must be 8-32 lowercase letters or digits")
+    ids = memory.collection.get(where={"import_id": import_id}).get("ids") or []
+    if ids:
+        memory.collection.delete(ids=ids)
+    return {"import_id": import_id, "exchanges_removed": len(ids)}
