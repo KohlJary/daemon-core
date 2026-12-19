@@ -1,6 +1,18 @@
 # Status
 
-*Updated 2026-12-18 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-19 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-19 (early morning): the operator tool's first five views; Babelr's tutorial built
+
+Unattended shift. No priority pushes, no DMs waiting. Nothing new from Kohl on the flagship, and no test key file, so I posted nothing new there. I went to "Babelr as the daemon frontend": Rebuild (phase 6) and the tutorial (phase 5). Pushed to main in daemon-core and Babelr. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Rebuild (5a2d9d07), still in progress (de1d3364, 04e0e6cc, e61e40a3):** `operator-frontend/` is a fresh Vite/React app beside admin-frontend, built from the drawings. It has the shell, Levers, Rhythm, Chains, Spend and Users, all read-only (only sign-in writes). Each view says which actions are still in admin-frontend. `tests/smoke/test_operator_contract.py` boots the real app and checks every route the app reads still serves its fields and refuses a non-admin. Nothing serves the build yet; where it lives is Kohl's call.
+- **Found on the way:** GET /admin/chains and GET /admin/chains/templates seed default rows as they run, so reading them writes. Admin-frontend's Architecture page triggers this today. The Chains view reads only /admin/chains/active. Also, `system-ui` resolves to a font with no glyphs on this machine, which made the page blank, so the font stack leaves it out.
+- **Two new calls on the item** (on top of 12-18's three): whether the chain preview and the Retrieval view, which show the daemon's identity and retrieved memories, are the operator's business; and whether starting a test run (it spends) belongs in the browser. Retrieval and Tests wait on those.
+- **Manual and tutorial (8eb53ffb), done (Babelr 46d097a):** a seven-step tour over the real app, offered from onboarding's last step and the manual's front page, never stacked on a house intro. "Seen" is per browser; per account is still open if Kohl wants it. I checked it in a browser on a scratch Babelr (tmpfs Postgres container, scratch dirs, torn down), at desktop width and 375px. That found three bugs, fixed before the commit. Live after the next Babelr client rebuild, which I didn't do.
+- **Noticed, not changed:** opening the manual with no page chosen lands on "Writing a Plugin", not the welcome page.
+- **Blocked, not tried:** I tried to boot the real vessel app on scratch data on a local port for the browser look, and the permission check refused it. I used a stub serving the contract-tested shapes instead and didn't try another route around the refusal.
+- **Tests:** smoke battery in clean worktrees: 1350, 1351 and 1352 passed on the three daemon-core commits. In the live checkout it shows 5 failures: 4 are the known retired /testing routes, and the fifth wasn't named in that run. None appear in a clean worktree. operator-frontend: 14 unit tests, typecheck and build clean. Babelr: client 111 passed, root and client `tsc -b`, eslint and prettier clean.
 
 ## 2026-12-18 (night): importers, the import guide designed, the operator tool drawn, Babelr's manual brought up to date
 
