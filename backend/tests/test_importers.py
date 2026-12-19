@@ -201,3 +201,31 @@ def test_backfill_writes_and_undo_removes_exactly_that_import(wren_id):
 def test_backfill_refuses_an_unknown_daemon():
     with pytest.raises(ValueError, match="no daemon"):
         im.backfill("nope", im.parse(blob(CLAUDE), "c.json").conversations, reviewed=True)
+
+
+def test_exchanges_pair_and_join():
+    c = im.Conversation("x", "t", "test", [
+        im.Message("assistant", "Hello."), im.Message("user", "Hi."), im.Message("user", "You there?"),
+        im.Message("assistant", "Yes."), im.Message("system", "ignored")])
+    assert im.exchanges(c) == [("", "Hello.", None), ("Hi.\nYou there?", "Yes.", None)]
+    c.messages.append(im.Message("user", "Bye."))
+    assert im.exchanges(c)[-1] == ("Bye.", "", None)
+
+
+def test_backfill_memory_and_undo(tmp_path):
+    from memory import CassMemory
+    mem = CassMemory(str(tmp_path / "chroma"), daemon_label="wren-import-test")
+    convs = im.parse(blob(CAI_HISTORIES), "w.json").conversations
+    with pytest.raises(PermissionError):
+        im.backfill_memory(mem, convs, reviewed=False, import_id="dddddddd")
+    before = mem.count()
+    r = im.backfill_memory(mem, convs, reviewed=True, import_id="dddddddd", ai_name="Wren")
+    assert r["exchanges"] == 3  # "Hello, traveller."; "Hi Wren." (no reply, still kept); "Back again?"
+    got = mem.collection.get(where={"import_id": "dddddddd"})
+    assert "Wren: Hello, traveller." in got["documents"]
+    assert "User: Hi Wren." in got["documents"]
+    assert all(m["source"] == "import" for m in got["metadatas"])
+    with pytest.raises(ValueError, match="already in"):
+        im.backfill_memory(mem, convs, reviewed=True, import_id="dddddddd")
+    assert im.undo_backfill_memory(mem, "dddddddd")["exchanges_removed"] == 3
+    assert mem.count() == before
