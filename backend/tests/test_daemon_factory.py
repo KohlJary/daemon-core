@@ -756,3 +756,105 @@ def test_with_her_own_cap_she_spends_against_her_own_ledger(monkeypatch, tmp_pat
     assert b.config.daily_budget_usd == 2.0 and b.config.emergency_reserve == pytest.approx(0.2)
     assert b.can_spend(TaskCategory.REFLECTION, 0.1)
     assert b.tracker is wren["token_tracker"]
+
+
+def test_at_her_zero_cap_even_a_free_task_is_refused(monkeypatch, tmp_path):
+    """73e9c66e: $0 means nothing runs, not 'anything estimated at $0 runs'."""
+    from scheduler.budget import TaskCategory
+    monkeypatch.delenv("DAILY_BUDGET_USD__WREN", raising=False)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    b = wren["budget_manager"]
+    assert not b.can_spend(TaskCategory.REFLECTION, 0.0)
+    assert not b.can_spend(TaskCategory.SYSTEM, 0.0)
+    assert not b.use_emergency_reserve(0.0)
+
+
+def test_her_scheduler_is_hers_built_and_not_started(wren):
+    s = wren["synkratos"]
+    assert s.budget is wren["budget_manager"] and s.token_tracker is wren["token_tracker"]
+    assert s.daemon_id == wren["daemon_id"]
+    assert s.strict_budget
+    assert not s._running and s._loop_task is None
+    assert s.system_tasks == {}
+
+
+async def _one_tick(s, task, *, system):
+    """Dispatch `task` through one pass of the scheduler's checks; report whether
+    its handler ran."""
+    import asyncio
+    from datetime import datetime, timezone
+    now = datetime.now(timezone.utc)
+    if system:
+        task.next_run = now
+        s.system_tasks[task.task_id] = task
+        await s._check_system_tasks(now)
+    else:
+        s.submit_task(task)
+        await s._check_queue_tasks(now)
+    await asyncio.sleep(0)
+    await asyncio.sleep(0)
+
+
+@pytest.mark.parametrize("system", [True, False])
+async def test_a_critical_task_doesnt_get_past_her_zero_cap(monkeypatch, tmp_path, system):
+    from scheduler.core import ScheduledTask, TaskPriority
+    from scheduler.budget import TaskCategory
+    monkeypatch.delenv("DAILY_BUDGET_USD__WREN", raising=False)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    ran = []
+
+    async def handler():
+        ran.append(1)
+
+    task = ScheduledTask(task_id="t1", name="t1", category=TaskCategory.REFLECTION,
+                         priority=TaskPriority.CRITICAL, handler=handler,
+                         estimated_cost_usd=0.0, interval_seconds=60 if system else None)
+    await _one_tick(wren["synkratos"], task, system=system)
+    assert ran == []
+
+
+async def test_the_house_scheduler_still_lets_critical_through():
+    """Unchanged for the process daemon: CRITICAL skips the gate there, as before."""
+    from scheduler import Synkratos
+    from scheduler.core import ScheduledTask, TaskPriority
+    from scheduler.budget import BudgetConfig, BudgetManager, TaskCategory
+    s = Synkratos(BudgetManager(BudgetConfig(daily_budget_usd=0.0, emergency_reserve=0.0)))
+    assert not s.strict_budget
+    ran = []
+
+    async def handler():
+        ran.append(1)
+
+    task = ScheduledTask(task_id="t1", name="t1", category=TaskCategory.REFLECTION,
+                         priority=TaskPriority.CRITICAL, handler=handler,
+                         estimated_cost_usd=1.0, interval_seconds=60)
+    await _one_tick(s, task, system=True)
+    assert ran == [1]
+
+
+async def test_her_scheduler_syncs_her_budget_even_when_heartbeat_owns_the_houses(monkeypatch, tmp_path):
+    import asyncio
+    from heartbeat import wiring
+    monkeypatch.setattr(wiring, "owns", lambda job: job == "budget_sync")
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    s = wren["synkratos"]
+    synced = []
+    monkeypatch.setattr(s.budget, "sync_from_token_tracker", lambda: synced.append(1))
+    monkeypatch.setattr(s, "TICK_INTERVAL", 0.01)
+    await s.start()
+    await asyncio.sleep(0.05)
+    await s.stop()
+    assert synced
+
+
+def test_her_scheduler_events_go_to_her_bus(wren, monkeypatch):
+    import state_bus
+    seen = []
+
+    class Bus:
+        def emit_event(self, **kw):
+            seen.append(kw)
+
+    monkeypatch.setattr(state_bus, "get_state_bus", lambda did: seen.append(did) or Bus())
+    wren["synkratos"]._emit_scheduler_event("scheduler.task_completed", {"task_id": "x"})
+    assert seen[0] == wren["daemon_id"]
