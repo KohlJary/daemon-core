@@ -98,3 +98,30 @@ def test_rhythm_fields(booted_app, smoke_admin):
     source = _get(booted_app, smoke_admin, f"/admin/grimoire/spells/{spells[0]['name']}/source")
     assert isinstance(source["source"], str)
     assert isinstance(_get(booted_app, smoke_admin, "/admin/grimoire/execution-log?limit=30"), list)
+
+
+TESTS_ROUTES = ("/testing/health", "/testing/run/tests", "/testing/run/history?limit=20",
+                "/testing/drift/alerts?limit=20", "/testing/probes", "/testing/probes/history?limit=10")
+
+
+def test_tests_fields(booted_app, smoke_admin):
+    """Tests (layouts/operator/tests.oph) reads only routes that run nothing: no /run/quick (a GET
+    that runs the fingerprint tests), no /fingerprint/current (it generates one)."""
+    health = _get(booted_app, smoke_admin, "/testing/health")
+    assert {"status", "baseline_set"} <= set(health)
+    tests = _get(booted_app, smoke_admin, "/testing/run/tests")["tests"]
+    assert tests and {"id", "name", "description", "category", "severity"} <= set(tests[0])
+    assert isinstance(_get(booted_app, smoke_admin, "/testing/run/history?limit=20")["results"], list)
+    assert isinstance(_get(booted_app, smoke_admin, "/testing/drift/alerts?limit=20")["alerts"], list)
+    probes = _get(booted_app, smoke_admin, "/testing/probes")["probes"]
+    assert probes and {"id", "category", "name", "description", "weight"} <= set(probes[0])
+    # /probes/history used to be shadowed by /probes/{probe_id} and answered 404.
+    assert isinstance(_get(booted_app, smoke_admin, "/testing/probes/history?limit=10")["results"], list)
+
+
+def test_tests_routes_refuse_a_non_admin(booted_app, smoke_user):
+    _, token = smoke_user
+    for path in TESTS_ROUTES:
+        for headers in ({}, {"Authorization": f"Bearer {token}"}):
+            r = booted_app.get(path, headers=headers)
+            assert r.status_code in (401, 403), (path, bool(headers), r.status_code)
