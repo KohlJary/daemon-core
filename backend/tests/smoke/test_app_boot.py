@@ -51,3 +51,14 @@ def test_feature_endpoint_answers_admins_only(booted_app, smoke_admin, smoke_use
     denied = booted_app.get("/admin/features", headers={"Authorization": f"Bearer {user_token}"})
     # require_admin rejects a non-admin user's token (401: wrong token family)
     assert denied.status_code in (401, 403)
+
+
+def test_autonomy_state_is_admin_only_and_read_only(booted_app, smoke_admin, smoke_user):
+    assert booted_app.get("/admin/autonomy").status_code == 401
+    _, admin_token = smoke_admin
+    _, user_token = smoke_user
+    r = booted_app.get("/admin/autonomy?log=5", headers={"Authorization": f"Bearer {admin_token}"})
+    assert r.status_code == 200
+    assert set(r.json()) == {"stopped", "all_stopped", "calls_per_hour", "log"}
+    assert booted_app.get("/admin/autonomy", headers={"Authorization": f"Bearer {user_token}"}).status_code in (401, 403)
+    assert booted_app.post("/admin/autonomy", headers={"Authorization": f"Bearer {admin_token}"}).status_code in (404, 405)

@@ -208,6 +208,21 @@ def refuse_action(action: str, target: str = "") -> Optional[str]:
 
 # ---- the human's commands ----------------------------------------------------
 
+def status(log_lines: int = 40) -> Dict[str, object]:
+    """What `python -m autonomy status` and `log N` say, as data (the operator tool's read,
+    Plans 5a2d9d07). Reads only; pressing STOP stays with the CLI and the file."""
+    names = sorted(stopped_names())
+    path = log_path()
+    lines: List[str] = []
+    if log_lines > 0 and path.exists():
+        try:
+            lines = path.read_text(encoding="utf-8", errors="replace").splitlines()[-log_lines:]
+        except OSError:
+            lines = []
+    return {"stopped": names, "all_stopped": "all" in names,
+            "calls_per_hour": calls_per_hour() or None, "log": lines}
+
+
 def _write_stop(names: List[str]) -> None:
     path = stop_path()
     if names:
