@@ -61,3 +61,22 @@ export async function login(username: string, password: string): Promise<void> {
   if (!body.is_admin) throw new Error('That account isn\'t an admin. This tool takes an admin login.')
   token.set(body.token)
 }
+
+// Rhythm (layouts/operator/rhythm.oph)
+export type SystemTask = { name: string; status: string; last_run: string | null; next_run: string | null; run_count: number }
+export type Queue = { pending: number; running: number; paused: boolean; max_concurrent?: number }
+export type SchedulerStatus = { enabled: boolean; message?: string; running?: boolean; is_idle?: boolean;
+  last_activity?: string; system_tasks?: Record<string, SystemTask>; queues?: Record<string, Queue>; budget?: Budget }
+export type HistoryEntry = { task_id: string; name: string; category: string; status: string; started_at: string;
+  duration_seconds: number; actual_cost_usd: number | null; error: string | null }
+export type Approval = { approval_id: string; type: string; title: string; created_at: string | null;
+  created_by?: string | null; priority: number | string }
+export type Approvals = { approvals: Approval[]; count: number; counts_by_type: Record<string, number> }
+export type GrimoireStatus = { spells_loaded: number; shadow_mode: boolean; timer_spells_count: number }
+export type SpellSummary = { name: string; priority: number; cooldown_minutes: number; tags: string[];
+  trigger_count: number; statement_count: number }
+export type SpellDetail = SpellSummary & { description: string | null;
+  triggers: { type: string; target: string | null; condition: string | null }[];
+  statements: { type: string; summary: string }[]; cooldown_remaining_seconds: number | null; last_executed: string | null }
+export type SpellExecution = { spell_name: string; trigger_type: string; status: string; reason: string | null;
+  execution_time_ms: number; timestamp: string | null }

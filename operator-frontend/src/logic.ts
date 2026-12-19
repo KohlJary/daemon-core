@@ -1,5 +1,5 @@
 // What the views compute from the routes' answers, kept apart from React so it's tested.
-import type { CallSite, Lever, Usage } from './api'
+import type { Budget, CallSite, Lever, SystemTask, Usage } from './api'
 
 export type LeverFilter = { search: string; tag: string; overriddenOnly: boolean }
 
@@ -68,4 +68,36 @@ export type View = typeof VIEWS[number]
 export function viewFromHash(hash: string): View {
   const v = hash.replace(/^#\/?/, '') as View
   return (VIEWS as readonly string[]).includes(v) ? v : 'levers'
+}
+
+// Rhythm
+
+export type TaskRow = SystemTask & { id: string }
+
+/** System jobs, soonest next run first; jobs with no next run go last, by name. */
+export function taskRows(tasks: Record<string, SystemTask> | undefined): TaskRow[] {
+  return Object.entries(tasks ?? {}).map(([id, t]) => ({ id, ...t }))
+    .sort((a, b) => (a.next_run ?? '￿').localeCompare(b.next_run ?? '￿') || a.name.localeCompare(b.name))
+}
+
+export type CategoryRow = { category: string; spent: number; budget: number; share: number; paused: boolean }
+
+/** Budget per category with its queue's paused flag, biggest share of its cap first. */
+export function categoryRows(budget: Budget | undefined, paused: Record<string, { paused: boolean }> | undefined): CategoryRow[] {
+  return Object.entries(budget?.by_category ?? {}).map(([category, c]) => ({
+    category, spent: c.spent, budget: c.budget, share: c.budget > 0 ? c.spent / c.budget : 0,
+    paused: !!paused?.[category]?.paused,
+  })).sort((a, b) => b.share - a.share || a.category.localeCompare(b.category))
+}
+
+/** "in 5 min", "2 h ago": relative to `now`, for a glance (the title keeps the timestamp).
+ *  A timestamp without a zone is read as the browser's local time. The vessel writes most of them
+ *  with datetime.now() (its machine's local time), so they're right when the browser shares its zone. */
+export function relTime(iso: string | null | undefined, now: number = Date.now()): string {
+  if (!iso) return '—'
+  const t = Date.parse(iso)
+  if (Number.isNaN(t)) return iso
+  const s = Math.round((t - now) / 1000), a = Math.abs(s)
+  const v = a < 60 ? `${a} s` : a < 3600 ? `${Math.round(a / 60)} min` : a < 86400 ? `${Math.round(a / 3600)} h` : `${Math.round(a / 86400)} d`
+  return s >= 0 ? `in ${v}` : `${v} ago`
 }

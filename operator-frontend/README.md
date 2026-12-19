@@ -14,11 +14,13 @@ Babelr's daemon plugins, not here.
 | Levers | built, read-only | `/admin/features`, `/admin/autonomy?log=20` |
 | Spend | built, read-only | `/admin/llm-config?days=N`, `/admin/scheduler/budget`, `/admin/system/health` |
 | Users | built, read-only | `/admin/users`, `/admin/users/pending` |
-| Rhythm, Chains, Tests, Retrieval | drawn, not built | each says where its page still is in admin-frontend |
+| Rhythm | built, read-only | `/admin/scheduler/{status,approvals,history}`, `/admin/grimoire/{status,spells,spells/{name},spells/{name}/source,execution-log}` |
+| Chains, Tests, Retrieval | drawn, not built | each says where its page still is in admin-frontend |
 
 **Nothing here writes**, apart from signing in. Lever writes and pressing STOP are deliberately
 not offered (see the calls on the Plans item). Changing a call site's model, approving or
-rejecting a user and setting passwords are still done in admin-frontend; each view says so.
+rejecting a user, setting passwords, pausing a category, answering an approval and casting a spell
+are still done in admin-frontend; each view says so.
 
 It takes an admin login and keeps the token in `sessionStorage` (gone when the tab closes). A
 401 or 403 from any route shows the access screen instead of a half-empty view.

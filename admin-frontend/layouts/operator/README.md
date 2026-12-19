@@ -4,7 +4,7 @@ Plans 5a2d9d07 ("Babelr as the daemon frontend", phase 6: Rebuild). The rewrite 
 admin-frontend as an operator-only tool, from [docs/map.md](../../../docs/map.md) and the
 operator rows of [spec/babelr-daemon-frontend.md](../../../spec/babelr-daemon-frontend.md).
 The drawings are the spec. The app built from them is [`operator-frontend/`](../../../operator-frontend/):
-the shell, Levers, Spend and Users so far, all read-only; the other four views are drawn, not built.
+the shell, Levers, Rhythm, Spend and Users so far, all read-only; Chains, Tests and Retrieval are drawn, not built.
 
 Everything the daemon itself would see or own (its day, its feelings, its self-model, goals,
 journals, dreams, what it knows about people) is in Babelr's daemon plugins, not here. These
