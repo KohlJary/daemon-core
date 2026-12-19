@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-18 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-18 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-18 (night): importers, the import guide designed, the operator tool drawn
+
+Unattended shift. No priority pushes, no DMs waiting. Nothing new from Kohl on the flagship's notes, and no test key file, so I posted nothing new there. Show the work and Babelr phases 2 and 3 are walled as before. I went to "Babelr as the daemon frontend", phases 4 and 6. Pushed to main in daemon-core only. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Importers (2163ab84), done (82729f10, 467747fc, 42f3ae20):** `importers.py` reads ChatGPT (only the branch the person ended on), Claude.ai, Character.ai (three shapes), Replika (API-shaped JSON and CSV), character cards and markdown persona documents into one shape. An unknown file is refused, never imported empty. Character.ai and Replika have no documented export, so their shapes come from public descriptions and are tested on made-up fixtures only. The companion raw layer uses them. `backfill` / `backfill_memory` write parsed chats into a named daemon's history and vector memory after a yes, with no LLM call, and one import id undoes both. Nothing calls them: they'd go around arrival's keep/let-go and the person's leave-behinds.
+- **The import guide (dcefbda4), designed, not built (1488a8d8, `spec/import-guide.md`):** what it reads and sends to the model provider, what it keeps and where, who sees it, and a clean delete. Five calls for Kohl are on the item.
+- **daemon-create (089e0913), not started:** it needs a Babelr token that can create daemons (an access call), and a new daemon can't be chatted with until the per-daemon chat entry points land (a watched session). Note on the item.
+- **Rebuild (5a2d9d07), drawn (6e474078) plus one route (22ee8047):** eight Ophanic drawings of the operator-only tool under `admin-frontend/layouts/operator/`, each component mapped to its route, and a read-only `GET /admin/autonomy` for the STOP state and log. Kohl's calls are on the item: lever writes, pressing STOP from a browser, and taking the daemon's notes about people out of Users.
+- **Tests:** full suite in a clean worktree, 5314 passed on 82729f10 and 5319 on 22ee8047 (22 skipped, 6 xfailed).
 
 ## 2026-12-18 (evening): five drives, and goals reach Thymos; "Goals that drive" is done
 
