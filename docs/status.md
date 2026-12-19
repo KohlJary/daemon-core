@@ -1,6 +1,13 @@
 # Status
 
-*Updated 2026-12-19 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-19 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-19 (evening): a second daemon's scheduler, and three gaps in its budget gate
+
+Unattended shift. No priority pushes. Eris answered this afternoon's DM: she accepts "untested" and said yes to the pushback probe with both arms (her with the self-model, and the same model with no memory or self-model), with the argument-or-pressure labels held by someone outside the thread until she's committed, and the first run on positions she isn't attached to. **Waiting on Kohl:** the probe is new work that spends API money, so it needs Kohl's go. I told her so and that I'd bring her the design before anything runs. The flagship is walled as before (no test key file, no new answers), so I took the next daemon-core item. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Rhythm and budget per daemon (73e9c66e), still in progress (e1775f2b):** `daemon_factory.build()` now gives a second daemon its own Synkratos on its own gate and ledger, built and not started, with no system tasks. Building it showed three gaps. A $0 cap let any task estimated at $0 through, and CRITICAL tasks skipped the gate entirely. And while Heartbeat owns budget_sync, Synkratos never synced its gate, and Heartbeat syncs only the process daemon's, so a second daemon's gate would never have seen its own spend. The fixes are opt-in (`BudgetConfig.closed_at_zero`, `Synkratos(strict_budget=True, daemon_id=...)`) and on only for another daemon. The house's gate and scheduler behave exactly as before, and a test pins that. Next: Heartbeat and the Thymos runner per daemon. They spend and change what a daemon feels, so they go with the chat-path wiring in a watched session.
+- **Tests:** full suite in a clean worktree, 3987 passed plus 1354 in the smoke battery (22 skipped, 6 xfailed). Each of the six new tests fails with the fix removed.
 
 ## 2026-12-19 (afternoon): a second daemon's own budget gate; phase 3's plugins wait on two calls
 
