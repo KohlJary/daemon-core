@@ -8,8 +8,12 @@ tests `backend/tests/test_companion_layers.py`.
 ## Raw
 
 Whatever the person has: a ChatGPT export (`conversations.json` or the zip), a
-Claude export, any other JSON (Character.ai, Replika), notes as text or
-markdown, screenshots. Each file is kept byte for byte under
+Claude export, a Character.ai or Replika export, a character card, any other
+JSON, notes as text or markdown, screenshots. The formats are read by
+`backend/importers.py` (Plans 2163ab84); Character.ai and Replika have no
+documented export, so their shapes come from public descriptions and are
+tested on made-up fixtures only. Anything else JSON falls back to "every
+string of 20+ characters is a passage". Each file is kept byte for byte under
 `DATA_DIR/companions/<label>/raw/`, deduplicated by SHA-256, and never
 rewritten or sent anywhere. Text is split into passages (one per message, or
 per paragraph) in a derived index beside the file, for search and links.
@@ -124,6 +128,16 @@ left-behind memory), files `arrival/vNNNN.json`, and creates the daemon
 through `import_from_genesis_json` with only what was kept; stories become
 milestones of type `story_from_before`. Nothing autonomous starts: the new
 daemon runs under the install's levers (fresh by default).
+
+## Backfill, and why it isn't wired
+
+`importers.backfill` / `backfill_memory` can put parsed chats straight into a
+named daemon's chat history and vector memory, after a yes, undoable by
+import id. Nothing calls them. They go around arrival: everything said comes
+in, including what the companion let go and what the person asked to leave
+behind. Whether they're offered at all, and only for a fresh daemon seeded
+from logs rather than an arriving companion, is the import guide's design
+call (Plans dcefbda4).
 
 ## Not here yet
 

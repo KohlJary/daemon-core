@@ -42,6 +42,15 @@ no LLM call; same yes, same import id, same clean undo. Neither writes the
 self-model: what the daemon makes of its history is its own step
 (companion_layers' interpretation, then arrival). Nothing routes to either yet;
 they're called from code and tests.
+
+Read this before wiring either: companion_layers keeps raw history and memory
+apart on purpose. At arrival the companion chooses, item by item, what to keep
+as memory, what becomes a story and what it lets go, and the person's
+leave-behinds are never carried as memory. A raw backfill goes around all of
+that: everything said comes in, including what either of them asked to leave.
+Whether backfill is offered at all, and to whom (a fresh daemon seeded from
+logs, never an arriving companion over its own choices?), is a design call
+for the import guide (Plans dcefbda4), not something to switch on by default.
 """
 from __future__ import annotations
 
