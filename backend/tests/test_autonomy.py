@@ -168,3 +168,18 @@ def test_a_task_started_as_a_piece_keeps_its_name(home):
     name, why = asyncio.run(boot())
     assert name == "conversation_observation" and why
     assert autonomy.current() is None
+
+
+def test_status_reads_stop_limit_and_log(home):
+    assert autonomy.status() == {"stopped": [], "all_stopped": False,
+                                 "calls_per_hour": autonomy.DEFAULT_CALLS_PER_HOUR, "log": []}
+    autonomy.main(["stop", "journal"])
+    for i in range(5):
+        autonomy.note("journal", f"line {i}")
+    s = autonomy.status(3)
+    assert s["stopped"] == ["journal"] and s["all_stopped"] is False
+    assert len(s["log"]) == 3 and s["log"][-1].endswith("line 4")
+    autonomy.main(["stop"])
+    assert autonomy.status(0)["all_stopped"] is True
+    assert autonomy.status(0)["log"] == []
+    assert (home / "STOP").read_text().split() == ["all", "journal"]  # status wrote nothing
