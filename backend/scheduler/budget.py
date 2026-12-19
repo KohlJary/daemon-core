@@ -82,6 +82,10 @@ class BudgetConfig:
     """Configuration for budget management."""
     daily_budget_usd: float = 5.0
     emergency_reserve: float = 0.5  # Always keep this available for critical tasks
+    # A $0 cap refuses everything, a $0 estimate included (Plans 73e9c66e). Off
+    # for the house's own gate, as before; on for another daemon's
+    # (daemon_factory), whose unset cap means it can't spend at all.
+    closed_at_zero: bool = False
 
     # Category allocations (should sum to ≤1.0)
     # Remaining budget after allocations goes to emergency reserve
@@ -128,6 +132,10 @@ class BudgetManager:
             return True
         return False
 
+    def _closed(self) -> bool:
+        """A closed_at_zero gate with no cap: nothing passes, not even $0."""
+        return self.config.closed_at_zero and self.config.daily_budget_usd <= 0
+
     def get_category_budget(self, category: TaskCategory) -> float:
         """Get the total daily budget for a category."""
         allocation = self.config.allocations.get(category, 0.0)
@@ -158,6 +166,12 @@ class BudgetManager:
             True if the task can be run within category and global budgets
         """
         self._reset_if_new_day()
+
+        if self._closed():
+            import gates
+            gates.record("budget", f"{category.value} task (${estimated_usd:.4f})",
+                         why="no daily budget set")
+            return False
 
         # Check category budget
         remaining = self.get_remaining_budget(category)
@@ -241,7 +255,7 @@ class BudgetManager:
         Should only be called for CRITICAL priority tasks.
         Returns True if reserve was available and used.
         """
-        if amount_usd > self.config.emergency_reserve:
+        if self._closed() or amount_usd > self.config.emergency_reserve:
             return False
 
         # Record against SYSTEM category but allow exceeding normal limits

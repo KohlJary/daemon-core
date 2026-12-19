@@ -22,7 +22,8 @@ own place:
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
     the consciousness-testing stores          DATA_DIR/daemons/<label>/testing
     its budget gate (BudgetManager)           its own ledger rows; cap DAILY_BUDGET_USD__<LABEL>,
-                                              $0 when unset (73e9c66e)
+                                              $0 when unset, and $0 refuses even a $0 task (73e9c66e)
+    its scheduler (Synkratos)                 on that gate; built, not started, no system tasks
 
 These follow the daemon context on their own, with nothing to build here: generated
 images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps one
@@ -148,6 +149,7 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         values.update(_testing_stores(dd, values))
         values.update(_llm_clients(daemon_id))
         values["budget_manager"] = _budget_manager(label, values["token_tracker"])
+        values["synkratos"] = _scheduler(values)
         values["create_tool_context"] = _tool_context_fn(values, dd)
         values["tool_executors"] = _tool_executors()
         try:
@@ -183,8 +185,19 @@ def _budget_manager(label: str, token_tracker) -> Any:
     at most the house's $0.50, so a $0 cap has no reserve to spend either."""
     from scheduler.budget import BudgetConfig, BudgetManager
     cap = budget_cap(label)
-    return BudgetManager(BudgetConfig(daily_budget_usd=cap, emergency_reserve=min(0.5, cap / 10)),
+    return BudgetManager(BudgetConfig(daily_budget_usd=cap, emergency_reserve=min(0.5, cap / 10),
+                                      closed_at_zero=True),
                          token_tracker)
+
+
+def _scheduler(values: Dict[str, Any]) -> Any:
+    """The daemon's own Synkratos on its own budget gate and ledger, built and not
+    started, with no system tasks: nothing ticks for it yet. Strict: a CRITICAL task
+    still goes through its gate, it syncs that gate from its own ledger (Heartbeat
+    syncs only the process daemon's), and its events go to its own state bus."""
+    from scheduler import Synkratos
+    return Synkratos(values["budget_manager"], values["token_tracker"],
+                     strict_budget=True, daemon_id=values["daemon_id"])
 
 
 def _llm_clients(daemon_id: str) -> Dict[str, Any]:

@@ -240,7 +240,19 @@ class Synkratos:
         budget_manager: BudgetManager,
         token_tracker=None,
         idle_threshold_seconds: int = 300,  # 5 minutes of no activity = idle
+        *,
+        strict_budget: bool = False,
+        daemon_id: Optional[str] = None,
     ):
+        """strict_budget and daemon_id are for another daemon's scheduler
+        (daemon_factory, Plans 73e9c66e). strict_budget: every task goes through
+        the budget gate, CRITICAL included, and this scheduler syncs its own
+        budget from its own ledger rather than leaving that to the process
+        daemon's Heartbeat. daemon_id: its events go to that daemon's state bus,
+        whatever context the loop runs in. Both off is the house's scheduler as
+        before."""
+        self.strict_budget = strict_budget
+        self.daemon_id = daemon_id
         self.budget = budget_manager
         self.token_tracker = token_tracker
         self.idle_threshold = idle_threshold_seconds
@@ -271,7 +283,7 @@ class Synkratos:
         try:
             from database import get_daemon_id
             from state_bus import get_state_bus
-            daemon_id = get_daemon_id()
+            daemon_id = self.daemon_id or get_daemon_id()
             state_bus = get_state_bus(daemon_id)
             if state_bus:
                 state_bus.emit_event(
@@ -411,7 +423,7 @@ class Synkratos:
                 if (self._last_budget_sync is None or
                     (now - self._last_budget_sync).total_seconds() >= 60):
                     from heartbeat.wiring import owns as heartbeat_owns
-                    if not heartbeat_owns("budget_sync"):
+                    if self.strict_budget or not heartbeat_owns("budget_sync"):
                         self.budget.sync_from_token_tracker()
                     self._last_budget_sync = now
 
@@ -443,7 +455,7 @@ class Synkratos:
                     continue
 
                 # Check budget (unless CRITICAL)
-                if task.priority != TaskPriority.CRITICAL:
+                if self.strict_budget or task.priority != TaskPriority.CRITICAL:
                     if not self.budget.can_spend(task.category, task.estimated_cost_usd):
                         logger.debug(f"Budget blocked: {task.name}")
                         continue
@@ -527,7 +539,7 @@ class Synkratos:
                 continue
 
             # Check budget (unless CRITICAL)
-            if task.priority != TaskPriority.CRITICAL:
+            if self.strict_budget or task.priority != TaskPriority.CRITICAL:
                 if not self.budget.can_spend(category, task.estimated_cost_usd):
                     task.status = TaskStatus.BUDGET_BLOCKED
                     queue.running.remove(task)
