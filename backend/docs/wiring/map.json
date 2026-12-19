@@ -992,6 +992,7 @@
     "conversations",
     "daemon_export",
     "discord_bot.conversations",
+    "importers",
     "memory.scope",
     "memory.threads",
     "records_export",
@@ -1012,6 +1013,7 @@
    ],
    "written_by": [
     "conversations",
+    "importers",
     "routes.export",
     "scripts.migrate_to_sqlite"
    ]
@@ -1059,6 +1061,7 @@
     "database.migrations",
     "genesis_dream",
     "homepage_turn",
+    "importers",
     "journal_generation",
     "records_export",
     "research_pipeline.runner",
@@ -1356,6 +1359,7 @@
    "written_by": [
     "conversations",
     "daemon_export",
+    "importers",
     "routes.export",
     "scripts.migrate_to_sqlite"
    ]
