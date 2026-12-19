@@ -61,6 +61,20 @@ async def list_probe_categories():
     }
 
 
+@router.get("/probes/history")
+async def get_probe_history(limit: int = 10):
+    """Get recent probe run results.
+
+    Declared before /probes/{probe_id}, which would otherwise take "history" as a probe id (it did:
+    this route answered 404 until 2026-12-19)."""
+    if not _value_probe_runner:
+        raise HTTPException(status_code=503, detail="Value probe runner not initialized")
+
+    results = _value_probe_runner.get_run_history(limit=limit)
+
+    return {"results": results, "count": len(results)}
+
+
 @router.get("/probes/{probe_id}")
 async def get_probe(probe_id: str):
     """Get a specific probe by ID"""
@@ -105,14 +119,3 @@ async def run_probe_suite(request: RunProbeSuiteRequest):
     result = _value_probe_runner.run_probe_suite(request.responses, label=request.label)
 
     return {"result": result.to_dict()}
-
-
-@router.get("/probes/history")
-async def get_probe_history(limit: int = 10):
-    """Get recent probe run results"""
-    if not _value_probe_runner:
-        raise HTTPException(status_code=503, detail="Value probe runner not initialized")
-
-    results = _value_probe_runner.get_run_history(limit=limit)
-
-    return {"results": results, "count": len(results)}

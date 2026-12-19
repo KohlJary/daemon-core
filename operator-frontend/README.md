@@ -16,7 +16,8 @@ Babelr's daemon plugins, not here.
 | Users | built, read-only | `/admin/users`, `/admin/users/pending` |
 | Rhythm | built, read-only | `/admin/scheduler/{status,approvals,history}`, `/admin/grimoire/{status,spells,spells/{name},spells/{name}/source,execution-log}` |
 | Chains | built, read-only, no preview | `/admin/daemons`, `/admin/chains/active?daemon_id=` (not `/admin/chains` or `/templates`: those seed defaults on a GET) |
-| Tests, Retrieval | drawn, not built | each says where its page still is in admin-frontend |
+| Tests | built, read-only, no run button | `/testing/{health,run/tests,run/history,drift/alerts,probes,probes/history}` (not `/testing/run/quick`, a GET that runs tests, or `/fingerprint/current`, which generates one). Probe scores only, never the daemon's answers |
+| Retrieval | drawn, not built | says where its page still is in admin-frontend |
 
 **Nothing here writes**, apart from signing in. Lever writes and pressing STOP are deliberately
 not offered (see the calls on the Plans item). Changing a call site's model, approving or
@@ -31,7 +32,7 @@ It takes an admin login and keeps the token in `sessionStorage` (gone when the t
 
 ```bash
 npm install
-npm run dev                                  # http://localhost:5180, proxies /admin to :8000
+npm run dev                                  # http://localhost:5180, proxies /admin and /testing to :8000
 VESSEL_URL=http://127.0.0.1:8299 npm run dev # point it at another vessel
 npm test                                     # the views' logic (vitest)
 npm run build                                # typecheck and build to dist/

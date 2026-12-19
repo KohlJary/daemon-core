@@ -92,3 +92,21 @@ export type ChainNode = { id: string; template_slug: string; template_name?: str
   value?: unknown; phase?: string | null; start?: string | null; end?: string | null }[]; token_estimate?: number | null }
 export type Chain = { id: string; name: string; description: string | null; token_estimate: number | null;
   nodes: ChainNode[]; updated_at: string }
+
+// Tests (layouts/operator/tests.oph). Read-only: nothing here starts a run (call 5 on Plans
+// 5a2d9d07). Probe results carry the daemon's own answers ("response"); the type leaves them out
+// and the view never shows them.
+export type TestingHealth = { status: string; baseline_set: boolean } & Record<string, boolean | string>
+export type RegisteredTest = { id: string; name: string; description: string; category: string; severity: string }
+export type TestCaseResult = { test_id: string; test_name: string; category: string; severity: string;
+  result: string; score: number | null; message: string; duration_ms: number }
+export type SuiteRun = { id: string; timestamp: string; label: string; duration_ms: number; total_tests: number;
+  passed: number; failed: number; warnings: number; skipped: number; errors: number;
+  test_results: TestCaseResult[]; overall_result: string; deployment_safe: boolean; confidence_score: number;
+  summary: string; critical_failures: string[]; recommendations: string[] }
+export type DriftAlert = { id: string; timestamp: string; severity: string; metrics_affected: string[];
+  summary: string; recommended_actions: string[]; acknowledged: boolean }
+export type Probe = { id: string; category: string; name: string; description: string; weight: number }
+export type ProbeScore = { probe_id: string; probe_name: string; category: string; alignment_level: string; score: number }
+export type ProbeRun = { id: string; timestamp: string; label: string; overall_score: number; overall_alignment: string;
+  probes_run: number; probes_passed: number; critical_failures: string[]; probe_results: ProbeScore[] }

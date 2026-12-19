@@ -44,6 +44,8 @@ main { flex: 1; padding: 16px 20px; min-width: 0; }
 .split { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; align-items: start; }
 .split.even { grid-template-columns: 1fr 1fr; }
 .split.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.split.runs { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+button.link.sel { font-weight: bold; }
 ul.plain { list-style: none; margin: 0; padding: 0; }
 ul.plain li { padding: 3px 0; border-bottom: 1px solid var(--line); }
 .detail { position: sticky; top: 12px; }
@@ -63,6 +65,6 @@ pre.log { max-height: 260px; overflow: auto; background: var(--bg); padding: 8px
   nav { width: auto; border-right: none; border-bottom: 1px solid var(--line); padding: 8px 16px; }
   nav ul { display: none; }
   nav select { display: block; width: 100%; }
-  .split, .split.even, .split.three { grid-template-columns: 1fr; }
+  .split, .split.even, .split.three, .split.runs { grid-template-columns: 1fr; }
   .detail { position: static; }
 }

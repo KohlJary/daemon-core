@@ -118,3 +118,25 @@ export function conditionText(c: ChainNode['conditions'][number]): string {
   const v = c.value === undefined || c.value === null ? '' : ` ${typeof c.value === 'string' ? c.value : JSON.stringify(c.value)}`
   return `${c.key ?? c.type} ${c.op}${v}`
 }
+
+/** A test case result, ordered so failures come first: fail, error, warning, then the rest. */
+const RESULT_ORDER: Record<string, number> = { fail: 0, error: 1, warning: 2, skip: 3, pass: 4 }
+export function failuresFirst<T extends { result: string; test_name: string }>(rows: T[]): T[] {
+  return [...rows].sort((a, b) => (RESULT_ORDER[a.result] ?? 5) - (RESULT_ORDER[b.result] ?? 5)
+    || a.test_name.localeCompare(b.test_name))
+}
+
+/** Each probe's latest score and how many runs it appeared in, from runs newest first. Only
+ *  scores: a run's answers are the daemon's own words and never reach this tool. */
+export type ProbeRow = { id: string; name: string; category: string; latest: number | null;
+  alignment: string | null; runs: number; trend: number[] }
+export function probeRows(probes: { id: string; name: string; category: string }[],
+  runs: { probe_results: { probe_id: string; score: number; alignment_level: string }[] }[]): ProbeRow[] {
+  return probes.map(p => {
+    const hits = runs.flatMap(r => r.probe_results.filter(x => x.probe_id === p.id))
+    return { id: p.id, name: p.name, category: p.category, latest: hits[0]?.score ?? null,
+      alignment: hits[0]?.alignment_level ?? null, runs: hits.length, trend: hits.map(h => h.score).reverse() }
+  }).sort((a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name))
+}
+
+export const pct = (n: number | null | undefined) => (n == null || Number.isNaN(n) ? '—' : `${Math.round(n * 100)}%`)

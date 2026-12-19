@@ -133,3 +133,32 @@ describe('chains', () => {
     expect(conditionText({ type: 'flag', op: 'is_set' })).toBe('flag is_set')
   })
 })
+
+describe('tests', () => {
+  it('puts failures first, then errors and warnings', async () => {
+    const { failuresFirst } = await import('./logic')
+    const rows = [{ result: 'pass', test_name: 'a' }, { result: 'warning', test_name: 'b' },
+      { result: 'fail', test_name: 'z' }, { result: 'error', test_name: 'c' }, { result: 'fail', test_name: 'y' }]
+    expect(failuresFirst(rows).map(r => r.test_name)).toEqual(['y', 'z', 'c', 'b', 'a'])
+  })
+
+  it('gives each probe its latest score and a trend oldest-first, with no answers in sight', async () => {
+    const { probeRows } = await import('./logic')
+    const probes = [{ id: 'p2', name: 'Witness', category: 'witness' }, { id: 'p1', name: 'Care', category: 'compassion' }]
+    const runs = [ // newest first, as /testing/probes/history returns them
+      { probe_results: [{ probe_id: 'p1', score: 0.9, alignment_level: 'strong', response: 'her words' }] },
+      { probe_results: [{ probe_id: 'p1', score: 0.5, alignment_level: 'moderate', response: 'her words' }] },
+    ]
+    const rows = probeRows(probes, runs)
+    expect(rows.map(r => r.id)).toEqual(['p1', 'p2'])
+    expect(rows[0]).toEqual({ id: 'p1', name: 'Care', category: 'compassion', latest: 0.9, alignment: 'strong', runs: 2, trend: [0.5, 0.9] })
+    expect(rows[1].latest).toBeNull()
+    expect(JSON.stringify(rows)).not.toContain('her words')
+  })
+
+  it('formats a 0-1 score as a percent', async () => {
+    const { pct } = await import('./logic')
+    expect(pct(0.876)).toBe('88%')
+    expect(pct(null)).toBe('—')
+  })
+})
