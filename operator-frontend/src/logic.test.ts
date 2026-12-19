@@ -114,3 +114,22 @@ describe('rhythm', () => {
     expect(relTime('not a date', now)).toBe('not a date')
   })
 })
+
+describe('chains', () => {
+  it('orders nodes and counts the enabled ones\' tokens', async () => {
+    const { chainSummary } = await import('./logic')
+    const n = (id: string, order_index: number, enabled: boolean, token_estimate: number | null) =>
+      ({ id, template_slug: id, order_index, enabled, locked: false, conditions: [], token_estimate })
+    const s = chainSummary([n('memory', 2, true, 300), n('kernel', 0, true, 900), n('dreams', 1, false, 200), n('x', 3, true, null)])
+    expect(s.ordered.map(x => x.id)).toEqual(['kernel', 'dreams', 'memory', 'x'])
+    expect(s).toMatchObject({ enabled: 3, enabledTokens: 1200 })
+  })
+
+  it('says conditions in words', async () => {
+    const { conditionText } = await import('./logic')
+    expect(conditionText({ type: 'time_range', op: 'between', start: '22:00', end: '06:00' })).toBe('time_range 22:00–06:00')
+    expect(conditionText({ type: 'phase', op: '=', phase: 'evening' })).toBe('phase = evening')
+    expect(conditionText({ type: 'state', key: 'mood', op: '>', value: 0.5 })).toBe('mood > 0.5')
+    expect(conditionText({ type: 'flag', op: 'is_set' })).toBe('flag is_set')
+  })
+})

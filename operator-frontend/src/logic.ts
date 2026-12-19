@@ -1,5 +1,5 @@
 // What the views compute from the routes' answers, kept apart from React so it's tested.
-import type { Budget, CallSite, Lever, SystemTask, Usage } from './api'
+import type { Budget, CallSite, ChainNode, Lever, SystemTask, Usage } from './api'
 
 export type LeverFilter = { search: string; tag: string; overriddenOnly: boolean }
 
@@ -100,4 +100,21 @@ export function relTime(iso: string | null | undefined, now: number = Date.now()
   const s = Math.round((t - now) / 1000), a = Math.abs(s)
   const v = a < 60 ? `${a} s` : a < 3600 ? `${Math.round(a / 60)} min` : a < 86400 ? `${Math.round(a / 3600)} h` : `${Math.round(a / 86400)} d`
   return s >= 0 ? `in ${v}` : `${v} ago`
+}
+
+// Chains
+
+/** Nodes in prompt order, with the tokens the enabled ones add up to. */
+export function chainSummary(nodes: ChainNode[]): { ordered: ChainNode[]; enabledTokens: number; enabled: number } {
+  const ordered = [...nodes].sort((a, b) => a.order_index - b.order_index)
+  const on = ordered.filter(n => n.enabled)
+  return { ordered, enabled: on.length, enabledTokens: on.reduce((t, n) => t + (n.token_estimate ?? 0), 0) }
+}
+
+/** A node's conditions in words: "phase = evening", "time 22:00–06:00". */
+export function conditionText(c: ChainNode['conditions'][number]): string {
+  if (c.start || c.end) return `${c.type} ${c.start ?? ''}–${c.end ?? ''}`
+  if (c.phase) return `${c.type} ${c.op} ${c.phase}`
+  const v = c.value === undefined || c.value === null ? '' : ` ${typeof c.value === 'string' ? c.value : JSON.stringify(c.value)}`
+  return `${c.key ?? c.type} ${c.op}${v}`
 }
