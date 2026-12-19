@@ -44,6 +44,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
+import importers
+
 MAX_RAW_BYTES = 256 * 1024 * 1024
 LABEL_RE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,47}$")
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp", ".gif", ".heic"}
@@ -169,9 +171,27 @@ def _parse_json(data: Any, name: str) -> Parsed:
             return Parsed("chatgpt-export", _chatgpt(data))
         if "chat_messages" in data[0]:
             return Parsed("claude-export", _claude(data))
+    known = _from_importers(lambda: importers.parse_json(data))
+    if known:
+        return known
     ps = [{"conversation": name, "role": None, "at": None, "text": s, "path": p}
           for p, s in _strings(data) if len(s.strip()) >= 20]
     return Parsed("json", ps, "Generic JSON: every string of 20+ characters is a passage.")
+
+
+def _from_importers(read) -> Optional[Parsed]:
+    """Character.ai, Replika and character cards, through importers.py (Plans 2163ab84).
+    None when importers doesn't recognize the data, so the caller falls back."""
+    try:
+        p = read()
+    except importers.ImportFormatError:
+        return None
+    ps = [{"conversation": c.title, "role": m.role, "at": m.at, "text": m.text}
+          for c in p.conversations for m in c.messages]
+    if p.persona:
+        ps += [{"conversation": p.persona.name or "persona", "role": None, "at": None,
+                "text": f"{h}: {t}" if h else t} for h, t in p.persona.sections]
+    return Parsed(f"{p.source}-export" if p.conversations else p.source, ps)
 
 
 def parse_raw(data: bytes, filename: str) -> Parsed:
@@ -203,6 +223,11 @@ def parse_raw(data: bytes, filename: str) -> Parsed:
             return _parse_json(json.loads(text), filename)
         except ValueError:
             pass
+    if ext == ".csv":
+        known = _from_importers(lambda: importers.Parsed(
+            "replika", importers.parse_replika_csv(text)))
+        if known:
+            return known
     return Parsed("text", _paragraphs(text, filename))
 
 
