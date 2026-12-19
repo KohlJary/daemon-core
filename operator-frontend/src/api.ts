@@ -35,6 +35,10 @@ export class AccessError extends Error {
   constructor(public status: number) { super(`HTTP ${status}`) }
 }
 
+export class HttpError extends Error {
+  constructor(path: string, public status: number) { super(`${path}: HTTP ${status}`) }
+}
+
 const TOKEN_KEY = 'operator.token'
 export const token = {
   get: () => sessionStorage.getItem(TOKEN_KEY),
@@ -46,7 +50,7 @@ export async function get<T>(path: string): Promise<T> {
   const t = token.get()
   const r = await fetch(path, { headers: t ? { Authorization: `Bearer ${t}` } : {} })
   if (r.status === 401 || r.status === 403) throw new AccessError(r.status)
-  if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`)
+  if (!r.ok) throw new HttpError(path, r.status)
   return r.json() as Promise<T>
 }
 
@@ -80,3 +84,11 @@ export type SpellDetail = SpellSummary & { description: string | null;
   statements: { type: string; summary: string }[]; cooldown_remaining_seconds: number | null; last_executed: string | null }
 export type SpellExecution = { spell_name: string; trigger_type: string; status: string; reason: string | null;
   execution_time_ms: number; timestamp: string | null }
+
+// Chains (layouts/operator/chains.oph)
+export type Daemon = { id: string; label: string; name: string | null; status?: string | null }
+export type ChainNode = { id: string; template_slug: string; template_name?: string | null; template_category?: string | null;
+  order_index: number; enabled: boolean; locked: boolean; conditions: { type: string; key?: string | null; op: string;
+  value?: unknown; phase?: string | null; start?: string | null; end?: string | null }[]; token_estimate?: number | null }
+export type Chain = { id: string; name: string; description: string | null; token_estimate: number | null;
+  nodes: ChainNode[]; updated_at: string }

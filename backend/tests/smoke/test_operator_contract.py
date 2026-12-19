@@ -48,12 +48,30 @@ def test_users_fields(booted_app, smoke_admin):
     assert isinstance(pending["users"], list)
 
 
+
+def test_chains_fields(booted_app, smoke_admin):
+    """Chains reads only routes that don't seed: /admin/chains and /templates seed defaults on a
+    GET, so the view uses the active chain alone."""
+    daemons = _get(booted_app, smoke_admin, "/admin/daemons")["daemons"]
+    assert daemons and {"id", "label", "name"} <= set(daemons[0])
+    _, token = smoke_admin
+    r = booted_app.get(f"/admin/chains/active?daemon_id={daemons[0]['id']}",
+                       headers={"Authorization": f"Bearer {token}"})
+    assert r.status_code in (200, 404), r.text[:200]  # 404: no active chain, which the view says
+    if r.status_code == 200:
+        chain = r.json()
+        assert {"id", "name", "description", "token_estimate", "nodes", "updated_at"} <= set(chain)
+        if chain["nodes"]:
+            assert {"template_slug", "template_name", "template_category", "order_index", "enabled",
+                    "locked", "conditions", "token_estimate"} <= set(chain["nodes"][0])
+
 def test_every_route_the_tool_reads_refuses_a_non_admin(booted_app, smoke_user):
     _, token = smoke_user
     for path in ("/admin/features", "/admin/autonomy", "/admin/scheduler/budget",
                  "/admin/llm-config", "/admin/system/health", "/admin/users", "/admin/users/pending",
                  "/admin/scheduler/status", "/admin/scheduler/history", "/admin/scheduler/approvals",
-                 "/admin/grimoire/status", "/admin/grimoire/spells", "/admin/grimoire/execution-log"):
+                 "/admin/grimoire/status", "/admin/grimoire/spells", "/admin/grimoire/execution-log",
+                 "/admin/chains/active?daemon_id=x"):
         for headers in ({}, {"Authorization": f"Bearer {token}"}):
             r = booted_app.get(path, headers=headers)
             assert r.status_code in (401, 403), (path, bool(headers), r.status_code)

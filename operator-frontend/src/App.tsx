@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { AccessError, login, token, type Autonomy, type Budget, type Features } from './api'
 import { money, VIEWS, viewFromHash, type View } from './logic'
 import { useGet } from './useGet'
+import { Chains } from './views/Chains'
 import { Levers } from './views/Levers'
 import { Rhythm } from './views/Rhythm'
 import { Spend } from './views/Spend'
@@ -15,7 +16,6 @@ const LABELS: Record<View, string> = {
 
 // Views drawn but not built yet, and where their pages still are in admin-frontend.
 const NOT_YET: Partial<Record<View, string>> = {
-  chains: 'Architecture',
   tests: 'Mind › Consciousness',
   retrieval: 'Memory › Retrieval and Vectors',
 }
@@ -56,6 +56,7 @@ function Shell({ onAccess, onSignOut }: { onAccess: (e: AccessError) => void; on
           <h2>{LABELS[view]}</h2>
           {view === 'levers' && <Levers onAccess={onAccess} />}
           {view === 'rhythm' && <Rhythm onAccess={onAccess} />}
+          {view === 'chains' && <Chains onAccess={onAccess} />}
           {view === 'spend' && <Spend onAccess={onAccess} />}
           {view === 'users' && <Users onAccess={onAccess} />}
           {NOT_YET[view] && <p className="card muted">Drawn, not built yet (<code>admin-frontend/layouts/operator/{view}.oph</code>). Until it is, this is in admin-frontend: {NOT_YET[view]}.</p>}
