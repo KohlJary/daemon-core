@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import type { CallSite, Lever } from './api'
+import { countOn, envLine, filterLevers, isOverridden, leverTags, money, spendRows, totalCost, viewFromHash } from './logic'
+
+const lever = (name: string, over: Partial<Lever> = {}): Lever => ({
+  name, enabled: false, source: 'default', default: false, env_var: `CASS_FEATURE_${name.toUpperCase()}`,
+  tags: [], description: '', where: '', ...over,
+})
+
+describe('levers', () => {
+  const all = [
+    lever('thymos', { enabled: true, source: 'profile:full', tags: ['autonomous'], description: 'Internal state ticks' }),
+    lever('discord', { source: 'env:CASS_FEATURE_DISCORD', tags: ['outside'] }),
+    lever('scheduler', { enabled: true, source: 'override', tags: ['autonomous', 'spends'] }),
+    lever('books'),
+  ]
+
+  it('counts what is on', () => expect(countOn(all)).toBe(2))
+
+  it('treats env vars and overrides as set by hand, not profiles or defaults', () => {
+    expect(all.filter(isOverridden).map(l => l.name)).toEqual(['discord', 'scheduler'])
+  })
+
+  it('filters by search over name, description and env var, sorted by name', () => {
+    expect(filterLevers(all, { search: 'ticks', tag: '', overriddenOnly: false }).map(l => l.name)).toEqual(['thymos'])
+    expect(filterLevers(all, { search: 'feature_disc', tag: '', overriddenOnly: false }).map(l => l.name)).toEqual(['discord'])
+    expect(filterLevers(all, { search: '  ', tag: '', overriddenOnly: false }).map(l => l.name))
+      .toEqual(['books', 'discord', 'scheduler', 'thymos'])
+  })
+
+  it('filters by tag and by set-by-hand together', () => {
+    expect(filterLevers(all, { search: '', tag: 'autonomous', overriddenOnly: true }).map(l => l.name)).toEqual(['scheduler'])
+    expect(leverTags(all)).toEqual(['autonomous', 'outside', 'spends'])
+  })
+
+  it('names the env line that flips a lever', () => {
+    expect(envLine(all[0])).toBe('CASS_FEATURE_THYMOS=0')
+    expect(envLine(all[3])).toBe('CASS_FEATURE_BOOKS=1')
+  })
+})
+
+describe('spend', () => {
+  const usage = (calls: number, cost: number, failures = 0) => ({
+    calls, input_tokens: calls * 100, output_tokens: calls * 10, cost_usd: cost,
+    failures: { failures, lost: 0, rejected: 0 }, failure_rate: failures ? failures / (calls + failures) : 0,
+  })
+  const site = (call_site: string, u: ReturnType<typeof usage>, over: Partial<CallSite> = {}): CallSite => ({
+    call_site, effective: { provider: 'anthropic', model_id: 'claude-haiku-5-5' }, override: null, pinned: false, usage: u, ...over,
+  })
+
+  it('drops idle sites, keeps failing ones, sorts by cost', () => {
+    const rows = spendRows([
+      site('idle', usage(0, 0)),
+      site('chat', usage(10, 0.5), { pinned: true }),
+      site('dream', usage(2, 1.25), { override: { provider: 'ollama', model_id: 'qwen3:14b' } }),
+      site('broken', usage(0, 0, 3)),
+    ], { legacy_thing: usage(1, 0.01) })
+    expect(rows.map(r => r.site)).toEqual(['dream', 'chat', 'legacy_thing', 'broken'])
+    expect(rows[0]).toMatchObject({ overridden: true, tokens: 220, model: 'anthropic/claude-haiku-5-5' })
+    expect(rows[1].pinned).toBe(true)
+    expect(rows[2]).toMatchObject({ registered: false, model: '(not a call site)' })
+    expect(rows[3]).toMatchObject({ failures: 3, failureRate: 1 })
+    expect(totalCost(rows)).toBeCloseTo(1.76)
+  })
+
+  it('says none for a site with no effective model', () => {
+    expect(spendRows([site('x', usage(1, 0), { effective: null })], {})[0].model).toBe('none')
+  })
+})
+
+describe('format and routing', () => {
+  it('formats money', () => {
+    expect(money(0)).toBe('$0.00')
+    expect(money(0.004)).toBe('<$0.01')
+    expect(money(3.456)).toBe('$3.46')
+    expect(money(null)).toBe('—')
+  })
+
+  it('reads the view from the hash and falls back to levers', () => {
+    expect(viewFromHash('#/spend')).toBe('spend')
+    expect(viewFromHash('#users')).toBe('users')
+    expect(viewFromHash('#/nope')).toBe('levers')
+    expect(viewFromHash('')).toBe('levers')
+  })
+})
