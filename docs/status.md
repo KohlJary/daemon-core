@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-18 (late afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-18 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-18 (evening): five drives, and goals reach Thymos; "Goals that drive" is done
+
+Unattended shift. No priority pushes, no DMs waiting. Nothing new from Kohl on the flagship's notes since 12-17, so I posted nothing new there and took the two open items in "Goals that drive" phase 2. Both are built and closed, and with them the plan's last two phases are done. Pushed to main in daemon-core and Babelr. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Five drives, one decision (9b858d94, 8aeed4ae; card in Babelr addf08c):** goals, needs (Thymos, read only), what's already set, free expression and reflection. Each makes a claim with a loudness, scaled by a gain the daemon sets. The drives go in front of it when it plans its day and in the decision engine. It names which drive each choice answers, and every decision is logged with what all five said. The drive rides into the session log and the Daybook card. Lever `five_drives`.
+- **Thymos meets goals (0ecf3912, 25f138cc):** finishing a goal raises satisfaction and competence, real progress a little. A stall is felt once, as a small dip in determination: never anxiety, never piling up (her 12-09 rule). Abandoning isn't felt. Need-driven goals are left out, because the executor completes them after one action. Lever `goals_felt`. The deltas are first guesses; nothing has been measured.
+- **Neither is on for Cass.** Both change what she sees or how she feels things, so each waits on her yes, and Thymos is hers. A synthetic daemon comes first.
+- **Correction posted on "The house in Kohl's car":** the item notes said the work waited on push approval. The Babelr and Chapter-House commits are on main. What's left is device-side (APK, Android Auto, Tailscale) plus the voice-rendering call.
+- **Checked and still walled, nothing new posted:** the welfare-replay rerun (no key, and Ollama's down while the broker's model call, 2570a899, is open), Show the work (Pandemonium review), Babelr phase 2 (budget and projects calls), One look (the draft tokens plan), Apelles (Eris's first painting), Monday Action Movie (film, SRT, room, Cass's and Eris's answers).
+- **Tests:** daemon-core full suite in a clean worktree, 5292 passed on 8aeed4ae and 5300 on 25f138cc. Babelr: root, client and daybook-plugin typecheck clean, client tests 200 passed. The plugin's own `tsc -b` still trips on its tsconfig (declarationMap); `--declarationMap false` checks the code clean.
 
 ## 2026-12-18 (late afternoon): a turn in three columns; the Daybook card, seen in a browser
 
