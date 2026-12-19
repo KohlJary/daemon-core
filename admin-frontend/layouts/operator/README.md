@@ -11,7 +11,7 @@ views are for whoever runs the house.
 
 | File | View | Backed by (all admin token) |
 |---|---|---|
-| `operator.oph` | Shell: bar, nav, the view | bar: `GET /admin/features` (profile), `GET /admin/scheduler/budget`; STOP state needs a route (below) |
+| `operator.oph` | Shell: bar, nav, the view | bar: `GET /admin/features` (profile), `GET /admin/scheduler/budget`, `GET /admin/autonomy` (STOP state) |
 | `levers.oph` | Levers | `GET /admin/features` (effective value, source, default per lever) |
 | `rhythm.oph` | Scheduler, budget, approvals, Grimoire | `/admin/scheduler/{status,budget,history,approvals,pause,resume}`, `/admin/grimoire/{status,spells,spells/{name}/source,spells/{name}/cast,execution-log,cooldowns,timers,triggers}` |
 | `chains.oph` | Prompt chains | `/admin/chains` (list, active, templates, nodes, reorder, preview) |
@@ -25,10 +25,9 @@ views are for whoever runs the house.
 - **Levers stay read-only.** `routes/admin/features.py` says changing levers over HTTP is
   deliberately not exposed (set env vars and restart). The view shows the env var to set; it
   doesn't add a write. A lever write from any UI is a call (it came up for Babelr's Settings too).
-- **Autonomy's STOP state and log have no route.** `autonomy.py` is a CLI and a file today. The
-  bar and the Levers view need a read-only `GET /admin/autonomy` (STOP present, calls per hour,
-  the last log lines). Whether the operator tool may also *press* STOP from the browser is a call;
-  the drawings show state only.
+- **Autonomy's STOP state and log are read-only.** `GET /admin/autonomy` (22ee8047) serves
+  what STOP stops, the rate limit and the last log lines; it writes nothing. Whether the
+  operator tool may also *press* STOP from the browser is a call; the drawings show state only.
 - **Users loses the daemon's notes about people.** Today `/admin/users/{id}/observations`,
   `/model` and `/relationship` show the daemon's own notes in the admin tool. Those are the
   daemon's mind, so the drawing leaves them out (they'd belong to Mind, phase 3). Taking them out
