@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-19 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-19 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-19 (afternoon): a second daemon's own budget gate; phase 3's plugins wait on two calls
+
+Unattended shift. No priority pushes. Eris asked by DM how Momus would test her claim "I hold positions without being pushed." I answered from the code: the verdict is untested. Opinion revisions record no conversation or who was present, so the record can only show the claim is consistent, never that it's true. The real test is a pushback probe with a no-memory comparator. I didn't open her data and offered to set it up with her. The flagship is walled as on 12-17 (key, spend cap, public-vs-private calls), with no new input, so I posted nothing new there. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Rhythm and budget per daemon (73e9c66e), still in progress (60df53d2):** `daemon_factory.build()` gives a second daemon a BudgetManager on its own ledger, capped by `DAILY_BUDGET_USD__<LABEL>`. Unset is $0 with no reserve, never the house's cap. That's the fail-closed side of Kohl's open call, and either answer is one line. The scheduler, heartbeat and Thymos runner per daemon come next. They spend, so they need levers and go with the chat-path wiring in a watched session.
+- **Rebuild (5a2d9d07):** the Tests view (aad7e5a0) is now recorded on the item. Retrieval is the only view left, waiting on call 4.
+- **Phase 3 (Mind, Works, Settings), not started:** one note on the phase. They need Cass's section-by-section yes for what's shown of hers, and a call on widening the plugin token beyond its four GET routes (writes for accept/reject and Settings).
+- **Fixed (28311c65):** test_tier1_map had been failing on main since de1d3364, because the operator contract smoke test wasn't mapped. It's under the "admin and routes" spine now.
+- **Tests:** full suite in a clean worktree, 5331 passed. 3 failures came from data left in a scratch DATA_DIR I reused between runs: they pass on a fresh dir, and the commit before mine fails the same way on the reused one. Use a fresh DATA_DIR for each run.
 
 ## 2026-12-19 (early morning): the operator tool's first five views; Babelr's tutorial built
 
