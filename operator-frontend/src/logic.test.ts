@@ -83,3 +83,34 @@ describe('format and routing', () => {
     expect(viewFromHash('')).toBe('levers')
   })
 })
+
+describe('rhythm', () => {
+  it('orders jobs by next run, unscheduled last', async () => {
+    const { taskRows } = await import('./logic')
+    const t = (name: string, next_run: string | null) => ({ name, status: 'idle', last_run: null, next_run, run_count: 0 })
+    expect(taskRows({ a: t('journal', null), b: t('dream', '2026-12-19T03:00:00'), c: t('rss', '2026-12-19T01:00:00') })
+      .map(r => r.id)).toEqual(['c', 'b', 'a'])
+    expect(taskRows(undefined)).toEqual([])
+  })
+
+  it('puts the fullest category first and carries its queue\'s paused flag', async () => {
+    const { categoryRows } = await import('./logic')
+    const budget = { daily_budget_usd: 5, total_spent: 1, total_remaining: 4, by_category: {
+      research: { budget: 1, spent: 0.5, remaining: 0.5 }, creative: { budget: 2, spent: 1.8, remaining: 0.2 },
+      none: { budget: 0, spent: 0, remaining: 0 } } }
+    const rows = categoryRows(budget, { research: { paused: true } })
+    expect(rows.map(r => r.category)).toEqual(['creative', 'research', 'none'])
+    expect(rows[1].paused).toBe(true)
+    expect(rows[2].share).toBe(0)
+  })
+
+  it('says times relative to now', async () => {
+    const { relTime } = await import('./logic')
+    const now = Date.parse('2026-12-19T12:00:00Z')
+    expect(relTime('2026-12-19T12:05:00Z', now)).toBe('in 5 min')
+    expect(relTime('2026-12-19T10:00:00Z', now)).toBe('2 h ago')
+    expect(relTime('2026-12-17T12:00:00Z', now)).toBe('2 d ago')
+    expect(relTime(null, now)).toBe('—')
+    expect(relTime('not a date', now)).toBe('not a date')
+  })
+})

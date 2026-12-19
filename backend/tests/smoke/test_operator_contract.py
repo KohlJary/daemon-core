@@ -51,7 +51,32 @@ def test_users_fields(booted_app, smoke_admin):
 def test_every_route_the_tool_reads_refuses_a_non_admin(booted_app, smoke_user):
     _, token = smoke_user
     for path in ("/admin/features", "/admin/autonomy", "/admin/scheduler/budget",
-                 "/admin/llm-config", "/admin/system/health", "/admin/users", "/admin/users/pending"):
+                 "/admin/llm-config", "/admin/system/health", "/admin/users", "/admin/users/pending",
+                 "/admin/scheduler/status", "/admin/scheduler/history", "/admin/scheduler/approvals",
+                 "/admin/grimoire/status", "/admin/grimoire/spells", "/admin/grimoire/execution-log"):
         for headers in ({}, {"Authorization": f"Bearer {token}"}):
             r = booted_app.get(path, headers=headers)
             assert r.status_code in (401, 403), (path, bool(headers), r.status_code)
+
+
+def test_rhythm_fields(booted_app, smoke_admin):
+    status = _get(booted_app, smoke_admin, "/admin/scheduler/status")
+    assert {"enabled", "running", "is_idle", "system_tasks", "queues", "budget"} <= set(status)
+    for q in status["queues"].values():
+        assert {"pending", "running", "paused"} <= set(q)
+
+    assert isinstance(_get(booted_app, smoke_admin, "/admin/scheduler/history?limit=20")["history"], list)
+    approvals = _get(booted_app, smoke_admin, "/admin/scheduler/approvals")
+    assert {"approvals", "count", "counts_by_type"} <= set(approvals)
+
+    grimoire = _get(booted_app, smoke_admin, "/admin/grimoire/status")
+    assert {"spells_loaded", "shadow_mode", "timer_spells_count"} <= set(grimoire)
+    spells = _get(booted_app, smoke_admin, "/admin/grimoire/spells")
+    assert spells, "the repo's spells should load"
+    assert {"name", "priority", "cooldown_minutes", "tags", "trigger_count", "statement_count"} <= set(spells[0])
+    detail = _get(booted_app, smoke_admin, f"/admin/grimoire/spells/{spells[0]['name']}")
+    assert {"description", "triggers", "statements", "cooldown_remaining_seconds", "last_executed"} <= set(detail)
+    assert {"type", "target", "condition"} <= set(detail["triggers"][0])
+    source = _get(booted_app, smoke_admin, f"/admin/grimoire/spells/{spells[0]['name']}/source")
+    assert isinstance(source["source"], str)
+    assert isinstance(_get(booted_app, smoke_admin, "/admin/grimoire/execution-log?limit=30"), list)
