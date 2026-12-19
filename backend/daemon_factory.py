@@ -21,6 +21,8 @@ own place:
     world state rollups                       a row under its own daemon id
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
     the consciousness-testing stores          DATA_DIR/daemons/<label>/testing
+    its budget gate (BudgetManager)           its own ledger rows; cap DAILY_BUDGET_USD__<LABEL>,
+                                              $0 when unset (73e9c66e)
 
 These follow the daemon context on their own, with nothing to build here: generated
 images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps one
@@ -145,6 +147,7 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         })
         values.update(_testing_stores(dd, values))
         values.update(_llm_clients(daemon_id))
+        values["budget_manager"] = _budget_manager(label, values["token_tracker"])
         values["create_tool_context"] = _tool_context_fn(values, dd)
         values["tool_executors"] = _tool_executors()
         try:
@@ -153,6 +156,35 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         except Exception:   # optional, as in init_websocket_state
             pass
         return values
+
+
+def budget_cap_env(label: str) -> str:
+    """The environment variable that sets daemon `label`'s daily cap in USD:
+    DAILY_BUDGET_USD__<LABEL>, upper case, '-' as '_' (wren -> DAILY_BUDGET_USD__WREN)."""
+    return "DAILY_BUDGET_USD__" + label.upper().replace("-", "_")
+
+
+def budget_cap(label: str) -> float:
+    """Daemon `label`'s daily budget in USD. Unset, unreadable or negative is $0:
+    a daemon with no cap of its own can't spend on autonomous work (fail closed;
+    Plans 73e9c66e). It never inherits the house's DAILY_BUDGET_USD, which would let a
+    second daemon double the day's spend. Raising it is one line in .env."""
+    import os
+    try:
+        cap = float(os.getenv(budget_cap_env(label), "") or 0.0)
+    except ValueError:
+        return 0.0
+    return cap if cap > 0 else 0.0
+
+
+def _budget_manager(label: str, token_tracker) -> Any:
+    """The daemon's own budget gate, counting its own ledger (its tracker is pinned to
+    its id), capped by budget_cap(label). The emergency reserve is a tenth of the cap,
+    at most the house's $0.50, so a $0 cap has no reserve to spend either."""
+    from scheduler.budget import BudgetConfig, BudgetManager
+    cap = budget_cap(label)
+    return BudgetManager(BudgetConfig(daily_budget_usd=cap, emergency_reserve=min(0.5, cap / 10)),
+                         token_tracker)
 
 
 def _llm_clients(daemon_id: str) -> Dict[str, Any]:

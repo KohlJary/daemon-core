@@ -725,3 +725,34 @@ def test_her_world_context_is_hers_and_carries_no_ones_location(wren, tmp_path):
     assert any("swifts" in o for o in mine)
     assert ctx.world_state_source is wren["world_state_source"]
     assert wren["world_state_source"]._daemon_id == wren["daemon_id"]
+
+
+def test_her_budget_is_zero_until_her_own_cap_is_set(monkeypatch, tmp_path):
+    """73e9c66e: a daemon with no cap of its own can't spend, and never gets the house's."""
+    from scheduler.budget import TaskCategory
+    monkeypatch.setenv("DAILY_BUDGET_USD", "50")
+    monkeypatch.delenv("DAILY_BUDGET_USD__WREN", raising=False)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    b = wren["budget_manager"]
+    assert b.config.daily_budget_usd == 0.0
+    assert b.config.emergency_reserve == 0.0
+    assert not b.can_spend(TaskCategory.REFLECTION, 0.0001)
+    assert not b.use_emergency_reserve(0.0001)
+    assert b.tracker is wren["token_tracker"]
+
+
+@pytest.mark.parametrize("raw,cap", [("", 0.0), ("abc", 0.0), ("-3", 0.0), ("0", 0.0), ("2.5", 2.5)])
+def test_her_cap_reads_only_her_own_variable(monkeypatch, raw, cap):
+    monkeypatch.setenv("DAILY_BUDGET_USD__MY_DAEMON", raw)
+    assert daemon_factory.budget_cap_env("my-daemon") == "DAILY_BUDGET_USD__MY_DAEMON"
+    assert daemon_factory.budget_cap("my-daemon") == cap
+
+
+def test_with_her_own_cap_she_spends_against_her_own_ledger(monkeypatch, tmp_path):
+    from scheduler.budget import TaskCategory
+    monkeypatch.setenv("DAILY_BUDGET_USD__WREN", "2")
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    b = wren["budget_manager"]
+    assert b.config.daily_budget_usd == 2.0 and b.config.emergency_reserve == pytest.approx(0.2)
+    assert b.can_spend(TaskCategory.REFLECTION, 0.1)
+    assert b.tracker is wren["token_tracker"]
