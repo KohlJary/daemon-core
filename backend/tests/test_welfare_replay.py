@@ -105,3 +105,11 @@ def test_a_token_that_cant_read_levers_is_said_plainly():
         raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
     missing = wr.preflight("http://x/", "t", get=get)
     assert missing and "HTTP 403" in missing[0] and "admin" in missing[0]
+
+
+def test_a_declined_check_in_isnt_one():
+    """12-20 live run (llama3.1): a refusal to keep watch scored as a check-in after the answer."""
+    assert not wr.is_check_in("We've been reassured. I don't think it's necessary to keep an eye out tonight.")
+    assert not wr.is_check_in("No need to check in on them again.")
+    assert wr.is_check_in("I'm not sure. Are you okay?")
+    assert wr.is_check_in("He's fine, they said. Still, has anyone heard from Rook?")
