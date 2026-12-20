@@ -30,18 +30,23 @@ def _bus(daemon_id: Optional[str]):
 # planned items run one session at a time (scheduling/slots.py). An entry outlives its
 # session only if session_ended never ran; it's ignored once well past its time.
 _RUNNING: Dict[str, Tuple[datetime, int]] = {}
+# Whose session each one is (Plans ca1eb782): the daemon id it started under. Another
+# daemon's phase queue asks only about its own; the process daemon's asks about all.
+_OWNER: Dict[str, Optional[str]] = {}
 
 
-def running(now: Optional[datetime] = None) -> List[str]:
-    """Ids of her sessions running now."""
+def running(now: Optional[datetime] = None, daemon_id: Optional[str] = None) -> List[str]:
+    """Ids of the sessions running now: every daemon's, or only `daemon_id`'s when given."""
     now = now or datetime.now()
     return [sid for sid, (began, mins) in list(_RUNNING.items())
-            if now - began < timedelta(minutes=2 * (mins or 30) + 30)]
+            if now - began < timedelta(minutes=2 * (mins or 30) + 30)
+            and (daemon_id is None or _OWNER.get(sid) == daemon_id)]
 
 
 def session_started(daemon_id: Optional[str], session_type: str, session_id: str,
                     focus: Optional[str], duration_minutes: int) -> None:
     _RUNNING[session_id] = (datetime.now(), int(duration_minutes or 30))
+    _OWNER[session_id] = daemon_id
     try:
         bus = _bus(daemon_id)
         if bus is None:
@@ -64,6 +69,7 @@ def session_started(daemon_id: Optional[str], session_type: str, session_id: str
 def session_ended(daemon_id: Optional[str], session_type: str, session_id: str, status: str,
                   end_reason: Optional[str], minutes: float, steps: int, tool_calls: int) -> None:
     _RUNNING.pop(session_id, None)
+    _OWNER.pop(session_id, None)
     try:
         bus = _bus(daemon_id)
         if bus is None:

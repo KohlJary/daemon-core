@@ -611,13 +611,15 @@ class PhaseQueueManager:
                 self._failed_held[phase].append(queued)
         return n
 
-    @staticmethod
-    def _session_running() -> bool:
-        """Whether one of her sessions is running now, or one she asked for is about to start."""
+    def _session_running(self) -> bool:
+        """Whether one of her sessions is running now, or one she asked for is about to start.
+        Another daemon's queue counts only its own sessions (its wake book already follows
+        its context); the process daemon's counts every running session, as before."""
         try:
             from agent_loop.felt import running
             from agent_loop.wakes import live_now
-            return bool(running()) or bool(live_now())
+            own = self._daemon_id if self.daemon_label is not None else None
+            return bool(running(daemon_id=own)) or bool(live_now())
         except Exception as e:
             logger.warning(f"[phase_queue] couldn't tell whether a session is running: {e}")
             return False
