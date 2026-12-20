@@ -24,6 +24,9 @@ own place:
     its budget gate (BudgetManager)           its own ledger rows; cap DAILY_BUDGET_USD__<LABEL>,
                                               $0 when unset, and $0 refuses even a $0 task (73e9c66e)
     its scheduler (Synkratos)                 on that gate; built, not started, no system tasks
+    its day-phase work queues                 DATA_DIR/daemons/<label>/phase_queues.json, on its
+                                              own Synkratos only; no action registry yet, so
+                                              queued work waits; nothing ticks them
 
 These follow the daemon context on their own, with nothing to build here: generated
 images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps one
@@ -157,6 +160,7 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             values["state_bus"] = get_state_bus(daemon_id)
         except Exception:   # optional, as in init_websocket_state
             pass
+        values["phase_queue_manager"] = _phase_queue(label, values, dd)
         return values
 
 
@@ -198,6 +202,17 @@ def _scheduler(values: Dict[str, Any]) -> Any:
     from scheduler import Synkratos
     return Synkratos(values["budget_manager"], values["token_tracker"],
                      strict_budget=True, daemon_id=values["daemon_id"])
+
+
+def _phase_queue(label: str, values: Dict[str, Any], dd) -> Any:
+    """The daemon's own day-phase work queues, kept in its folder (phase_queues.json,
+    where the Daybook reads them), on its own Synkratos and state bus. No action
+    registry yet (its actions would carry the runners that spend), so queued work
+    waits there; nothing ticks it, since no DayPhaseTracker is built for it."""
+    from scheduling import PhaseQueueManager
+    return PhaseQueueManager(synkratos=values["synkratos"], state_bus=values.get("state_bus"),
+                             daemon_id=values["daemon_id"], daemon_label=label,
+                             persist_path=dd / "phase_queues.json")
 
 
 def _llm_clients(daemon_id: str) -> Dict[str, Any]:

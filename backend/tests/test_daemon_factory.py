@@ -858,3 +858,95 @@ def test_her_scheduler_events_go_to_her_bus(wren, monkeypatch):
     monkeypatch.setattr(state_bus, "get_state_bus", lambda did: seen.append(did) or Bus())
     wren["synkratos"]._emit_scheduler_event("scheduler.task_completed", {"task_id": "x"})
     assert seen[0] == wren["daemon_id"]
+
+
+# --- her day-phase work queues (Plans ca1eb782) ---
+
+def _unit():
+    from scheduling.templates import WORK_TEMPLATES
+    return next(iter(WORK_TEMPLATES.values())).instantiate()
+
+
+def test_her_phase_queues_are_hers_and_kept_in_her_folder(wren):
+    from config import DATA_DIR
+    from scheduling import DayPhase
+    q = wren["phase_queue_manager"]
+    assert q.synkratos is wren["synkratos"] and q._daemon_id == wren["daemon_id"]
+    assert q.daemon_label == "wren" and q._action_registry is None
+    own = Path(DATA_DIR) / "phase_queues.json"
+    before = own.read_bytes() if own.exists() else None
+    assert q.queue_for_phase(_unit(), DayPhase.EVENING)
+    assert (daemon_context.data_dir("wren") / "phase_queues.json").exists()
+    assert (own.read_bytes() if own.exists() else None) == before
+
+
+async def test_her_queued_work_never_goes_to_the_houses_heartbeat(wren, monkeypatch):
+    """Heartbeat runs on the process daemon's budget gate; her work waits instead,
+    since she has no action registry to run it with."""
+    from heartbeat import wiring
+    from scheduling import DayPhase
+    sent = []
+    monkeypatch.setattr(wiring, "owns", lambda name: True)
+    monkeypatch.setattr(wiring, "submit", lambda *a, **k: sent.append(a) or True)
+    q = wren["phase_queue_manager"]
+    monkeypatch.setattr(q.synkratos, "submit_task", lambda t: sent.append(t))
+    q.clear_queue(DayPhase.EVENING)   # the scratch DATA_DIR outlives one test
+    q.queue_for_phase(_unit(), DayPhase.EVENING)
+    await q._take_and_dispatch(DayPhase.EVENING)
+    assert sent == []
+    assert len(q.get_queue(DayPhase.EVENING)) == 1   # still queued, not marked done
+
+
+async def test_the_houses_queue_still_goes_to_heartbeat(monkeypatch):
+    """Unchanged for the process daemon."""
+    from heartbeat import wiring
+    from scheduling import DayPhase, PhaseQueueManager
+    sent = []
+    monkeypatch.setattr(wiring, "owns", lambda name: True)
+    monkeypatch.setattr(wiring, "submit", lambda name, *a, **k: sent.append(name) or True)
+    q = PhaseQueueManager()
+    q.queue_for_phase(_unit(), DayPhase.EVENING)
+    await q._take_and_dispatch(DayPhase.EVENING)
+    assert len(sent) == 1 and q.get_queue(DayPhase.EVENING) == []
+
+
+async def test_her_routines_are_read_in_her_context(wren, monkeypatch):
+    from scheduling import DayPhase, routines
+    seen = []
+    monkeypatch.setattr(routines, "queue_due_phase",
+                        lambda phase, pq: seen.append(daemon_context.data_dir()))
+    await wren["phase_queue_manager"].dispatch_due(DayPhase.EVENING)
+    assert seen == [daemon_context.data_dir("wren")]
+    assert routines._path(None).parent.parent == daemon_context.data_dir()   # outside: the process's
+
+
+def test_day_plans_follow_the_daemon_context():
+    from config import DATA_DIR
+    from scheduling import routines, day_balance, day_shape, day_recap
+    assert routines._path(None) == Path(DATA_DIR) / "day_plans" / routines.ROUTINES_FILE
+    with daemon_context.use("wren", "Wren"):
+        theirs = daemon_context.data_dir()
+        assert routines._path(None).parent.parent == theirs
+        assert day_balance._dir(None).parent == theirs
+        assert day_shape._path(None).parent.parent == theirs
+        assert day_recap._data_dir(None) == theirs
+
+
+async def test_a_phase_change_checks_no_inbox_for_her(wren, monkeypatch):
+    import asyncio
+    import features
+    from scheduling import DayPhase
+    q = wren["phase_queue_manager"]
+    checked = []
+    monkeypatch.setattr(features, "is_enabled", lambda name: True)
+    monkeypatch.setattr(q, "_check_email_on_phase_change", lambda *a, **k: checked.append(1))
+
+    async def no_dispatch(*a, **k):
+        return None
+    monkeypatch.setattr(q, "_delayed_phase_dispatch", no_dispatch)
+
+    class T:
+        to_phase = DayPhase.EVENING
+    await q.on_phase_changed(T())
+    await asyncio.sleep(0)
+    assert checked == []

@@ -50,9 +50,9 @@ def enabled() -> bool:
 
 
 def _dir(data_dir: Optional[Path]) -> Path:
-    if data_dir is None:
-        from config import DATA_DIR
-        data_dir = Path(DATA_DIR)
+    if data_dir is None:   # the daemon this work is for; DATA_DIR for the process's own
+        import daemon_context
+        data_dir = daemon_context.data_dir()
     return Path(data_dir) / "day_plans"
 
 

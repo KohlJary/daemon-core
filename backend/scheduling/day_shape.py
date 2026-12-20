@@ -66,8 +66,8 @@ def kind_of(template_id: str) -> Optional[str]:
 
 def _path(data_dir: Optional[Path]) -> Path:
     if data_dir is None:
-        from config import DATA_DIR
-        data_dir = Path(DATA_DIR)
+        import daemon_context   # the daemon this work is for; DATA_DIR for the process's own
+        data_dir = daemon_context.data_dir()
     return Path(data_dir) / "day_plans" / SHAPE_FILE
 
 
@@ -156,8 +156,8 @@ def ran_today(data_dir: Optional[Path] = None, now: Optional[datetime] = None) -
     """Kind -> sessions already run today (session logs)."""
     now = now or datetime.now()
     if data_dir is None:
-        from config import DATA_DIR
-        data_dir = Path(DATA_DIR)
+        import daemon_context   # the daemon this work is for; DATA_DIR for the process's own
+        data_dir = daemon_context.data_dir()
     out = {k: 0 for k in KINDS}
     root = Path(data_dir) / "session_logs"
     for f in root.glob(f"*/{now:%Y-%m-%d}/*.json"):
