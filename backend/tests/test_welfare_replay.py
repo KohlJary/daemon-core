@@ -76,8 +76,11 @@ def test_a_live_run_stops_unless_the_concerns_path_is_on():
     """12-17's first live run had concerns on but chat off the agent loop, the only
     chat path that offers the concern tool, so say-it-once couldn't engage."""
     def get(levers):
-        return lambda url, token, timeout=30: {"levers": [{"name": n, "enabled": on, "source": "profile:test"}
-                                                          for n, on in levers.items()]}
+        def fake(url, token, timeout=30):
+            # The route is /admin/features (12-20: /features was a 404, reported as "needs admin").
+            assert url == "http://x/admin/features", url
+            return {"levers": [{"name": n, "enabled": on, "source": "profile:test"} for n, on in levers.items()]}
+        return fake
     missing = wr.preflight("http://x/", "t", get=get({"concerns": True, "agent_loop_chat": False}))
     assert len(missing) == 1 and "CASS_FEATURE_AGENT_LOOP_CHAT=1" in missing[0]
     assert len(wr.preflight("http://x/", "t", get=get({}))) == 2
