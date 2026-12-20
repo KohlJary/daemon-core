@@ -162,6 +162,8 @@ def test_her_tool_context_carries_only_her_managers(wren):
         value = getattr(ctx, f.name)
         if f.name in daemon_factory.TOOL_CONTEXT_NOT_BUILT:
             assert value is None, f.name
+        elif f.name.endswith("_getter") and value is not None:
+            assert id(value()) in hers, f.name
         elif f.name not in plain:
             assert value is None or id(value) in hers, f.name
     assert ctx.memory is wren["memory"]
@@ -651,16 +653,17 @@ def test_a_manager_built_without_an_id_in_her_context_is_hers():
             conn.execute("DELETE FROM daemons WHERE id = ?", (zero,))
 
 
-def test_her_research_and_reflection_sessions_are_hers(wren):
+def test_her_research_and_reflection_sessions_are_hers(wren, monkeypatch):
     """Research and solo reflection sessions are rows under her id: the process daemon's
     are missing to her, hers don't show for it. With no runner, autonomous research
-    refuses and a reflection request says nothing would start it, so no model is called."""
+    refuses and a reflection request on her $0 budget is refused, so no model is called."""
     import asyncio
     import json
     from database import get_daemon_id
     from handlers import execute_tool_batch
     from research_session import ResearchSessionManager
     from solo_reflection import SoloReflectionManager
+    monkeypatch.delenv("DAILY_BUDGET_USD__WREN", raising=False)
     own_refl = SoloReflectionManager(get_daemon_id())
     own_refl.interrupt_session("test setup")
     own_refl.start_session(theme="the lighthouse at night")
@@ -687,7 +690,7 @@ def test_her_research_and_reflection_sessions_are_hers(wren):
     assert out[2]["is_error"] and "runner not available" in out[2]["result"].lower(), out[2]["result"]
     assert out[3]["is_error"] and "not found" in out[3]["result"].lower(), out[3]["result"]
     assert theirs_refl not in out[4]["result"], out[4]["result"]
-    assert out[5]["is_error"] and "nothing would start" in out[5]["result"], out[5]["result"]
+    assert out[5]["is_error"] and "budget can't pay" in out[5]["result"], out[5]["result"]
     assert wren["reflection_manager"].get_active_session() is None
     assert "swifts" not in json.dumps(ResearchSessionManager(get_daemon_id()).list_sessions(limit=100))
     assert wren["research_session_manager"].get_session(theirs_res) is None
@@ -950,3 +953,95 @@ async def test_a_phase_change_checks_no_inbox_for_her(wren, monkeypatch):
     await q.on_phase_changed(T())
     await asyncio.sleep(0)
     assert checked == []
+
+
+# ---- her own solo reflection runner (daemon_reflection_runner) -------------------
+
+def _no_model(monkeypatch, seen):
+    """Stand in for the model: record whose context each call runs in, and answer
+    nothing (so the loop ends on consecutive failures without a real call)."""
+    import autonomy
+    import daemon_reflection_runner as drr
+
+    async def fake_call(self, system_prompt, messages, tools):
+        seen.append({"label": daemon_context.other_label(), "piece": autonomy.current(),
+                     "prompt": system_prompt})
+        return None
+    monkeypatch.setattr(drr.DaemonReflectionRunner, "_call_anthropic", fake_call)
+    monkeypatch.setattr(drr.DaemonReflectionRunner, "_call_ollama", fake_call, raising=False)
+
+
+def test_her_reflection_runner_is_hers_built_and_not_started(wren):
+    r = wren["reflection_runner"]
+    assert r.manager is wren["reflection_manager"] and r.budget is wren["budget_manager"]
+    assert r.self_manager is wren["self_manager"] and r.token_tracker is wren["token_tracker"]
+    assert r.daemon_id == wren["daemon_id"] and r.daemon_name == "Wren"
+    assert not r._running and r._current_task is None
+    assert wren["create_tool_context"]().reflection_runner_getter() is r
+
+
+def test_at_her_zero_cap_a_reflection_never_starts(monkeypatch, tmp_path):
+    import asyncio
+    import daemon_reflection_runner as drr
+    monkeypatch.delenv("DAILY_BUDGET_USD__WREN", raising=False)
+    seen = []
+    _no_model(monkeypatch, seen)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    wren["reflection_manager"].interrupt_session("test setup")
+    with pytest.raises(drr.NotAffordable):
+        asyncio.run(wren["reflection_runner"].start_session(duration_minutes=5, theme="orchards"))
+    assert seen == [] and wren["reflection_manager"].get_active_session() is None
+
+
+def test_with_her_cap_her_session_runs_as_her_under_her_piece(monkeypatch, tmp_path):
+    """Started from outside her context, the session loop still runs in hers (ledger,
+    name, hold), as the autonomy piece the kill switch names, on the theme she gave."""
+    import asyncio
+    import daemon_reflection_runner as drr
+    monkeypatch.setenv("DAILY_BUDGET_USD__WREN", "1")
+    seen = []
+    _no_model(monkeypatch, seen)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    r = wren["reflection_runner"]
+    wren["reflection_manager"].interrupt_session("test setup")
+
+    async def go():
+        s = await r.start_session(duration_minutes=5, theme="how swifts sleep")
+        await asyncio.wait_for(r._current_task, 10)
+        return s
+    session = asyncio.run(go())
+    assert seen, "the loop never called the model"
+    assert {c["label"] for c in seen} == {"wren"}
+    assert {c["piece"] for c in seen} == {drr.piece_name("wren")}
+    assert r.MAX_SESSION_COST_USD <= 1.0
+    assert wren["reflection_manager"].get_session(session.session_id).theme == "how swifts sleep"
+
+
+def test_her_session_stops_when_her_budget_runs_out(monkeypatch, tmp_path):
+    monkeypatch.setenv("DAILY_BUDGET_USD__WREN", "1")
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    r = wren["reflection_runner"]
+    from datetime import datetime
+    from session_runner import SessionState, ActivityType
+    state = SessionState(session_id="s", activity_type=ActivityType.REFLECTION,
+                         started_at=datetime.now(), duration_minutes=5)
+    r._running = True
+    monkeypatch.setattr(r.budget, "sync_from_token_tracker", lambda: None)
+    assert r.should_continue(state)
+    monkeypatch.setattr(r.budget, "can_spend", lambda *a: False)
+    assert not r.should_continue(state) and state.completion_reason == "budget"
+
+
+@pytest.mark.parametrize("theme", ["threshold dialogues", "my origin", "genesis reflection"])
+def test_she_never_reads_the_process_daemons_origin_scripture(wren, monkeypatch, theme):
+    import chain_assembler
+    asked = []
+    real = chain_assembler.build_reflection_chain
+
+    def spy(daemon_id, focus=None, include_scripture=True):
+        asked.append(focus)
+        return real(daemon_id, focus=focus, include_scripture=include_scripture)
+    monkeypatch.setattr(chain_assembler, "build_reflection_chain", spy)
+    with daemon_context.use("wren"):
+        wren["reflection_runner"]._build_chain_prompt(theme, theme)
+    assert asked and asked[-1] not in ("threshold-dialogues", "genesis")
