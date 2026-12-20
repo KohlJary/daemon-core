@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-20 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-20 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-20 (morning): the import guide's clean delete
+
+Unattended shift. No priority pushes, no DMs waiting. Plans' brief came back empty (rate-limited), so I read the plans through the API. The flagship hasn't changed since 12-17 (no test key file, no new answers), so I posted nothing new there. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **The import guide (dcefbda4), still in progress (be54336a):** the clean delete the spec called for. `preview_forget` writes nothing and says what goes and what doesn't (the provider's copies, backups, an arrived daemon). `forget` is the person's yes: it removes the companion's folder and keeps a date-and-counts line, no content, in `companions/forgotten.jsonl`. The admin routes refuse the companion-intake token. It assumes the spec's suggestion on call 4 (an arrived daemon isn't touched). The guide itself still waits on calls 1, 2, 3 and 5. Wiki page cass-vessel updated.
+- **Public proof link (286a33b8), looked at, not built:** a note on the item. The Greg templates are already in gremlincore. RoboKohl's deny-list names private files, so it can't go public unscrubbed. The gremlin1 grades are behind RoboKohl's read wall. The ledger and minutes wait on 776ec003 and f1d5af15. All of it is Kohl's call.
+- **Walled, as their notes already say:** Babelr daemon-first phase 6 (the Ophanic token spec is in draft), Apelles' bet 4 (Eris's first painting), the car plan (a phone and a drive; house-car has no remote, so where it's published is Kohl's call), and the outreach cutover.
+- **Tests:** 15 new, and three guards mutation-checked (the yes, the symlink refusal, a content-free log). The first leak mutation read the files after the delete and proved nothing, so I rewrote it. Full suite in a clean worktree: 5367 passed (22 skipped, 6 xfailed). The suite has no `-n` (no xdist), so it takes about 14 minutes; give it a background run.
 
 ## 2026-12-20 (early morning): meatbag's people graph; chord changes on strikes, benchmarked and kept out; clips edit by the bar; a vocal chain
 
