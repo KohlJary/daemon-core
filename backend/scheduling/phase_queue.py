@@ -90,6 +90,8 @@ class PhaseQueueManager:
     execution in order of priority.
     """
 
+    daemon_label: Optional[str] = None   # another daemon's queue when set (see __init__)
+
     def __init__(
         self,
         synkratos: Optional["Synkratos"] = None,
@@ -102,7 +104,16 @@ class PhaseQueueManager:
         daemon_id: str = "cass",
         action_registry: Optional[Any] = None,
         persist_path: Optional[Path] = None,
+        daemon_label: Optional[str] = None,
     ):
+        """`daemon_label` marks another daemon's queue (daemon_factory, Plans ca1eb782),
+        never the process daemon's. Then the queue is its own all the way down: work
+        goes only to its own Synkratos, never to the process's Heartbeat (which runs on
+        the process daemon's budget gate); a phase change checks no inbox (email is the
+        process daemon's account); routines are read in its own context and folder; and
+        a unit with no action registry to run it stays queued instead of being marked
+        complete with nothing run. Unset, everything is as before."""
+        self.daemon_label = daemon_label
         self.synkratos = synkratos
         self.state_bus = state_bus
         self.max_per_phase = max_per_phase
@@ -407,7 +418,7 @@ class PhaseQueueManager:
 
         # Check email inbox on phase transitions (auto-replies; "phase_email" lever)
         from features import is_enabled
-        if is_enabled("phase_email"):
+        if self.daemon_label is None and is_enabled("phase_email"):
             asyncio.create_task(self._check_email_on_phase_change(new_phase))
 
         asyncio.create_task(self._delayed_phase_dispatch(new_phase, delay_seconds, transition))
@@ -566,6 +577,13 @@ class PhaseQueueManager:
         units go at phase start as before."""
         if phase is None:
             return 0
+        if self.daemon_label is not None:
+            import daemon_context
+            with daemon_context.use(self.daemon_label):
+                return await self._dispatch_due(phase)
+        return await self._dispatch_due(phase)
+
+    async def _dispatch_due(self, phase: DayPhase) -> int:
         try:  # her routines for this phase, once a day each (scheduling/routines.py)
             from . import routines
             routines.queue_due_phase(phase, self)
@@ -646,6 +664,14 @@ class PhaseQueueManager:
     async def _dispatch_work(self, queued: QueuedWorkUnit) -> bool:
         """Dispatch a queued work unit to Synkratos (or to Heartbeat, #62)."""
         from heartbeat.wiring import owns as heartbeat_owns
+        if self.daemon_label is not None:
+            # Another daemon's queue: its own Synkratos or nothing, and nothing to run
+            # the unit with means it waits, not a completion with nothing done.
+            heartbeat_owns = lambda name: False  # noqa: E731
+            if not self.synkratos or not self._action_registry:
+                logger.info(f"[{self.daemon_label}] phase queue: no scheduler or action "
+                            f"registry of its own yet; '{queued.work_unit.name}' stays queued")
+                return False
         if not self.synkratos and not heartbeat_owns("phase_queue"):
             logger.error("Cannot dispatch work - Synkratos not set")
             return False
