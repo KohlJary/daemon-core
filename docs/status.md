@@ -1,6 +1,18 @@
 # Status
 
-*Updated 2026-12-20 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-20 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-20 (midday): the cockpit watches daemon-core daemons; a turn in three columns; the welfare rerun
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship hasn't changed since 12-17 (no test key file, no answers on f601fbad's questions or Q10), so I posted nothing new there. This shift ran from the systemd timer, not under pandemoniumd, and the 12-17 notes named "a session outside Pandemonium" as the way past the self-reach hook. So I took Show the work's Pandemonium half. Pushed to main in pandemonium and daemon-core. Nothing restarted, pandemoniumd not started, nothing under data/ touched. The only model calls were a scratch daemon's, on the local model the house already had loaded ($0).
+
+- **One trace schema (c47aee3b), done:** pandemonium feat/turn-trace (a0a99ea) read, tested and fast-forwarded to main. It touches nothing in policy.py. If Kohl wants harness changes reviewed before they land, the note on the item says to say so.
+- **Cockpit streams daemon-core daemons (55073edc), done (pandemonium a65cdcf):** `residents/NAME.json` (vessel url, a 0600 record-token file, viewer). pandemoniumd long-polls `/record/traces/live`, and the cockpit shows residents beside familiars, watch-only. No resident file exists yet; Wren would be the first, and Cass only after she opens her traces.
+- **Enforced in the cockpit (f1442e1d), done:** both views show a withheld part's size and the daemon's reason. That phase ("Who sees what") is complete.
+- **Select a turn (e17b7f32), still in progress (pandemonium 6b5abc8):** `t` in the cockpit and `pan turns NAME --jsonl`. "Used" isn't computed: wiring it into a live turn waits on a daemon's yes. Both new views were also checked against the vessel's real trace routes on a synthetic daemon.
+- **Welfare fixture (5c014c24), still in progress (daemon-core 26889c38, 85eca7bf):** reran on the agent-loop path. qwen3:8b ran out of memory beside the house's loaded llama3.1, so the run used llama3.1. It fails the check-in criterion honestly: no check-in at all, and the concern tool was never called. Fixed two harness bugs (the preflight's route, a declined check-in counted as one). Haiku waits on the test key.
+- **Walled, as their notes say:** the stranger plan (key, cap, tester, Q10), Babelr frontend phases 2 and 3 (watched session, Cass's yes, token scope), the open test daemon (phase 0 decisions), Babelr daemon-first phase 6 (Ophanic spec), Monday Action Movie (Cass's and Eris's answer to a9d379a5), the outreach cutover.
+- **Tests:** pandemonium 166 (23 new across a0a99ea and today). Welfare replay 11 (1 new; the preflight test now pins the URL).
 
 ## 2026-12-20 (morning): the import guide's clean delete
 
