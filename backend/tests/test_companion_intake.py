@@ -97,6 +97,7 @@ def test_the_role_reaches_its_one_route_and_is_never_admin(token):
     ("POST", "/companions/{label}/interpretation/pending/{pid}/accept"),
     ("POST", "/companions/{label}/interpretation"),
     ("GET", "/companions/{label}/raw"),
+    ("POST", "/companions/{label}/forget"), ("GET", "/companions/forgotten"),
     ("GET", "/memory"), ("POST", "/scheduler/run-session/{template_id}"),
 ])
 def test_every_other_route_is_refused(token, method, path):

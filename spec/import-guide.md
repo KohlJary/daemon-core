@@ -105,10 +105,15 @@ It does not and can't delete what the provider holds under its own retention
 policy, or a backup someone already made of `DATA_DIR`. The delete screen says
 both.
 
-What's needed in code: a `companion_layers.forget(label)` that removes the
-folder and returns what it removed (nothing does this today), and a record that
-an import existed and was deleted (date and counts, no content), so "did I
-delete that?" has an answer.
+Built (2026-12-20): `companion_layers.preview_forget(label)` (writes nothing)
+and `forget(label, confirmed=True)`, which removes the folder, returns what it
+removed and what it didn't, and appends a line to
+`DATA_DIR/companions/forgotten.jsonl` (date and counts, no content), so "did I
+delete that?" has an answer. Admin routes: `GET /admin/companions/{label}/forget/preview`,
+`POST /admin/companions/{label}/forget` with `{"confirm": true}`,
+`GET /admin/companions/forgotten`. It follows the suggestion in 3: an arrived
+daemon is left alone, and the preview says so. If the call goes the other way,
+that's an addition here. Backfill isn't wired, so forget doesn't undo it yet.
 
 ## Backfill
 

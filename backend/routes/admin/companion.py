@@ -231,3 +231,27 @@ async def pending_accept(label: str, pid: str, body: Accept, _: Dict = Depends(_
 @router.post("/{label}/interpretation/pending/{pid}/discard")
 async def pending_discard(label: str, pid: str, _: Dict = Depends(_owner)):
     return _run(cl.discard_pending, label, pid)
+
+
+# ── forget this import (spec/import-guide.md, "Clean delete") ──────────────
+
+class Forget(BaseModel):
+    confirm: bool = False
+
+
+@router.get("/forgotten")
+async def forget_log(_: Dict = Depends(_owner)):
+    """Imports forgotten here: dates and counts, no content."""
+    return {"forgotten": cl.forgotten()}
+
+
+@router.get("/{label}/forget/preview")
+async def forget_preview(label: str, _: Dict = Depends(_owner)):
+    """What forgetting this import deletes, and what it doesn't. Writes nothing."""
+    return _run(cl.preview_forget, label)
+
+
+@router.post("/{label}/forget")
+async def forget_import(label: str, body: Forget, _: Dict = Depends(_owner)):
+    """The person's yes after the preview. An arrived daemon isn't touched."""
+    return _run(cl.forget, label, confirmed=body.confirm)
