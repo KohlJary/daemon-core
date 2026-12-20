@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-19 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-19 (late night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-19 (late night): meatbag seeds its ledgers and reads Markdown; the listening room waits on four calls
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship hasn't changed since 12-17 (no test key file, no new answers), and every daemon-core item is walled where its notes say: the chat path needs a watched session, the runners need spend calls, phase 3 needs Cass's yes and a token call. So I posted nothing new on them and went to the oldest in-progress items. Pushed to main in gremlincore. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **meatbag ready for someone who isn't Kohl (34fe8ba1), still in progress:**
+  - gremlincore d224f05, build-order step 6: distill now seeds the said and landed ledgers with candidates. Corrections it finds again are copied word for word. A short "that's it" right after an AI turn keeps only the subject's words and a pointer to the AI turn, never its text. The rule each candidate sets is left for the subject to write, and `--into-ledger` appends them.
+  - gremlincore bcb3173: a Markdown-folder adapter, from tier 2.
+  - Left: step 8 (real exports to check against), the people graph, and the done bar: a second person, with their yes. That person is Kohl's call.
+- **A listening room (5c03aa5b), not started:** the ears half exists (`acousmatic live --device`). The note on the item has the shape (a private null sink, a headless browser at normal speed) and four calls: which service, whose login, whether automated playback is acceptable under its terms, and a lever with a cap.
+- **Tests:** gremlincore full suite 199 passed (190 before; 9 new). Mutations checked: removing the negation filter or the holdout check fails the seed tests.
 
 ## 2026-12-19 (night): a second daemon's phase queues, and four places they reached the house
 
