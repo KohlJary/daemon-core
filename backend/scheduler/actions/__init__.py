@@ -191,8 +191,8 @@ class ActionRegistry:
         # it then runs inline, as it always has (lever off never needs this).
         job = RefusedResult = run_as_job = None
         try:
-            from heartbeat.wiring import RefusedResult, job_for_action, run_as_job
-            job = job_for_action(action_id)
+            from heartbeat.wiring import RefusedResult, run_as_job
+            job = self._heartbeat_job(action_id)
         except Exception as e:
             logger.error(f"Heartbeat lookup for {action_id} failed; running inline: {e}")
             job = None
@@ -239,6 +239,12 @@ class ActionRegistry:
                 message=f"Action failed: {e}",
                 duration_seconds=elapsed
             )
+
+    def _heartbeat_job(self, action_id: str):
+        """The Heartbeat job this action is a run of, or None. Heartbeat is the process
+        daemon's (its budget gate and ledger), so another daemon's registry says None."""
+        from heartbeat.wiring import job_for_action
+        return job_for_action(action_id)
 
     def _resolve_handler(self, handler_path: str) -> Optional[Callable]:
         """

@@ -32,9 +32,12 @@ own place:
                                               before every call, refuses unpriced models, one model at
                                               a time (daemon_interview_dispatcher); runs as the
                                               autonomy piece daemon:<label>:interview
+    its action registry                       an allowlist (daemon_actions): its own self-model
+                                              and goal writes, and session.reflection on its own
+                                              runner; never a Heartbeat job; runs in its context
     its day-phase work queues                 DATA_DIR/daemons/<label>/phase_queues.json, on its
-                                              own Synkratos only; no action registry yet, so
-                                              queued work waits; nothing ticks them
+                                              own Synkratos and registry; work waits until that
+                                              Synkratos runs, and nothing starts it or ticks them
 
 These follow the daemon context on their own, with nothing to build here: generated
 images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps one
@@ -174,6 +177,8 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             values["state_bus"] = get_state_bus(daemon_id)
         except Exception:   # optional, as in init_websocket_state
             pass
+        import daemon_actions
+        values["action_registry"] = daemon_actions.build(label, values)
         values["phase_queue_manager"] = _phase_queue(label, values, dd)
         return values
 
@@ -221,13 +226,14 @@ def _scheduler(values: Dict[str, Any]) -> Any:
 
 def _phase_queue(label: str, values: Dict[str, Any], dd) -> Any:
     """The daemon's own day-phase work queues, kept in its folder (phase_queues.json,
-    where the Daybook reads them), on its own Synkratos and state bus. No action
-    registry yet (its actions would carry the runners that spend), so queued work
-    waits there; nothing ticks it, since no DayPhaseTracker is built for it."""
+    where the Daybook reads them), on its own Synkratos, state bus and action registry
+    (daemon_actions). Queued work waits there until that Synkratos is running, and
+    nothing starts it or ticks the queues yet (no DayPhaseTracker is built for it)."""
     from scheduling import PhaseQueueManager
     return PhaseQueueManager(synkratos=values["synkratos"], state_bus=values.get("state_bus"),
                              daemon_id=values["daemon_id"], daemon_label=label,
-                             persist_path=dd / "phase_queues.json")
+                             persist_path=dd / "phase_queues.json",
+                             action_registry=values["action_registry"])
 
 
 def _llm_clients(daemon_id: str) -> Dict[str, Any]:
