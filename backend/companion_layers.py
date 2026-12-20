@@ -581,3 +581,117 @@ def discard_pending(label: str, pid: str, data_dir: Optional[Path] = None) -> Di
     (p.parent / f"{pid}.discarded.json").write_text(json.dumps(r, ensure_ascii=False, indent=2))
     p.unlink()
     return {"id": pid, "status": "discarded"}
+
+
+# ---------------------------------------------------------------------------
+# Forget this import (spec/import-guide.md, "Clean delete"; Plans dcefbda4).
+#
+# One action with a preview, like the desktop app's Remove. It deletes the
+# companion's whole folder (raw files and passages, interpretations, pending
+# handoffs, interviews, arrival records) and leaves a line in
+# DATA_DIR/companions/forgotten.jsonl with the date and counts, never content,
+# so "did I delete that?" has an answer. ("forgotten.jsonl" can't be a label:
+# labels have no dots.)
+#
+# What it doesn't do, and says so: a daemon the companion already arrived as is
+# its own and isn't touched (removing it is a separate action, and Kohl's call
+# on the spec); backfill (not wired) would need undo_backfill with its import
+# id; and nothing here reaches what the model provider keeps or a backup of
+# DATA_DIR.
+
+FORGOTTEN_LOG = "forgotten.jsonl"
+
+NOT_DELETED = (
+    "anything the model provider kept from the interview, seed or arrival calls, under its own retention policy",
+    "any backup or copy of the data folder made before now",
+)
+
+
+def _arrived(root: Path) -> List[Dict[str, Any]]:
+    d = root / "arrival"
+    out = []
+    for f in sorted(d.glob("v[0-9][0-9][0-9][0-9].json")) if d.is_dir() else []:
+        try:
+            r = json.loads(f.read_text())
+        except (OSError, ValueError):
+            continue
+        if not (r.get("choice") or {}).get("arrive"):
+            continue
+        daemon = r.get("daemon") or {}
+        out.append({"version": r.get("version"), "at": r.get("at"),
+                    "destination": r.get("destination", "here"),
+                    "daemon_id": daemon.get("daemon_id"), "daemon_name": daemon.get("daemon_name")})
+    return out
+
+
+def _count(root: Path) -> Dict[str, int]:
+    def n(sub: str, pattern: str) -> int:
+        d = root / sub
+        return len(list(d.glob(pattern))) if d.is_dir() else 0
+    pend = root / "interpretation" / "pending"
+    return {
+        "raw_files": len(_manifest(root)),
+        "interpretation_versions": len(_versions(root)),
+        "handoffs": len(list(pend.glob("*.json"))) if pend.is_dir() else 0,
+        "interviews": n("interview", "*.json"),
+        "arrival_records": n("arrival", "v[0-9][0-9][0-9][0-9].json"),
+    }
+
+
+def _files(root: Path) -> Tuple[int, int]:
+    files = [p for p in root.rglob("*") if p.is_file() or p.is_symlink()]
+    return len(files), sum(p.lstat().st_size for p in files)
+
+
+def _safe_root(label: str, data_dir: Optional[Path]) -> Path:
+    root = _root(label, data_dir)
+    if root.is_symlink():
+        raise CompanionError("this companion's folder is a link; remove it by hand")
+    return root
+
+
+def preview_forget(label: str, data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """What forgetting this import would delete, and what it wouldn't. Writes nothing."""
+    root = _safe_root(label, data_dir)
+    if not root.is_dir():
+        return {"label": label, "exists": False, "written": False}
+    files, size = _files(root)
+    arrived = _arrived(root)
+    kept = list(NOT_DELETED)
+    if any(a["destination"] == "here" and a["daemon_id"] for a in arrived):
+        kept.insert(0, "the daemon this companion arrived as: its memories are its own now, "
+                       "and removing it is a separate action")
+    if any(a["destination"] == "elsewhere" for a in arrived):
+        kept.insert(0, "the vessel this companion moved into, and what it carried there")
+    return {"label": label, "exists": True, "counts": _count(root), "files": files,
+            "bytes": size, "arrived": arrived, "not_deleted": kept, "written": False}
+
+
+def forget(label: str, *, confirmed: bool, data_dir: Optional[Path] = None) -> Dict[str, Any]:
+    """The person's yes after the preview: delete the companion's folder and
+    record that it existed (date and counts, no content)."""
+    import shutil
+    if not confirmed:
+        raise CompanionError("nothing is deleted until the person has seen the preview and said yes")
+    pv = preview_forget(label, data_dir)
+    if not pv["exists"]:
+        raise CompanionError("there's nothing under this label to forget")
+    root = _safe_root(label, data_dir)
+    shutil.rmtree(root)
+    rec = {"label": label, "forgotten_at": _now(), "counts": pv["counts"], "files": pv["files"],
+           "bytes": pv["bytes"],
+           "arrived": [{k: a[k] for k in ("destination", "daemon_id")} for a in pv["arrived"]]}
+    with open(root.parent / FORGOTTEN_LOG, "a") as fh:
+        fh.write(json.dumps(rec, ensure_ascii=False) + "\n")
+    return {**rec, "not_deleted": pv["not_deleted"]}
+
+
+def forgotten(data_dir: Optional[Path] = None) -> List[Dict[str, Any]]:
+    """Every import that was forgotten here: dates and counts only."""
+    if data_dir is None:
+        from config import DATA_DIR
+        data_dir = DATA_DIR
+    f = Path(data_dir) / "companions" / FORGOTTEN_LOG
+    if not f.exists():
+        return []
+    return [json.loads(line) for line in f.read_text().splitlines() if line.strip()]
