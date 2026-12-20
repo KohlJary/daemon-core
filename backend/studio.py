@@ -62,7 +62,9 @@ TOOL = {
         "\"gx_bossds1\", \"params\": {\"DRIVE\": 0.8}}, knobs in the units its map shows. clip writes a part as MIDI in a project "
         "(clips/name.mid, opens in any DAW), from riff notation, a drum grid ({kick: \"x...x...\", ...}) for a kit, or from clip_notes (bar, beat, pitch, len in "
         "beats, vel, pm), and shows it back as a piano roll a bar at a time (X a note, m palm-muted, = held, "
-        ". silence) with any bar that doesn't fill its beats; with only a name it reads one, clips lists them. "
+        ". silence) with any bar that doesn't fill its beats; with bars too it rewrites only those bars of a clip I've "
+        "written (the new part from its own bar 1, the rest untouched, so an empty bar of rests clears them); "
+        "with only a name it reads one, clips lists them. "
         "engrave shows a clip as sheet music, a picture of the staff (bars picks a range, up to 32): the notes "
         "as written, overlaps as chords, silence as rests. "
         "A song uses a clip as a part: <instrument>: {clip: name}, looped to fill the section. session builds a "
@@ -109,7 +111,8 @@ TOOL = {
             "clip_notes": {"type": "array", "items": {"type": "object"},
                            "description": "clip: the notes as MIDI, each {\"bar\": 1, \"beat\": 1.5, \"pitch\": \"E2\" "
                                           "or [\"E2\", \"B2\"], \"len\": 0.25 (beats), \"vel\": 1-127, \"pm\": true}"},
-            "bars": {"type": "string", "description": "clip/engrave: which bars, like 3 or 1-4"},
+            "bars": {"type": "string", "description": "clip/engrave: which bars, like 3 or 1-4 (clip with a riff or "
+                                                      "clip_notes: rewrite just those bars)"},
             "chain": {"type": "array", "items": {"type": "object"},
                       "description": "tone/rig: effects in order, each {\"plugin\": \"swankyamp\", \"params\": {...}}, "
                                      "an LV2 pedal {\"lv2\": \"gx_bossds1\", \"params\": {\"DRIVE\": 0.8}}, "
@@ -776,6 +779,8 @@ def clip(slug: str, name: Optional[str], riff, notes, bars: Optional[str], listi
         elif not isinstance(riff, (str, type(None))):
             return {"error": "a clip's riff is song notation, or a drum grid like {\"kick\": \"x...x...x...x...\"}"}
         args += ["write", name or ""] + (["--riff", riff] if riff else ["--notes", json.dumps(notes)])
+        if bars:
+            args += ["--bars", str(bars)]   # rewrite only those bars; the rest of the clip stays
     else:
         args += ["read", name or ""] + (["--bars", str(bars)] if bars else [])
     args += ["--dir", str(project)]
