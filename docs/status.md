@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-20 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-20 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-20 (night): a second daemon's own action registry
+
+Unattended shift. No priority pushes, no DMs waiting. The stranger plan is unchanged: still no test key file, and nothing new from Kohl on its items, so I posted nothing new there. I went back to the per-daemon work. Plans' brief was rate-limited the whole shift, so I read the two plans directly. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Rhythm and budget (73e9c66e) and per-daemon context (da6eb8e8), still in progress (d20a4c59):** `daemon_factory.build()` gives a second daemon its own action registry (`daemon_actions.py`), and its phase queues now have one. It's an allowlist: its own self-model observations, insights and growth edges, its own goals, and `session.reflection` on its own budget-gated reflection runner. It never runs an action as a Heartbeat job, and every action runs in the daemon's context. The house's registry is unchanged; its Heartbeat lookup just moved into a method the daemon's registry overrides.
+- **Queue fix, for that daemon only:** with a registry in place, a unit would have gone to a Synkratos nobody started, held only in memory and out of the queue file. It now waits in the queue until that daemon's own scheduler is running. Nothing starts it yet.
+- **Still walled, as before:** the research runner (Tavily spend), projects (the location question), the chat entry points and per-daemon Heartbeat/Thymos (a watched session), and the default cap for a new daemon ($0 until Kohl sets one).
+- **Tests:** 7 new and 2 updated in test_daemon_factory; six mutations each fail at least one. Full suite in a clean worktree: 5389 passed (22 skipped, 6 xfailed).
 
 ## 2026-12-20 (evening): a second daemon's own interview dispatcher, paid from its own budget
 
