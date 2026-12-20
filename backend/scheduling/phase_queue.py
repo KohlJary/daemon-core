@@ -112,7 +112,8 @@ class PhaseQueueManager:
         the process daemon's budget gate); a phase change checks no inbox (email is the
         process daemon's account); routines are read in its own context and folder; and
         a unit with no action registry to run it stays queued instead of being marked
-        complete with nothing run. Unset, everything is as before."""
+        complete with nothing run, as does one whose own Synkratos isn't running. Unset,
+        everything is as before."""
         self.daemon_label = daemon_label
         self.synkratos = synkratos
         self.state_bus = state_bus
@@ -668,9 +669,12 @@ class PhaseQueueManager:
             # Another daemon's queue: its own Synkratos or nothing, and nothing to run
             # the unit with means it waits, not a completion with nothing done.
             heartbeat_owns = lambda name: False  # noqa: E731
-            if not self.synkratos or not self._action_registry:
-                logger.info(f"[{self.daemon_label}] phase queue: no scheduler or action "
-                            f"registry of its own yet; '{queued.work_unit.name}' stays queued")
+            # A Synkratos that isn't running would hold the unit only in memory, out of
+            # this queue's file, so it stays here until its own scheduler runs.
+            if (not self.synkratos or not self._action_registry
+                    or not getattr(self.synkratos, "_running", False)):
+                logger.info(f"[{self.daemon_label}] phase queue: its own scheduler isn't "
+                            f"running; '{queued.work_unit.name}' stays queued")
                 return False
         if not self.synkratos and not heartbeat_owns("phase_queue"):
             logger.error("Cannot dispatch work - Synkratos not set")

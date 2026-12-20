@@ -875,7 +875,7 @@ def test_her_phase_queues_are_hers_and_kept_in_her_folder(wren):
     from scheduling import DayPhase
     q = wren["phase_queue_manager"]
     assert q.synkratos is wren["synkratos"] and q._daemon_id == wren["daemon_id"]
-    assert q.daemon_label == "wren" and q._action_registry is None
+    assert q.daemon_label == "wren" and q._action_registry is wren["action_registry"]
     own = Path(DATA_DIR) / "phase_queues.json"
     before = own.read_bytes() if own.exists() else None
     assert q.queue_for_phase(_unit(), DayPhase.EVENING)
@@ -885,7 +885,7 @@ def test_her_phase_queues_are_hers_and_kept_in_her_folder(wren):
 
 async def test_her_queued_work_never_goes_to_the_houses_heartbeat(wren, monkeypatch):
     """Heartbeat runs on the process daemon's budget gate; her work waits instead,
-    since she has no action registry to run it with."""
+    since her own scheduler isn't running."""
     from heartbeat import wiring
     from scheduling import DayPhase
     sent = []
@@ -1163,3 +1163,89 @@ def test_her_call_estimate_is_the_worst_case():
     assert est == pytest.approx((1001 * 1.0 + 1000 * 5.0) / 1_000_000)
     assert call_estimate_usd(ModelConfig("l", "ollama", "llama3.1:8b"), [], None, None) == 0.0
     assert call_estimate_usd(ModelConfig("o", "anthropic", "claude-opus-4-8"), [], None, None) is None
+
+
+# ---- her own action registry (daemon_actions) ------------------------------------
+
+def test_her_registry_is_an_allowlist_on_her_managers(wren):
+    import daemon_actions
+    from scheduler.actions import get_action_registry
+    reg = wren["action_registry"]
+    assert reg is not get_action_registry()
+    assert set(reg.get_all_definitions()) == daemon_actions.OTHER_DAEMON_ACTIONS
+    assert reg._managers["self_manager"] is wren["self_manager"]
+    assert reg._managers["daemon_id"] == wren["daemon_id"]
+    assert reg._runners == {}
+
+
+async def test_an_action_outside_her_allowlist_is_refused(wren):
+    r = await wren["action_registry"].execute("session.research")
+    assert not r.success and "not one this daemon can run" in r.message
+
+
+async def test_her_actions_run_in_her_context_and_never_as_a_heartbeat_job(wren, monkeypatch):
+    from heartbeat import wiring
+    seen = []
+    monkeypatch.setattr(wiring, "job_for_action", lambda a: seen.append("heartbeat") or "job")
+
+    async def handler(ctx):
+        seen.append(daemon_context.other_label())
+        return {"success": True}
+    reg = wren["action_registry"]
+    reg.register_handler("goals.status", handler)          # not on her list
+    reg.register_handler("self.add_observation", handler)
+    assert not (await reg.execute("goals.status")).success
+    assert (await reg.execute("self.add_observation")).success
+    assert seen == ["wren"]
+
+
+async def test_her_goal_actions_write_her_goals_only(wren):
+    from unified_goals import UnifiedGoalManager
+    from database import get_daemon_id
+    r = await wren["action_registry"].execute("goals.create", title="learn the swifts' route")
+    assert r.success, r.message
+    titles = lambda did: [g.title for g in UnifiedGoalManager(did).list_goals()]
+    assert "learn the swifts' route" in titles(wren["daemon_id"])
+    assert "learn the swifts' route" not in titles(get_daemon_id())
+
+
+async def test_at_her_zero_cap_a_queued_reflection_spends_nothing(wren, monkeypatch):
+    monkeypatch.delenv("DAILY_BUDGET_USD__WREN", raising=False)
+    seen = []
+    _no_model(monkeypatch, seen)
+    wren["reflection_manager"].interrupt_session("test setup")
+    r = await wren["action_registry"].execute("session.reflection", duration_minutes=5)
+    assert not r.success and r.data.get("abort_sequence") and "budget" in r.message
+    assert seen == []
+
+
+async def test_a_queued_reflection_runs_on_her_own_runner(monkeypatch, tmp_path):
+    import daemon_reflection_runner as drr
+    monkeypatch.setenv("DAILY_BUDGET_USD__WREN", "1")
+    seen = []
+    _no_model(monkeypatch, seen)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    wren["reflection_manager"].interrupt_session("test setup")
+    r = await wren["action_registry"].execute("session.reflection", duration_minutes=5,
+                                              focus="how swifts sleep")
+    assert r.success, r.message
+    assert seen and {c["piece"] for c in seen} == {drr.piece_name("wren")}
+    assert not wren["reflection_runner"]._running
+
+
+async def test_her_work_waits_until_her_own_scheduler_runs(wren, monkeypatch):
+    """With a registry, a stopped Synkratos would hold the unit only in memory."""
+    from scheduling import DayPhase
+    q = wren["phase_queue_manager"]
+    sent = []
+    monkeypatch.setattr(q.synkratos, "submit_task", lambda t: sent.append(t))
+    q.clear_queue(DayPhase.EVENING)
+    q.queue_for_phase(_unit(), DayPhase.EVENING)
+    await q._take_and_dispatch(DayPhase.EVENING)
+    assert sent == [] and len(q.get_queue(DayPhase.EVENING)) == 1
+    q.synkratos._running = True
+    try:
+        await q._take_and_dispatch(DayPhase.EVENING)
+    finally:
+        q.synkratos._running = False
+    assert len(sent) == 1
