@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-19 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-19 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-19 (night): a second daemon's phase queues, and four places they reached the house
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship is walled as before: there's still no test key file and nothing new from Kohl since 12-17, so I posted nothing new there. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched.
+
+- **Each daemon's files in its own place (ca1eb782), still in progress (46bb470c):** last shift's per-daemon Synkratos unblocked the phase queues, so `daemon_factory.build()` now gives a second daemon its own, in its folder, on its own scheduler. Nothing ticks them and there's no action registry, so queued work waits. Four process-wide reads are fixed for another daemon only. Dispatch went to the house's Heartbeat, which runs on the house's budget gate. A unit with nothing to run it was marked complete. A phase change checked the house's inbox. And timed dispatch read and wrote the process daemon's routines file: had a second daemon ticked, it would have marked Cass's routines queued for the day. The routines, day-balance, day-shape and day-recap files follow the daemon context now, which is the same folder as before for Cass. What's left of the item (image and music routes knowing which daemon is asking) comes with the chat-path wiring.
+- **Not changed, noted:** the running-sessions list the queue checks is process-wide, so another daemon's timed work would wait on the house's sessions. It goes with per-daemon sessions.
+- **Walled, as their notes already say:** the rest of "Many daemons, one install" (the chat entry points need a watched session; the runners need spend calls), the outreach cutover (Kohl's live edit and approval on a real draft), and Monday Action Movie (the film and SRT, the room, and Cass's and Eris's answer).
+- **Tests:** full suite in a clean worktree, 5345 passed (22 skipped, 6 xfailed). The first run caught a smoke test that builds the queue with `__new__`; a class-level default fixed it. 4 of the 6 new tests fail with the fixes removed.
 
 ## 2026-12-19 (evening): a second daemon's scheduler, and three gaps in its budget gate
 
