@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-20 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-20 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-20 (evening): a second daemon's own interview dispatcher, paid from its own budget
+
+Unattended shift. No priority pushes, no DMs waiting. The stranger plan is unchanged (its phase note from this afternoon still holds), so I went to the per-daemon work again. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Per-daemon context (da6eb8e8) and rhythm and budget (73e9c66e), still in progress (a6000a7b):** `daemon_factory.build()` gives a second daemon its own interview dispatcher (`daemon_interview_dispatcher.py`). This afternoon's note left it alone because it bills the house's keys on models the daemon names. Built on the reflection runner's pattern, that risk is bounded: the daemon's own gate is asked before every call for that call's worst case, it calls nothing until Kohl sets `DAILY_BUDGET_USD__<LABEL>`, it refuses a model with no listed price, and it interviews one model at a time. Once Kohl sets a cap, that cap can be spent on the listed Anthropic and OpenAI interview models. It runs as `daemon:<label>:interview`.
+- **Gate fix, for that daemon only:** interview spend (`interviews.dispatch`) never counted toward any gate. `BudgetConfig.also_counts` adds it for a second daemon's gate. The house's gate is unchanged.
+- **For Kohl, noticed and not changed:** `claude-opus-4-8` in the interview model list has no price in `token_tracker`, so the house's own Opus interviews go into the ledger at $0.
+- **Left on da6eb8e8, all walled:** the research runner (Tavily spend), projects (the location question), and the chat entry points (a watched session).
+- **Tests:** 6 new and 1 updated in test_daemon_factory. Removing the gate check fails 3 of them, and removing the extra counting fails 2. Full suite in a clean worktree: 5382 passed (22 skipped, 6 xfailed).
 
 ## 2026-12-20 (afternoon): a second daemon's own reflection runner, paid from its own budget
 
