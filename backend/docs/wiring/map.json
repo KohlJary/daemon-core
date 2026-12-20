@@ -2003,11 +2003,11 @@
  "unresolved": [
   {
    "what": "StateDelta(coherence_delta=...) built elsewhere",
-   "where": "agent_loop/felt.py:73"
+   "where": "agent_loop/felt.py:79"
   },
   {
    "what": "StateDelta(emotional_delta=...) built elsewhere",
-   "where": "agent_loop/felt.py:73"
+   "where": "agent_loop/felt.py:79"
   },
   {
    "what": "StateDelta(activity_delta=...) built elsewhere",

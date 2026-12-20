@@ -935,6 +935,49 @@ def test_day_plans_follow_the_daemon_context():
         assert day_recap._data_dir(None) == theirs
 
 
+def _running_session(monkeypatch, daemon_id):
+    """One running session started under `daemon_id`, the way agent_loop.session starts it."""
+    from datetime import datetime
+    import agent_loop.felt as felt
+    import agent_loop.wakes as wakes
+    monkeypatch.setattr(felt, "_RUNNING", {"s1": (datetime.now(), 30)})
+    monkeypatch.setattr(felt, "_OWNER", {"s1": daemon_id})
+    monkeypatch.setattr(wakes, "live_now", lambda *a, **k: False)
+
+
+def test_the_houses_session_doesnt_hold_her_queue(wren, monkeypatch):
+    from database import get_daemon_id
+    _running_session(monkeypatch, get_daemon_id())
+    assert wren["phase_queue_manager"]._session_running() is False
+
+
+def test_her_own_session_holds_her_queue(wren, monkeypatch):
+    _running_session(monkeypatch, wren["daemon_id"])
+    assert wren["phase_queue_manager"]._session_running() is True
+
+
+def test_the_houses_queue_still_waits_on_any_session(wren, monkeypatch):
+    """Unchanged for the process daemon: every running session holds its queue."""
+    from database import get_daemon_id
+    from scheduling import PhaseQueueManager
+    q = PhaseQueueManager()
+    for owner in (get_daemon_id(), wren["daemon_id"], None):
+        _running_session(monkeypatch, owner)
+        assert q._session_running() is True
+
+
+def test_a_session_says_whose_it_is_until_it_ends(monkeypatch):
+    import agent_loop.felt as felt
+    monkeypatch.setattr(felt, "_RUNNING", {})
+    monkeypatch.setattr(felt, "_OWNER", {})
+    monkeypatch.setattr(felt, "_bus", lambda daemon_id: None)   # no state bus in this test
+    felt.session_started("wren-id", "reflection", "s2", None, 30)
+    assert felt.running(daemon_id="wren-id") == ["s2"] and felt.running(daemon_id="other") == []
+    assert felt.running() == ["s2"]
+    felt.session_ended(None, "reflection", "s2", "ok", None, 1.0, 1, 0)
+    assert felt._OWNER == {} and felt.running(daemon_id="wren-id") == []
+
+
 async def test_a_phase_change_checks_no_inbox_for_her(wren, monkeypatch):
     import asyncio
     import features

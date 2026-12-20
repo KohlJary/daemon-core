@@ -37,7 +37,8 @@ own place:
                                               runner; never a Heartbeat job; runs in its context
     its day-phase work queues                 DATA_DIR/daemons/<label>/phase_queues.json, on its
                                               own Synkratos and registry; work waits until that
-                                              Synkratos runs, and nothing starts it or ticks them
+                                              Synkratos runs, and nothing starts it or ticks them;
+                                              only its own running sessions hold them (agent_loop.felt)
 
 These follow the daemon context on their own, with nothing to build here: generated
 images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps one
