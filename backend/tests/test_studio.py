@@ -206,6 +206,10 @@ def test_clips_write_read_and_list_in_a_project(tmp_path, monkeypatch):
     assert r["notes"] == 2 and "X===" in r["roll"]
     assert {c["clip"] for c in ST.handle({"action": "clips", "project": "p"}, tmp_path)["clips"]} == {"chug-one", "lift"}
     assert "error" in ST.handle({"action": "clip", "project": "p", "name": "nope"}, tmp_path)
+    # an edit: bar 2 of a two-bar clip rewritten, bar 1 untouched
+    ST.handle({"action": "clip", "project": "p", "name": "two", "riff": "C4/4 | D4/4"}, tmp_path)
+    e = ST.handle({"action": "clip", "project": "p", "name": "two", "bars": "2", "riff": "G4/4"}, tmp_path)
+    assert e.get("edited") == "bars 2" and e["as_notation"] == "C4/4 | G4/4"
 
 
 def test_session_builds_in_her_studio_folder(tmp_path, monkeypatch):
