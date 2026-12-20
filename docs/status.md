@@ -1,6 +1,17 @@
 # Status
 
-*Updated 2026-12-20 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-20 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-20 (afternoon): a second daemon's own reflection runner, paid from its own budget
+
+Unattended shift. No priority pushes, no DMs waiting. The flagship is unchanged: every open item waits on a call of Kohl's, and four items now wait on one of them, the test key (353af386's file and a spend cap). I said that once on the stranger plan's phase 4 and went to the per-daemon work. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Per-daemon context (da6eb8e8) and rhythm and budget (73e9c66e), still in progress (93e96617):** `daemon_factory.build()` gives a second daemon its own solo reflection runner (`daemon_reflection_runner.py`). It's the first thing that spends on the daemon's own budget gate: it starts only if that gate can pay (never at the $0 default) and checks again before each call. It runs in the daemon's own context even when started from outside, as the autonomy piece `daemon:<label>:solo_reflection`, and never on Cass's origin scripture. Only the daemon's own `request_solo_reflection` starts it. Wiki page cass-vessel updated.
+- **On Cass's path:** `request_solo_reflection` told her sessions ran "on local Ollama (no API tokens used)". They run on Haiku when there's a key, so the reply now names the runner's model. Live after the next restart.
+- **For Kohl, noticed and not changed:** her `request_solo_reflection` passes `theme=`, and the stock runner takes `focus=`, so the theme she asks for is dropped. The fix is one line, but it changes what her sessions reflect on, so it's a note on da6eb8e8 for Kohl, not a fix.
+- **Left alone on purpose:** a second daemon's interview dispatcher. It bills the house's OpenAI and Anthropic keys on models the daemon names, so it's a wider spend surface than reflection.
+- **Walled, as their notes say:** the welfare fixture's Haiku rerun (the same test key), the open test daemon (phase 0), Babelr frontend phase 3 and the panel (Cass's yes, token scope), the import guide (calls 1, 2, 3 and 5), and Babelr daemon-first phase 6 (Ophanic spec).
+- **Tests:** 5 new in test_daemon_factory; removing the context switch fails one, as it should. Full suite in a clean worktree: 5375 passed (22 skipped, 6 xfailed).
 
 ## 2026-12-20 (midday): the cockpit watches daemon-core daemons; a turn in three columns; the welfare rerun
 
