@@ -86,6 +86,10 @@ class BudgetConfig:
     # for the house's own gate, as before; on for another daemon's
     # (daemon_factory), whose unset cap means it can't spend at all.
     closed_at_zero: bool = False
+    # Call sites this gate counts on top of BUDGET_COUNTED_CALL_SITES. Empty for the
+    # house's own gate, as before; another daemon's counts interviews.dispatch, the
+    # spend its own interview dispatcher makes (daemon_interview_dispatcher).
+    also_counts: frozenset = frozenset()
 
     # Category allocations (should sum to ≤1.0)
     # Remaining budget after allocations goes to emergency reserve
@@ -290,7 +294,8 @@ class BudgetManager:
             # filtered to the spend the gate counts (see BUDGET_COUNTED_CALL_SITES).
             by_category: Dict[str, Dict[str, float]] = {}
             for record in self.tracker.get_records(start_date=today_start, limit=100000):
-                if not counts_toward_budget(record.get("call_site")):
+                site = record.get("call_site")
+                if not (counts_toward_budget(site) or site in self.config.also_counts):
                     continue
                 cat = record.get("category", "unknown")
                 entry = by_category.setdefault(cat, {"cost": 0.0})

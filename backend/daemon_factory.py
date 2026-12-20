@@ -28,6 +28,10 @@ own place:
                                               request_solo_reflection, and only if the gate can pay
                                               (daemon_reflection_runner); runs as the autonomy piece
                                               daemon:<label>:solo_reflection
+    its interview dispatcher                  on that gate, which counts interviews.dispatch; asks it
+                                              before every call, refuses unpriced models, one model at
+                                              a time (daemon_interview_dispatcher); runs as the
+                                              autonomy piece daemon:<label>:interview
     its day-phase work queues                 DATA_DIR/daemons/<label>/phase_queues.json, on its
                                               own Synkratos only; no action registry yet, so
                                               queued work waits; nothing ticks them
@@ -43,7 +47,7 @@ It also builds the daemon's LLM clients (agent_client, and ollama_client and
 openai_client where the vessel has them on), named for the daemon and keyed to its
 id, so the kernel they build says its name; and `create_tool_context`, which hands a
 tool only this daemon's managers. Managers the factory doesn't build yet (projects, web research, the research
-runner and the queues, the interview dispatcher) are None in its tool context: a tool that needs one fails,
+runner and the queues) are None in its tool context: a tool that needs one fails,
 it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
@@ -55,7 +59,8 @@ for another daemon treats an id that isn't its daemon's as missing; the research
 scheduler loads only its daemon's rows, so another's schedule ids aren't there. Its
 requests wait for approval: nothing runs a second daemon's scheduler yet, so an
 approved one doesn't fire. Interview protocols and analyses are files in its own
-folder; with no dispatcher built, run_interview refuses, so it calls no outside model. Its research and solo reflection sessions are rows under
+folder; run_interview calls a model only if its own gate pays for that call ($0 until
+its cap is set, so by default it says so and calls nothing). Its research and solo reflection sessions are rows under
 its own id; with no research runner, initiate_autonomous_research refuses, and
 request_solo_reflection starts a session on its own runner only if its own budget
 pays for it ($0 until its cap is set, so by default it says so and spends nothing).
@@ -160,6 +165,8 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         values["synkratos"] = _scheduler(values)
         import daemon_reflection_runner
         values["reflection_runner"] = daemon_reflection_runner.build(label, values)
+        import daemon_interview_dispatcher
+        values["interview_dispatcher"] = daemon_interview_dispatcher.build(label, values)
         values["create_tool_context"] = _tool_context_fn(values, dd)
         values["tool_executors"] = _tool_executors()
         try:
@@ -197,7 +204,8 @@ def _budget_manager(label: str, token_tracker) -> Any:
     from scheduler.budget import BudgetConfig, BudgetManager
     cap = budget_cap(label)
     return BudgetManager(BudgetConfig(daily_budget_usd=cap, emergency_reserve=min(0.5, cap / 10),
-                                      closed_at_zero=True),
+                                      closed_at_zero=True,
+                                      also_counts=frozenset({"interviews.dispatch"})),
                          token_tracker)
 
 
@@ -235,7 +243,7 @@ def _llm_clients(daemon_id: str) -> Dict[str, Any]:
 # doesn't build per daemon yet. They stay None in a daemon's tool context.
 TOOL_CONTEXT_NOT_BUILT = (
     "research_manager", "research_runner", "project_manager",
-    "research_queue", "proposal_queue", "interview_dispatcher",
+    "research_queue", "proposal_queue",
 )
 
 
@@ -353,6 +361,7 @@ def _tool_context_fn(v: Dict[str, Any], dd):
             storage_dir=dd / "testing",
             interview_analyzer=v["interview_analyzer"],
             protocol_manager=v["protocol_manager"],
+            interview_dispatcher=v["interview_dispatcher"],
             state_bus=v.get("state_bus"),
             longitudinal_manager=v["longitudinal_test_manager"],
         )

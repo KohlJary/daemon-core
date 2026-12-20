@@ -557,7 +557,7 @@ def test_her_roadmap_items_and_milestones_are_hers(wren):
 def test_her_schedule_requests_and_interview_protocols_are_hers(wren):
     """A schedule request of the process daemon's is missing to her (cancel can't reach
     it, list doesn't show it); her protocols are files in her folder; run_interview
-    refuses without a dispatcher, so she calls no outside model."""
+    on a protocol that isn't hers finds nothing, so she calls no outside model."""
     import asyncio
     import json
     from config import DATA_DIR
@@ -585,7 +585,7 @@ def test_her_schedule_requests_and_interview_protocols_are_hers(wren):
     assert own.schedules[theirs].status.value == "pending_approval"
     assert "swifts" not in json.dumps(ResearchScheduler(daemon_id=get_daemon_id()).list_my_requests())
     assert not out[3]["is_error"], out[3]["result"]
-    assert out[4]["is_error"] and "dispatcher not available" in out[4]["result"], out[4]["result"]
+    assert out[4]["is_error"] and "protocol not found" in out[4]["result"].lower(), out[4]["result"]
     mine = Path(DATA_DIR) / "daemons" / "wren" / "interviews" / "protocols"
     assert [p.name for p in ProtocolManager(storage_dir=str(mine)).list_all()] == ["orchard"]
     assert "orchard" not in [p.name for p in ProtocolManager().list_all()]
@@ -1045,3 +1045,121 @@ def test_she_never_reads_the_process_daemons_origin_scripture(wren, monkeypatch,
     with daemon_context.use("wren"):
         wren["reflection_runner"]._build_chain_prompt(theme, theme)
     assert asked and asked[-1] not in ("threshold-dialogues", "genesis")
+
+
+# ---- her own interview dispatcher (daemon_interview_dispatcher) ------------------
+
+def _protocol(wren, max_tokens=200):
+    from interviews.protocols import InterviewProtocol
+    p = InterviewProtocol(id="orchard", name="orchard", version="1", research_question="what grows",
+                          context_framing="a walk", created_by="wren",
+                          created_at="2026-12-20T00:00:00", prompts=[{"id": f"p{i}", "name": f"q{i}", "text": "what grows here?"} for i in range(3)],
+                          settings={"randomize_order": False, "max_tokens": max_tokens})
+    wren["protocol_manager"].save(p)
+    return p
+
+
+def _fake_models(monkeypatch, seen, *, cost_tokens=0):
+    """Stand in for every provider: record whose context and piece each call runs in,
+    and write the ledger row a real call would (so her gate sees the spend)."""
+    import autonomy
+    from interviews.dispatch import InterviewDispatcher
+    from llm_caller import record_usage
+
+    async def fake(self, model_id, messages, system_prompt=None, max_tokens=None, temperature=None):
+        seen.append({"label": daemon_context.other_label(), "piece": autonomy.current(), "model": model_id})
+        record_usage("interviews.dispatch", "anthropic", model_id,
+                     input_tokens=cost_tokens, output_tokens=cost_tokens)
+        return {"content": "apples", "input_tokens": cost_tokens, "output_tokens": cost_tokens,
+                "elapsed_ms": 1, "model_id": model_id, "stop_reason": "end_turn"}
+    for name in ("_call_anthropic", "_call_openai", "_call_ollama"):
+        monkeypatch.setattr(InterviewDispatcher, name, fake)
+
+
+def _run(wren, models):
+    import asyncio
+    from handlers import execute_tool_batch
+    with daemon_context.use("wren"):
+        return asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "run_interview", "input": {"protocol_id": "orchard", "models": models}}],
+            wren["create_tool_context"](), wren["tool_executors"]))[0]
+
+
+def test_her_interview_dispatcher_is_hers_and_in_her_tool_context(wren):
+    d = wren["interview_dispatcher"]
+    assert d.label == "wren" and d.budget is wren["budget_manager"]
+    assert wren["create_tool_context"]().interview_dispatcher is d
+    assert "interviews.dispatch" in wren["budget_manager"].config.also_counts
+
+
+def test_the_houses_gate_doesnt_count_interviews():
+    from scheduler.budget import BudgetConfig
+    assert BudgetConfig().also_counts == frozenset()
+
+
+def test_at_her_zero_cap_an_interview_calls_no_model(monkeypatch, tmp_path):
+    monkeypatch.delenv("DAILY_BUDGET_USD__WREN", raising=False)
+    seen = []
+    _fake_models(monkeypatch, seen)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    _protocol(wren)
+    out = _run(wren, ["claude-haiku", "llama-3.1"])
+    assert seen == []
+    assert "budget can't pay" in out["result"], out["result"]
+    assert wren["interview_analyzer"].storage.list_responses() == []
+
+
+def test_with_her_cap_she_interviews_as_herself_one_model_at_a_time(monkeypatch, tmp_path):
+    import daemon_interview_dispatcher as did
+    monkeypatch.setenv("DAILY_BUDGET_USD__WREN", "2")
+    seen = []
+    _fake_models(monkeypatch, seen, cost_tokens=10)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    _protocol(wren)
+    out = _run(wren, ["claude-haiku", "claude-sonnet"])
+    assert not out["is_error"], out["result"]
+    assert [c["model"] for c in seen] == ["claude-haiku-4-5-20251001"] * 3 + ["claude-sonnet-4-6"] * 3
+    assert {c["label"] for c in seen} == {"wren"}
+    assert {c["piece"] for c in seen} == {did.piece_name("wren")}
+    assert len(wren["interview_analyzer"].storage.list_responses()) == 2
+    # the answers are on her ledger, and her gate counts them
+    b = wren["budget_manager"]
+    b.sync_from_token_tracker()
+    assert sum(b._spend_by_category.values()) > 0
+
+
+def test_a_model_with_no_listed_price_is_refused_even_with_her_cap(monkeypatch, tmp_path):
+    monkeypatch.setenv("DAILY_BUDGET_USD__WREN", "50")
+    seen = []
+    _fake_models(monkeypatch, seen)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    _protocol(wren)
+    out = _run(wren, ["claude-opus"])
+    assert seen == []
+    assert "no listed price" in out["result"], out["result"]
+
+
+def test_her_interview_stops_when_her_gate_says_no(monkeypatch, tmp_path):
+    """One answer, then the gate refuses: that model's interview stops there (the answer
+    is kept), and the next model isn't called at all."""
+    monkeypatch.setenv("DAILY_BUDGET_USD__WREN", "2")
+    seen = []
+    _fake_models(monkeypatch, seen)
+    wren = daemon_factory.build("wren", "Wren", persist_dir=str(tmp_path / "chroma"))
+    _protocol(wren)
+    answers = iter([True])
+    monkeypatch.setattr(wren["budget_manager"], "can_spend", lambda *a: next(answers, False))
+    out = _run(wren, ["claude-haiku", "claude-sonnet"])
+    assert [c["model"] for c in seen] == ["claude-haiku-4-5-20251001"]
+    assert "1/2 responses" in out["result"], out["result"]
+    assert "budget can't pay" in out["result"], out["result"]
+
+
+def test_her_call_estimate_is_the_worst_case():
+    from daemon_interview_dispatcher import call_estimate_usd
+    from interviews.dispatch import ModelConfig
+    haiku = ModelConfig("h", "anthropic", "claude-haiku-4-5-20251001")
+    est = call_estimate_usd(haiku, [{"role": "user", "content": "x" * 3000}], None, 1000)
+    assert est == pytest.approx((1001 * 1.0 + 1000 * 5.0) / 1_000_000)
+    assert call_estimate_usd(ModelConfig("l", "ollama", "llama3.1:8b"), [], None, None) == 0.0
+    assert call_estimate_usd(ModelConfig("o", "anthropic", "claude-opus-4-8"), [], None, None) is None
