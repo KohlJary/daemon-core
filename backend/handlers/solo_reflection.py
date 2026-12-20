@@ -56,7 +56,7 @@ async def _request_solo_reflection(
     Request and start a solo reflection session.
 
     If a runner is provided, the session starts immediately.
-    Sessions run on local Ollama to avoid API token costs.
+    Sessions run on the runner's model (Haiku by default, Ollama without a key).
     """
     duration = tool_input.get("duration_minutes", 15)
     theme = tool_input.get("theme", "").strip() or None
@@ -91,7 +91,7 @@ async def _request_solo_reflection(
                          f"**Session ID:** {session.session_id}\n"
                          f"**Duration:** {duration} minutes\n"
                          f"**Theme:** {theme or 'Open reflection'}\n\n"
-                         f"The session is now running on local Ollama (no API tokens used). "
+                         f"The session is now running ({getattr(reflection_runner, 'model', None) or 'model unknown'}). "
                          f"Use `review_reflection_session` to check progress or view results when complete.",
                 "session_id": session.session_id,
                 "status": "started",

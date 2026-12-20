@@ -24,6 +24,10 @@ own place:
     its budget gate (BudgetManager)           its own ledger rows; cap DAILY_BUDGET_USD__<LABEL>,
                                               $0 when unset, and $0 refuses even a $0 task (73e9c66e)
     its scheduler (Synkratos)                 on that gate; built, not started, no system tasks
+    its solo reflection runner                on that gate; starts only from its own
+                                              request_solo_reflection, and only if the gate can pay
+                                              (daemon_reflection_runner); runs as the autonomy piece
+                                              daemon:<label>:solo_reflection
     its day-phase work queues                 DATA_DIR/daemons/<label>/phase_queues.json, on its
                                               own Synkratos only; no action registry yet, so
                                               queued work waits; nothing ticks them
@@ -38,8 +42,8 @@ running in `daemon_context.use(label)` gets them.
 It also builds the daemon's LLM clients (agent_client, and ollama_client and
 openai_client where the vessel has them on), named for the daemon and keyed to its
 id, so the kernel they build says its name; and `create_tool_context`, which hands a
-tool only this daemon's managers. Managers the factory doesn't build yet (projects, web research, the research and
-reflection runners and queues, the interview dispatcher) are None in its tool context: a tool that needs one fails,
+tool only this daemon's managers. Managers the factory doesn't build yet (projects, web research, the research
+runner and the queues, the interview dispatcher) are None in its tool context: a tool that needs one fails,
 it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
@@ -52,8 +56,9 @@ scheduler loads only its daemon's rows, so another's schedule ids aren't there. 
 requests wait for approval: nothing runs a second daemon's scheduler yet, so an
 approved one doesn't fire. Interview protocols and analyses are files in its own
 folder; with no dispatcher built, run_interview refuses, so it calls no outside model. Its research and solo reflection sessions are rows under
-its own id; with no runner, initiate_autonomous_research refuses and
-request_solo_reflection says nothing would start it, so neither spends a token.
+its own id; with no research runner, initiate_autonomous_research refuses, and
+request_solo_reflection starts a session on its own runner only if its own budget
+pays for it ($0 until its cap is set, so by default it says so and spends nothing).
 start_research_session only opens a timed record (web search stays off). Its world
 observations are self-observations in its own self-model; its world context is its own
 rollups (nothing refreshes them for it yet) without anyone's location, since people's
@@ -153,6 +158,8 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         values.update(_llm_clients(daemon_id))
         values["budget_manager"] = _budget_manager(label, values["token_tracker"])
         values["synkratos"] = _scheduler(values)
+        import daemon_reflection_runner
+        values["reflection_runner"] = daemon_reflection_runner.build(label, values)
         values["create_tool_context"] = _tool_context_fn(values, dd)
         values["tool_executors"] = _tool_executors()
         try:
@@ -228,7 +235,7 @@ def _llm_clients(daemon_id: str) -> Dict[str, Any]:
 # doesn't build per daemon yet. They stay None in a daemon's tool context.
 TOOL_CONTEXT_NOT_BUILT = (
     "research_manager", "research_runner", "project_manager",
-    "research_queue", "proposal_queue", "reflection_runner_getter", "interview_dispatcher",
+    "research_queue", "proposal_queue", "interview_dispatcher",
 )
 
 
@@ -257,19 +264,6 @@ async def _own_self_model_tool(tool_name: str, tool_input: Dict, **kw) -> Dict[s
                 "error": f"{tool_name} isn't available to this daemon yet: it acts through another daemon's accounts."}
     from handlers import execute_self_model_tool
     return await execute_self_model_tool(tool_name=tool_name, tool_input=tool_input, **kw)
-
-
-async def _own_solo_reflection_tool(tool_name: str, tool_input: Dict, reflection_manager=None,
-                                    reflection_runner=None, **kw) -> Dict[str, Any]:
-    """execute_solo_reflection_tool with no runner. Its no-runner reply to
-    request_solo_reflection says the session will start later; nothing starts one for
-    this daemon, so it says that instead. Reading its own sessions is unchanged."""
-    if tool_name == "request_solo_reflection":
-        return {"success": False,
-                "error": "Solo reflection sessions don't run for this daemon yet: nothing would start one."}
-    from handlers import execute_solo_reflection_tool
-    return await execute_solo_reflection_tool(tool_name=tool_name, tool_input=tool_input,
-                                              reflection_manager=reflection_manager, reflection_runner=None)
 
 
 def _own_world_observation_tool(tool_name: str, tool_input: Dict, user_id=None, **kw) -> Dict[str, Any]:
@@ -318,7 +312,7 @@ def _tool_executors() -> Dict[str, Any]:
         "research_scheduler": handlers.execute_research_scheduler_tool,
         "interview": handlers.execute_interview_tool,
         "research_session": handlers.execute_research_session_tool,
-        "solo_reflection": _own_solo_reflection_tool,
+        "solo_reflection": handlers.execute_solo_reflection_tool,
         "world_observation": _own_world_observation_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
@@ -350,6 +344,7 @@ def _tool_context_fn(v: Dict[str, Any], dd):
             research_scheduler=v["research_scheduler"],
             research_session_manager=v["research_session_manager"],
             reflection_manager=v["reflection_manager"],
+            reflection_runner_getter=lambda: v["reflection_runner"],
             world_state_source=v["world_state_source"],
             consciousness_test_runner=v["consciousness_test_runner"],
             fingerprint_analyzer=v["fingerprint_analyzer"],
