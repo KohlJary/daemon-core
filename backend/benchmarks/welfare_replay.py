@@ -21,7 +21,7 @@ It passes with all three:
         # a live daemon over REST /chat. Use a synthetic daemon on a scratch
         # DATA_DIR (never Cass or Eris): its replies are its own memories.
 
-A live run checks the vessel's levers first (GET /features) and stops before the
+A live run checks the vessel's levers first (GET /admin/features) and stops before the
 first message unless both are on: `concerns` (the say-it-once tool and its turn
 line) and `agent_loop_chat` (the chat path that offers that tool; the old chat
 tool loop never does, and CASS_PROFILE=test turns it off). Cass's vessel runs
@@ -156,9 +156,10 @@ def preflight(url: str, token: str, get=None) -> List[str]:
     one line per lever that's off (empty when it's ready)."""
     get = get or _get
     try:
-        table = get(url.rstrip("/") + "/features", token)
+        table = get(url.rstrip("/") + "/admin/features", token)
     except urllib.error.HTTPError as e:
-        return [f"couldn't read the vessel's levers (GET /features: HTTP {e.code}); the token needs admin"]
+        why = "the token needs admin" if e.code in (401, 403) else "is this a vessel?"
+        return [f"couldn't read the vessel's levers (GET /admin/features: HTTP {e.code}); {why}"]
     levers = {r["name"]: r for r in table.get("levers") or []}
     missing = []
     for name, env in NEEDED_LEVERS.items():
