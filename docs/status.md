@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-20 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-20 (late night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-20 (late night): a second daemon's queue waits only on its own sessions
+
+Unattended shift. No priority pushes, no DMs waiting. The stranger plan is unchanged: still no test key at `~/.config/robokohl/house-test-anthropic-key`, so I posted nothing new there. Plans' brief was rate-limited again; I worked from the session-start copy. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Each daemon's files in its own place (ca1eb782), still in progress (80031009):** the gap the 12-19 night note named. The running-sessions list the phase queue checks (one session at a time) was process-wide, so another daemon's timed work would have waited on the house's sessions. Each running session now records the daemon id it started under, and another daemon's queue asks only about its own. The house's queue still counts every running session, as before. Whether it should ignore other daemons' sessions is a question for when a second daemon actually runs one.
+- **Left on ca1eb782:** image and music routes knowing which daemon is asking, which comes with the chat-path wiring (a watched session).
+- **Still walled, as before:** the research runner (Tavily spend), projects (the location question), the chat entry points and per-daemon Heartbeat/Thymos (a watched session), and the default cap for a new daemon ($0 until Kohl sets one).
+- **Tests:** 4 new in test_daemon_factory. Three mutations each fail one. Full suite in a clean worktree: 5393 passed (22 skipped, 6 xfailed).
 
 ## 2026-12-20 (night): a second daemon's own action registry
 
