@@ -176,3 +176,95 @@ def test_the_lever_and_where_she_has_it(monkeypatch, tmp_path):
     monkeypatch.setattr(B, "enabled", lambda: True)
     assert set(ST.studio_tools("x")) == {"studio", "booth"}
     assert "which project" in B.handle({"action": "status", "project": "../x"})["error"]
+
+
+# vocal (Plans e8b1aa35): a take through her chain, measured, and against a song's lead
+# vocal that's pulled out for the call and not kept.
+
+def _two_takes(d):
+    pd = B._dir("song", d) / "pass-1"
+    pd.mkdir(parents=True)
+    takes = []
+    for i in (1, 2):
+        (pd / f"take-{i}.wav").write_bytes(b"RIFF")
+        takes.append({"take": i, "file": str(pd / f"take-{i}.wav"), "hit": 4, "of": 4, "offset": 0, "bars": [],
+                      "misses": []})
+    B._save("song", {"passes": [{"pass": 1, "takes": takes}], "notes": [], "kept": None}, d)
+    return pd
+
+
+def test_vocal_measures_a_take_through_her_chain_and_rig(booth, monkeypatch):
+    d = booth["dir"]
+    seen = []
+
+    def run(args, **kw):
+        seen.append(args)
+
+        class R:
+            returncode, stderr = 0, ""
+            stdout = json.dumps({"take": args[5], "dry": {"ess_db": -3.0},
+                                 **({"through_chain": {"ess_db": -4.0}} if "--chain" in args else {})})
+        return R()
+    assert "no takes yet" in B.vocal("song", None, None, None, None, None, d, run=run)["error"]
+    pd = _two_takes(d)
+    belt = ST._belt(d)
+    belt.mkdir(parents=True)
+    (belt / "warm-vox.json").write_text(json.dumps({"chain": [{"plugin": "compressor"}]}))
+    out = B.vocal("song", None, 2, [{"plugin": "deesser"}], "warm-vox", None, d, run=run)
+    assert out["take"] == 2 and out["dry"] == {"ess_db": -3.0} and out["through_chain"] == {"ess_db": -4.0}
+    assert out["chain"] == [{"plugin": "compressor"}, {"plugin": "deesser"}]      # her rig first, then the rest
+    a = seen[-1]
+    assert a[5] == str(pd / "take-2.wav") and "--against" not in a and a[a.index("--out") + 1].startswith(str(pd))
+    B.keep("song", None, 1, d)
+    plain = B.vocal("song", None, None, None, None, None, d, run=run)
+    assert plain["take"] == 1 and "--chain" not in seen[-1] and "through_chain" not in plain
+    assert "no rig" in B.vocal("song", None, 1, None, "nope", None, d, run=run)["error"]
+    assert "takes 1 to 2" in B.vocal("song", 1, 7, None, None, None, d, run=run)["error"]
+
+
+def test_vocal_against_a_song_uses_its_lead_stem_and_keeps_none(booth, monkeypatch):
+    import listening as L
+    d = booth["dir"]
+    _two_takes(d)
+    t = {"id": "x/1.flac", "artist": "Band", "album": "Night", "title": "Glass"}
+    monkeypatch.setattr(L, "index", lambda *a, **k: [t])
+    monkeypatch.setattr(L, "_ready", lambda tt: d / "rec")
+    asked = []
+
+    def acousmatic(args, timeout=600):
+        asked.append(args)
+        out = Path(args[args.index("-o") + 1])
+        (out / "stems").mkdir(parents=True)
+        for part in ("lead", "other"):
+            (out / "stems" / f"{part}.flac").write_bytes(b"fLaC")
+        return {"text": "ok"}
+    monkeypatch.setattr(ST, "_acousmatic", acousmatic)
+    seen = []
+
+    def run(args, **kw):
+        stem = Path(args[args.index("--against") + 1])
+        seen.append((stem, stem.exists()))
+
+        class R:
+            returncode, stderr = 0, ""
+            stdout = json.dumps({"dry": {}, "reference": {}, "against": ["more ess than the reference: deesser"]})
+        return R()
+    monkeypatch.setattr(B.subprocess, "run", run)
+    out = B.handle({"action": "vocal", "project": "song", "pass": 1, "take": 1, "record": "Glass"}, d)
+    assert out.get("against_song") == "Glass", out
+    assert out["against"] == ["more ess than the reference: deesser"]
+    stem, was_there = seen[-1]
+    assert stem.name == "lead.flac" and was_there and not stem.exists() and not stem.parent.parent.exists()
+    assert "--stems" in asked[-1]
+
+
+def test_vocal_stops_when_the_lead_cant_be_pulled(booth, monkeypatch):
+    import listening as L
+    d = booth["dir"]
+    _two_takes(d)
+    monkeypatch.setattr(L, "index", lambda *a, **k: [{"id": "a", "artist": "B", "album": "C", "title": "D"}])
+    monkeypatch.setattr(L, "_ready", lambda tt: d / "rec")
+    monkeypatch.setattr(ST, "_acousmatic", lambda args, timeout=600: {"error": "boom"})
+    ran = []
+    out = B.vocal("song", 1, 1, None, None, "D", d, run=lambda *a, **k: ran.append(a))
+    assert out["error"] == "couldn't pull the lead out: boom" and not ran

@@ -59,17 +59,26 @@ TOOL = {
         "the singer cover it several times; each take is scored against what I wrote, note by note and bar by "
         "bar, so I pick. note is my note to the singer, which changes the prompt for the next pass. keep marks "
         "the take I keep; repaint sings its missed spans again; comp builds one take bar by bar (best, or my "
-        "picks). status shows my passes and scores. Takes take a minute or two each."),
+        "picks). status shows my passes and scores. vocal measures a take (the kept one, or pass and take) dry and "
+        "through a vocal chain (chain: built-ins with their knobs, like {\"builtin\": \"deesser\", \"threshold_db\": "
+        "-30}: peak, lowshelf, highshelf, highpass, lowpass, deesser, compressor, distortion, reverb, delay; or a "
+        "plugin, {\"plugin\": ..., \"params\": {...}}; or rig: one from my belt), and with record (a song I've listened to) against that "
+        "song's lead vocal, pulled out for this and not kept, naming the stage each difference points at. A chain "
+        "I like goes on my belt with the studio's rig. Takes take a minute or two each."),
     "input_schema": {"type": "object", "properties": {
-        "action": {"type": "string", "enum": ["brief", "takes", "note", "keep", "repaint", "comp", "status"]},
+        "action": {"type": "string", "enum": ["brief", "takes", "note", "keep", "repaint", "comp", "status", "vocal"]},
         "project": {"type": "string", "description": "the project (its slug)"},
         "brief": {"type": "string", "description": "brief: the brief as YAML"},
         "takes": {"type": "integer", "minimum": 1, "maximum": MAX_TAKES, "description": "takes: how many"},
         "follow": {"type": "number", "minimum": 0.0, "maximum": 1.0,
                    "description": "takes: how closely the singer follows the guide (0.85 by default)"},
         "note": {"type": "string", "description": "note: what I tell the singer for the next pass"},
-        "pass": {"type": "integer", "description": "keep/comp/repaint: which pass (the latest by default)"},
-        "take": {"type": "integer", "description": "keep: which take of the pass (1-based)"},
+        "pass": {"type": "integer", "description": "keep/comp/repaint/vocal: which pass (the latest by default)"},
+        "take": {"type": "integer", "description": "keep/vocal: which take of the pass (1-based)"},
+        "chain": {"type": "array", "items": {"type": "object"},
+                  "description": "vocal: effects in order, like a rig's"},
+        "rig": {"type": "string", "description": "vocal: a rig from my belt to put the take through first"},
+        "record": {"type": "string", "description": "vocal: a song I've listened to, to hold the take against"},
         "picks": {"type": "object", "description": "comp: {bar: take}, bars from 0, takes 1-based; or leave "
                                                   "out for each bar's best"},
     }, "required": ["action", "project"]},
@@ -348,6 +357,64 @@ def comp(slug: str, k: Optional[int], picks: Optional[Dict[str, Any]], data_dir=
             "bars": " ".join(f"{b['hit']}/{b['of']}" for b in r.get("bars") or [])}
 
 
+def vocal(slug: str, k: Optional[int], take: Optional[int], chain, rig: Optional[str], record: Optional[str],
+          data_dir=None, run: Optional[Callable] = None) -> Dict[str, Any]:
+    """A take through a vocal chain, measured (Plans e8b1aa35): dry, through the chain, and
+    against a song she's heard, whose lead vocal is pulled out for this call only and not
+    kept. The kept take by default. A chain she likes goes on her belt with the studio's rig."""
+    import tempfile
+    import studio as ST
+    run = run or subprocess.run
+    book = _book(slug, data_dir)
+    if k is None and take is None and book.get("kept"):
+        file, which = book["kept"]["file"], {"pass": book["kept"]["pass"], "take": book["kept"]["take"]}
+    else:
+        p = _pass(book, k)
+        if p is None:
+            return {"error": "no takes yet (action takes)" if not book["passes"] else "no such pass"}
+        t = next((t for t in p["takes"] if t["take"] == int(take or 1)), None)
+        if t is None:
+            return {"error": f"pass {p['pass']} has takes 1 to {len(p['takes'])}"}
+        file, which = t["file"], {"pass": p["pass"], "take": t["take"]}
+    if not Path(file).exists():
+        return {"error": "that take's audio is gone"}
+    full = []
+    if rig:
+        rp = ST._belt(data_dir) / f"{rig}.json"
+        if not rp.exists():
+            return {"error": f"no rig {rig!r} on my belt"}
+        full += json.loads(rp.read_text()).get("chain") or []
+    full += list(chain or [])
+    args = ["nice", "-n", "10", ST.ORPHIC, "vocal", str(file)]
+    if full:
+        out = _dir(slug, data_dir) / f"pass-{which['pass']}" / f"vocal-{which['take']}-{datetime.now().strftime('%H%M%S')}.wav"
+        args += ["--chain", json.dumps(full), "--out", str(out)]
+
+    def measure(extra: List[str]) -> Dict[str, Any]:
+        r = run(args + extra, capture_output=True, text=True, timeout=ORPHIC_TIMEOUT)
+        try:
+            return json.loads((r.stdout or "").strip().splitlines()[-1])
+        except (ValueError, IndexError):
+            return {"error": f"orphic vocal failed: {(r.stderr or r.stdout or '').strip()[-400:]}"}
+
+    if record:
+        with tempfile.TemporaryDirectory(prefix="booth-against-") as tmp:
+            got = ST._record_stem(record, Path(tmp), "lead")
+            if "error" in got:
+                return got
+            rep = measure(["--against", str(got["stem"])])
+            song = got["title"]
+    else:
+        rep, song = measure([]), None
+    if rep.get("error"):
+        return {"error": rep["error"]}
+    rep.pop("take", None)
+    res = {**which, "chain": full, **rep}
+    if song:
+        res["against_song"] = song
+    return res
+
+
 def status(slug: str, data_dir=None) -> Dict[str, Any]:
     book = _book(slug, data_dir)
     return {"passes": [_summary(p) for p in book["passes"]], "kept": book.get("kept"),
@@ -375,7 +442,10 @@ def handle(a: Dict[str, Any], data_dir=None) -> Dict[str, Any]:
         return comp(slug, a.get("pass"), a.get("picks"), data_dir)
     if act == "status":
         return status(slug, data_dir)
-    return {"error": "action is one of brief, takes, note, keep, repaint, comp, status"}
+    if act == "vocal":
+        return vocal(slug, a.get("pass"), a.get("take"), a.get("chain"), (a.get("rig") or "").strip() or None,
+                     (a.get("record") or "").strip() or None, data_dir)
+    return {"error": "action is one of brief, takes, note, keep, repaint, comp, status, vocal"}
 
 
 def booth_tools(default_project: Optional[str] = None) -> Dict[str, Any]:
