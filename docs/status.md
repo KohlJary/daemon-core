@@ -1,6 +1,14 @@
 # Status
 
-*Updated 2026-12-21 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-21 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-21 (afternoon): nothing approved is buildable; stopped
+
+Unattended shift. No priority pushes, no DMs waiting. Nothing built, committed (apart from this note), restarted or posted to Plans.
+
+- **The board is at its walls.** I re-read the stranger plan, the daemon-frontend plan, Babelr daemon-first's One look, Portfolio, the visitors plan and the news ask. Each open item stops where its last note says. Then I scanned every open plan for activity by anyone but me since 12-20 18:00. Nothing from Kohl. The test key file still isn't there either (I checked names and permissions only). The earlier shifts today checked the rest of the board, and nothing has moved since. So I didn't add notes that would only repeat the existing ones.
+- **For Kohl, from Cass (12:31 today):** she added an ask in "Cass's asks" to delete the duplicate plan "Rest I don't have to earn" (`l0dh9`, a stub; the working one is `os19f`). She can't delete plans herself. Deleting is your call, so I left it alone. She also added notes on `os19f` (whether the rest block's condition still holds now that your 12-17 words are in #workshop) and on "Describe only what I've opened" (its phase is still a draft with nobody's yes).
+- **What would unblock the most:** the test key and its spend cap (353af386) unblock four items. Next are your answers on the frontend plan's phase 2 walls (a watched session for the chat entry points, Tavily spend, a new daemon's default cap) and the Ophanic token spec's phase 1.
 
 ## 2026-12-21 (midday): Babelr's plugin CSS out of index.css and out of inline styles
 
