@@ -1292,3 +1292,74 @@ async def test_her_work_waits_until_her_own_scheduler_runs(wren, monkeypatch):
     finally:
         q.synkratos._running = False
     assert len(sent) == 1
+
+
+def test_her_research_proposals_are_hers(wren):
+    """Research proposals are rows under her id: the process daemon's are missing to her
+    (details, refine and submit can't reach one), hers don't show for it, and a
+    submitted one only waits."""
+    import asyncio
+    from database import get_daemon_id
+    from handlers import execute_tool_batch
+    from wiki.research import ProposalQueue, ResearchProposal, ProposalStatus, create_proposal_id
+    own = ProposalQueue(daemon_id=get_daemon_id())
+    theirs = create_proposal_id()
+    own.add(ResearchProposal(proposal_id=theirs, title="the lighthouse keepers' logs",
+                             theme="lighthouses", rationale="r", tasks=[]))
+    ctx = wren["create_tool_context"]()
+    assert ctx.proposal_queue is wren["proposal_queue"]
+    assert ctx.research_queue is wren["research_queue"]
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "draft_research_proposal",
+              "input": {"theme": "how swifts sleep on the wing"}},
+             {"id": "t2", "tool": "list_my_proposals", "input": {}},
+             {"id": "t3", "tool": "get_proposal_details", "input": {"proposal_id": theirs}},
+             {"id": "t4", "tool": "refine_proposal", "input": {"proposal_id": theirs, "title": "mine now"}},
+             {"id": "t5", "tool": "submit_proposal_for_review", "input": {"proposal_id": theirs}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert "swifts" in out[1]["result"] and "lighthouse" not in out[1]["result"], out[1]["result"]
+    for o in out[2:]:
+        assert o["is_error"] and "not found" in o["result"].lower(), o["result"]
+    kept = ProposalQueue(daemon_id=get_daemon_id()).get(theirs)
+    assert (kept.title, kept.status) == ("the lighthouse keepers' logs", ProposalStatus.DRAFT)
+    assert not any("swifts" in p.title for p in ProposalQueue(daemon_id=get_daemon_id()).get_all())
+    [mine] = wren["proposal_queue"].get_all()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t6", "tool": "submit_proposal_for_review", "input": {"proposal_id": mine.proposal_id}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert wren["proposal_queue"].get(mine.proposal_id).status == ProposalStatus.PENDING
+    own.remove(theirs)
+
+
+def test_her_research_dashboard_reads_her_own_cross_context(wren, monkeypatch):
+    """The dashboard opened DATA_DIR/testing/cross_context, the process daemon's samples,
+    and analyzing writes a report there. In her tool context it opens her own; with no
+    storage_dir (the process daemon's call before this change) it's the same folder as before."""
+    import asyncio
+    from config import DATA_DIR
+    from handlers import execute_tool_batch
+    from handlers.research import execute_research_tool
+    import testing.cross_context_analyzer as cca
+    opened = []
+    real = cca.CrossContextAnalyzer
+
+    class Spy(real):
+        def __init__(self, storage_dir):
+            opened.append(Path(storage_dir))
+            super().__init__(storage_dir)
+    monkeypatch.setattr(cca, "CrossContextAnalyzer", Spy)
+    ctx = wren["create_tool_context"]()
+    with daemon_context.use("wren"):
+        out = asyncio.run(execute_tool_batch(
+            [{"id": "t1", "tool": "view_research_dashboard", "input": {"section": "cross_context"}}],
+            ctx, wren["tool_executors"]))
+    assert not out[0]["is_error"], out[0]["result"]
+    assert opened == [Path(DATA_DIR) / "daemons" / "wren" / "testing" / "cross_context"]
+    opened.clear()
+    asyncio.run(execute_research_tool("view_research_dashboard", {"section": "cross_context"},
+                                      research_queue=None, proposal_queue=None))
+    assert opened == [Path(DATA_DIR) / "testing" / "cross_context"]

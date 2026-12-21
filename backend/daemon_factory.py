@@ -17,6 +17,7 @@ own place:
     roadmap milestones                        DATA_DIR/daemons/<label>/roadmap
     its wiki (a git repo of its own)          DATA_DIR/daemons/<label>/wiki
     research schedules                        rows under its own daemon id
+    research tasks and research proposals     rows under its own daemon id (nothing runs them)
     research and solo reflection sessions     rows under its own daemon id
     world state rollups                       a row under its own daemon id
     interview responses and protocols         DATA_DIR/daemons/<label>/interviews
@@ -50,15 +51,16 @@ running in `daemon_context.use(label)` gets them.
 It also builds the daemon's LLM clients (agent_client, and ollama_client and
 openai_client where the vessel has them on), named for the daemon and keyed to its
 id, so the kernel they build says its name; and `create_tool_context`, which hands a
-tool only this daemon's managers. Managers the factory doesn't build yet (projects, web research, the research
-runner and the queues) are None in its tool context: a tool that needs one fails,
+tool only this daemon's managers. Managers the factory doesn't build yet (projects, web research and the research
+runner) are None in its tool context: a tool that needs one fails,
 it never reaches the process daemon's. TOOL_CONTEXT_NOT_BUILT names them.
 
 `tool_executors` is an allowlist, OTHER_DAEMON_EXECUTORS: the executors whose
 handlers touch nothing but the tool context (journal, memory, marker, wiki, goal,
 testing, self_model, recall, letters, commitments, interest,
 symbol, user_model, peopledex, insight, stakeholder, activity, dream, calendar, task, roadmap,
-research_scheduler, interview, research_session, solo_reflection, world_observation). A goal or roadmap manager built
+research_scheduler, interview, research_session, solo_reflection, world_observation,
+research). A goal or roadmap manager built
 for another daemon treats an id that isn't its daemon's as missing; the research
 scheduler loads only its daemon's rows, so another's schedule ids aren't there. Its
 requests wait for approval: nothing runs a second daemon's scheduler yet, so an
@@ -68,7 +70,11 @@ its cap is set, so by default it says so and calls nothing). Its research and so
 its own id; with no research runner, initiate_autonomous_research refuses, and
 request_solo_reflection starts a session on its own runner only if its own budget
 pays for it ($0 until its cap is set, so by default it says so and spends nothing).
-start_research_session only opens a timed record (web search stays off). Its world
+start_research_session only opens a timed record (web search stays off). Its research
+proposals (draft, submit, refine, list) are rows under its own id; a submitted one
+waits, since the admin review routes and the research runner are the process
+daemon's, and its research dashboard reads cross-context samples from its own
+testing folder. Its world
 observations are self-observations in its own self-model; its world context is its own
 rollups (nothing refreshes them for it yet) without anyone's location, since people's
 locations aren't kept per daemon and sharing them is undecided. PeopleDex keeps the people themselves
@@ -153,6 +159,7 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
         values["world_state_source"] = WorldStateSource(daemon_id, str(dd), SERVER_LOCATION)
         from wiki import WikiStorage, WikiRetrieval
         from research_scheduler import ResearchScheduler
+        from wiki.research import ResearchQueue, ProposalQueue
         from interviews import InterviewAnalyzer
         from interviews.protocols import ProtocolManager
         wiki = WikiStorage(wiki_root=str(dd / "wiki"), git_enabled=True)
@@ -160,6 +167,10 @@ def build(label: str, name: Optional[str] = None, *, persist_dir: Optional[str] 
             "wiki_storage": wiki,
             "wiki_retrieval": WikiRetrieval(wiki, memory),
             "research_scheduler": ResearchScheduler(daemon_id=daemon_id),
+            # Research tasks and proposals: rows under its own id. Nothing runs them
+            # for this daemon (no research runner), so they wait as drafted.
+            "research_queue": ResearchQueue(daemon_id=daemon_id),
+            "proposal_queue": ProposalQueue(daemon_id=daemon_id),
             "interview_analyzer": InterviewAnalyzer(storage_dir=str(dd / "interviews")),
             "protocol_manager": ProtocolManager(storage_dir=str(dd / "interviews" / "protocols")),
         })
@@ -250,7 +261,6 @@ def _llm_clients(daemon_id: str) -> Dict[str, Any]:
 # doesn't build per daemon yet. They stay None in a daemon's tool context.
 TOOL_CONTEXT_NOT_BUILT = (
     "research_manager", "research_runner", "project_manager",
-    "research_queue", "proposal_queue",
 )
 
 
@@ -260,7 +270,7 @@ OTHER_DAEMON_EXECUTORS = ("journal", "memory", "marker", "wiki", "goal", "testin
                           "recall", "letters", "commitments", "interest", "symbol",
                           "user_model", "peopledex", "insight", "stakeholder", "activity", "dream", "calendar", "task", "roadmap",
                           "research_scheduler", "interview", "research_session", "solo_reflection",
-                          "world_observation")
+                          "world_observation", "research")
 
 # Self-model tools that reach past the daemon's own self-model, so another daemon
 # doesn't get them: reach_out and reach_out_channel message the process daemon's
@@ -329,6 +339,7 @@ def _tool_executors() -> Dict[str, Any]:
         "research_session": handlers.execute_research_session_tool,
         "solo_reflection": handlers.execute_solo_reflection_tool,
         "world_observation": _own_world_observation_tool,
+        "research": handlers.execute_research_tool,
     }
     return {k: found[k] for k in OTHER_DAEMON_EXECUTORS}
 
@@ -357,6 +368,8 @@ def _tool_context_fn(v: Dict[str, Any], dd):
             task_manager=v["task_manager"],
             roadmap_manager=v["roadmap_manager"],
             research_scheduler=v["research_scheduler"],
+            research_queue=v["research_queue"],
+            proposal_queue=v["proposal_queue"],
             research_session_manager=v["research_session_manager"],
             reflection_manager=v["reflection_manager"],
             reflection_runner_getter=lambda: v["reflection_runner"],

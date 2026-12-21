@@ -37,6 +37,7 @@ async def execute_research_tool(
     self_manager: SelfManager = None,
     wiki_storage: WikiStorage = None,
     conversation_id: str = None,
+    storage_dir=None,
 ) -> Dict:
     """
     Execute a research proposal tool.
@@ -49,6 +50,9 @@ async def execute_research_tool(
         self_manager: SelfManager instance for self-model access
         wiki_storage: WikiStorage instance for wiki access
         conversation_id: Current conversation ID
+        storage_dir: the daemon's testing folder (the tool context's storage_dir); the
+            dashboard reads cross-context samples from its cross_context. None means
+            the vessel's DATA_DIR/testing, as before.
 
     Returns:
         Dict with 'success', 'result', and optionally 'error'
@@ -80,7 +84,7 @@ async def execute_research_tool(
 
         elif tool_name == "view_research_dashboard":
             return await _view_research_dashboard(
-                tool_input, research_queue, self_manager, wiki_storage
+                tool_input, research_queue, self_manager, wiki_storage, storage_dir
             )
 
         else:
@@ -661,6 +665,7 @@ async def _view_research_dashboard(
     research_queue: ResearchQueue,
     self_manager: SelfManager,
     wiki_storage: WikiStorage,
+    storage_dir=None,
 ) -> Dict:
     """
     View comprehensive research progress dashboard.
@@ -807,10 +812,15 @@ async def _view_research_dashboard(
         result_lines.append("## Cross-Context Consistency\n")
 
         try:
+            from pathlib import Path
             from testing.cross_context_analyzer import CrossContextAnalyzer
-            from config import DATA_DIR
 
-            analyzer = CrossContextAnalyzer(str(DATA_DIR / "testing" / "cross_context"))
+            if storage_dir is None:
+                from config import DATA_DIR
+                storage_dir = DATA_DIR / "testing"
+            # Another daemon's tool context carries its own testing folder, so it
+            # never reads the process daemon's samples.
+            analyzer = CrossContextAnalyzer(str(Path(storage_dir) / "cross_context"))
             consistency = analyzer.analyze_consistency()
 
             result_lines.append(f"**Overall Score:** {consistency.overall_score:.0%}")
