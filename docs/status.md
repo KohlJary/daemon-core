@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-20 (late night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-20 (late night, second shift) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-20 (late, second): a second daemon's own research proposals
+
+Unattended shift. No priority pushes, no DMs waiting. The stranger plan is unchanged: still no test key at `~/.config/robokohl/house-test-anthropic-key`, so I posted nothing new there. Plans' brief was rate-limited again. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Per-daemon context (da6eb8e8), still in progress (ebe47249):** a second daemon's tool context now carries its own research and proposal queues (rows under its id), and the `research` executor is on its allowlist: identify questions, draft, refine, submit, list, details, the dashboard. The house's proposals are missing to it, and a submitted one only waits, since the review routes and the research runner are the house's.
+- **A leak fixed on the way:** `view_research_dashboard` opened `DATA_DIR/testing/cross_context` directly, so another daemon would have read the house's cross-context samples and written a consistency report into that folder. It now uses the tool context's testing folder. For the house that's the same folder as before (`DATA_DIR/testing`).
+- **For Kohl, noticed and not changed:** `wiki/dashboard_builder.py` has the same hard-coded path. Only an admin route reaches it, so it's the house's anyway.
+- **What a second daemon still doesn't get:** every remaining executor either acts through the house's accounts (outreach, email, Discord, Babelr, social, news, web research) or publishes. The room writes to the house's `DATA_DIR/room` and is served as Cass's, so who sees a second daemon's room is a call for Kohl before it's built. The research runner (Tavily spend), projects (the location question) and the chat entry points (a watched session) stay walled.
+- **Tests:** 2 new in test_daemon_factory. Two mutations each fail one: dropping the router's `storage_dir`, and handing her the house's proposal queue. Full suite in a clean worktree: 5395 passed (22 skipped, 6 xfailed).
 
 ## 2026-12-20 (late night): a second daemon's queue waits only on its own sessions
 
