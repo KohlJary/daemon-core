@@ -277,12 +277,13 @@ def reference_check(slug: str, n: Optional[int], record: str, data_dir=None) -> 
             "reference": out["text"]}
 
 
-def _record_guitars(record: str, into: Path) -> Dict[str, Any]:
-    """The guitars of one song she's heard, separated into `into` for one tone comparison
-    (Plans d5cf1e28). Acousmatic's other stem: the harmonic part that isn't lead or bass,
-    so the guitars plus whatever keys and synths share their space. Separation is DSP on
-    the CPU, the same pass her listens run. The caller deletes `into` afterwards, so a
-    record's stems are never kept: nothing of the record can reach what she makes (38b4948d)."""
+def _record_stem(record: str, into: Path, part: str = "other") -> Dict[str, Any]:
+    """One part of one song she's heard, separated into `into` for one comparison: `other`
+    for the guitars (tone, Plans d5cf1e28: the harmonic part that isn't lead or bass, so the
+    guitars plus whatever keys and synths share their space), `lead` for the vocal (the
+    booth's vocal, e8b1aa35). Separation is DSP on the CPU, the same pass her listens run.
+    The caller deletes `into` afterwards, so a record's stems are never kept: nothing of the
+    record can reach what she makes (38b4948d)."""
     import listening as L
     tracks, ready, err = _heard(record)
     if err:
@@ -293,10 +294,11 @@ def _record_guitars(record: str, into: Path) -> Dict[str, Any]:
     out = _acousmatic(["listen", str(L.MUSIC_DIR / t["id"]), "-o", str(into), "--stems", "--no-score", "--offline"],
                       timeout=L.LISTEN_TIMEOUT)
     if "error" in out:
-        return {"error": "couldn't pull the guitars out: " + out["error"]}
-    stem = into / "stems" / "other.flac"
+        what = "the guitars" if part == "other" else f"the {part}"
+        return {"error": f"couldn't pull {what} out: " + out["error"]}
+    stem = into / "stems" / f"{part}.flac"
     if not stem.exists():
-        return {"error": "my ears listened but wrote no guitar stem"}
+        return {"error": f"my ears listened but wrote no {part} stem"}
     return {"stem": stem, "title": t.get("title") or record}
 
 
@@ -872,7 +874,7 @@ def tone(instrument: Dict[str, Any], chain, rig: Optional[str], note: str, data_
     if against:
         import tempfile
         with tempfile.TemporaryDirectory(prefix="studio-against-") as tmp:
-            got = _record_guitars(against, Path(tmp))
+            got = _record_stem(against, Path(tmp), "other")
             if "error" in got:
                 return got
             return _tone(inst, chain, note, data_dir, got)
