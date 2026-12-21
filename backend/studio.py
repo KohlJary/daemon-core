@@ -335,8 +335,8 @@ def _crashed_synths() -> set:
 
 def _map_kinds(maps: Path) -> Dict[str, str]:
     """Each Monochord map by folder: "synth" or "effect", from its map.json (a synth map has
-    "synth", an effect map "effect"). LV2 synths (amsynth, Helm) are mapped and can't play
-    in a song yet, so they mustn't be offered as effects (Orphic 515ff55)."""
+    "synth", an effect map "effect"), so a mapped synth is never offered as an effect. A
+    folder like amsynth@synth-strings-1 is a synth mapped from one of its patches."""
     out = {}
     if not maps.exists():
         return out
@@ -353,7 +353,7 @@ def _map_kinds(maps: Path) -> Dict[str, str]:
 
 def help_text(data_dir=None) -> Dict[str, Any]:
     maps = ORPHIC_HOME / "maps"
-    synths = ["vitalium", "nekobi", "surge", "sfizz", "kars"]
+    synths = ["vitalium", "nekobi", "surge", "sfizz", "kars", "amsynth", "helm"]   # amsynth, helm: LV2 (Orphic 6c25d27)
     crashed = _crashed_synths()
     belt = sorted(p.stem for p in _belt(data_dir).glob("*.json")) if _belt(data_dir).exists() else []
     return {
@@ -374,7 +374,8 @@ def help_text(data_dir=None) -> Dict[str, Any]:
                                  if kind == "effect" and n.lower() not in synths),
         "other_synths_mapped": {n: "mapped (studio map), not playable in my songs yet"
                                 for n, kind in sorted(_map_kinds(maps).items())
-                                if kind == "synth" and n.lower() not in synths},
+                                if kind == "synth" and "@" not in n and n.lower() not in synths},
+        "maps_from_a_patch": sorted(n for n, kind in _map_kinds(maps).items() if kind == "synth" and "@" in n),
         "my_gun_belt": belt or "empty (studio patch puts one on)",
     }
 
