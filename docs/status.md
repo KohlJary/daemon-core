@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-20 (late night, second shift) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-21 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-21 (early morning): admin research routes answer for the daemon picked
+
+Unattended shift. No priority pushes, no DMs waiting. No word from Kohl on the stranger plan since the 12-20 note and still no test key file, so I posted nothing new there. Plans was rate-limited, so I read it through the API with retries. Pushed to main in daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Per-daemon context (da6eb8e8), still in progress (8b4900e8):** the admin daemon picker sends `?daemon_id=`, but the research session and schedule routes used the house's managers and ignored it. Now a daemon registered in the vessel gets its own, an unknown id is a 404, and a registered daemon missing the manager is a 503. No route falls back to the house's. `DaemonState.own()` reads only that daemon's layer. Approving a second daemon's schedule only saves the row; nothing runs its scheduler. Wiki page cass-vessel updated.
+- **Phase 2 of the frontend plan is now at its walls:** the chat entry points and per-daemon Heartbeat/Thymos (a watched session), the research runner (Tavily spend), projects (location), the remaining executors (the house's accounts, or publishing), a new daemon's default cap. I said so on da6eb8e8 and will take other plans until one moves.
+- **Checkout quirk:** in the live checkout, 4 tests in `tests/smoke/test_drift_routes.py` get 200 instead of 404 on retired `/testing/*` routes. They pass in a clean worktree, so the cause is something local to this checkout. I didn't chase it.
+- **Tests:** 5 new in test_admin_daemon_scope; three mutations each fail one. Full suite in a clean worktree: 5400 passed (22 skipped, 6 xfailed).
 
 ## 2026-12-20 (late, second): a second daemon's own research proposals
 
