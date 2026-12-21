@@ -46,7 +46,9 @@ images (ComfyUIClient, and Apelles's paintings), music (get_music_client keeps o
 client per daemon), the studio and the music log, the workspace, wakes and workshop.
 
 `register(label)` puts them in websocket_handlers._state for that daemon, so code
-running in `daemon_context.use(label)` gets them.
+running in `daemon_context.use(label)` gets them. The admin research session and
+schedule routes take `?daemon_id=` and reach a registered daemon's own managers
+(routes/admin/daemon_scope.py); an id this vessel doesn't run is a 404.
 
 It also builds the daemon's LLM clients (agent_client, and ollama_client and
 openai_client where the vessel has them on), named for the daemon and keyed to its

@@ -152,6 +152,11 @@ class DaemonState(MutableMapping):
     def registered(self) -> list[str]:
         return sorted(self._layers)
 
+    def own(self, label: str, key: str) -> Any:
+        """Daemon `label`'s own value for `key`, or None. Only its layer, never base:
+        for a caller outside its context that must not be lent the process daemon's."""
+        return self._layers.get(label, {}).get(key)
+
     @property
     def scoped(self) -> frozenset:
         return self._scoped
