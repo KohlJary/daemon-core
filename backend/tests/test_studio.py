@@ -80,6 +80,18 @@ def test_patch_goes_on_the_gun_belt(tmp_path, monkeypatch):
     assert out["saved"] == "glass-bass"
     saved = json.loads((tmp_path / "studio" / "belt" / "glass-bass.json").read_text())
     assert saved["synth"] == "vitalium" and saved["params"]["filter_1_cutoff"] == 40
+    assert "start" not in saved and "starts_from" not in out
+
+
+def test_a_patch_can_start_from_one_of_the_synths_own(tmp_path, monkeypatch):
+    monkeypatch.setattr(ST, "enabled", lambda: True)
+    out = ST.handle({"action": "patch", "name": "growl", "synth": "surge", "start": " Bass 1 ",
+                     "params": {"a_filter_1_cutoff": 0.45}}, tmp_path)
+    saved = json.loads((tmp_path / "studio" / "belt" / "growl.json").read_text())
+    assert saved["start"] == "Bass 1" and saved["params"] == {"a_filter_1_cutoff": 0.45}
+    assert "Bass 1" in out["starts_from"]
+    assert "start" in ST.TOOL["input_schema"]["properties"]
+    assert "start:" in ST.help_text(tmp_path)["playing_from_a_patch"]
 
 
 def test_the_lever_and_where_she_has_it(monkeypatch):

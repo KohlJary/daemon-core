@@ -145,6 +145,9 @@ TOOL = {
             "params": {"type": "object", "description": "patch: the synth's settings by parameter name; space: the "
                                                          "room's numbers (size, damping, walls_ms, amount, tone_hz, width)"},
             "notes": {"type": "string", "description": "patch/space: what it's for, how it sounds, in my words"},
+            "start": {"type": "string", "description": "patch: one of the synth's own patches to start from, by name "
+                                                       "(surge \"Bass 1\", amsynth \"Synth Strings 1\"); params are "
+                                                       "turned from there, as its map from that patch shows"},
         },
         "required": ["action"],
     },
@@ -376,6 +379,9 @@ def help_text(data_dir=None) -> Dict[str, Any]:
                                 for n, kind in sorted(_map_kinds(maps).items())
                                 if kind == "synth" and "@" not in n and n.lower() not in synths},
         "maps_from_a_patch": sorted(n for n, kind in _map_kinds(maps).items() if kind == "synth" and "@" in n),
+        "playing_from_a_patch": "start: \"Bass 1\" on an instrument (or on a patch) plays the synth from that patch "
+                                "of its own, with params turned from there; surge@bass-1's map shows its knobs from "
+                                "there. Surge's factory patches and amsynth's banks go by name.",
         "my_gun_belt": belt or "empty (studio patch puts one on)",
     }
 
@@ -969,16 +975,23 @@ def rig(name: str, chain, notes: str, data_dir=None) -> Dict[str, Any]:
 # the gun belt, and maps
 # ---------------------------------------------------------------------------
 
-def patch(name: str, synth: str, params: Dict[str, Any], notes: str, data_dir=None) -> Dict[str, Any]:
+def patch(name: str, synth: str, params: Dict[str, Any], notes: str, data_dir=None,
+          start: Optional[str] = None) -> Dict[str, Any]:
     name = re.sub(r"[^a-z0-9_-]+", "-", (name or "").lower()).strip("-")
     if not name or not synth:
         return {"error": "a patch needs a name and a synth"}
     belt = _belt(data_dir)
     belt.mkdir(parents=True, exist_ok=True)
     p = belt / f"{name}.json"
-    p.write_text(json.dumps({"name": name, "synth": synth, "params": params or {}, "notes": notes or "",
-                             "saved": datetime.now().isoformat(timespec="seconds")}, indent=1))
-    return {"saved": name, "use_it": f"an instrument with patch: {name}"}
+    d = {"name": name, "synth": synth, "params": params or {}, "notes": notes or "",
+         "saved": datetime.now().isoformat(timespec="seconds")}
+    if (start or "").strip():
+        d["start"] = start.strip()   # Orphic plays the synth from this patch of its own, then turns params
+    p.write_text(json.dumps(d, indent=1))
+    out = {"saved": name, "use_it": f"an instrument with patch: {name}"}
+    if d.get("start"):
+        out["starts_from"] = f"{synth}'s own patch {d['start']!r}; if the name isn't one of its patches, the render says so"
+    return out
 
 
 def synth_map(synth: str) -> Dict[str, Any]:
@@ -1008,7 +1021,8 @@ def handle(a: Dict[str, Any], data_dir=None) -> Dict[str, Any]:
     if action == "help":
         return help_text(data_dir)
     if action == "patch":
-        return patch(a.get("name"), a.get("synth"), a.get("params") or {}, a.get("notes") or "", data_dir)
+        return patch(a.get("name"), a.get("synth"), a.get("params") or {}, a.get("notes") or "", data_dir,
+                     start=a.get("start"))
     if action == "map":
         return synth_map(a.get("synth") or "")
     if action == "form":
