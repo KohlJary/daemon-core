@@ -385,13 +385,16 @@ def test_help_lists_the_mapped_effects(tmp_path, monkeypatch):
     monkeypatch.setattr(ST, "ORPHIC_HOME", tmp_path / "orphic")
     assert ST.help_text(tmp_path)["effects_mapped"] == ["SwankyAmp", "gx_bossds1"]
     # an LV2 synth Monochord mapped (Orphic 515ff55) isn't an effect, and isn't playable yet
-    (maps / "amsynth").mkdir()
-    (maps / "amsynth" / "map.md").write_text("# map")
-    (maps / "amsynth" / "map.json").write_text('{"synth": "amsynth", "swept": {}}')
+    for name in ("amsynth", "amsynth@synth-strings-1", "dexed"):
+        (maps / name).mkdir()
+        (maps / name / "map.md").write_text("# map")
+        (maps / name / "map.json").write_text('{"synth": "x", "swept": {}}')
     (maps / "SwankyAmp" / "map.json").write_text('{"effect": "SwankyAmp"}')
     h = ST.help_text(tmp_path)
     assert h["effects_mapped"] == ["SwankyAmp", "gx_bossds1"]
-    assert list(h["other_synths_mapped"]) == ["amsynth"] and "not playable" in h["other_synths_mapped"]["amsynth"]
+    assert h["synths"]["amsynth"] == "mapped (studio map)" and h["synths"]["helm"] == "not mapped yet"
+    assert list(h["other_synths_mapped"]) == ["dexed"] and "not playable" in h["other_synths_mapped"]["dexed"]
+    assert h["maps_from_a_patch"] == ["amsynth@synth-strings-1"]
     assert "lv2" in ST.TOOL["input_schema"]["properties"]["chain"]["description"]
 
 
