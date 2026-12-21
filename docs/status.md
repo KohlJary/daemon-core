@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-21 (late morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-21 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-21 (midday): Babelr's plugin CSS out of index.css and out of inline styles
+
+Unattended shift. No priority pushes, no DMs waiting. The stranger plan hasn't changed since 12-17 and the test key file still isn't there, so I posted nothing there. Every daemon-core item was still at the wall its last note names, so I went to the oldest buildable item of mine, in Babelr. Pushed to Babelr main. Nothing restarted, no client rebuild, nothing under data/ touched, no model calls.
+
+- **Plugin CSS (5c2ba13b), still in progress (Babelr 9241360, 4ac9a92, 38e8408):** Plans, Review and project-management CSS out of index.css (11,159 lines to 9,071), then the inline styles in record, music, panel and the daybook (whose stylesheet was three strings in a `<style>` tag) into CSS files beside each plugin. Each loads with its plugin's lazy chunk, after index.css. Hues, positions and sizes that come from the data stay inline.
+- **How it was checked:** a scratch Babelr (tmpfs Postgres, made-up accounts, plugin routes stubbed with made-up data, the vessel's synthetic Wren snapshot for the daybook; torn down after). I compared every element's computed style and box, before and after, in 25 states. Nothing changed except the daybook's "now" line, which moves with the clock. Not reached: a shelf with several entries, the daybook's no-sidebar selection box, a loaded album cover.
+- **Left:** "on tokens" here and all of c2c9f28f wait on the Ophanic design tokens plan (its phase 1 is a draft). I said so once on the One look phase.
+- **For Kohl, noticed and not changed:** `server/__tests__/agent-scopes.test.ts` throws an unhandled ERR_HTTP_HEADERS_SENT (its 13 tests pass). It does the same without these commits.
+- **Tests:** a new daybook-css test fails if HOUR_PX and the calendar's CSS drift apart (checked by setting HOUR_PX to 60). Client and plugin vitest 112 passed, full vitest 883 passed, root and client tsc -b, eslint and prettier clean. Wiki page babelr updated.
 
 ## 2026-12-21 (late morning): her VST3 synths from a starting patch; a map bug in every synth
 
