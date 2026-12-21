@@ -333,6 +333,24 @@ def _crashed_synths() -> set:
     return {Path(k.split("|")[0]).name.split(".")[0].lower() for k, ok in known.items() if not ok}
 
 
+def _map_kinds(maps: Path) -> Dict[str, str]:
+    """Each Monochord map by folder: "synth" or "effect", from its map.json (a synth map has
+    "synth", an effect map "effect"). LV2 synths (amsynth, Helm) are mapped and can't play
+    in a song yet, so they mustn't be offered as effects (Orphic 515ff55)."""
+    out = {}
+    if not maps.exists():
+        return out
+    for p in maps.iterdir():
+        if not (p / "map.md").exists():
+            continue
+        try:
+            d = json.loads((p / "map.json").read_text())
+        except (OSError, ValueError):
+            d = {}
+        out[p.name] = "synth" if "synth" in d else "effect"
+    return out
+
+
 def help_text(data_dir=None) -> Dict[str, Any]:
     maps = ORPHIC_HOME / "maps"
     synths = ["vitalium", "nekobi", "surge", "sfizz", "kars"]
@@ -352,8 +370,11 @@ def help_text(data_dir=None) -> Dict[str, Any]:
                                "\"ratio\": 20, \"release_ms\": 15}) or the amp fills the gaps and fast riffs smear",
         "drum_kit_808": "kick snare clap hat open rim cowbell low_tom mid_tom high_tom cymbal clave maracas; "
                         "samples: {kick: BD7510} picks tone and decay (BDttdd, positions 00 25 50 75 10)",
-        "effects_mapped": sorted(p.name for p in maps.iterdir() if (p / "map.md").exists()
-                                 and p.name.lower() not in synths) if maps.exists() else [],
+        "effects_mapped": sorted(n for n, kind in _map_kinds(maps).items()
+                                 if kind == "effect" and n.lower() not in synths),
+        "other_synths_mapped": {n: "mapped (studio map), not playable in my songs yet"
+                                for n, kind in sorted(_map_kinds(maps).items())
+                                if kind == "synth" and n.lower() not in synths},
         "my_gun_belt": belt or "empty (studio patch puts one on)",
     }
 
