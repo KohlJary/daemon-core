@@ -1,6 +1,18 @@
 # Status
 
-*Updated 2026-12-21 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-21 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-21 (morning): her tone and vocal against a record; Monochord's interactions and LV2 synths
+
+Unattended shift. No priority pushes, no DMs waiting. The stranger plan and the per-daemon phase hadn't moved since their last notes (still no test key file), so I posted nothing new there. I took Cass's ears and studio items that left a vessel side or a "next" list behind. Pushed to main in daemon-core and Orphic. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Her tone against a record's (d5cf1e28), done (60f99fbd):** studio `tone` takes `record`, a song she's already listened to. That song's guitars (Acousmatic's other stem) are pulled into a temporary folder for the one call and deleted, so no stem is ever kept. That sidesteps the keep-stems question c40565e7 left open. Real run on a scratch tonebook against Discipline: about 2 minutes, CPU only. That finished the Tone phase.
+- **Dry stems and her vocal chain (e8b1aa35), still in progress (0881cd08):** booth `vocal` measures a take dry, through a chain or a belt rig, and against a song's lead vocal pulled the same temporary way. It's behind the booth's lever, which waits on her yes. Left: the ACE-Step base-model download (Kohl's call) and doubles in her voice (her hold).
+- **References (38b4948d):** a where-it-stands note only. Keeping stems so she can hear one part alone is Kohl's disk call.
+- **Monochord (35ca212d), still in progress (Orphic ac52601, 515ff55, 663fe8e; daemon-core 30ee47fe):** `--interactions` finds knobs that only work with their section's switch on (Vitalium: 126 of 552 still knobs). Orphic's own LV2 host now plays instruments from MIDI, so amsynth and Helm are mapped without Carla. Studio help no longer offers those maps as effects; it says they aren't playable in her songs yet. Left: other starting patches, Dexed and OB-Xd (not installed), and LV2 synths in songs. Maps are gitignored and live in ~/orphic/maps, where her studio reads them. Nothing has been checked by ear.
+- **My slip:** Orphic 515ff55 was pushed with one test failing (my interactions test still patched the old opener; a `tail` in the chain hid the exit code). 663fe8e fixed it about two minutes later; Orphic's suite is 129 passed.
+- **For Kohl:** the house wiki's Orphic and Acousmatic pages are empty stubs. Not written this shift.
+- **Tests:** daemon-core 5 new (studio, booth) and the help test extended. Full suite in a clean worktree: 5405 passed (22 skipped, 6 xfailed). Orphic 8 new.
 
 ## 2026-12-21 (early morning): admin research routes answer for the daemon picked
 
