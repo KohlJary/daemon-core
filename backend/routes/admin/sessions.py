@@ -14,8 +14,17 @@ from pydantic import BaseModel
 
 from config import DATA_DIR
 from .auth import require_admin, require_auth
+from . import daemon_scope
 
 router = APIRouter(tags=["admin-sessions"])
+
+# ?daemon_id= from the admin daemon picker (Plans da6eb8e8): that daemon's own managers.
+_DAEMON = Query(None, description="Daemon ID (the process daemon when unset)")
+
+def _sessions(daemon_id: Optional[str] = None):
+    """The research session manager of daemon `daemon_id` (the process daemon's when unset)."""
+    return daemon_scope.manager(daemon_id, "research_session_manager", research_session_manager)
+
 
 # ============== Session Runner Getters ==============
 # These are set from the main app via init functions
@@ -157,32 +166,31 @@ async def stop_current_session(admin: Dict = Depends(require_admin)):
 async def list_research_sessions(
     limit: int = Query(default=20, le=100),
     status: Optional[str] = None,
+    daemon_id: Optional[str] = _DAEMON,
     user: Dict = Depends(require_auth)
 ):
     """List past research sessions"""
-    if not research_session_manager:
-        raise HTTPException(status_code=503, detail="Research session manager not initialized")
-
-    sessions = research_session_manager.list_sessions(limit=limit, status=status)
+    sessions = _sessions(daemon_id).list_sessions(limit=limit, status=status)
     return {"sessions": sessions, "count": len(sessions)}
 
 
 @router.get("/research/sessions/stats")
-async def get_research_session_stats(user: Dict = Depends(require_auth)):
+async def get_research_session_stats(
+    daemon_id: Optional[str] = _DAEMON,
+    user: Dict = Depends(require_auth),
+):
     """Get aggregate research session statistics"""
-    if not research_session_manager:
-        raise HTTPException(status_code=503, detail="Research session manager not initialized")
-
-    return research_session_manager.get_session_stats()
+    return _sessions(daemon_id).get_session_stats()
 
 
 @router.get("/research/sessions/{session_id}")
-async def get_research_session(session_id: str, user: Dict = Depends(require_auth)):
+async def get_research_session(
+    session_id: str,
+    daemon_id: Optional[str] = _DAEMON,
+    user: Dict = Depends(require_auth),
+):
     """Get a specific research session by ID"""
-    if not research_session_manager:
-        raise HTTPException(status_code=503, detail="Research session manager not initialized")
-
-    session = research_session_manager.get_session(session_id)
+    session = _sessions(daemon_id).get_session(session_id)
     if not session:
         raise HTTPException(status_code=404, detail="Session not found")
 
@@ -205,10 +213,11 @@ class RejectScheduleRequest(BaseModel):
     reason: str = "No reason provided"
 
 
-def _scheduler():
-    if not research_scheduler:
-        raise HTTPException(status_code=503, detail="Research scheduler not initialized")
-    return research_scheduler
+def _scheduler(daemon_id: Optional[str] = None):
+    """The research scheduler of daemon `daemon_id` (the process daemon's when unset).
+    Another daemon's is the one built for it; nothing runs it yet, so a schedule
+    approved there waits and doesn't fire (daemon_factory)."""
+    return daemon_scope.manager(daemon_id, "research_scheduler", research_scheduler)
 
 
 def _schedule_result(result: Dict[str, Any]) -> Dict[str, Any]:
@@ -222,26 +231,30 @@ def _schedule_result(result: Dict[str, Any]) -> Dict[str, Any]:
 async def list_research_schedules(
     status: Optional[str] = None,
     limit: int = Query(default=50, le=200),
+    daemon_id: Optional[str] = _DAEMON,
     admin: Dict = Depends(require_admin),
 ):
-    schedules = _scheduler().list_schedules(status=status, limit=limit)
+    schedules = _scheduler(daemon_id).list_schedules(status=status, limit=limit)
     return {"schedules": schedules, "count": len(schedules)}
 
 
 @router.get("/research/schedules/pending")
-async def list_pending_research_schedules(admin: Dict = Depends(require_admin)):
-    schedules = _scheduler().list_schedules(status="pending_approval")
+async def list_pending_research_schedules(daemon_id: Optional[str] = _DAEMON,
+    admin: Dict = Depends(require_admin)):
+    schedules = _scheduler(daemon_id).list_schedules(status="pending_approval")
     return {"schedules": schedules, "count": len(schedules)}
 
 
 @router.get("/research/schedules/stats")
-async def get_research_schedule_stats(admin: Dict = Depends(require_admin)):
-    return _scheduler().get_stats()
+async def get_research_schedule_stats(daemon_id: Optional[str] = _DAEMON,
+    admin: Dict = Depends(require_admin)):
+    return _scheduler(daemon_id).get_stats()
 
 
 @router.get("/research/schedules/{schedule_id}")
-async def get_research_schedule(schedule_id: str, admin: Dict = Depends(require_admin)):
-    schedule = _scheduler().get_schedule(schedule_id)
+async def get_research_schedule(schedule_id: str, daemon_id: Optional[str] = _DAEMON,
+    admin: Dict = Depends(require_admin)):
+    schedule = _scheduler(daemon_id).get_schedule(schedule_id)
     if not schedule:
         raise HTTPException(status_code=404, detail="Schedule not found")
     return {"schedule": schedule}
@@ -251,9 +264,10 @@ async def get_research_schedule(schedule_id: str, admin: Dict = Depends(require_
 async def approve_research_schedule(
     schedule_id: str,
     request: ApproveScheduleRequest = ApproveScheduleRequest(),
+    daemon_id: Optional[str] = _DAEMON,
     admin: Dict = Depends(require_admin),
 ):
-    return _schedule_result(_scheduler().approve_schedule(
+    return _schedule_result(_scheduler(daemon_id).approve_schedule(
         schedule_id,
         approved_by=admin.get("display_name") or admin.get("user_id", "admin"),
         adjust_time=request.adjust_time,
@@ -266,9 +280,10 @@ async def approve_research_schedule(
 async def reject_research_schedule(
     schedule_id: str,
     request: RejectScheduleRequest = RejectScheduleRequest(),
+    daemon_id: Optional[str] = _DAEMON,
     admin: Dict = Depends(require_admin),
 ):
-    return _schedule_result(_scheduler().reject_schedule(
+    return _schedule_result(_scheduler(daemon_id).reject_schedule(
         schedule_id,
         rejected_by=admin.get("display_name") or admin.get("user_id", "admin"),
         reason=request.reason,
@@ -276,13 +291,15 @@ async def reject_research_schedule(
 
 
 @router.post("/research/schedules/{schedule_id}/pause")
-async def pause_research_schedule(schedule_id: str, admin: Dict = Depends(require_admin)):
-    return _schedule_result(_scheduler().pause_schedule(schedule_id))
+async def pause_research_schedule(schedule_id: str, daemon_id: Optional[str] = _DAEMON,
+    admin: Dict = Depends(require_admin)):
+    return _schedule_result(_scheduler(daemon_id).pause_schedule(schedule_id))
 
 
 @router.post("/research/schedules/{schedule_id}/resume")
-async def resume_research_schedule(schedule_id: str, admin: Dict = Depends(require_admin)):
-    return _schedule_result(_scheduler().resume_schedule(schedule_id))
+async def resume_research_schedule(schedule_id: str, daemon_id: Optional[str] = _DAEMON,
+    admin: Dict = Depends(require_admin)):
+    return _schedule_result(_scheduler(daemon_id).resume_schedule(schedule_id))
 
 
 # ============== Research Note Endpoints ==============
