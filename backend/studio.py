@@ -56,7 +56,10 @@ TOOL = {
         "committed; keep copies a sketch I like into a project's riffs.md. Rendering takes a minute or two; a noodle "
         "about twenty seconds. tone puts a guitar (default a real one, sampled: {\"sfz\": \"fsbs-direct\"}) through a chain or a "
         "rig and measures the tone: distortion character, how chords hold up, sustain, tightness, mud, fizz, "
-        "and what changed since my last try; rig saves a chain on my gun belt by name (an instrument uses it as "
+        "and what changed since my last try; with record (a song I've listened to) it also holds the tone against "
+        "that song's guitars (pulled out for this and not kept; keys and synths can ride along): where mine has more "
+        "or less from 200 Hz up, and which mapped knobs in my chain would move it closer. That takes a few minutes. "
+        "rig saves a chain on my gun belt by name (an instrument uses it as "
         "rig: name); map also shows what an amp's or pedal's knobs do (swankyamp, zamtube, and Guitarix's LV2 pedals "
         "and amps by name, like gx_bossds1; help lists every map). A chain step can be an LV2 one: {\"lv2\": "
         "\"gx_bossds1\", \"params\": {\"DRIVE\": 0.8}}, knobs in the units its map shows. clip writes a part as MIDI in a project "
@@ -94,7 +97,8 @@ TOOL = {
                                 "close", "reference"]},
             "record": {"type": "string", "description": "close: an album (or song) from my shelf to check a clip "
                                                         "against, with its style sheet if I've made one; reference: "
-                                                        "a song from my shelf to hold a draft against"},
+                                                        "a song from my shelf to hold a draft against; tone: a song "
+                                                        "from my shelf whose guitars to hold my tone against"},
             "chords": {"type": "string", "description": "close: the clip's progression as Roman numerals, like "
                                                         "\"i VI VII i\", to see which of the album's moves it uses"},
             "drums": {"type": "boolean", "description": "close: the clip is a drum clip"},
@@ -271,6 +275,29 @@ def reference_check(slug: str, n: Optional[int], record: str, data_dir=None) -> 
         return {"error": "couldn't compare: " + out["error"]}
     return {"draft": d["n"], "against": tracks[0]["title"] if len(tracks) == 1 else record,
             "reference": out["text"]}
+
+
+def _record_guitars(record: str, into: Path) -> Dict[str, Any]:
+    """The guitars of one song she's heard, separated into `into` for one tone comparison
+    (Plans d5cf1e28). Acousmatic's other stem: the harmonic part that isn't lead or bass,
+    so the guitars plus whatever keys and synths share their space. Separation is DSP on
+    the CPU, the same pass her listens run. The caller deletes `into` afterwards, so a
+    record's stems are never kept: nothing of the record can reach what she makes (38b4948d)."""
+    import listening as L
+    tracks, ready, err = _heard(record)
+    if err:
+        return err
+    if len(ready) > 1:
+        return {"error": f"{record!r} names {len(ready)} songs I've heard; name one"}
+    t = next(t for t in tracks if L._ready(t) == ready[0])
+    out = _acousmatic(["listen", str(L.MUSIC_DIR / t["id"]), "-o", str(into), "--stems", "--no-score", "--offline"],
+                      timeout=L.LISTEN_TIMEOUT)
+    if "error" in out:
+        return {"error": "couldn't pull the guitars out: " + out["error"]}
+    stem = into / "stems" / "other.flac"
+    if not stem.exists():
+        return {"error": "my ears listened but wrote no guitar stem"}
+    return {"stem": stem, "title": t.get("title") or record}
 
 
 # ---------------------------------------------------------------------------
@@ -837,10 +864,22 @@ def _tonebook(data_dir=None) -> Path:
     return _root(data_dir) / "tonebook"
 
 
-def tone(instrument: Dict[str, Any], chain, rig: Optional[str], note: str, data_dir=None) -> Dict[str, Any]:
+def tone(instrument: Dict[str, Any], chain, rig: Optional[str], note: str, data_dir=None,
+         against: Optional[str] = None) -> Dict[str, Any]:
     inst = dict(instrument or {"sfz": "fsbs-direct"})
     if rig:
         inst["rig"] = rig
+    if against:
+        import tempfile
+        with tempfile.TemporaryDirectory(prefix="studio-against-") as tmp:
+            got = _record_guitars(against, Path(tmp))
+            if "error" in got:
+                return got
+            return _tone(inst, chain, note, data_dir, got)
+    return _tone(inst, chain, note, data_dir, None)
+
+
+def _tone(inst: Dict[str, Any], chain, note: str, data_dir, record: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     book = _tonebook(data_dir)
     book.mkdir(parents=True, exist_ok=True)
     prev = sorted((p for p in book.glob("*/tone.json")), key=lambda p: int(p.parent.name))
@@ -852,6 +891,8 @@ def tone(instrument: Dict[str, Any], chain, rig: Optional[str], note: str, data_
         args += ["--chain", json.dumps(chain)]
     if prev:
         args += ["--previous", str(prev[-1])]
+    if record:
+        args += ["--against", str(record["stem"])]
     env = {**os.environ, "ORPHIC_BELT": str(_belt(data_dir))}
     try:
         r = subprocess.run(args, capture_output=True, text=True, timeout=300, env=env)
@@ -863,13 +904,20 @@ def tone(instrument: Dict[str, Any], chain, rig: Optional[str], note: str, data_
         shutil.rmtree(d, ignore_errors=True)
         return {"error": f"it didn't play: {out['error']}"}
     (d / "tone.json").write_text(json.dumps(out["tone"], indent=1))
+    vs = None
+    if record:
+        vs = out.get("against") or {"error": "the probe ran but didn't compare"}
+        vs = {"song": record["title"], **vs}
     (d / "try.json").write_text(json.dumps({"n": n, "at": datetime.now().isoformat(timespec="seconds"),
                                             "instrument": inst, "chain": chain or [], "note": note or "",
-                                            "in_words": out.get("in_words")}, indent=1))
+                                            "in_words": out.get("in_words"),
+                                            **({"against": vs} if vs else {})}, indent=1, default=float))
     res = {"try": n, "in_words": out.get("in_words"), "tone": out.get("tone"),
            "what_the_numbers_are": out.get("labels")}
     if out.get("since_last_try"):
         res["since_last_try"] = out["since_last_try"]
+    if vs:
+        res["against"] = vs
     return res
 
 
@@ -960,7 +1008,8 @@ def handle(a: Dict[str, Any], data_dir=None) -> Dict[str, Any]:
             return {"error": "clips live in a project: which one (project)?"}
         return clip(slug, a.get("name"), a.get("riff"), a.get("clip_notes"), a.get("bars"), action == "clips", data_dir)
     if action == "tone":
-        return tone(a.get("instrument") or {}, a.get("chain"), a.get("name"), a.get("note") or "", data_dir)
+        return tone(a.get("instrument") or {}, a.get("chain"), a.get("name"), a.get("note") or "", data_dir,
+                    against=(a.get("record") or "").strip() or None)
     if action == "rig":
         return rig(a.get("name"), a.get("chain"), a.get("notes") or "", data_dir)
     if action == "noodle":

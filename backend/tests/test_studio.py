@@ -137,6 +137,10 @@ out = {"tone": t, "in_words": ["driven" if drive > 0.3 else "clean"], "labels": 
 if "--previous" in args:
     prev = json.loads(Path(args[args.index("--previous") + 1]).read_text())
     out["since_last_try"] = [f"fizz: {prev['band_fizz_db']} -> {t['band_fizz_db']}"]
+if "--against" in args:
+    stem = Path(args[args.index("--against") + 1])
+    out["against"] = {"stem_was_there": stem.exists(), "stem": str(stem), "gap_rms_db": 8.4,
+                      "in_words": ["Less than the record's guitars in: mids (-4 dB)."]}
 print(json.dumps(out))
 '''
 
@@ -445,3 +449,57 @@ def test_reference_holds_a_draft_against_one_song(heard, monkeypatch):
     assert out["draft"] == 3 and out["reference"] == "reference: checked\n"
     assert calls[-1][5] == str(mine)
     assert "name one" in ST.handle({"action": "reference", "project": "p", "record": "Night Drive"}, tmp_path)["error"]
+
+
+# Her tone against a record's guitars (Plans d5cf1e28): the song's other stem, made for the
+# one comparison and never kept.
+
+def test_tone_against_a_song_pulls_its_guitars_compares_and_keeps_no_stem(tmp_path, monkeypatch):
+    import sys
+    import listening as L
+    fake = tmp_path / "orphic"
+    fake.write_text(TONE.replace("#!/usr/bin/env python3", f"#!{sys.executable}"))
+    fake.chmod(0o755)
+    monkeypatch.setattr(ST, "ORPHIC", str(fake))
+    monkeypatch.setattr(ST, "enabled", lambda: True)
+    tracks = [{"id": f"x/{i}.flac", "artist": "Band", "album": "Night Drive", "title": f"Song {i}"} for i in (1, 2)]
+    monkeypatch.setattr(L, "index", lambda *a, **k: tracks)
+    recs = {t["title"]: tmp_path / "listening" / t["title"].replace(" ", "") for t in tracks}
+    monkeypatch.setattr(L, "_ready", lambda t: recs.get(t["title"]))
+    monkeypatch.setattr(L, "MUSIC_DIR", tmp_path / "music")
+    calls = []
+
+    def acousmatic(args, timeout=600):
+        calls.append(args)
+        out = Path(args[args.index("-o") + 1])
+        (out / "stems").mkdir(parents=True)
+        (out / "stems" / "other.flac").write_bytes(b"fLaC")
+        return {"text": "done"}
+    monkeypatch.setattr(ST, "_acousmatic", acousmatic)
+
+    r = ST.handle({"action": "tone", "record": "Song 2", "chain": [{"plugin": "swankyamp"}]}, tmp_path)
+    assert r["try"] == 1 and r["against"]["song"] == "Song 2" and r["against"]["stem_was_there"] is True
+    a = calls[-1]
+    assert a[0] == "listen" and a[1] == str(tmp_path / "music" / "x/2.flac")
+    assert "--stems" in a and "--no-score" in a and "--offline" in a
+    stem = Path(r["against"]["stem"])
+    assert not stem.exists() and not stem.parent.parent.exists()      # the record's stems aren't kept
+    kept = json.loads((tmp_path / "studio" / "tonebook" / "1" / "try.json").read_text())
+    assert kept["against"]["gap_rms_db"] == 8.4 and kept["against"]["song"] == "Song 2"
+
+    assert "name one" in ST.handle({"action": "tone", "record": "Night Drive"}, tmp_path)["error"]
+    assert "nothing on my shelf" in ST.handle({"action": "tone", "record": "Nope"}, tmp_path)["error"]
+    plain = ST.handle({"action": "tone"}, tmp_path)
+    assert "against" not in plain and plain["try"] == 2 and len(calls) == 1
+
+
+def test_tone_against_stops_before_the_probe_when_the_guitars_cant_be_pulled(tmp_path, monkeypatch):
+    import listening as L
+    monkeypatch.setattr(ST, "enabled", lambda: True)
+    monkeypatch.setattr(L, "index", lambda *a, **k: [{"id": "a.flac", "artist": "B", "album": "C", "title": "D"}])
+    monkeypatch.setattr(L, "_ready", lambda t: tmp_path / "rec")
+    monkeypatch.setattr(ST, "_acousmatic", lambda args, timeout=600: {"error": "boom"})
+    ran = []
+    monkeypatch.setattr(ST, "_tone", lambda *a, **k: ran.append(a) or {"try": 1})
+    r = ST.handle({"action": "tone", "record": "D"}, tmp_path)
+    assert "couldn't pull the guitars out: boom" == r["error"] and not ran
