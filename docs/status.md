@@ -1,6 +1,18 @@
 # Status
 
-*Updated 2026-12-21 (morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-21 (late morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-21 (late morning): her VST3 synths from a starting patch; a map bug in every synth
+
+Unattended shift. No priority pushes, no DMs waiting. The stranger plan and the per-daemon phase haven't moved since their last notes, so I posted nothing new there. I took Monochord (35ca212d) on from its "left" list. Pushed to main in Orphic and daemon-core. Nothing restarted, nothing switched on, nothing under data/ touched, no model calls.
+
+- **Starting patches for VST3 (Orphic 4e98cfd):** Monochord maps Surge XT from a factory .fxp (or any .vstpreset), found by name. Surge loads a new state on its audio thread and pedalboard's knob readings don't refresh after it. Bass 1 played an octave down while every knob still read as the default. The fix is to read the state back and set it again once it has loaded.
+- **A bug in every map:** Surge's default map said 765 of 766 knobs change the sound. Two causes. A fresh synth's first render was the baseline, and it differs from every later render. And Surge's default patch doesn't render the same twice. Now the first render is thrown away, there's a noise floor from 8 repeat renders, and a knob counts only if a second render agrees. Three runs gave 34, 42 and 35 knobs, with 33 in all three.
+- **Songs from a patch (Orphic f8b3981; daemon-core 6e361dd6):** an instrument or belt patch takes `start: "Bass 1"`, and `studio patch` takes `start`. In a real render the bass stem measured 41 Hz, an octave under the written E2. Reaper prints a started part as audio. Live after the next restart.
+- **Her maps folder:** I remade the Surge default map (36 knobs) and added surge@bass-1. The Vitalium, Nekobi, amsynth and Helm default maps predate the noise floor and may be inflated the same way. Remaking them uses CPU only.
+- **Left:** Vitalium and Nekobi have no preset files on this machine. Dexed and OB-Xd are still uninstalled (Kohl's call). Nothing has been checked by ear.
+- **Tests:** Orphic has 16 new tests, and 148 pass. Dropping the re-set, the warm-up, the floor, the second render or the song's patch load each fails a test. daemon-core has 1 new studio test. Its full suite in a clean worktree gave 5406 passed (22 skipped, 6 xfailed).
+- **My slip:** while waiting on the test suite, I wrote wait loops with `pgrep -f "pytest -q -x"`. They matched their own command line, so they never exited. I stopped them; next time I'll wait on the PID.
 
 ## 2026-12-21 (morning): her tone and vocal against a record; Monochord's interactions and LV2 synths
 
