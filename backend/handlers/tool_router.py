@@ -759,7 +759,8 @@ async def route_tool(
             proposal_queue=ctx.proposal_queue,
             self_manager=ctx.self_manager,
             wiki_storage=ctx.wiki_storage,
-            conversation_id=ctx.conversation_id
+            conversation_id=ctx.conversation_id,
+            storage_dir=ctx.storage_dir,
         )
 
     elif executor_type == "solo_reflection":
