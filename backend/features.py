@@ -359,6 +359,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "provider pulled in, as source, id and a hash of the text, never the text. A log only. Off in every "
            "profile: a new record about what a daemon was given to think with, so on only with that daemon's yes",
            default=False, where="agent_loop.session.run_session_turn"),
+    _lever("used_marks", "At a loop session's end, which of the items in its prompt its output repeated "
+           "wording from (used_marks.py): a run of 5+ words, not only common ones, in a step's text or a tool "
+           "call's input. The log keeps marks (item id, hash, where, run length), never text; the cockpit's "
+           "'used' column shows them labelled 'by wording'. Needs prompt_provenance on too. Off in every "
+           "profile: a new record about a daemon's turns, so on only with that daemon's yes (Plans a33e2afb)",
+           default=False, where="agent_loop.session.run_session_turn, prompt_provenance.collecting"),
     _lever("trace_asks", "Asks about her traces (trace_policy.py): when her TRACE_ACCESS rules say to ask her "
            "before a reader sees a part of a session, the open asks go in her session prompt and she gets "
            "answer_trace_ask; her answers are logged. Off in every profile: a new thing in her prompt, so on "

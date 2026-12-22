@@ -555,6 +555,43 @@ def test_a_real_session_log_reads_as_a_house_turn_trace(session_env, levers):
     assert trace["tokens"]["input"] == log["total_input_tokens"]
 
 
+def test_a_real_session_marks_what_its_output_repeated_only_with_the_lever(session_env, levers, monkeypatch):
+    """used_marks (Plans e17b7f32): a provider's item, quoted by the session, is
+    marked in the log by id and place, with no text; off, nothing is marked."""
+    import prompt_provenance as pp
+    import turn_trace
+    from agent_loop import assemble as asm
+    runner, managers, fake = session_env
+    item = "Low tide uncovers the old causeway out to the island twice a day."
+
+    def provider(daemon_id):
+        pp.note("memory", "mem:7", item)
+        return "## Lately\n\n" + item
+    monkeypatch.setattr(asm, "_self_context", provider)
+
+    def run(on):
+        for f in (runner.logs_dir / "reflection").rglob("*.json"):
+            f.unlink()
+        fake.queue_tool_use("add_observation", {"observation": "The causeway out to the island fascinates me."})
+        fake.queue_tool_use("session_complete", {"summary": "I wrote about how low tide uncovers the old causeway."})
+        with levers(agent_loop=True, prompt_provenance=True, used_marks=on):
+            assert _reflect(managers).success
+        return json.loads(next((runner.logs_dir / "reflection").rglob("*.json")).read_text())
+
+    off = run(False)
+    assert "used_marks" not in off
+    on = run(True)
+    marks = {m["section"]: m for m in on["used_marks"]["marks"]}
+    assert marks["self_context"]["id"] == "mem:7"
+    assert marks["self_context"]["overlap"]["where"] == ["tool:add_observation", "tool:session_complete"]
+    # The first run's observation is in this run's self-model, and add_observation repeated it:
+    # a real provider's item, marked by its own id.
+    assert marks["self_model"]["overlap"]["where"] == ["tool:add_observation"] and len(marks) == 2
+    assert "causeway" not in json.dumps(on["used_marks"]) and "causeway" not in json.dumps(on["prompt_provenance"])
+    trace = turn_trace.from_session_log(on, agent="d1")
+    assert trace["context"]["used"]["marks"][0]["id"] == "mem:7"
+
+
 def test_a_session_feeds_the_cockpit_as_it_happens_only_when_her_traces_are_open(session_env, levers,
                                                                                     monkeypatch):
     """trace_live.py (Plans 55073edc): each step as it happens, in the cockpit's

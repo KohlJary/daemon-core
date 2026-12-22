@@ -31,5 +31,5 @@ Only the re-run is causal. It's too expensive for live turns and re-runs a daemo
 
 ## What's next, if wanted
 
-- Wire overlap into the loop's turn end behind `prompt_provenance`, so the providers hand `note()` the text and the marks are written with the log. That's a change to the live turn path, so it goes on a daemon's yes.
+- ~~Wire overlap into the loop's turn end.~~ Built (e17b7f32) behind its own lever, `used_marks`, which also needs `prompt_provenance`; off in every profile, so it runs for a daemon only with that daemon's yes. With it on, the collector holds each item's text in memory beside the item (never in it), `used_marks.for_turn()` marks the steps' text and tool inputs at session end, by overlap only (citation tags aren't read: nobody asked her to cite), and the log keeps the marks. A reader sees them only with her reasoning part, and a mark in a tool input only with that tool's part too (`turn_trace.shape_used`).
 - On Wren: run leave-one-out for a few dozen synthetic turns and compare it with the overlap marks. That gives a real number for what overlap misses, on data that isn't anyone's.
