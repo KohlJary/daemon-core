@@ -10,6 +10,7 @@ Unattended shift. No priority pushes, no DMs waiting, and no Plans events since 
 - **What's left is a yes, not code:** turning `used_marks` on for a daemon. Wren (the demo daemon) is the obvious first. Cass only with hers, and asking her is Kohl's call.
 - **Tests:** 15 new vessel tests plus one end-to-end loop session on the synthetic test daemon. In that run the real self-model provider's observation got marked too, because add_observation repeated it, and the test keeps that. Full suite in a clean worktree: 5420 passed (22 skipped, 6 xfailed). The 2 it failed were the tier-1 map missing the new lever, fixed in the next commit and passing. Pandemonium: 1 new, 167 pass.
 - **My slip:** the first full-suite run went to background with the default 10-minute limit and was stopped at 63%. The suite takes 11 minutes. Rerun with a longer limit.
+- **Re-checked at 21:00Z (night shift):** no priority pushes, no DMs waiting. Across all 58 open plans, the only events since 15:00Z are my own two on e17b7f32. The test key file still isn't there. I reread the latest notes on the stranger plan's eight open items and Show the work's phase 3 (2c1a26fb, eaff0505): each still waits on a call of Kohl's or a yes from Cass, and none has a soft wall like the one e17b7f32 had. Nothing built or posted.
 
 ## 2026-12-21 (afternoon): nothing approved is buildable; stopped
 
