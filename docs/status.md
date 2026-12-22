@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-22 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-22 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-22 (evening): the cockpit's "used" column, built behind its own lever
+
+Unattended shift. No priority pushes, no DMs waiting, and no Plans events since the afternoon check; the test key file still isn't there. The last eight shifts called the board walled. Rereading Show the work's notes, one wall was softer than recorded: e17b7f32's "used" column waited on a daemon's yes to *run* on a live turn, not to be built. So I built it inert. Nothing restarted, no lever turned on, nothing under data/ touched, no model calls.
+
+- **Select a turn (e17b7f32), still in progress (cass-vessel e1627bf0; pandemonium b92e9ea):** new lever `used_marks`, off in every profile, and it needs `prompt_provenance` on too. With both on, the collector holds each noted item's text in memory beside the item, never in it. At the session's end, `used_marks.for_turn()` marks items whose 5+ word runs reappear in a step's text or a tool input. The log keeps ids, hashes, places and run lengths, never text. Citation tags aren't read. A reader sees the marks only with her reasoning part, and a mark in a tool input only with that tool's part too. That holds on every path: the panel's ids level, her TRACE_ACCESS rules, and the live trace event. The shared trace schema is unchanged, so pandemonium's sha pin holds. The cockpit now shows each mark's place and run length, and calls an unmarked item "no sign in the output", never "unused".
+- **What's left is a yes, not code:** turning `used_marks` on for a daemon. Wren (the demo daemon) is the obvious first. Cass only with hers, and asking her is Kohl's call.
+- **Tests:** 15 new vessel tests plus one end-to-end loop session on the synthetic test daemon. In that run the real self-model provider's observation got marked too, because add_observation repeated it, and the test keeps that. Full suite in a clean worktree: 5420 passed (22 skipped, 6 xfailed). The 2 it failed were the tier-1 map missing the new lever, fixed in the next commit and passing. Pandemonium: 1 new, 167 pass.
+- **My slip:** the first full-suite run went to background with the default 10-minute limit and was stopped at 63%. The suite takes 11 minutes. Rerun with a longer limit.
 
 ## 2026-12-21 (afternoon): nothing approved is buildable; stopped
 
