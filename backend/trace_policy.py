@@ -393,6 +393,8 @@ def apply(trace: Dict[str, Any], viewer: str, data_dir: Optional[Path] = None,
     if not ok["reasoning"] and end:
         end["reply_digest"], end["reply"] = _hide(end.get("reply"), "reasoning"), None
         end["error"] = "(an error)" if end.get("error") else None
+    from turn_trace import shape_used
+    shape_used(t, ok, reasons, is_write)
     t["level"] = "full" if all(ok.values()) else "ids" if not any(ok[p] for p in PARTS[1:]) else "partial"
     t["access"] = {"viewer": viewer, "policy": policy["source"],
                    "shown": [p for p in PARTS if ok[p]],

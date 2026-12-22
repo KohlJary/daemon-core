@@ -61,7 +61,67 @@ def _context(log: Dict[str, Any]) -> Dict[str, Any]:
                     for p in prov if isinstance(p, dict)]
     else:
         sections = [{"section": str(n)} for n in (log.get("prompt_sections") or [])]
-    return {"sections": sections, "cut": [str(c) for c in (log.get("prompt_cut") or [])]}
+    out: Dict[str, Any] = {"sections": sections, "cut": [str(c) for c in (log.get("prompt_cut") or [])]}
+    used = log.get("used_marks")
+    if isinstance(used, dict):
+        out["used"] = _used(used)
+    return out
+
+
+_MARK_KEYS = {"section", "source", "id", "hash", "method"}
+
+
+def _used(used: Dict[str, Any]) -> Dict[str, Any]:
+    """A log's used_marks as the trace keeps them: ids, hashes, where and run
+    lengths only (used_marks.for_turn writes nothing else; this makes sure)."""
+    marks = []
+    for m in used.get("marks") or []:
+        if not isinstance(m, dict):
+            continue
+        mark = {k: m[k] for k in _MARK_KEYS if m.get(k) is not None}
+        ov = m.get("overlap") if isinstance(m.get("overlap"), dict) else None
+        if ov:
+            mark["overlap"] = {"where": [str(w) for w in ov.get("where") or []],
+                               "longest_run_words": _int(ov.get("longest_run_words"))}
+        marks.append(mark)
+    out = {"method": str(used.get("method") or "overlap"), "marks": marks}
+    for k in ("phrase_words", "items_checked", "outputs_checked"):
+        if _int(used.get(k)) is not None:
+            out[k] = _int(used.get(k))
+    if used.get("error"):
+        out["error"] = str(used["error"])[:200]
+    return out
+
+
+def shape_used(t: Dict[str, Any], ok: Dict[str, bool], reasons: Dict[str, str],
+               is_write: Any = None) -> None:
+    """Shape a trace's used marks for a reader, in place. A mark says her words
+    repeated an item's, so it needs `reasoning`; a place that's a tool call's
+    input also needs that call's part (tools, or writes). Without reasoning the
+    whole block is withheld with the reason; a mark whose every place is hidden
+    goes, and the count of marks hidden that way is kept."""
+    ctx = t.get("context") or {}
+    used = ctx.get("used")
+    if not isinstance(used, dict):
+        return
+    if not ok.get("reasoning"):
+        ctx["used"] = {"method": used.get("method"),
+                       "withheld": reasons.get("reasoning") or "withheld by the daemon's rules"}
+        return
+    if is_write is None:
+        from trace_policy import is_write
+    kept, hidden = [], 0
+    for m in used.get("marks") or []:
+        ov = m.get("overlap") or {}
+        where = [w for w in ov.get("where") or []
+                 if not w.startswith("tool:") or ok.get("writes" if is_write(w[5:]) else "tools")]
+        if not where:
+            hidden += 1
+            continue
+        kept.append({**m, "overlap": {**ov, "where": where}})
+    used["marks"] = kept
+    if hidden:
+        used["hidden_marks"] = hidden
 
 
 def _step(t: Dict[str, Any], n: int) -> Dict[str, Any]:
@@ -166,6 +226,7 @@ def ids_only(trace: Dict[str, Any]) -> Dict[str, Any]:
     end["error"] = "(an error)" if end.get("error") else None
     if t.get("input"):
         t["input"] = {"text": None, **(_h(t["input"].get("text")) or {})}
+    shape_used(t, {"structure": True}, {"reasoning": "redacted by the daemon's panel answer: ids"})
     t["level"] = "ids"
     return t
 

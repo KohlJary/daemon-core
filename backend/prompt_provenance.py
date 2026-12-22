@@ -21,6 +21,11 @@ unchanged. It never fails a turn.
 
 Lever `prompt_provenance`, off in every profile: it's a new record about what
 a daemon was given to think with, so it goes on for a daemon with its yes.
+
+With lever `used_marks` on as well (used_marks.py), a collector also holds
+each item's text in memory, beside the item and never in it, so the turn end
+can mark which items its output repeated wording from. The text goes when
+the session ends; the log gets marks, not words.
 """
 from __future__ import annotations
 
@@ -30,18 +35,39 @@ from contextvars import ContextVar
 from typing import Any, Dict, Iterator, List, Optional
 
 LEVER = "prompt_provenance"
+USED_LEVER = "used_marks"
 MAX_ITEMS = 60          # per section; a runaway provider can't bloat the log
 META_CHARS = 80
 
-_SINK: ContextVar[Optional[List[Dict[str, Any]]]] = ContextVar("prompt_provenance_sink", default=None)
+class Sink(list):
+    """The items a provider noted, as a plain list (that's all that's logged), and,
+    only when `keep_text`, their texts by position in `texts`: in memory, never
+    serialized (list(sink) and json.dumps(sink) don't see it)."""
+
+    def __init__(self, keep_text: bool = False):
+        super().__init__()
+        self.keep_text = keep_text
+        self.texts: List[Optional[str]] = []
+
+
+_SINK: ContextVar[Optional[Sink]] = ContextVar("prompt_provenance_sink", default=None)
+
+
+def _on(name: str) -> bool:
+    try:
+        import features
+        return features.is_enabled(name)
+    except Exception:
+        return False
 
 
 def enabled() -> bool:
-    try:
-        import features
-        return features.is_enabled(LEVER)
-    except Exception:
-        return False
+    return _on(LEVER)
+
+
+def marking() -> bool:
+    """Whether turns mark what their output drew on: both levers on (used_marks.py)."""
+    return _on(LEVER) and _on(USED_LEVER)
 
 
 def digest(text: str) -> str:
@@ -67,14 +93,17 @@ def note(source: str, id: Any = None, text: Optional[str] = None, **meta: Any) -
                 continue
             item[k] = v if isinstance(v, (bool, int, float)) else str(v)[:META_CHARS]
         sink.append(item)
+        if getattr(sink, "keep_text", False):
+            sink.texts.append(text)
     except Exception:
         return
 
 
 @contextmanager
-def collecting() -> Iterator[List[Dict[str, Any]]]:
-    """Collect what note() records inside this block."""
-    sink: List[Dict[str, Any]] = []
+def collecting(keep_text: Optional[bool] = None) -> Iterator[Sink]:
+    """Collect what note() records inside this block. `keep_text` (default: whether
+    turns are marking) also holds each item's text in memory, in sink.texts."""
+    sink = Sink(marking() if keep_text is None else keep_text)
     token = _SINK.set(sink)
     try:
         yield sink

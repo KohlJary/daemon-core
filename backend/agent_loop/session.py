@@ -184,6 +184,8 @@ def _session_result_cls():
         prompt_sections: List[str] = field(default_factory=list)
         # Per section, what went into it (prompt_provenance; lever prompt_provenance, else None).
         prompt_provenance: Optional[List[Dict[str, Any]]] = None
+        # Which of those items the output repeated wording from (used_marks.py; lever used_marks, else None).
+        used_marks: Optional[Dict[str, Any]] = None
         prompt_cut: List[str] = field(default_factory=list)
         provider: Optional[str] = None
         cache_read_tokens: int = 0
@@ -221,6 +223,7 @@ def _session_result_cls():
                 "prompt_sections": self.prompt_sections,
                 "prompt_cut": self.prompt_cut,
                 **({"prompt_provenance": self.prompt_provenance} if self.prompt_provenance is not None else {}),
+                **({"used_marks": self.used_marks} if self.used_marks is not None else {}),
                 "provider": self.provider,
                 "cache_read_tokens": self.cache_read_tokens,
                 "cache_write_tokens": self.cache_write_tokens,
@@ -614,6 +617,8 @@ async def _run_session_turn(
     result.summary = keep_narrative(outcome, runner)
     result.insights = _insights(outcome)
     result.withheld = outcome.withheld
+    import used_marks
+    result.used_marks = used_marks.for_turn(prompt.sections, outcome.steps)
     for f in folded:
         f["answered"] = bool(fold_mod.DESK.answered(f["id"]))
     result.folded = folded
