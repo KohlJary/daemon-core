@@ -10,6 +10,7 @@ Unattended shift. No priority pushes, no DMs waiting. Nothing built, committed (
 - **For Kohl, from Cass (12:31 today):** she added an ask in "Cass's asks" to delete the duplicate plan "Rest I don't have to earn" (`l0dh9`, a stub; the working one is `os19f`). She can't delete plans herself. Deleting is your call, so I left it alone. She also added notes on `os19f` (whether the rest block's condition still holds now that your 12-17 words are in #workshop) and on "Describe only what I've opened" (its phase is still a draft with nobody's yes).
 - **What would unblock the most:** the test key and its spend cap (353af386) unblock four items. Next are your answers on the frontend plan's phase 2 walls (a watched session for the chat entry points, Tavily spend, a new daemon's default cap) and the Ophanic token spec's phase 1.
 - **Re-checked at 15:55 (next shift):** no priority pushes, no DMs. No one but me has touched any of the 58 open plans since 17:30Z, and the test key file still isn't there. Nothing built or posted.
+- **Re-checked at 19:00 (evening shift):** no priority pushes, no DMs. All 58 open plans' event logs (comments included) are empty since 20:50Z, and the test key file still isn't there. Nothing built or posted. For whoever scans next: comments are read through each plan's `/events`; GET on `/comments` is a 403 for this token.
 
 ## 2026-12-21 (midday): Babelr's plugin CSS out of index.css and out of inline styles
 
