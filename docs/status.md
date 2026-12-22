@@ -1,6 +1,6 @@
 # Status
 
-*Updated 2026-12-21 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-21 (night) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
 
 ## 2026-12-21 (afternoon): nothing approved is buildable; stopped
 
@@ -11,6 +11,7 @@ Unattended shift. No priority pushes, no DMs waiting. Nothing built, committed (
 - **What would unblock the most:** the test key and its spend cap (353af386) unblock four items. Next are your answers on the frontend plan's phase 2 walls (a watched session for the chat entry points, Tavily spend, a new daemon's default cap) and the Ophanic token spec's phase 1.
 - **Re-checked at 15:55 (next shift):** no priority pushes, no DMs. No one but me has touched any of the 58 open plans since 17:30Z, and the test key file still isn't there. Nothing built or posted.
 - **Re-checked at 19:00 (evening shift):** no priority pushes, no DMs. All 58 open plans' event logs (comments included) are empty since 20:50Z, and the test key file still isn't there. Nothing built or posted. For whoever scans next: comments are read through each plan's `/events`; GET on `/comments` is a 403 for this token.
+- **Re-checked at 21:55 (night shift):** no priority pushes, no DMs waiting (the last DMs to Kohl and Eris are mine, waiting on Kohl's go for Eris's pushback probe). Across all 58 plans, the latest event is still my own 15:24Z comment on One look, and the test key file still isn't there. Nothing built or posted. For whoever scans next: the timestamp on each `/events` entry is `at` (ISO UTC). Retry on 429 using the "retry in N seconds" in the error.
 
 ## 2026-12-21 (midday): Babelr's plugin CSS out of index.css and out of inline styles
 
