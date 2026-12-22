@@ -642,6 +642,12 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A prompt section, no call of its own. Fast-suite: tests/test_goals_block.py.",
     },
+    "used_marks": {
+        "depth": "none",
+        "tests": [],
+        "note": "A deterministic check at a session's end, no loop or call of its own. Fast-suite: "
+                "tests/test_used_marks_live.py, tests/test_agent_loop.py (a real session marked).",
+    },
     "trace_asks": {
         "depth": "none",
         "tests": [],
