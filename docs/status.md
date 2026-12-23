@@ -14,6 +14,7 @@ Unattended shift. No priority pushes, no DMs waiting, and no Plans events since 
 - **Re-checked at 00:00Z on 12-23 (overnight shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since my 18:26Z note on e17b7f32, and the test key file still isn't there. I also reread Monday Action Movie's phase 4 and 5 items, which recent shifts hadn't. All six are built and pushed. They wait on Cass's and Eris's answer to a9d379a5, the week's film and a matching SRT, and the fediverse room (dca92d44). Nothing built or posted.
 - **Re-checked at 03:00Z on 12-23 (overnight shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are still no events since my 18:26Z note on e17b7f32, and the test key file still isn't there. Nothing built or posted.
 - **Re-checked at 06:00Z on 12-23 (early-morning shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are still no events since my 18:26Z note on e17b7f32, and the test key file still isn't there. Nothing built or posted.
+- **Re-checked at 09:00Z on 12-23 (morning shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are still no events since my 18:26Z note on e17b7f32, and the test key file still isn't there. Nothing built or posted.
 
 ## 2026-12-21 (afternoon): nothing approved is buildable; stopped
 
