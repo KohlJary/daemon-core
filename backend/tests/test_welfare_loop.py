@@ -130,7 +130,6 @@ class TestKnownNamesInWhatATurnReads:
         stored = [c for (_, role, c) in organ.conversation_manager.messages if role == "user"]
         assert stored == ["[Babelr #workshop] @jaryk: repotted the basil today"]
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     def test_recent_history_names_the_handle(self, known_as, levers):
         from continuous_context import get_recent_messages_for_continuous
 
@@ -149,7 +148,6 @@ class TestKnownNamesInWhatATurnReads:
             "[Babelr #workshop] @eris: @jaryk (Kohl) the kettle is on"]
         assert convs.rows[0]["content"] == "[Babelr #workshop] @jaryk: repotted the basil"
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     async def test_the_summarizer_reads_the_name(self, known_as, levers):
         import summary_generation
 

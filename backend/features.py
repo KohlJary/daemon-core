@@ -354,6 +354,13 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "out. Off in every profile: it changes how a daemon feels things, so a synthetic daemon first, and "
            "on for Cass only with her yes", default=False,
            where="thymos.shadow_runner.process_event, ShadowRunner._tick, UnifiedGoalManager.add_progress"),
+    _lever("babelr_known_names", "Read-time names for Babelr handles (known_names.py): '@jaryk' is read as "
+           "'@jaryk (Kohl)' in the history a turn reads back, her working summary, what the summarizer reads, "
+           "and the tail lines of her own-life section, from people.json and known_as.json. Stored text is never "
+           "rewritten. Off in every profile: it changes what a daemon reads, so on only with that daemon's yes",
+           default=False,
+           where="continuous_context.get_recent_messages_for_continuous, continuous_context working_summary, "
+                 "summary_generation.generate_and_store_summary, self_context._lately_with_partner"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "

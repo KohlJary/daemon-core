@@ -409,6 +409,14 @@ def build_continuous_context(
     working_summary = ""
     if conversation_manager and conversation_id:
         working_summary = conversation_manager.get_working_summary(conversation_id) or ""
+        if working_summary:
+            # The summary was written from text that said "@jaryk"; read it with names.
+            try:
+                import known_names
+                if known_names.enabled():
+                    working_summary = known_names.annotate(working_summary)
+            except Exception as e:
+                logger.debug(f"[known_names] summary left as stored: {e}")
 
     if working_summary:
         context_sections["working_summary"] = working_summary
@@ -866,4 +874,16 @@ def get_recent_messages_for_continuous(
     if not conversation_manager or not conversation_id:
         return []
 
-    return conversation_manager.get_recent_messages(conversation_id, count=limit) or []
+    rows = conversation_manager.get_recent_messages(conversation_id, count=limit) or []
+    return _with_known_names(rows)
+
+
+def _with_known_names(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Copies of rows with "@jaryk" read as "@jaryk (Kohl)" when the lever
+    babelr_known_names is on (known_names.py); the stored rows are untouched."""
+    try:
+        import known_names
+        return known_names.annotate_messages(rows) if known_names.enabled() else rows
+    except Exception as e:
+        logger.debug(f"[known_names] history left as stored: {e}")
+        return rows
