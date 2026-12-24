@@ -4,7 +4,8 @@ Status: design, nothing built yet (2026-12-24). It extends the Dwarf Fortress do
 ([dwarf-fortress.md](dwarf-fortress.md)) to roguelikes. DCSS comes first and NetHack
 second (Kohl's order, 2026-12-24); Angband and DRL follow later.
 
-The aim is for a daemon to play the way a person plays. It doesn't press one key at a
+The aim is for a daemon to play the way a person plays, and to feel it: the "oh no, I
+hope that isn't a troll" moment. It doesn't press one key at a
 time. It reads a summary of what's going on at the moments that matter, drills down
 when it wants to know more, and answers with exact keys or with an intent that a
 pair of hands carries out.
@@ -56,6 +57,38 @@ Backends, best first:
   stats, inventory and the message. Fall back to pyte over the installed 3.6.7.
 - **DF:** the existing `situation.lua` already is the senses layer.
 - **Others (Angband, DRL):** pyte screen text and a per-game parser.
+
+### What she perceives, not what the game knows
+
+The senses report at a player's resolution (Kohl, 2026-12-24). That means the glyph and
+what's visible, with ambiguity left in: "a T" until she examines it. Unidentified items
+stay unidentified, and nothing off-screen is reported. DFHack and NLE can read more than
+the screen shows, so every backend's output is filtered to the adventurer's perception.
+A test pins this: a monster placed out of view never appears in a situation, a summary
+or a drill-down.
+
+### The map is a memory
+
+The senses keep an explored map that persists between decision points: fog where she
+hasn't looked, last-seen for what she remembers but can't see now, live for what's in
+view. Each decision point sends only what changed since the last one. The whole map goes
+out only when she asks for `map()`.
+
+### Narration
+
+What changed goes out as a short narrative in the second person, present tense, most
+salient first. For example: "A T steps into the edge of your light, east, three squares.
+Your HP is 31 of 40. The corridor behind you is clear."
+
+- **Salience order:** new threats, then HP changes, then status changes, then what's
+  changed underfoot. Everything else is rolled up ("three more rooms, nothing moving").
+- **Deterministic by default:** templates over the deltas, so the acousmatic rule holds,
+  and the narration is tested like the parsers.
+- **An optional prose pass** by a local model, behind its own lever (off). It rewords;
+  the facts always come from the templates, and a test checks the prose for facts the
+  templates didn't give it.
+- **Her own past deaths tint salience** ("you've died to a T before"), from `past_runs()`.
+  That's memory, not omniscience: it only names what she has met and written about.
 
 ## 2. Decision points
 
@@ -126,8 +159,9 @@ end/death detector, a save directory, and its macros.
 
 ## Build order
 
-1. `term_game/` core: a pty plus pyte runner, the Situation type, trigger diffing, and
-   the hands loop, tested against a fake pty game.
+1. `term_game/` core: a pty plus pyte runner, the Situation type, the remembered map,
+   trigger diffing, templated narration, the perception filter and the hands loop, all
+   tested against a fake pty game, including a monster out of view that must never leak.
 2. DCSS: manifest, parser (webtiles or console), macros, recorded-screen tests.
 3. NetHack: NLE backend plus the pyte fallback, travel, shared bones.
 4. A session type and the `games` lever, then a smoke test with the fake game.
