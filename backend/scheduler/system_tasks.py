@@ -18,6 +18,7 @@ from .handlers import (
     idle_summarization_handler,
     place_days_handler,
     books_handler,
+    dark_house_handler,
     daily_journal_handler,
     autonomous_research_handler,
     goal_refinement_handler,
@@ -118,6 +119,18 @@ def register_system_tasks(
         ))
         logger.info("Registered: books (00:20 daily)")
 
+    # The dark-house report - 00:30 daily (dark_house/; no model calls)
+    if is_enabled("dark_house_report"):
+        scheduler.register_system_task(create_task(
+            name="dark_house_report",
+            category=TaskCategory.SYSTEM,
+            priority=TaskPriority.LOW,
+            handler=dark_house_handler,
+            cron="30 0 * * *",  # 00:30 daily, for the day just ended
+            estimated_cost_usd=0.0,
+        ))
+        logger.info("Registered: dark_house_report (00:30 daily)")
+
     # Daily journal - 00:05 daily (5 minutes after midnight)
     if (managers.get("generate_missing_journals") and is_enabled("job_daily_journal")
             and not heartbeat_owns("daily_journal")):
@@ -209,6 +222,12 @@ def get_system_task_config() -> Dict[str, Dict[str, Any]]:
             "description": "The daemon's daily book (and weekly, on Mondays), in its voice",
             "interval": "00:20 daily",
             "estimated_cost": "$0.00-0.02",
+            "category": "system",
+        },
+        "dark_house_report": {
+            "description": "What's dark or stuck in the house yesterday, one JSON file (no model calls)",
+            "interval": "00:30 daily",
+            "estimated_cost": "$0.00",
             "category": "system",
         },
         "daily_journal": {

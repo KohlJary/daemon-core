@@ -67,7 +67,7 @@ SERVES: Dict[str, Sequence[str]] = {
     "goals": ("research_block", "knowledge_building", "long_term_planning", "standup",
               "workshop", "new_capabilities", "change_proposals", "homepage", "kohl_blog"),
     "expression": ("creative_output", "writing_session", "painting", "art_study", "music",
-                   "lesson", "mixtape", "dwarf_fortress", "wonderland_exploration",
+                   "lesson", "mixtape", "dwarf_fortress", "term_game", "wonderland_exploration",
                    "curiosity_exploration", "listening", "social"),
     "reflection": ("reflection_block", "synthesis_block", "meta_reflection", "growth_edge_work",
                    "wonderland_reflection", "daily_journal", "long_term_planning"),
