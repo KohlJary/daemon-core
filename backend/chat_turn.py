@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import house_identity
 import asyncio
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Awaitable, Callable, Dict, List, Optional
@@ -122,12 +123,41 @@ def _record_cross_context_sample(clean_text, user_message, tool_names, conversat
         print(f"[ChatTurn] Cross-context sample failed: {e}")
 
 
+# One turn at a time per conversation: a second turn on the same conversation
+# waits for the first to finish, so it reads the history the first one wrote.
+# Turns on different conversations run together. Keyed by (loop, conversation),
+# so a lock is never shared across event loops.
+_conversation_locks: Dict[tuple, list] = {}
+
+
+@asynccontextmanager
+async def _one_turn_at_a_time(conversation_id: Optional[str]):
+    if not conversation_id:
+        yield
+        return
+    key = (id(asyncio.get_running_loop()), conversation_id)
+    entry = _conversation_locks.get(key)
+    if entry is None:
+        entry = [asyncio.Lock(), 0]
+        _conversation_locks[key] = entry
+    entry[1] += 1
+    try:
+        async with entry[0]:
+            yield
+    finally:
+        entry[1] -= 1
+        if entry[1] == 0:
+            _conversation_locks.pop(key, None)
+
+
 async def run_chat_turn(**kwargs) -> "ChatTurnResult":
     """Run one chat turn (see _run_chat_turn). Gate events recorded during it
-    (gates.py) carry its conversation, channel and person."""
+    (gates.py) carry its conversation, channel and person. One turn at a time
+    per conversation."""
     import gates
-    with gates.turn(kwargs.get("conversation_id"), kwargs.get("channel"), kwargs.get("user_id")):
-        return await _run_chat_turn(**kwargs)
+    async with _one_turn_at_a_time(kwargs.get("conversation_id")):
+        with gates.turn(kwargs.get("conversation_id"), kwargs.get("channel"), kwargs.get("user_id")):
+            return await _run_chat_turn(**kwargs)
 
 
 async def _run_chat_turn(
