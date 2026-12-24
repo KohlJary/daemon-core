@@ -430,6 +430,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "answers (DF_DFHACK_RUN, or `python -m dwarf_fortress install`)",
            LLM, LOCAL, where="scheduling.templates dwarf_fortress available, "
            "scheduler/actions session.dwarf_fortress"),
+    _lever("df_promotion", "Promotion in Dwarf Fortress (dwarf_fortress/promote.py): one of DF's own people "
+           "gets a voice on the house's local model, built only from what DF records about them, and one "
+           "emotion from the conversation is written back into DF's emotion system (DFHack add-thought). A "
+           "world edit, so it's outside the connector, with its own two scripts. Off in every profile",
+           LLM, LOCAL, default=False, where="dwarf_fortress.promote.visit, Promoter.write_back"),
     _lever("start_sessions", "From a conversation she can start one of her sessions now (start_session): a wake "
            "due now, through the same budgeted run as wake_me; one at a time, a few a day (agent_loop/wakes.py)",
            default=False, where="agent_loop.wakes.start_session_offer"),
