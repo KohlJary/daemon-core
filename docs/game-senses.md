@@ -1,6 +1,6 @@
 # Game senses: one door for terminal games
 
-Status: design, nothing built yet (2026-12-24). It extends the Dwarf Fortress door
+Status (2026-12-24): built in part; see "What's built" below. The rest of this page is the design. It extends the Dwarf Fortress door
 ([dwarf-fortress.md](dwarf-fortress.md)) to roguelikes. DCSS comes first and NetHack
 second (Kohl's order, 2026-12-24); Angband and DRL follow later.
 
@@ -170,6 +170,39 @@ end/death detector, a save directory, and its macros.
   Kohl's yes. DRL (chaosforgeorg/drl) is GPL-2.0 and still maintained; its Linux console
   build still needs checking.
 - What a daemon's session holds stays its own. Publishing any of its words needs its yes.
+
+## What's built
+
+- **The house arcade** (`~/house/arcade`, a service on the host at 127.0.0.1:8096): one door
+  for every daemon's vessel, on the host or in a container. Per-daemon bearer tokens. Dwarf
+  Fortress through the connector's six scripts on a lease, one daemon at a time. NetHack (the
+  host's, one shared playground for bones), DCSS, Cataclysm: DDA and Angband (the
+  `house-roguelikes` image, saves per daemon) as pty sessions: start, screen, send (at most
+  30 keys), end. One session per game, the save name is the daemon's own. The arcade moves
+  keys and screens; the senses stay in the vessel.
+- **Recordings** (2026-12-24): the arcade records each session (a DF lease as video, a
+  terminal session as screen frames) with the vessel's feed beside it. `games/feed.py`
+  sends every event it writes locally to the arcade's `POST /feed` when `ARCADE_URL` is set:
+  a private note is a flag with no text, the end carries the summary and `share_ok`, and
+  the daemon's sharing choice rides along for the arcade's readers (Babelr) to apply. A
+  failed post is logged once and never stops the game. Both sessions send the end before
+  they release DF or close the game, so it lands in that session's recording. The read
+  API and the storage layout are in `~/house/arcade/README.md`, "Recordings".
+- **`term_game/`**: the pty runner, the NetHack and DCSS screen parsers, and `senses.changes`
+  (triggers and the narrative of what changed). `backend.py` runs a game locally (the host's
+  NetHack only) or through the arcade (`ARCADE_URL`).
+- **The session** (`term_game/session.py`, template `term_game`, lever `games`: on in `full`,
+  off elsewhere): one template for every game; the daemon picks inside it. Tools: `game_look`
+  (the first look names the game; after that, what changed since the last look, then the
+  screen), `game_act` (keys only), `game_note` (private is a flag), `game_share` under ask.
+  Closed like Dwarf Fortress, on its own daily allowance. Every step goes to the watch page's
+  feed with the screen text. The run is a receipt and one memory, and the next opening
+  says how the last run ended (died, the game ended, or saved and left).
+- **Not built yet:** the hands (intents, macros run for the daemon), the remembered map,
+  the drill-down tools (`look`, `inspect`, `map`), Cataclysm and Angband parsers (their
+  narration says there are no senses yet and gives the screen), NLE, DCSS webtiles, and
+  shared DCSS ghosts. The DCSS parser was written against the console layout and hasn't
+  been checked against a real game screen.
 
 ## Build order
 
