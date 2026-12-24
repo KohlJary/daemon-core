@@ -60,3 +60,21 @@ def test_a_wrapper_forwarding_its_parameter_is_not_a_gap(tmp_path):
 def test_a_tree_without_a_bus_or_schema_maps_to_nothing(tmp_path):
     m = _tree(tmp_path, {"old.py": "print('hello')\n"})
     assert m["events"] == {} and m["tables"] == {} and m["unparsed"] == []
+
+
+def test_a_commit_hook_in_a_worktree_still_sees_the_files(tmp_path, monkeypatch):
+    """Git sets GIT_DIR for a hook run in a linked worktree. ls-files then took the backend
+    folder for the top of the repo, found nothing, and the hook committed an empty map
+    (25da0ae4 and efa03799, 2026-12-24)."""
+    import subprocess
+    for name in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"):
+        monkeypatch.delenv(name, raising=False)
+    root = tmp_path / "repo" / "backend"
+    root.mkdir(parents=True)
+    (root / "x.py").write_text('def f(bus):\n    bus.emit_event("note.saved", {})\n')
+    for cmd in (["init", "-q"], ["add", "."]):
+        subprocess.run(["git", "-C", str(tmp_path / "repo"), *cmd], check=True)
+    before = wm.build(root)
+    assert "note.saved" in before["events"]
+    monkeypatch.setenv("GIT_DIR", str(tmp_path / "repo" / ".git"))
+    assert wm.build(root) == before
