@@ -85,6 +85,11 @@ def get_temple_codex_kernel(daemon_name: str = None, daemon_id: str = None) -> s
         daemon_id: Optional daemon ID to fetch the active identity snippet.
                   If provided and a snippet exists, it will be injected.
     """
+    # This daemon's name at call time (daemon_context included, for a second daemon in this
+    # process), not the env read once at import.
+    if not daemon_name:
+        import house_identity
+        daemon_name = house_identity.daemon_name()
     name = daemon_name or DEFAULT_DAEMON_NAME
 
     import features

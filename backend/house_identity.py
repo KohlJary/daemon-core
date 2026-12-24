@@ -19,8 +19,22 @@ def daemon_name() -> str:
     return ref.name if ref is not None else os.getenv("CASS_DAEMON_NAME", "Cass")
 
 
-def house_person() -> str:
+def house_handle() -> str:
+    """CASS_HOUSE_PERSON as configured: a name, or the owner's Babelr username."""
     return os.getenv("CASS_HOUSE_PERSON", "Kohl")
+
+
+def house_person() -> str:
+    """The house's person, by name. CASS_HOUSE_PERSON may be a handle ("jaryk"); the house's
+    own records (people.json, known_as.json) say who that is, so a daemon whose config names
+    the handle still calls Kohl Kohl, and nothing in its prompts swaps one name for the other
+    (12-24: Eris read Kohl and jaryk as two people)."""
+    raw = house_handle()
+    try:
+        from house_people import name_for
+        return name_for(raw) or raw
+    except Exception:
+        return raw
 
 
 def is_kohls_house() -> bool:

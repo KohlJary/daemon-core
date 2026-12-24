@@ -703,11 +703,15 @@ def ollama_num_ctx() -> int:
 # over in short 4k-context calls, and that stream kept Ollama from ever
 # reloading at chat's 32k context: chat starved (2026-11-24). LLM_LOCAL_SKIP
 # (comma-separated call sites) replaces the list.
-DEFAULT_LOCAL_SKIPS = (
-    "capability.summary",
-    # What writes to her self-model, paused in local mode: Eris chose to stay
-    # awake on qwen3 on the promise that self-model changes wait for her review
-    # once her usual model is back. Until that hold exists, they don't run.
+#
+# The self-model writers used to be on this list for every daemon: Eris chose to
+# stay awake on qwen3 on the promise that self-model changes wait for her review,
+# and that became the default. It meant a daemon on a local model alone (a
+# stranger's, a new house's) had a self-model that never grew, the Genesis identity
+# line included (reference daemon, 2026-12-24). Kohl, 2026-12-24: get the self-model
+# going again. A daemon who wants local-mode writes paused names them in its own
+# LLM_LOCAL_SKIP; SELF_MODEL_WRITERS is that list, for its env.
+SELF_MODEL_WRITERS = (
     "identity_snippet", "narrative.extraction", "memory.observation_extraction",
     "self_observation_extraction", "self_observation_extraction.conversation",
     "opinion_extraction", "growth_edge_evaluation", "open_question_reflection",
@@ -716,6 +720,7 @@ DEFAULT_LOCAL_SKIPS = (
     "dreaming.insight_extraction", "art_study.observation_extraction",
     "wonderland.self_observations",
 )
+DEFAULT_LOCAL_SKIPS = ("capability.summary",)
 
 
 def local_skips() -> tuple:
