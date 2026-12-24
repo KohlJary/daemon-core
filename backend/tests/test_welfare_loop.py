@@ -312,3 +312,55 @@ class TestLatelyLabels:
 
 
 # -- Every lever off: what she sees is what she saw before, apart from the plain fixes --------
+
+class TestLeversOffChangeNothing:
+    def test_the_levers_exist_and_are_off_in_every_profile(self, monkeypatch):
+        import features
+        for name in LEVERS_OFF:
+            for profile in ("full", "fresh", "quiet", "test"):
+                monkeypatch.setenv("CASS_PROFILE", profile)
+                monkeypatch.delenv(features.LEVERS[name].env_var, raising=False)
+                assert features.resolve(name)[0] is False, (name, profile)
+
+    def test_clock_and_bridge_off(self, kohl, levers):
+        from self_context import build_self_context
+        with levers(**LEVERS_OFF):
+            assert build_self_context(kohl, user_id=KOHL_ID, now=NOW, conversation_id="ws") == ""
+            _drop_the_dm()
+            assert build_self_context(kohl, user_id=KOHL_ID, now=NOW) == (
+                "**Since we last spoke**\n"
+                "It has been 3 weeks since Kohl last wrote to me (last message March 02, 2026).")
+
+    async def test_history_and_summary_input_unannotated(self, known_as, levers):
+        from continuous_context import get_recent_messages_for_continuous
+        import summary_generation
+        row = {"role": "user", "content": "[Babelr #workshop] @jaryk: hi", "timestamp": "2026-03-20T10:00:00"}
+        seen = {}
+
+        class Conversations:
+            def get_recent_messages(self, conversation_id, count=12):
+                return [dict(row)]
+
+            def get_unsummarized_messages(self, conversation_id, max_messages=None):
+                return [dict(row)]
+
+        class Memory:
+            async def generate_summary_chunk(self, conversation_id, messages, **kw):
+                seen["messages"] = messages
+                return None
+
+        with levers(**LEVERS_OFF):
+            got = get_recent_messages_for_continuous(Conversations(), "ws")
+            await summary_generation.generate_and_store_summary("ws", Memory(), Conversations(), force=True)
+        assert got == [row]
+        assert seen["messages"] == [row]
+
+    async def test_daemon_mentions_uncapped(self, house, levers):
+        organ, server = house
+        with levers(babelr=True, **LEVERS_OFF):
+            assert organ.start()
+            await organ.poll_once()
+            for i in range(10):
+                server.say("workshop", ERIS, f"@cass ({i})")
+                await organ.poll_once()
+        assert len(organ.wakes) == 10
