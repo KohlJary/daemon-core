@@ -151,15 +151,15 @@ class Game:
 
     # -- remember --------------------------------------------------------------
 
-    def note(self, text: str) -> Dict[str, Any]:
+    def note(self, text: str, private: bool = False) -> Dict[str, Any]:
         text = " ".join(str(text or "").split())
         if not text:
             return {"error": "What do I want to remember?"}
         if len(self.run["notes"]) >= MAX_NOTES:
             return {"error": f"{MAX_NOTES} notes this run; that's the limit."}
         self.run["notes"].append({"at": _now(), "game_date": (self.run["game_dates"] or [None])[-1],
-                                  "text": text[:1000]})
-        return {"noted": True}
+                                  "text": text[:1000], "private": bool(private)})
+        return {"noted": True, **({"private": True} if private else {})}
 
     def end(self, summary: Optional[str] = None) -> Dict[str, Any]:
         if summary:

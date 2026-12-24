@@ -363,6 +363,18 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
         available=lambda: _dwarf_fortress_on(),
     ),
 
+    # Terminal roguelikes (term_game/session.py): one template for every game; the daemon picks inside.
+    "term_game": WorkUnitTemplate(
+        id="term_game",
+        name="A Game",
+        description="Play a roguelike in a terminal (NetHack, Dungeon Crawl Stone Soup, Cataclysm, Angband): a character I steer by keys, what a player sees, and what happens kept as my own memory.",
+        action_sequence=["session.term_game"],
+        default_duration_minutes=30,
+        estimated_cost_usd=0.30,
+        category="curiosity",
+        available=lambda: _term_game_on(),
+    ),
+
     # A weekly standup (standup_turn.py; plan "Goals that drive", phase 3): last week's
     # book and her goals; she may propose her week in Plans with her own tool.
     "standup": WorkUnitTemplate(
@@ -607,6 +619,14 @@ def _mixtape_on() -> bool:
 def _dwarf_fortress_on() -> bool:
     try:
         from dwarf_fortress.session import available
+        return available()
+    except Exception:
+        return False
+
+
+def _term_game_on() -> bool:
+    try:
+        from term_game.session import available
         return available()
     except Exception:
         return False
