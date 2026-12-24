@@ -93,3 +93,15 @@ def test_unfollow_keeps_what_was_heard(ears):
     talk.handle({"action": "follow", "show": "smoke"})
     assert talk.handle({"action": "unfollow", "show": "smoke"})["unfollowed"] == "Smoke Cast"
     assert talk.shows() == []
+
+
+def test_a_partial_run_is_not_listed_as_ready(tmp_path, monkeypatch):
+    """12-24 (outside audit): a run that wrote transcript.md and then died left
+    heard/<show>/<ep>.partial, and status() listed it as ready."""
+    import talk
+    monkeypatch.setattr(talk, "_root", lambda: tmp_path / "talk")
+    heard = tmp_path / "talk" / "heard" / "show"
+    for name in ("ep1", "ep2.partial"):
+        (heard / name).mkdir(parents=True)
+        (heard / name / "transcript.md").write_text("words")
+    assert talk.status()["ready"] == ["show/ep1"]
