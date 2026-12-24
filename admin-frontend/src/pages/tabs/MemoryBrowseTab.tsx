@@ -9,7 +9,15 @@ interface Memory {
   content: string;
   type: string;
   timestamp: string;
-  metadata: Record<string, any>;
+  similarity?: number;
+  metadata: {
+    timestamp?: string;
+    conversation_id?: string;
+    user_id?: string;
+    display_name?: string;
+    journal_date?: string;
+    [key: string]: unknown;
+  };
 }
 
 interface GroupedMemories {
@@ -175,7 +183,7 @@ export function MemoryBrowseTab() {
   );
 }
 
-function MemoryCard({ memory, showSimilarity }: { memory: any; showSimilarity?: boolean }) {
+function MemoryCard({ memory, showSimilarity }: { memory: Memory; showSimilarity?: boolean }) {
   const [expanded, setExpanded] = useState(false);
 
   const typeConfig: Record<string, { color: string; icon: string }> = {

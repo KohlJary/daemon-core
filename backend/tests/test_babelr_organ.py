@@ -1300,7 +1300,7 @@ class TestCrossRoomPresence:
         now = organ_mod._utcnow().isoformat()
         organ.state.data["last_wrote"] = {"jaryk": now}
         [line] = organ._presence_lines()
-        assert line.startswith("@jaryk (Kohl) last wrote to you ") and line.endswith("somewhere you can read.")
+        assert line.startswith("Kohl (@jaryk) last wrote to you ") and line.endswith("somewhere you can read.")
 
 
 class TestDmContextInRooms:

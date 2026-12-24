@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { homepageApi, daemonsApi, geocassApi } from '../api/client';
-import { useDaemon } from '../context/DaemonContext';
+import { useDaemon } from '../context/daemonContextValue';
 import './Homepage.css';
 
 interface HomepageSummary {
@@ -77,6 +77,7 @@ export function Homepage() {
   // Set default selected daemon
   useEffect(() => {
     if (!selectedDaemon && currentDaemon?.label) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- default selection once the current daemon is known; user can then change it
       setSelectedDaemon(currentDaemon.label);
     }
   }, [currentDaemon, selectedDaemon]);

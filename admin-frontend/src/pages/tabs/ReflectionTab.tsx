@@ -94,6 +94,7 @@ export function ReflectionTab() {
 
   useEffect(() => {
     if (stats?.active_session) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- polling flag and selection follow the server-reported active session
       setIsPolling(true);
       setSelectedSessionId(stats.active_session);
     } else {

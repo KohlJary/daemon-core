@@ -206,10 +206,6 @@ function ActivityItemCard({ item }: { item: ActivityItem }) {
 
 // Timeline view
 function TimelineView({ items }: { items: ActivityItem[] }) {
-  if (!items.length) {
-    return <div className="empty-timeline">No activity recorded for this day</div>;
-  }
-
   // Group by hour
   const byHour = useMemo(() => {
     const groups: Record<string, ActivityItem[]> = {};
@@ -221,6 +217,10 @@ function TimelineView({ items }: { items: ActivityItem[] }) {
     });
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   }, [items]);
+
+  if (!items.length) {
+    return <div className="empty-timeline">No activity recorded for this day</div>;
+  }
 
   return (
     <div className="timeline-view">

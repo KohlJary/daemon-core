@@ -94,7 +94,7 @@ export function VoiceCall() {
   }, [isThinking, callState]);
 
   // Audio level visualization
-  const updateAudioLevel = useCallback(() => {
+  const updateAudioLevel = useCallback(function updateAudioLevel() {
     if (!analyserRef.current) return;
 
     const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
