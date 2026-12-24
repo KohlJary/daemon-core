@@ -271,7 +271,11 @@ def who(handle: str, known_as: Dict[str, str]) -> str:
     (12-24: with a worry about "Kohl" and "@jaryk (Kohl)" answering in one turn, Cass and Eris
     both listed Jaryk as a third person beside Kohl)."""
     h = (handle or "").lstrip("@")
-    name = known_as.get(h.lower())
+    try:
+        import house_dex   # the one resolver; known_as is the caller's fallback
+        name = house_dex.name(h) or known_as.get(h.lower())
+    except Exception:
+        name = known_as.get(h.lower())
     return f"{name} (@{h})" if name and name.lower() != h.lower() else f"@{h}"
 
 
