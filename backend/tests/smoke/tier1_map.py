@@ -647,6 +647,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Read-time text only, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
     },
+    "last_heard_clock": {
+        "depth": "none",
+        "tests": [],
+        "note": "One line of her self-context, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
