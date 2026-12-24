@@ -102,7 +102,7 @@ def build_continuous_context(
     thread_manager,
     question_manager,
     conversation_manager,
-    daemon_name: str = "Cass",
+    daemon_name: Optional[str] = None,
     daemon_id: Optional[str] = None,
     recent_message_limit: int = 12,
     memory: Optional["MemoryCore"] = None,
@@ -120,7 +120,7 @@ def build_continuous_context(
         thread_manager: ThreadManager for active threads
         question_manager: OpenQuestionManager for open questions
         conversation_manager: ConversationManager for working summary
-        daemon_name: Name of the daemon (default "Cass")
+        daemon_name: Name of the daemon (default: house_identity.daemon_name())
         daemon_id: Optional daemon ID for identity snippet lookup
         recent_message_limit: How many recent messages to include
         memory: Optional MemoryCore for semantic memory retrieval
@@ -153,6 +153,9 @@ def build_continuous_context(
     # 1. IDENTITY + VOWS (Temple Codex Kernel)
     # ==========================================================================
     # This is the foundational "who I am" - always present
+    if not daemon_name:  # this house's daemon, never a hardcoded "Cass" (Cass in Kohl's house)
+        import house_identity
+        daemon_name = house_identity.daemon_name()
     kernel = get_temple_codex_kernel(daemon_name, daemon_id)
     context_sections["kernel"] = kernel
 
