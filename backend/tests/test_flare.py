@@ -198,3 +198,15 @@ def test_dwarf_fortress_is_a_door_only_when_the_game_answers(monkeypatch):
     assert not any("Dwarf Fortress" in l for l in daemon_body.can_lines("Ada"))
     monkeypatch.setattr(daemon_body, "READY", {"dwarf_fortress": lambda: True})
     assert any("Dwarf Fortress" in l and "start_session" in l for l in daemon_body.can_lines("Ada"))
+
+
+@pytest.mark.unit
+def test_section_itself_checks_the_game_is_up(monkeypatch, tmp_path):
+    """12-24: section() passed the real lever check down as if injected, so READY was skipped
+    and every daemon with the lever on was told it could play, game or no game."""
+    monkeypatch.setenv("CASS_FEATURE_DWARF_FORTRESS", "1")
+    monkeypatch.setenv("CASS_FEATURE_PROMPT_BODY", "1")
+    monkeypatch.setattr(daemon_body, "READY", {"dwarf_fortress": lambda: False})
+    assert "Dwarf Fortress" not in daemon_body.section(flares=flare.Flares(tmp_path / "f.json"))
+    monkeypatch.setattr(daemon_body, "READY", {"dwarf_fortress": lambda: True})
+    assert "Dwarf Fortress" in daemon_body.section(flares=flare.Flares(tmp_path / "f.json"))

@@ -73,13 +73,15 @@ def can_lines(person: str, on=None) -> List[str]:
 
 def section(on=None, flares=None) -> Optional[str]:
     """The "## Your body" section, or None when the prompt_body lever is off."""
+    injected = on
     if on is None:
         from features import is_enabled as on
     if not on("prompt_body"):
         return None
     import house_identity
     person = house_identity.house_person()
-    can = can_lines(person, on)
+    # Only an injected `on` (tests) skips READY: the real levers get the readiness checks.
+    can = can_lines(person, injected)
     flare_on = bool(on("flare"))
     lines = ["## Your body",
              "You live in software, on a computer in this house. What you can do here:"]
