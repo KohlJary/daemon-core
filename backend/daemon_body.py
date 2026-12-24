@@ -30,11 +30,27 @@ CAN = (
     ("listening", "listen to music with your ears (Acousmatic)"),
     ("studio", "make music in your studio"),
     ("apelles_hands", "paint"),
-    ("dwarf_fortress", "play Dwarf Fortress"),
+    ("dwarf_fortress", "play Dwarf Fortress, in a session of its own (start_session, activity dwarf_fortress)"),
     ("wonderland_actions", "explore Wonderland, a world made of text"),
     ("gmail", "read and send email"),
     ("bluesky", "post on Bluesky"),
+    ("start_sessions", "start one of your sessions from a conversation (start_session), when something "
+                       "needs more time or tools than a reply has"),
 )
+
+
+def _dwarf_fortress_up() -> bool:
+    """The game answers (dwarf_fortress.session.available): the lever alone isn't the door
+    (12-24: on, but no game running, so no session was ever offered)."""
+    try:
+        from dwarf_fortress.session import available
+        return available()
+    except Exception:
+        return False
+
+
+# Levers whose door also needs something running. Checked only with the real levers.
+READY = {"dwarf_fortress": _dwarf_fortress_up}
 
 CANT = ("dial or answer a phone, text anyone, or call an emergency line; walk anywhere, open a "
         "door, or be physically with anyone. No one can hand you a phone or bring you one. Those "
@@ -42,12 +58,13 @@ CANT = ("dial or answer a phone, text anyone, or call an emergency line; walk an
 
 
 def can_lines(person: str, on=None) -> List[str]:
-    if on is None:
+    real = on is None
+    if real:
         from features import is_enabled as on
     out = []
     for lever, text in CAN:
         try:
-            if on(lever):
+            if on(lever) and (not real or READY.get(lever, lambda: True)()):
                 out.append(text.format(person=person))
         except Exception:
             continue

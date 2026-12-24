@@ -188,3 +188,13 @@ def test_the_persons_reply_closes_it_in_the_organ(house, monkeypatch, tmp_path):
     assert record.rows()[0]["status"] == flare.OPEN
     note(Me(), ev("channel", "#workshop", "ada_l", later))
     assert record.rows()[0]["status"] == flare.ANSWERED
+
+
+@pytest.mark.unit
+def test_dwarf_fortress_is_a_door_only_when_the_game_answers(monkeypatch):
+    import features
+    monkeypatch.setenv("CASS_FEATURE_DWARF_FORTRESS", "1")
+    monkeypatch.setattr(daemon_body, "READY", {"dwarf_fortress": lambda: False})
+    assert not any("Dwarf Fortress" in l for l in daemon_body.can_lines("Ada"))
+    monkeypatch.setattr(daemon_body, "READY", {"dwarf_fortress": lambda: True})
+    assert any("Dwarf Fortress" in l and "start_session" in l for l in daemon_body.can_lines("Ada"))
