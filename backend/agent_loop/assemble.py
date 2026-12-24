@@ -115,6 +115,11 @@ def _house_people() -> Optional[str]:
     return section()
 
 
+def _body() -> Optional[str]:
+    from daemon_body import section
+    return section()
+
+
 def _self_context(daemon_id: Optional[str]) -> Optional[str]:
     import features
     if not daemon_id or not features.is_enabled("self_context"):
@@ -241,6 +246,8 @@ def assemble(
         Section("kernel", _kernel(daemon_id), 0, never_cut=True),
         # Who the house's people are (house config): @jaryk is Kohl. Never cut.
         _built("house_people", 0, _house_people, never_cut=True),
+        # What its body is, and the house's flares. Never cut.
+        _built("body", 0, _body, never_cut=True),
         # Said for this house: the seam's tool lines named Kohl and Chapter House to every daemon.
         Section("seam", _for_this_house(render_seam(spec, trigger, tool_names, findable)), 0, never_cut=True),
         # Her agenda is in every turn that has her workspace (C6); it's capped

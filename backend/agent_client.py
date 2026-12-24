@@ -2185,6 +2185,10 @@ class CassAgentClient:
                     people = house_people_section()
                     if people:
                         system_prompt += f"\n\n{people}"
+                from daemon_body import section as body_section
+                body = body_section()
+                if body:
+                    system_prompt += f"\n\n{body}"
 
                 # Add temporal context (date/time, age)
                 from temporal import format_system_prompt_section
@@ -2867,6 +2871,10 @@ When in doubt, respond with text first. You can always use a tool in a follow-up
                 people = house_people_section()
                 if people:
                     system_prompt += f"\n\n{people}"
+            from daemon_body import section as body_section
+            body = body_section()
+            if body:
+                system_prompt += f"\n\n{body}"
 
             # Add temporal context (date/time, age)
             from temporal import format_system_prompt_section

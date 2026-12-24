@@ -214,6 +214,17 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     _lever("prompt_house_people", "Who the house's people are (house_people.py, from the shared "
            "people.json: names, Babelr handles, pronouns) right after the kernel, chat and sessions",
            PROMPT, where="continuous_context._assemble_stable_prompt, agent_loop.assemble"),
+    # 12-24, Kohl: "they need to understand they don't have phones and doors, they're *too* real."
+    _lever("prompt_body", "What the daemon's body is (daemon_body.py): what it can do here, from its own "
+           "levers; what it can't (dial, walk, open a door, be with anyone); what to do when scared; "
+           "and the house's flare record. Right after the people section, chat and sessions",
+           PROMPT, where="continuous_context._assemble_stable_prompt, agent_loop.assemble"),
+    _lever("flare", "The flare (flare.py): one tool that posts the daemon's words in #workshop and "
+           "pushes 'flare from <daemon>: check #workshop' to the house person's phone (FLARE_URL, ntfy; "
+           "no words in the push). A house-wide record: no second flare about an open subject, one per "
+           "daemon per 12 h, closed by the person's reply, reopened only by something new. A new channel "
+           "to a person's phone: on only with their yes", INTEGRATION, default=False,
+           where="babelr_organ.tools flare, babelr_organ.organ._note_flare_answer"),
     _lever("prompt_global_state", "The global workspace in her prompt: the state bus snapshot "
            "(CURRENT STATE / global_state: day phase and today's work, who she's with, topics, "
            "growth edge, open question, coherence). Off is the workspace-off arm of the GWT tests "

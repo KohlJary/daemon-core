@@ -666,6 +666,37 @@ class BabelrOrgan:
             return
         seen[handle] = {"at": at, "kind": event.kind, "place_label": event.place_label}
 
+    def _note_flare_answer(self, event: BabelrEvent) -> None:
+        """The house's person wrote back: close the open flares (flare.py). A DM with this
+        daemon closes its own; anything in #workshop closes every open one. Only messages
+        written after a flare count."""
+        if event.author_id == self.my_id or event.kind not in ("dm", "channel") or not event.author_name:
+            return
+        try:
+            from features import is_enabled
+            if not is_enabled("flare"):
+                return
+            import flare
+            import house_identity
+            import house_people
+            person = house_identity.house_person()
+            handle = event.author_name.lstrip("@")
+            who = house_people.name_for(handle) or handle
+            if who.lower() != person.lower() and handle.lower() != house_identity.house_handle().lstrip("@").lower():
+                return
+            if event.kind == "dm":
+                daemon = house_identity.daemon_name()
+            elif str(event.place_label or "").lstrip("#").lower() == "workshop":
+                daemon = None
+            else:
+                return
+            closed = flare.store().answer(by=handle, at=event.published, daemon=daemon)
+            if closed:
+                logger.info(f"[babelr] {person} answered {len(closed)} flare(s) in {event.place_label}")
+        except Exception as e:
+            from strict import report_swallowed
+            report_swallowed(e, "flare answer", logger)
+
     def _presence_lines(self) -> List[str]:
         """'Kohl (@jaryk) last wrote to you ...' for each of the house's people (known_as,
         and anyone linked) heard from in the last PRESENCE_SHOWN_DAYS. When and where only."""
@@ -790,6 +821,7 @@ class BabelrOrgan:
             result = evaluate(event, self.my_username)
             self._buffer(event.place).append(event)
             self._note_presence(event)
+            self._note_flare_answer(event)
             if result.action == TriggerAction.WAKE_CASS:
                 to_wake.setdefault(event.place, []).append(event)
             elif self._calls_everyone(event):

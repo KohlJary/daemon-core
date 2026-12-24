@@ -65,6 +65,8 @@ async def execute_babelr_tool(tool_name: str, tool_input: Dict[str, Any], **kwar
                 return {"success": False, "error": "place, message_id and emoji are required"}
             return await asyncio.to_thread(organ.react, tool_input["place"], tool_input["message_id"],
                                            tool_input["emoji"], bool(tool_input.get("remove")))
+        if tool_name == "flare":
+            return await asyncio.to_thread(send_flare, organ, tool_input)
         if tool_name == "meme_sources":
             from memes import meme_sources
             return await asyncio.to_thread(meme_sources, tool_input.get("action") or "list",
@@ -214,6 +216,71 @@ BABELR_TOOLS = [
 ]
 
 
+FLARE_TOOL = {
+    "name": "flare",
+    "description": "Send the house's person a flare, when something can't wait: your words go to "
+                   "#workshop and their phone buzzes with 'flare from you: check #workshop'. Once is "
+                   "enough. While a flare about the same thing is open (yours or another daemon's) a "
+                   "second is refused, and each daemon gets one per 12 hours. Their reply closes it; "
+                   "only something new reopens it.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "about": {"type": "string", "description": "What it's about, in a few words"},
+            "words": {"type": "string", "description": "What you want them to know, in your own words"},
+            "whats_new": {"type": "string", "description": "If this was flared and answered before: "
+                          "what's new since (a new event, or new words from the person it's about)"},
+        },
+        "required": ["about", "words"],
+    },
+}
+
+FLARE_PUSH_TIMEOUT = 10
+
+
+def _push_flare(daemon: str) -> str:
+    """ntfy push to FLARE_URL. The push goes outside the house (ntfy.sh), so it carries no
+    daemon words: only who flared and where to look."""
+    import os
+    import urllib.request
+    url = os.getenv("FLARE_URL")
+    if not url:
+        return "no FLARE_URL set, so no push"
+    req = urllib.request.Request(url, data=f"⊖ flare from {daemon}: check #workshop".encode(),
+                                 headers={"Priority": "high"}, method="POST")
+    with urllib.request.urlopen(req, timeout=FLARE_PUSH_TIMEOUT) as resp:
+        return f"pushed ({resp.status})"
+
+
+def send_flare(organ, tool_input: Dict[str, Any]) -> Dict[str, Any]:
+    import features
+    import flare
+    import house_identity
+    if not features.is_enabled("flare"):
+        return {"success": False, "error": "the flare isn't switched on in this house"}
+    daemon = house_identity.daemon_name()
+    record = flare.store()
+    res = record.flare(daemon, tool_input.get("about") or "", tool_input.get("words") or "",
+                       tool_input.get("whats_new"))
+    if not res["ok"]:
+        return {"success": False, "error": res["why"]}
+    row = res["flare"]
+    text = f"⊖ Flare, about {row['about']}:\n{row['words']}"
+    if row.get("whats_new"):
+        text += f"\nWhat's new: {row['whats_new']}"
+    posted = organ.post("workshop", text)
+    try:
+        pushed = _push_flare(daemon)
+    except Exception as e:
+        pushed = f"push failed: {e}"
+    ok = bool(posted.get("success")) and pushed.startswith("pushed")
+    record.mark_delivery(row["id"], ok, f"workshop: {'posted' if posted.get('success') else posted.get('error')}; {pushed}")
+    logger.info(f"[Babelr] flare {row['id']} from {daemon}: {pushed}")
+    return {"success": bool(posted.get("success")), "flare": row["id"],
+            "message": f"Flared. Posted in #workshop: {bool(posted.get('success'))}; phone: {pushed}. "
+                       f"It's open until {house_identity.house_person()} answers; don't flare it again."}
+
+
 def ask_in_plans(title: str, body: str, kind: str = "ask") -> Dict[str, Any]:
     """Her older request tools (request_development, request_architectural_change) as
     aliases of babelr_plans ask (2026-11-16). They used to write where nobody looked;
@@ -244,6 +311,15 @@ def for_this_house(value, server: str, person: str, name: str):
 
 from memes import FIND_MEMES_TOOL, MEME_SOURCES_TOOL  # noqa: E402  (finding something to share)
 BABELR_TOOLS += [FIND_MEMES_TOOL, MEME_SOURCES_TOOL]
+
+
+def _flare_tool() -> None:
+    import features
+    if features.is_enabled("flare"):
+        BABELR_TOOLS.append(FLARE_TOOL)
+
+
+_flare_tool()
 
 
 def _localize() -> None:
