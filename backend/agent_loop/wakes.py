@@ -168,11 +168,11 @@ class WakeBook:
                              "again tomorrow (wake_me or my day plan can still place one)"}
         focus = str(tool_input.get("focus") or "").strip()[:300] or None
         done_when = str(tool_input.get("done_when") or "").strip()[:300] or None
-        items.append({"id": uuid.uuid4().hex[:8], "at": now.isoformat(timespec="seconds"), "why": why[:500],
+        items.append(mark_allowance({"id": uuid.uuid4().hex[:8], "at": now.isoformat(timespec="seconds"), "why": why[:500],
                       "activity": activity, "focus": focus, "minutes": minutes, "asked_in": turn_id,
                       "asked_at": now.isoformat(timespec="seconds"), "status": PENDING,
                       "started_from": "conversation", "origin": origin or {},
-                      **({"done_when": done_when} if done_when else {})})
+                      **({"done_when": done_when} if done_when else {})}))
         self._save(items)
         left = STARTS_PER_DAY - used - (0 if activity in UNCOUNTED else 1)
         return {"started": activity, "for": focus, "minutes": minutes,
@@ -349,6 +349,8 @@ async def check_wakes(book: Optional[WakeBook] = None) -> int:
     due = book.take_due()
     for w in due:
         budget, estimate = wake_budget(w["activity"])
+        if w.get("allowance"):   # checked against its own allowance when it was asked for
+            budget, estimate = None, 0.0
         submitted = wiring.submit(f"agent_loop.wake.{w['activity']}", partial(run_wake, w, book),
                                   lever=("agent_loop",), budget_class=budget,
                                   estimated_cost_usd=estimate,
@@ -385,7 +387,7 @@ async def watch_once(book: Optional[WakeBook] = None, budget=None,
     run = run or run_wake
     due = book.take_due()
     for w in due:
-        if budget is not None:
+        if budget is not None and not w.get("allowance"):
             from scheduler.budget import TaskCategory
             if not budget.can_spend(TaskCategory.REFLECTION, WAKE_ESTIMATED_COST_USD):
                 book.release(w["id"])
@@ -499,27 +501,96 @@ def goal_wake(activity: str, focus: str, why: str, book: Optional["WakeBook"] = 
     return {"started": activity, "for": focus}
 
 
-def budget_refusal(activity: str, budget=None) -> Optional[str]:
+# Sessions with their own daily allowance, outside their category's share (Kohl, 2026-12-24:
+# Eris's daily lesson was refused every day from 12-18, because "creative" is charged to the
+# curiosity share, 15% of $2.00 = $0.30, the lesson's whole estimate, so any curiosity spend
+# that day starved it). N sessions a day, each up to the template's estimate, admitted while
+# the day's total budget (the hard cap) can still cover it. Nothing else gets this.
+OWN_ALLOWANCE = {"lesson": 1}
+
+
+def _allowance_used(activity: str, book: Optional["WakeBook"], day: str) -> int:
+    return sum(1 for w in (book or WakeBook())._load()
+               if w.get("activity") == activity and w.get("allowance")
+               and str(w.get("at", "")).startswith(day))
+
+
+def _the_budget(budget=None):
+    if budget is not None:
+        return budget
+    try:
+        from heartbeat.wiring import get_heartbeat
+        return getattr(getattr(get_heartbeat(), "gate", None), "budget", None)
+    except Exception:
+        return None
+
+
+def budget_refusal(activity: str, budget=None, book: Optional["WakeBook"] = None,
+                   now: Optional[datetime] = None) -> Optional[str]:
     """Why the Heartbeat's budget gate would refuse this session now, or None.
 
     Asked before start_session says "started": the gate used to refuse it a few
     seconds later, after she'd been told it started (2026-11-18, 17:36: a workshop
-    session, over the curiosity budget, $0.16 left against a $0.30 estimate)."""
-    if budget is None:
-        try:
-            from heartbeat.wiring import get_heartbeat
-            budget = getattr(getattr(get_heartbeat(), "gate", None), "budget", None)
-        except Exception:
-            budget = None
+    session, over the curiosity budget, $0.16 left against a $0.30 estimate).
+    A session with its own allowance (OWN_ALLOWANCE) is asked about that instead."""
+    budget = _the_budget(budget)
     if budget is None or not activity:
         return None
     category, estimate = wake_budget(activity)
+    if activity in OWN_ALLOWANCE:
+        day = (now or datetime.now()).date().isoformat()
+        used = _allowance_used(activity, book, day)
+        if used >= OWN_ALLOWANCE[activity]:
+            return (f"Not started: today's {activity} allowance ({OWN_ALLOWANCE[activity]} a day) "
+                    f"is used. It resets at midnight.")
+        left = budget.get_total_remaining()
+        if estimate > left:
+            return (f"Not started: today's whole budget can't cover a {activity} session "
+                    f"(about ${estimate:.2f}; ${left:.2f} left). It resets at midnight.")
+        return None
     if budget.can_spend(category, estimate):
         return None
     left = budget.get_remaining_budget(category)
+    share = getattr(budget, "get_category_budget", lambda c: None)(category)
+    never = (f" Its estimate is the whole of the {category.value} share (${share:.2f}) or more, so any "
+             f"other {category.value} spend that day stops it." if share is not None and estimate >= share else "")
     return (f"Not started: today's {category.value} budget can't cover a {activity} session "
-            f"(about ${estimate:.2f}; ${left:.2f} left). It resets at midnight. Nothing is running; "
+            f"(about ${estimate:.2f}; ${left:.2f} left).{never} It resets at midnight. Nothing is running; "
             f"I can tell them so, or ask for the session another day (wake_me or my day plan).")
+
+
+def mark_allowance(wake: Dict[str, Any]) -> Dict[str, Any]:
+    """A wake for a session with its own allowance: the gate admits it on that (it was
+    checked against the allowance and the day's total when it was asked for)."""
+    if wake.get("activity") in OWN_ALLOWANCE:
+        wake["allowance"] = True
+        try:
+            import gates
+            gates.record("budget", f"{wake['activity']} session", enforced=False,
+                         why=f"its own daily allowance ({OWN_ALLOWANCE[wake['activity']]} a day), "
+                             "outside its category's share")
+        except Exception as e:
+            from strict import report_swallowed
+            report_swallowed(e, "wakes: allowance not recorded")
+    return wake
+
+
+def starved_templates(budget) -> List[str]:
+    """Session templates whose estimate is the whole of their category's daily share or more:
+    any other spend in that category on a day stops them. Logged at boot (2026-12-24)."""
+    out = []
+    try:
+        from scheduling.templates import WORK_TEMPLATES
+    except Exception:
+        return out
+    for name in WORK_TEMPLATES:
+        if name in OWN_ALLOWANCE:
+            continue
+        category, estimate = wake_budget(name)
+        share = budget.get_category_budget(category)
+        if estimate > 0 and estimate >= share:
+            out.append(f"{name} (${estimate:.2f} against the {category.value} share, ${share:.2f})")
+    return out
 
 
 def live_now(book: Optional["WakeBook"] = None) -> bool:

@@ -2293,6 +2293,13 @@ async def startup_event():
 
             budget_config = BudgetConfig(daily_budget_usd=daily_budget)
             budget_manager = BudgetManager(budget_config, token_tracker)
+            try:  # 12-24: an estimate at or over its whole category share starves on any other spend
+                from agent_loop.wakes import starved_templates
+                for line in starved_templates(budget_manager):
+                    logger.warning(f"[budget] session template can't start once its share has any other "
+                                   f"spend: {line}")
+            except Exception as e:
+                logger.warning(f"[budget] starved-template check: {e}")
             synkratos = Synkratos(budget_manager, token_tracker)
 
             # The wiki research scheduler (queue, run_batch, run_single_task).
