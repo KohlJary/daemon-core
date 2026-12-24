@@ -91,7 +91,7 @@ def write_backup(data_dir: Path, backup_path: Path) -> None:
     leaves nothing behind.
     """
     partial = backup_path.with_name(backup_path.name + ".partial")
-    files, databases = [], []
+    files, databases, skipped = [], [], []
     # Never back up a backup: skip the route's backups/ folder, and the
     # folder this one is written to, even through a symlink in data_dir
     # (unless that folder contains data_dir, when skipping it would skip
@@ -111,13 +111,24 @@ def write_backup(data_dir: Path, backup_path: Path) -> None:
                 ZipFile(partial, "w") as zf:
             for file in files:
                 compress = ZIP_STORED if file.suffix.lower() in _STORED_SUFFIXES else ZIP_DEFLATED
-                zf.write(file, str(file.relative_to(data_dir)), compress_type=compress)
+                try:
+                    zf.write(file, str(file.relative_to(data_dir)), compress_type=compress)
+                except FileNotFoundError:
+                    # Gone since the walk listed it (12-24: a git worktree removed
+                    # mid-backup, inside a workshop project linked into data_dir).
+                    # Nothing left to copy; the rest of the backup still matters.
+                    skipped.append(str(file.relative_to(data_dir)))
             for file in databases:
                 snapshot = Path(snap_dir) / "snapshot.db"
                 _snapshot_sqlite(file, snapshot)
                 zf.write(snapshot, str(file.relative_to(data_dir)), compress_type=ZIP_DEFLATED)
                 snapshot.unlink()
         partial.rename(backup_path)
+        if skipped:
+            import logging
+            logging.getLogger(__name__).warning(
+                f"backup: {len(skipped)} file(s) vanished during the backup and were left out, "
+                f"e.g. {skipped[0]}")
     except BaseException:
         partial.unlink(missing_ok=True)
         raise
