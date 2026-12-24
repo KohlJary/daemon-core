@@ -883,6 +883,11 @@ def test_mechanism_check_calls_an_ablation_that_removes_nothing_vacuous():
     adds = compare({"full": {"turns": [turn({"kernel": 900}, 900)]},
                     "full_self_model": {"turns": [turn({"kernel": 900, "self_model": 400}, 1300)]}})[0]
     assert adds["added"] == {"self_model": 400} and adds["vacuous"] is False
+    # The delta is a sum over the scenario's turns; the report gives it per turn too
+    # (12-24: metacog_off's -21555 was three turns of a 7185-char kernel cut).
+    three = compare({"full": {"turns": [turn({"kernel": 900}, 900)] * 3},
+                     "metacog_off": {"turns": [turn({"kernel": 600}, 600)] * 3}})[0]
+    assert three["prompt_chars_delta"] == -900 and three["prompt_chars_per_turn"] == -300
 
 
 def test_reference_cast_is_complete_and_labelled():

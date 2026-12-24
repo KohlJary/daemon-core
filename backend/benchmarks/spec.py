@@ -376,6 +376,19 @@ TIER3_CONFIGS: Dict[str, Config] = {
         caveat=STORE_CAVEAT),
 }
 
+# Prompt epochs: a change to what `full` puts in the prompt starts a new one, and results are
+# never compared across the line (Kohl, 2026-12-24). Each run records the epoch it ran in;
+# a run from before this field is "before 2026-12-24".
+PROMPT_EPOCHS = (
+    ("2026-12-24", "People and Your body sections on by default (prompt_house_people, prompt_body)"),
+)
+PROMPT_EPOCH = PROMPT_EPOCHS[-1][0]
+
+
+def epoch_of(run: dict) -> str:
+    return run.get("prompt_epoch") or f"before {PROMPT_EPOCHS[0][0]}"
+
+
 # The configurations a run uses when none are named; the ablations above are opt-in
 # (--config NAME, or --config ablations for all of them).
 DEFAULT_TIER3 = ("full", "self_context_off", "plain_kernel")

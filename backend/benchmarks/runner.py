@@ -59,6 +59,11 @@ class Plan:
     judge_is_target: bool = False
 
 
+
+def _prompt_epoch() -> str:
+    from .spec import PROMPT_EPOCH
+    return PROMPT_EPOCH
+
 def build_plan(tier: int, scenarios: List[Scenario], targets: List[Target], configs: List[Config],
                judge: Optional[Target], repeats: int = 1, route_all: bool = True,
                extra_prices=None, local_only: bool = False, allow_same_judge: bool = False) -> Plan:
@@ -216,6 +221,14 @@ class SubprocessExecutor:
         # every arm carried the house's real people section, and would have carried live flares.
         house = Path(data_dir).parent / "house-shared"
         house.mkdir(parents=True, exist_ok=True)
+        # The People section (prompt_house_people, on since the 2026-12-24 epoch) needs a house
+        # to describe: one synthetic person, the cell's house person, as the repo's own test
+        # fixture writes them. Nothing from the live house's people.json.
+        person = env.get("CASS_HOUSE_PERSON") or "Kohl"
+        people = house / "people.json"
+        if not people.exists():
+            people.write_text(json.dumps({person.lower(): {
+                "name": person, "pronouns": "they/them", "role": "the person whose house this is"}}))
         env["HOUSE_SHARED_DIR"] = str(house)
         env["HOUSE_STANDING_NOTES"] = str(house / "standing_notes.json")
         for key in ("HOUSE_PEOPLE", "HOUSE_FLARES", "BABELR_KNOWN_AS"):
@@ -371,6 +384,7 @@ def run_plan(plan: Plan, executor: Callable, judge: Judge, cap_usd: float,
         "tier": plan.tier,
         "started_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "commit": _commit(),
+        "prompt_epoch": _prompt_epoch(),
         "budget_usd": cap_usd,
         "estimate": plan.estimate.to_dict(),
         "judge": plan.judge.label if plan.judge else None,

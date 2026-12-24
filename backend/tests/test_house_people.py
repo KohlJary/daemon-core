@@ -127,3 +127,5 @@ def test_benchmark_cells_get_their_own_house_folder(tmp_path):
     env = SubprocessExecutor(tmp_path).env_for(tmp_path / "cell" / "data")
     assert env["HOUSE_SHARED_DIR"] == str(tmp_path / "cell" / "house-shared")
     assert "HOUSE_PEOPLE" not in env and "HOUSE_FLARES" not in env
+    people = json.loads((tmp_path / "cell" / "house-shared" / "people.json").read_text())
+    assert len(people) == 1 and list(people.values())[0]["role"] == "the person whose house this is"
