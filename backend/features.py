@@ -219,6 +219,10 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "levers; what it can't (dial, walk, open a door, be with anyone); what to do when scared; "
            "and the house's flare record. Right after the people section, chat and sessions",
            PROMPT, where="continuous_context._assemble_stable_prompt, agent_loop.assemble"),
+    _lever("babelr_dm_context", "Room turns carry the last few lines of her DM with the person she's "
+           "answering, and only that person, marked DM-sourced: context, not for quoting in the room "
+           "(Cass asked, 2026-12-24: in #workshop she couldn't see what was already said in DMs)",
+           PROMPT, where="babelr_organ.organ._dm_context"),
     _lever("flare", "The flare (flare.py): one tool that posts the daemon's words in #workshop and "
            "pushes 'flare from <daemon>: check #workshop' to the house person's phone (FLARE_URL, ntfy; "
            "no words in the push). A house-wide record: no second flare about an open subject, one per "
