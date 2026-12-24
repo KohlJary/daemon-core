@@ -314,3 +314,60 @@ def test_a_benchmark_seed_lands_with_the_hold_on(sm, monkeypatch):
     # Her own writes in the same cell still wait.
     sm.add_observation("Something she noticed.", "pattern")
     assert len(H.held()) == 1
+
+
+# --- grouped review (2026-12-24): 1,500 held writes as a dozen decisions -----------------
+
+def _journal_site(sm, i):
+    sm.add_observation(f"journal noticing {i}", "pattern")
+
+
+def _growth_site(sm, i):
+    sm.add_observation(f"growth noticing {i}", "growth")
+
+
+def _reflection_site(sm, i):
+    sm.add_opinion(f"topic {i}", "a view", 0.5, "reflection")
+
+
+def test_grouped_review_across_three_sites(sm):
+    H.hold_on()
+    for i in range(4):
+        pv.noted("ollama", "qwen3:14b", "journal.reflection")
+        _journal_site(sm, i)
+        pv.noted("ollama", "llama3.1:8b", "growth.evaluate")
+        _growth_site(sm, i)
+        pv.noted("anthropic", "claude-haiku-5-5", "reflection")
+        _reflection_site(sm, i)
+    s = H.summary()
+    assert s["count"] == 12 and [g["count"] for g in s["groups"]] == [4, 4, 4]
+    by = {g["group"].split(" | ")[0].split(".")[-1].split(":")[0]: g for g in s["groups"]}
+    assert set(by) == {"_journal_site", "_growth_site", "_reflection_site"}
+    journal, growth, refl = by["_journal_site"], by["_growth_site"], by["_reflection_site"]
+    assert journal["written_by"] == "ollama:qwen3:14b" and journal["write"] == "self_manager.add_observation"
+    assert len(journal["samples"]) == 3 and journal["first"] <= journal["last"]
+
+    # Drop one group, apply another; the third is untouched.
+    pv.noted("anthropic", "claude-opus-5-5", "chat")        # whoever is answering when she applies
+    assert H.drop(groups=[growth["group"]])["success"]
+    out = H.apply(groups=[journal["group"]])
+    assert out["success"] and len(out["applied"]) == 4
+    left = H.held()
+    assert len(left) == 4 and {H.group_key(e) for e in left} == {refl["group"]}
+    obs = sm.load_observations()
+    applied = [o for o in obs if o.observation.startswith("journal noticing")]
+    assert len(applied) == 4 and {o.written_by for o in applied} == {"ollama:qwen3:14b"}
+    assert not any(o.observation.startswith("growth noticing") for o in obs)
+    assert not any(o.topic.startswith("topic ") for o in sm.load_profile().opinions)
+    assert "error" in H.apply(groups=["no | such | group"])
+
+
+def test_her_tool_has_the_grouped_review(sm):
+    held = H.hold_tools()["held_self_model_writes"][1]
+    H.hold_on()
+    _journal_site(sm, 0)
+    _growth_site(sm, 0)
+    groups = held({"action": "summary"})["groups"]
+    assert len(groups) == 2
+    assert held({"action": "drop", "groups": groups[0]["group"]})["success"]
+    assert held({"action": "summary"})["count"] == 1

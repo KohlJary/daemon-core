@@ -363,6 +363,12 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A prompt section; nothing starts. Fast-suite: tests/test_flare.py.",
     },
+    "babelr_dm_context": {
+        "depth": "none",
+        "tests": [],
+        "note": "A few lines in a Babelr room turn's prompt; nothing starts. "
+                "Fast-suite: tests/test_babelr_organ.py::TestDmContextInRooms.",
+    },
     "flare": {
         "depth": "none",
         "tests": [],
