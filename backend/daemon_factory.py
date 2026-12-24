@@ -222,7 +222,7 @@ def _budget_manager(label: str, token_tracker) -> Any:
     at most the house's $0.50, so a $0 cap has no reserve to spend either."""
     from scheduler.budget import BudgetConfig, BudgetManager
     cap = budget_cap(label)
-    return BudgetManager(BudgetConfig(daily_budget_usd=cap, emergency_reserve=min(0.5, cap / 10),
+    return BudgetManager(BudgetConfig(daily_budget_usd=cap, emergency_reserve=min(0.5, cap / 10), share_usd={},
                                       closed_at_zero=True,
                                       also_counts=frozenset({"interviews.dispatch"})),
                          token_tracker)

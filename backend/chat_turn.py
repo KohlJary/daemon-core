@@ -204,6 +204,15 @@ async def _run_chat_turn(
     # Pick the client before spending time on retrieval.
     turn_client, response_provider, response_model = _select_client(provider)
 
+    from contact_history import set_turn   # what this turn may read (contact_history.readable_here)
+    _with = None
+    if context_scope != "public" and user_id and user_manager:
+        try:
+            _p = user_manager.load_profile(user_id)
+            _with = _p.display_name if _p else None
+        except Exception:
+            _with = None
+    set_turn(context_scope, _with)
     # 1. Context. Worker thread: retrieval blocked the event loop (#85).
     continuous_ctx = await asyncio.to_thread(
         build_continuous_context,
@@ -333,6 +342,11 @@ async def _run_chat_turn(
         # which client the turn really runs on.
         from model_line import turn_lines
         status = turn_lines(response_provider, response_model, sites=("chat",))
+        # TODAY SO FAR and the contact line, on this path too (contact_history.standing_blocks).
+        from contact_history import standing_blocks
+        standing = "\n\n".join(standing_blocks(context_scope or "private"))
+        if standing:
+            status = f"{standing}\n\n{status}" if status else standing   # the model line stays last
         if status:
             send_kwargs["continuous_system_prompt"] = (
                 f"{send_kwargs['continuous_system_prompt']}\n\n{status}"

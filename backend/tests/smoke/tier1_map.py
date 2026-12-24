@@ -38,6 +38,7 @@ count as coverage. Fast-suite unit tests don't either (Tier 1 is the smoke
 batteries); notes mention them where they exist.
 """
 
+PROMPT_TURNS = "tests/smoke/test_prompt_lever_turns.py"
 CYCLES = "tests/smoke/test_autonomous_cycles.py"
 HEARTBEAT_BOOT = "tests/smoke/test_heartbeat_boot.py"
 LEVER_WIRING = "tests/smoke/test_lever_wiring.py::TestLeverWiring"
@@ -190,6 +191,13 @@ LEVER_COVERAGE = {
         "tests/smoke/test_books_job.py::test_books_job_registers_only_with_its_lever"],
         "note": "The job's handler writes yesterday's book from a session log against the fake LLM. "
                 "Fast-suite: tests/test_books.py."},
+    "dark_house_report": {"depth": "runs", "tests": [
+        "tests/smoke/test_dark_house_report.py::test_dark_house_report_one_cycle",
+        "tests/smoke/test_dark_house_report.py::test_dark_house_report_registers_only_with_its_lever",
+        "tests/smoke/test_dark_house_report.py::test_dark_house_cli_prints_a_day"],
+        "note": "One cycle for a synthetic daemon: a refusal through budget_refusal/BudgetManager, a pick "
+                "through the decision engine's note, warnings through the installed counter, a games file; "
+                "the job writes the day's JSON and the test reads every part. The 00:30 cron itself isn't run."},
     "outreach_review_babelr": {"depth": "partial", "tests": [
         "tests/smoke/test_outreach_review_babelr.py::test_one_review_cycle",
         "tests/smoke/test_outreach_review_babelr.py::test_bridge_starts_only_with_its_lever"],
@@ -274,14 +282,14 @@ LEVER_COVERAGE = {
 
     # --- What reaches her prompt ---
     "self_context": {
-        "depth": "none",
-        "tests": [],
-        "note": "Chat turns in smoke build the prompt with this lever off. Fast-suite: tests/test_self_context.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Chat turns in smoke build the prompt with this lever off. Fast-suite: tests/test_self_context.py.",
     },
     "prompt_thymos": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
     "prompt_global_state": {
         "depth": "runs",
@@ -304,39 +312,39 @@ LEVER_COVERAGE = {
         "note": "One social session through the registry with the fake LLM: ending with nothing out gets the gremlin's notes once, and the second session_complete ends it. Fast-suite: tests/test_gremlin.py.",
     },
     "prompt_gremlin": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default; adds nothing until her GREMLIN.md exists). Fast-suite: tests/test_gremlin.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default; adds nothing until her GREMLIN.md exists). Fast-suite: tests/test_gremlin.py.",
     },
     "prompt_relational": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
     "prompt_threads": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
     "prompt_questions": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
     "prompt_working_summary": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
     "prompt_semantic_memories": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
     "prompt_identity_snippet": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
     "prompt_self_model": {
         "depth": "none",
@@ -359,9 +367,21 @@ LEVER_COVERAGE = {
         "note": "Off by default; dream seeds only. Fast-suite: tests/test_entropy.py.",
     },
     "prompt_body": {
-        "depth": "none",
-        "tests": [],
-        "note": "A prompt section; nothing starts. Fast-suite: tests/test_flare.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_bare_turn_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "A prompt section; nothing starts. Fast-suite: tests/test_flare.py.",
+    },
+    "prompt_today": {
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "A prompt block and a lookup tool in private chat turns; nothing starts. "
+                "Fast-suite: tests/test_my_day.py.",
+    },
+    "contact_history": {
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Two read-only lookup tools and a standing prompt line; nothing starts (the line's "
+                "refresh is a one-shot thread per stale read). Fast-suite: tests/test_contact_history.py.",
     },
     "babelr_dm_context": {
         "depth": "none",
@@ -375,9 +395,9 @@ LEVER_COVERAGE = {
         "note": "A tool and a hook in the Babelr organ; nothing starts. Fast-suite: tests/test_flare.py.",
     },
     "prompt_house_people": {
-        "depth": "none",
-        "tests": [],
-        "note": "A prompt section; nothing starts. Fast-suite: tests/test_house_people.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "A prompt section; nothing starts. Fast-suite: tests/test_house_people.py.",
     },
     "dream_integration": {
         "depth": "none",
@@ -451,6 +471,22 @@ LEVER_COVERAGE = {
         "note": "One Dwarf Fortress session through the registry with the fake LLM, a synthetic daemon and "
                 "fake_dfhack.py: closed to DM/say/find/web tools, acts only by keys and clicks, and the run "
                 "lands in its memory. Fast-suite: tests/test_dwarf_fortress.py.",
+    },
+    "df_promotion": {
+        "depth": "runs",
+        "tests": ["tests/smoke/test_df_promotion.py::test_df_promotion_visit_writes_one_emotion_back"],
+        "note": "One promotion visit with the fake LLM and fake_dfhack.py: the trader's record read, two "
+                "lines answered on the (fake) local model, one emotion judged and written back through "
+                "add_thought.lua, the trader's own line in the game changes. Fast-suite: "
+                "tests/test_df_promotion.py.",
+    },
+    "games": {
+        "depth": "gate",
+        "tests": [f"{AGENT_LOOP}::test_term_game_session_plays_and_remembers"],
+        "note": "One terminal-game session through the registry with the fake LLM, a synthetic daemon and "
+                "fake_game.py in a local pty: closed to DM/say/find/web tools, keys only, what comes into view "
+                "narrated, a private note a flag on the feed, the run in its memory. Fast-suite: "
+                "tests/test_term_game_session.py.",
     },
     "listening_session": {
         "depth": "gate",
@@ -561,9 +597,9 @@ LEVER_COVERAGE = {
         "note": "Off by default; nothing starts. Fast-suite: tests/test_llm_routing.py (recording tests).",
     },
     "metacog_tags": {
-        "depth": "none",
-        "tests": [],
-        "note": "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
+        "depth": "gate",
+        "tests": [f"{PROMPT_TURNS}::test_a_bare_turn_section_follows_its_lever"],
+        "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "Prompt switch (on by default, profiles leave it alone); smoke chat turns run with it on. Fast-suite: tests/test_prompt_levers.py.",
     },
 
     # --- Her reaching out ---
@@ -647,11 +683,6 @@ LEVER_COVERAGE = {
         "depth": "none",
         "tests": [],
         "note": "Thymos deltas for goal events and a stall check on its existing tick, no call of its own. Fast-suite: tests/test_goal_feeling.py.",
-    },
-    "babelr_known_names": {
-        "depth": "none",
-        "tests": [],
-        "note": "Read-time text only, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
     },
     "last_heard_clock": {
         "depth": "none",

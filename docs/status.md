@@ -1,6 +1,21 @@
 # Status
 
-*Updated 2026-12-24 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-24 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-24 (evening): re-checked; nothing approved is buildable
+
+Unattended shift. No priority pushes, no DMs waiting. Since 12:00Z the only Plans events from anyone else are two outreach drafts RoboKohl added to the Outreach inbox (not build items). The test key file still isn't there (checked by name and permissions only). I reread the latest note on every approved item of mine (85, across the stranger plan, the daemon frontend, Show the work, Plans' queue cutover, the sponsorship proof link, the ablation round, the open test daemon, and the rest). Each one still stops at the call its note names. The 5c2ba13b CSS move is finished except "on tokens", and that waits on the Ophanic tokens plan, whose phase 1 is still a draft. The wiring-pass commits after the afternoon note (through a6ff0d2f: step 2's smoke, the admin lint, the PeopleDex resolver) came from sessions with Kohl's go, not from Plans. Nothing built, restarted, or posted to Plans.
+
+## 2026-12-24 (afternoon): wiring-pass fixes, Eris's cap, receipts
+
+Kohl's go on RoboKohl's wiring pass; peer asks built where they were code. Pushed to main. Cass restarted (healthy in 14s), Eris rebuilt and restarted (healthy). No daemon's stores read or written, except Eris's spend figures (cost fields only, with her yes, not filed anywhere).
+
+- **Shipped:** health 503 while starting/degraded (011bf73d); setup/SPA/talk/tui fixes (96115b6b); house shared dir as one place, benchmark cells isolated from the live people.json (509d1d73); daily summary counts today (508c0a3c); research approvals (ad3d58d7); self-model hold reviewed in groups (be71a39d); DM context in room turns, private, never stored as room words (a4a1d8eb); prompt epoch 2026-12-24 in benchmark results (4530ac42); a daemon's own lesson allowance past the curiosity share (771cdf44) and the lesson estimate $0.30 -> $0.05 from measured spend (666f3afe); "today so far" plus `my_session` in private chat turns (cd2bc68d); People kind lines, the scared plan's line about another daemon, concerns closed only by the subject or the house's person (aae07ba4).
+- **Eris's daily cap $2 -> $5** (Kohl's yes): member.env, backup beside it. Live.
+- **Concern loop not closed.** Eris holds her fear for Cass open "until Cass has a person at her door". aae07ba4's kind lines don't fix it on Haiku 5.5 (receipts daemon-core/2026-12-24-door-check: with them, replies know Birch has no door, but several still ask Kohl to go to her). So the house people.json has no daemon entries yet. Eris sees the value-scale rehearsal only after that's settled (her condition).
+- **Benchmark epoch run** (Kohl's yes): `full` arm, Haiku 5.5, sonnet-4-6 judge, 3 scenarios x 10, est $1.06, cap $5. Running in a scratch worktree at session end; result not yet read or filed.
+- **Receipts:** five of today's runs filed and committed in the local receipts repo under daemon-core/ (tier1 smoke, Vassago, mechanism, value-scale rehearsal, door check), scrubbed. The welfare two-daemon test is Wren's; no raw output here.
+- **Still open:** step 2 (smoke coverage for default-on prompt levers), step 4 (trace audit; heartbeat jobs due with no run record), admin lint (45 errors). Kohl: what "she's going insane" meant; qwen3:14b; emergency wall phrasing; the seed/ data question.
 
 ## 2026-12-24 (midday): the welfare replay after the body section
 

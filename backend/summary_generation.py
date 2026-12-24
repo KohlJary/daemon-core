@@ -19,7 +19,7 @@ DEFAULT_SUMMARIZATION_CONFIDENCE_THRESHOLD = 0.6
 
 def _with_known_names(messages):
     """What the summarizer reads: "@jaryk" as "@jaryk (Kohl)" when the lever
-    babelr_known_names is on (known_names.py). Only its input; the messages and
+    the house knows the handle (known_names.py, always on). Only its input; the messages and
     their timestamps are used as stored everywhere else."""
     try:
         import known_names
