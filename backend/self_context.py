@@ -216,6 +216,28 @@ def _since_we_last_spoke(conn, daemon_id: str, user_id: Optional[str], now: date
     return lines
 
 
+ELSEWHERE_THREADS = 3
+
+
+def _elsewhere_with(conn, user_id: Optional[str], conversation_id: Optional[str]) -> List[str]:
+    """Header and one line per other thread with this person: where and when it was last
+    active, never what was said. Lever cross_thread_bridge. Without it, a turn in one
+    thread with a person didn't say that their other threads, such as their DM,
+    existed. self_context is never in a public turn
+    (PUBLIC_SECTIONS), so this reaches only turns that carry the person's private context."""
+    import features
+    if not user_id or not features.is_enabled("cross_thread_bridge"):
+        return []
+    rows = [t for t in _partner_threads(conn, user_id) if t["id"] != conversation_id][:ELSEWHERE_THREADS]
+    if not rows:
+        return []
+    name = _display_name(conn, user_id)
+    lines = [f"**Elsewhere with {name}** (other threads; when, not what: open them to read)"]
+    for t in rows:
+        lines.append(f"- {t['where']}: last active {str(t['last'])[:16].replace('T', ' ')}")
+    return lines
+
+
 def _own_threads(conn, daemon_id: str) -> List[str]:
     # Each row that goes in is noted for the turn's provenance (table:id);
     # a no-op outside agent_loop.assemble (prompt_provenance.py).
@@ -307,11 +329,14 @@ def build_self_context(
     daemon_id: str,
     user_id: Optional[str] = None,
     now: Optional[datetime] = None,
+    conversation_id: Optional[str] = None,
 ) -> str:
-    """Return the self-context section body (no header), or "" if empty."""
+    """Return the self-context section body (no header), or "" if empty.
+    conversation_id: the thread the turn is in, left out of "Elsewhere with"."""
     now = now or datetime.now()
     with get_db() as conn:
         gap = _safe(lambda: _since_we_last_spoke(conn, daemon_id, user_id, now), "since-we-last-spoke")
+        elsewhere = _safe(lambda: _elsewhere_with(conn, user_id, conversation_id), "elsewhere-with")
         threads = _safe(lambda: _own_threads(conn, daemon_id), "own-threads")
     pins = _safe(_pins, "pins")
     # Her reaching out this week, standing (her ask, 2026-11-18): the pattern as it forms.
@@ -330,6 +355,8 @@ def build_self_context(
         head.append(f"**Lately with {partner[0]}** (where we've talked most recently, as I've summarized it)\n{partner[1]}")
     if gap:
         head.append("**Since we last spoke**\n" + "\n".join(gap))
+    if elsewhere:
+        head.append(elsewhere[0] + "\n" + "\n".join(elsewhere[1:]))
     if reach:
         head.append("**My reaching out**\n" + "\n".join(reach))
     rest = "\n\n".join(head + (["**My own threads**\n" + "\n".join(threads)] if threads else []))

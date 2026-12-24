@@ -280,7 +280,7 @@ def build_continuous_context(
     if daemon_id and wanted("self_context"):
         try:
             from self_context import build_self_context
-            self_ctx = build_self_context(daemon_id, user_id)
+            self_ctx = build_self_context(daemon_id, user_id, conversation_id=conversation_id)
             if self_ctx:
                 context_sections["self_context"] = self_ctx
         except Exception as e:

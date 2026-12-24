@@ -652,6 +652,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "One line of her self-context, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
     },
+    "cross_thread_bridge": {
+        "depth": "none",
+        "tests": [],
+        "note": "A few lines of her self-context, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
