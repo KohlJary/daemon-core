@@ -480,6 +480,14 @@ LEVER_COVERAGE = {
                 "add_thought.lua, the trader's own line in the game changes. Fast-suite: "
                 "tests/test_df_promotion.py.",
     },
+    "games": {
+        "depth": "gate",
+        "tests": [f"{AGENT_LOOP}::test_term_game_session_plays_and_remembers"],
+        "note": "One terminal-game session through the registry with the fake LLM, a synthetic daemon and "
+                "fake_game.py in a local pty: closed to DM/say/find/web tools, keys only, what comes into view "
+                "narrated, a private note a flag on the feed, the run in its memory. Fast-suite: "
+                "tests/test_term_game_session.py.",
+    },
     "listening_session": {
         "depth": "gate",
         "tests": ["tests/smoke/test_listening.py::test_listening_session_runs_with_her_ears"],
