@@ -300,7 +300,7 @@ def test_session_tools_without_a_game(monkeypatch):
 
 def test_session_tools(df, tmp_path):
     s = Session(daemon_id="testdaemon", df=df, data_dir=tmp_path)
-    assert set(s.tools()) == {"df_look", "df_act", "df_note"}
+    assert set(s.tools()) == {"df_look", "df_act", "df_note", "df_share"}  # sharing defaults to ask
     assert "Ruth Tallowmere" in s.look({})["seen"]
     out = s.act({"action": "walk_to", "target": "Pell"})
     assert out["result"]["arrived"] and "FOCUS" in out["now"]
