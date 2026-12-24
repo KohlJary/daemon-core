@@ -373,6 +373,8 @@ async def run_conversation(
         goals_text = ""
     if goals_text:
         turn.append(goals_text)
+    from contact_history import set_turn   # what this turn may read (contact_history.readable_here)
+    set_turn(person.get("scope") or "private", person.get("partner") or person.get("user_name"))
     from concerns import turn_block as concerns_block   # say it once (lever concerns; "" when off)
     concerns_text = concerns_block()
     if concerns_text:

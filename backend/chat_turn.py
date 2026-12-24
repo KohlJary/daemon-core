@@ -204,6 +204,15 @@ async def _run_chat_turn(
     # Pick the client before spending time on retrieval.
     turn_client, response_provider, response_model = _select_client(provider)
 
+    from contact_history import set_turn   # what this turn may read (contact_history.readable_here)
+    _with = None
+    if context_scope != "public" and user_id and user_manager:
+        try:
+            _p = user_manager.load_profile(user_id)
+            _with = _p.display_name if _p else None
+        except Exception:
+            _with = None
+    set_turn(context_scope, _with)
     # 1. Context. Worker thread: retrieval blocked the event loop (#85).
     continuous_ctx = await asyncio.to_thread(
         build_continuous_context,

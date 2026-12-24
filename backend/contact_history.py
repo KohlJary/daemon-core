@@ -39,6 +39,45 @@ MAX_PAGES = 60            # per place per call: 6,000 messages back is far past 
 OPEN_CAP = 80             # messages open_contact returns for one place-day
 CACHE_SECONDS = 600       # the standing line's scan is reused this long
 DM_MARK = "DM-sourced: private between you and them; context for you, not for repeating in a room"
+# The turn being run: its scope ("private", "house", "public") and who it's with. Set at the start
+# of every turn (agent_loop.conversation, agent_loop.session, chat_turn, main_sdk's unstored turn).
+# Cass's condition for concerns (2026-12-24): words from her DM with someone never reach a room
+# turn, another daemon, or anyone else's conversation. Outside her private chat, open_contact
+# opens a DM only with the person this turn is with, and never her private chat.
+import contextvars
+TURN: "contextvars.ContextVar[Tuple[str, Optional[str]]]" = contextvars.ContextVar(
+    "contact_turn", default=("private", None))
+
+
+def set_turn(scope: Optional[str], partner: Optional[str] = None) -> None:
+    TURN.set(((scope or "private"), (partner or "").strip().lstrip("@").lower() or None))
+
+
+def readable_here(place: str, handle: str) -> bool:
+    """Whether this turn may see the words of a place-day: everything in her private chat; outside
+    it, rooms (a room is already shared), and a DM only with the person this turn is with."""
+    scope, partner = TURN.get()
+    if scope == "private" or place.startswith("#"):
+        return True
+    if place == "dm" and scope != "public":   # a room has others in it, even when one of them wrote
+        return bool(partner) and _same_person(handle, partner)
+    return False
+
+
+def _same_person(a: str, b: str) -> bool:
+    a, b = a.strip().lstrip("@").lower(), b.strip().lstrip("@").lower()
+    if a == b:
+        return True
+    try:
+        _, ha = _person(a)
+        _, hb = _person(b)
+        return bool(set(h.lower() for h in ha) & set(h.lower() for h in hb))
+    except Exception:
+        return False
+
+
+NOT_HERE = "in a place this conversation can't read"
+
 SLUG = re.compile(r"^\s*\[?\s*c:(\d{4}-\d{2}-\d{2}):(dm|chat|#[\w.-]+):([\w.@-]+)\s*\]?\s*$")
 
 
@@ -313,6 +352,10 @@ def open_contact(slug: str, sources: Optional[Sources] = None) -> Dict[str, Any]
     if not m:
         return {"error": "slug: like [c:2026-12-14:dm:jaryk], from contact_history"}
     day, place, handle = m.groups()
+    if not readable_here(place, handle):
+        return {"slug": _slug(day, place, handle), "closed_to_here": True,
+                "why": (f"That's {NOT_HERE}: its words stay there. Open it from my private chat, or in "
+                        "a DM with that person.")}
     d = datetime.strptime(day, "%Y-%m-%d").astimezone()
     start, end = d.replace(hour=0, minute=0, second=0), d.replace(hour=23, minute=59, second=59)
     name, handles = _person(handle)

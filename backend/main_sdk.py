@@ -1772,7 +1772,8 @@ async def _babelr_unstored_turn(events, context):
     """Her turn when her terms say `remember: false`: tools, no history, no memory."""
     from websocket_handlers import conversation_client, execute_tools_safely, max_tool_iterations
     client = conversation_client(agent_client)
-    from contact_history import standing_blocks   # the contact line, here too (scope public)
+    from contact_history import set_turn, standing_blocks   # the contact line, here too (scope public)
+    set_turn("public")
     standing = "\n\n".join(standing_blocks("public"))
     if standing:
         context = {**context, "prompt": f"{standing}\n\n{context['prompt']}"}

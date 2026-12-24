@@ -355,6 +355,13 @@ async def _run_session_turn(
         catalog = tools_mod.router_catalog()
     from . import reply_back as RB
     origin = RB.origin(reply_to)
+    # What this session may read (contact_history.readable_here): her own time is private, unless it
+    # was started from a conversation, which it reports back to: then that conversation's scope.
+    from contact_history import set_turn
+    if reply_to:
+        set_turn(reply_to.get("scope") or "house", reply_to.get("partner") or reply_to.get("who"))
+    else:
+        set_turn("private")
     if origin and RB.ROUTES[origin["channel"]][0] in catalog:
         router = run_router or tools_mod.live_router(daemon_id)
         run_router = router

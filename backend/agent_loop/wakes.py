@@ -451,7 +451,7 @@ def startable() -> List[str]:
     return sorted(out)
 
 
-ORIGIN_KEYS = ("place", "babelr_place", "partner", "dm_id", "channel_id")
+ORIGIN_KEYS = ("place", "babelr_place", "partner", "dm_id", "channel_id", "scope")
 
 
 def origin_of(channel: Optional[str], where: str, person: Dict[str, Any]) -> Dict[str, Any]:
