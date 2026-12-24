@@ -465,6 +465,14 @@ LEVER_COVERAGE = {
                 "fake_dfhack.py: closed to DM/say/find/web tools, acts only by keys and clicks, and the run "
                 "lands in its memory. Fast-suite: tests/test_dwarf_fortress.py.",
     },
+    "df_promotion": {
+        "depth": "runs",
+        "tests": ["tests/smoke/test_df_promotion.py::test_df_promotion_visit_writes_one_emotion_back"],
+        "note": "One promotion visit with the fake LLM and fake_dfhack.py: the trader's record read, two "
+                "lines answered on the (fake) local model, one emotion judged and written back through "
+                "add_thought.lua, the trader's own line in the game changes. Fast-suite: "
+                "tests/test_df_promotion.py.",
+    },
     "listening_session": {
         "depth": "gate",
         "tests": ["tests/smoke/test_listening.py::test_listening_session_runs_with_her_ears"],
