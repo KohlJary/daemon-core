@@ -6,6 +6,9 @@
   ".write_test": [
    "startup"
   ],
+  "agent_loop": [
+   "dark_house.report"
+  ],
   "art_study": [
    "art_study.wikiart"
   ],
@@ -73,6 +76,9 @@
   ],
   "files.json": [
    "refactor_scout.database"
+  ],
+  "games": [
+   "dark_house.report"
   ],
   "github": [
    "migrations"

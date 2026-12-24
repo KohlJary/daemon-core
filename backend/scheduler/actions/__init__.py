@@ -348,6 +348,7 @@ def _register_all_handlers(registry: ActionRegistry) -> None:
         registry.register_handler("session.standup", session_handlers.standup_action)
         registry.register_handler("session.mixtape", session_handlers.mixtape_action)
         registry.register_handler("session.dwarf_fortress", session_handlers.dwarf_fortress_action)
+        registry.register_handler("session.term_game", session_handlers.term_game_action)
         registry.register_handler("session.listening", session_handlers.listening_action)
         registry.register_handler("session.lesson", session_handlers.lesson_action)
         registry.register_handler("session.wonderland", session_handlers.wonderland_action)
