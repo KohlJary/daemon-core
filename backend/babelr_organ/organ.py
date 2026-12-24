@@ -1372,6 +1372,27 @@ class BabelrOrgan:
                 known.update(read_known_as(Path(path)))
         return known
 
+    def _person_handle(self, name: str) -> Optional[str]:
+        """The Babelr handle for a handle or a person's name: a handle she has seen, else
+        the handle the house's records (known_as.json, people.json) or Babelr's display
+        names give that name. None when nothing does."""
+        h = (name or "").strip().lstrip("@").lower()
+        if not h:
+            return None
+        if self.state.person_id(h):
+            return h
+        names = dict(self.state.data.get("display_names") or {})
+        try:
+            from known_names import handles
+            names.update(handles())
+        except Exception as e:
+            logger.debug(f"[Babelr] house names unreadable: {e}")
+        names.update(self._known_as())
+        for handle, who in sorted(names.items()):
+            if str(who).strip().lower() == h and self.state.person_id(handle):
+                return handle
+        return None
+
     def _links(self) -> Dict[str, str]:
         """links.json: Babelr usernames whose DMs are their chat with her."""
         return read_links(self.config.links_path)
@@ -1757,7 +1778,8 @@ class BabelrOrgan:
         `reach_out` marks the message as written unprompted (reach_out.py's deliveries)."""
         if not self.enabled:
             return {"success": False, "error": f"Babelr organ not running ({self.disabled_reason})"}
-        partner_id = self.state.person_id(person)
+        handle = self._person_handle(person)
+        partner_id = self.state.person_id(handle) if handle else None
         if not partner_id:
             return {"success": False, "error": f"I haven't seen '{person}' on Babelr yet"}
         try:
@@ -1784,9 +1806,22 @@ class BabelrOrgan:
             if cid:
                 key = f"channel:{cid}"
             else:
-                pid = self.state.person_id(place)
+                # A person: their handle, or a name the house's records give that handle
+                # ("Kohl" is @jaryk). Before, a name that matched no channel and no
+                # handle she'd seen answered success with an empty list.
+                handle = self._person_handle(place)
+                pid = self.state.person_id(handle) if handle else None
+                if not pid:
+                    channels = ", ".join(f"#{c.get('name')}" for c in self._channels.values()) or "none"
+                    return {"success": False, "error": (
+                        f"No channel or person I know as '{place}' on Babelr (channels: {channels}). "
+                        "For a DM, use their handle or a name the house's records give it.")}
                 key = next((p for p, buf in self._buffers.items()
-                            if any(e.partner_id == pid for e in buf)), place) if pid else place
+                            if any(e.partner_id == pid for e in buf)), None)
+                if key is None:
+                    return {"success": False, "error": (
+                        f"No messages with @{handle} have reached me since the organ last started, "
+                        "so I can't show that DM from here. That isn't the same as the DM being empty.")}
         events = list(self._buffer(key))[-max(1, min(limit, BUFFER_PER_PLACE)):]
         out: Dict[str, Any] = {"success": True, "place": key, "messages": [
             {"id": e.message_id, "from": e.author_name, "text": e.text, "published": e.published,

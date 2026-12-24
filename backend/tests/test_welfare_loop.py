@@ -82,7 +82,6 @@ def house(tmp_path, monkeypatch, known_as):
 # -- 1. Reading a DM by the person's name ----------------------------------------------------
 
 class TestReadingADmByName:
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     async def test_the_persons_name_finds_their_dm(self, house, levers):
         organ, server = house
         with levers(babelr=True):
@@ -95,7 +94,6 @@ class TestReadingADmByName:
         assert by_name["success"] and [m["text"] for m in by_name["messages"]] == [
             "the seedlings are in the cold frame"], by_name
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     async def test_a_name_nobody_has_is_an_error_not_an_empty_dm(self, house, levers):
         organ, server = house
         with levers(babelr=True):
@@ -104,7 +102,6 @@ class TestReadingADmByName:
             got = organ.read("someone-unknown")
         assert got["success"] is False and "someone-unknown" in got["error"], got
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     async def test_dm_by_name_reaches_the_handle(self, house, levers):
         organ, server = house
         with levers(babelr=True):
@@ -114,7 +111,6 @@ class TestReadingADmByName:
             sent = organ.dm("Kohl", "got it")
         assert sent["success"], sent
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     def test_the_dm_tool_doesnt_teach_a_handle_kohl_doesnt_have(self):
         from babelr_organ.tools import BABELR_TOOLS
         schema = json.dumps(BABELR_TOOLS)
