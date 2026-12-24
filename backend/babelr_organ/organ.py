@@ -267,10 +267,12 @@ def read_known_as(path: Path) -> Dict[str, str]:
 
 
 def who(handle: str, known_as: Dict[str, str]) -> str:
-    """"@jaryk (Kohl)" for a handle with a known name, else "@handle"."""
+    """"Kohl (@jaryk)" for a handle with a known name, else "@handle". The name comes first
+    (12-24: with a worry about "Kohl" and "@jaryk (Kohl)" answering in one turn, Cass and Eris
+    both listed Jaryk as a third person beside Kohl)."""
     h = (handle or "").lstrip("@")
     name = known_as.get(h.lower())
-    return f"@{h} ({name})" if name and name.lower() != h.lower() else f"@{h}"
+    return f"{name} (@{h})" if name and name.lower() != h.lower() else f"@{h}"
 
 
 def failure_text(e: BaseException) -> str:

@@ -153,8 +153,8 @@ class BabelrSource:
                     continue
                 text, err = self._open_dm(msg, partner["id"])
                 mine = author.get("id") == self.my_id
-                out.append(_msg(at, "dm", f"DM with @{handle}", mine, text,
-                                "me" if mine else handle, err) | {"handle": handle})
+                out.append(_msg(at, "dm", f"DM with {_shown(handle)}", mine, text,
+                                "me" if mine else _shown(handle), err) | {"handle": handle})
         for cid, ch in (self.channels or {}).items():
             name = ch.get("name", cid)
             for r in self._pages(f"/channels/{cid}/messages", since):
@@ -165,8 +165,19 @@ class BabelrSource:
                 handle = str(author.get("preferredUsername", "")).lower()
                 mine = author.get("id") == self.my_id
                 out.append(_msg(at, f"#{name}", f"#{name}", mine, msg.get("content") or "",
-                                "me" if mine else handle) | {"handle": handle})
+                                "me" if mine else _shown(handle)) | {"handle": handle})
         return out
+
+
+def _shown(handle: str) -> str:
+    """"Kohl (@jaryk)" for a handle the house knows, else "@handle": the name first, so a handle
+    is never read as a second person (12-24)."""
+    try:
+        from known_names import handles
+        name = handles().get(handle.lower())
+    except Exception:
+        name = None
+    return f"{name} (@{handle})" if name and name.lower() != handle.lower() else f"@{handle}"
 
 
 def _babelr_source() -> Optional[BabelrSource]:
@@ -281,7 +292,7 @@ def history(person: str, since: Optional[str] = None, until: Optional[str] = Non
     days = sorted({r["day"] for r in rows})
     latest = max((m for m in msgs if theirs(m) and m.get("text")), key=lambda m: m["at"], default=None)
     out: Dict[str, Any] = {
-        "person": name, "handles": handles, "since": start.strftime("%Y-%m-%d %H:%M"),
+        "person": name, "same_person_on_babelr": [f"@{h}" for h in handles if h != name.lower()], "since": start.strftime("%Y-%m-%d %H:%M"),
         "until": end.strftime("%Y-%m-%d %H:%M"), "days_with_messages": len(days),
         "days_in_window": (end.date() - start.date()).days + 1, "rows": rows}
     if latest:
@@ -309,7 +320,7 @@ def open_contact(slug: str, sources: Optional[Sources] = None) -> Dict[str, Any]
     msgs = sorted((x for x in raw if "source_error" not in x and x["place"] == place), key=lambda x: x["at"])
     out: Dict[str, Any] = {"slug": _slug(day, place, handle), "place": msgs[0]["label"] if msgs else place,
                            "count": len(msgs), "messages": [
-        {"at": x["at"].strftime("%H:%M"), "from": "me" if x["mine"] else (x["author"] if place != "chat" else name),
+        {"at": x["at"].strftime("%H:%M"), "from": "me" if x["mine"] else x["author"],
          "text": x["text"] if x["text"] is not None else f"(couldn't be read: {x.get('error')})"}
         for x in msgs[-OPEN_CAP:]]}
     if len(msgs) > OPEN_CAP:
