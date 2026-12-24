@@ -31,22 +31,24 @@ export function DailySummaryCard({ data }: DailySummaryCardProps) {
           <span className="summary-value">${dailySummary.tokenCostUsd.toFixed(2)}</span>
           <span className="summary-label">Token Cost</span>
         </div>
-        <div className="summary-item">
-          <span className="summary-icon">+</span>
-          <span className="summary-value">{dailySummary.commits}</span>
-          <span className="summary-label">Commits</span>
-        </div>
+        {dailySummary.commits != null && (
+          <div className="summary-item">
+            <span className="summary-icon">+</span>
+            <span className="summary-value">{dailySummary.commits}</span>
+            <span className="summary-label">Commits</span>
+          </div>
+        )}
       </div>
 
-      {dailySummary.goalsCompleted > 0 && (
+      {(dailySummary.goalsCompleted ?? 0) > 0 && (
         <div className="summary-highlight">
-          Completed {dailySummary.goalsCompleted} goal{dailySummary.goalsCompleted > 1 ? 's' : ''}
+          Completed {dailySummary.goalsCompleted} goal{(dailySummary.goalsCompleted ?? 0) > 1 ? 's' : ''}
         </div>
       )}
 
-      {dailySummary.journalsWritten > 0 && (
+      {(dailySummary.journalsWritten ?? 0) > 0 && (
         <div className="summary-highlight">
-          Wrote {dailySummary.journalsWritten} journal entr{dailySummary.journalsWritten > 1 ? 'ies' : 'y'}
+          Wrote {dailySummary.journalsWritten} journal entr{(dailySummary.journalsWritten ?? 0) > 1 ? 'ies' : 'y'}
         </div>
       )}
 

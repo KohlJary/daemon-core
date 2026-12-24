@@ -175,10 +175,10 @@ export interface DailySummary {
   conversationsCount: number;
   messagesCount: number;
   tokenCostUsd: number;
-  goalsCompleted: number;
-  goalsCreated: number;
-  journalsWritten: number;
-  commits: number;
+  goalsCompleted: number | null;
+  goalsCreated: number | null;
+  journalsWritten: number | null;
+  commits: number | null;
   currentActivity: string;
   rhythmPhase: string | null;
 }
