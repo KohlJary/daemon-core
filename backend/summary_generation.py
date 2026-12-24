@@ -16,6 +16,18 @@ _summarization_in_progress: Set[str] = set()
 DEFAULT_SUMMARIZATION_CONFIDENCE_THRESHOLD = 0.6
 
 
+
+def _with_known_names(messages):
+    """What the summarizer reads: "@jaryk" as "@jaryk (Kohl)" when the lever
+    babelr_known_names is on (known_names.py). Only its input; the messages and
+    their timestamps are used as stored everywhere else."""
+    try:
+        import known_names
+        return known_names.annotate_messages(messages) if known_names.enabled() else messages
+    except Exception as e:
+        print(f"   known_names skipped: {e}")
+        return messages
+
 async def generate_and_store_summary(
     conversation_id: str,
     memory,
@@ -98,7 +110,7 @@ async def generate_and_store_summary(
         # Generate summary
         summary_text = await memory.generate_summary_chunk(
             conversation_id=conversation_id,
-            messages=messages,
+            messages=_with_known_names(messages),
             anthropic_api_key=ANTHROPIC_API_KEY,
             token_tracker=token_tracker
         )

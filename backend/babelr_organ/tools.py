@@ -107,7 +107,7 @@ BABELR_TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "person": {"type": "string", "description": "Their Babelr username (e.g. kohl)"},
+                "person": {"type": "string", "description": "Their Babelr handle, or the name you know them by"},
                 "content": {"type": "string", "description": "What you want to say"},
                 "files": {"type": "array", "items": {"type": "string"}, "maxItems": 4,
                           "description": "Files of mine to attach: paths in my own data, e.g. images/<file>.png "
@@ -124,7 +124,7 @@ BABELR_TOOLS = [
         "input_schema": {
             "type": "object",
             "properties": {
-                "place": {"type": "string", "description": "Channel name, a person's username (for your DM with them), or a place id"},
+                "place": {"type": "string", "description": "Channel name, a person's handle or the name you know them by (for your DM with them), or a place id"},
                 "limit": {"type": "integer", "description": "How many (default 20, max 50)"},
             },
             "required": ["place"],

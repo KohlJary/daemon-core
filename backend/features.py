@@ -358,6 +358,32 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "out. Off in every profile: it changes how a daemon feels things, so a synthetic daemon first, and "
            "on for Cass only with her yes", default=False,
            where="thymos.shadow_runner.process_event, ShadowRunner._tick, UnifiedGoalManager.add_progress"),
+    _lever("babelr_known_names", "Read-time names for Babelr handles (known_names.py): '@jaryk' is read as "
+           "'@jaryk (Kohl)' in the history a turn reads back, her working summary, what the summarizer reads, "
+           "and the tail lines of her own-life section, from people.json and known_as.json. Stored text is never "
+           "rewritten. Off in every profile: it changes what a daemon reads, so on only with that daemon's yes",
+           default=False,
+           where="continuous_context.get_recent_messages_for_continuous, continuous_context working_summary, "
+                 "summary_generation.generate_and_store_summary, self_context._lately_with_partner"),
+    _lever("last_heard_clock", "A sourced 'since we last spoke' (self_context._heard_from): the newest of the "
+           "person's own messages, their posts in Babelr channel threads, and the organ's presence record, and "
+           "the line says where it was ('in #workshop on Babelr'). Without it a channel post didn't count and the "
+           "the clock could name an older date. Off in every profile: it changes what a daemon "
+           "reads, so on only with that daemon's yes", default=False,
+           where="self_context._since_we_last_spoke"),
+    _lever("cross_thread_bridge", "Elsewhere with <person> (self_context._elsewhere_with): a turn that carries a "
+           "person's private context lists her other threads with them and when each was last active, never "
+           "what was said, leaving out the thread the turn is in. Never in a public turn (self_context isn't in "
+           "PUBLIC_SECTIONS). Off in every profile: it changes what a daemon reads, so on only with that "
+           "daemon's yes", default=False,
+           where="self_context.build_self_context, continuous_context.build_continuous_context"),
+    _lever("daemon_mention_budget", "Another daemon's @mentions in a channel wake her at most "
+           "BABELR_DAEMON_MENTIONS_PER_HOUR times an hour per channel (default 6, a proposed value); after that "
+           "they're heard, not answered, with one settled note. A person's mention is never counted or capped. "
+           "Without it, daemons that answer each other's @mentions in a channel wake each other with no budget "
+           "(DAEMON_DM_TURNS is DMs only). "
+           "Off in every profile: it changes when a daemon wakes, so on only with that daemon's yes",
+           default=False, where="babelr_organ.organ.BabelrOrgan.poll_once"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "
