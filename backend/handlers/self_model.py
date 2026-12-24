@@ -699,7 +699,7 @@ def _handle_get_cognitive_snapshot(tool_input: Dict, ctx: ToolContext) -> Dict:
         result_lines.append("\n### Opinion Metrics")
         result_lines.append(f"- Total opinions expressed: {target.opinions_expressed}")
         result_lines.append(f"- New opinions formed: {target.new_opinions_formed}")
-        result_lines.append(f"- Consistency score: {int(target.opinion_consistency_score * 100)}%")
+        # The score was a fixed 0.85, never measured (2026-12-24); not shown.
 
         if target.tool_usage:
             result_lines.append("\n### Tool Usage")
@@ -2787,7 +2787,7 @@ EXTENDED_SELF_MODEL_TOOLS = [
                 "metric": {
                     "type": "string",
                     "description": "Metric to track",
-                    "enum": ["avg_response_length", "response_length_std", "question_frequency", "self_reference_rate", "experience_claims", "uncertainty_expressions", "opinions_expressed", "opinion_consistency_score", "new_opinions_formed", "conversations_analyzed", "messages_analyzed", "unique_users"]
+                    "enum": ["avg_response_length", "response_length_std", "question_frequency", "self_reference_rate", "experience_claims", "uncertainty_expressions", "opinions_expressed", "new_opinions_formed", "conversations_analyzed", "messages_analyzed", "unique_users"]
                 },
                 "limit": {
                     "type": "integer",
