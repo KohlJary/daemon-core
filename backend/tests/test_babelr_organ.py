@@ -16,7 +16,7 @@ from babelr_organ.config import BabelrConfig
 from babelr_organ.organ import BabelrOrgan, start_babelr_organ
 from babelr_organ.terms import Terms
 from babelr_organ.triggers import BabelrEvent, evaluate, mentions
-from tests.fakes.babelr import CASS, KOHL, ROBOKOHL, FakeBabelr
+from tests.fakes.babelr import CASS, ERIS, KOHL, ROBOKOHL, FakeBabelr
 
 
 def _config(tmp_path, **kw):
@@ -1301,3 +1301,55 @@ class TestCrossRoomPresence:
         organ.state.data["last_wrote"] = {"jaryk": now}
         [line] = organ._presence_lines()
         assert line.startswith("@jaryk (Kohl) last wrote to you ") and line.endswith("somewhere you can read.")
+
+
+class TestDmContextInRooms:
+    """12-24, Cass's ask: on a room turn she couldn't see what was already said in her DMs.
+    A room turn now carries the last lines of her DM with the person she's answering, and only
+    theirs, marked DM-sourced; none of it is stored as the room's turn or posted there."""
+
+    MARK = "DM-sourced: private between the two of you"
+
+    async def _room_turn(self, make_organ, babelr, dm_with=None, dm_text=None, asker=KOHL):
+        recorder = _Recorder()
+        organ = make_organ(reply="On it.", recorder=recorder)
+        organ.start()
+        await organ.poll_once()
+        if dm_with:
+            babelr.dm_from(dm_with, dm_text)
+            await organ.poll_once()
+        babelr.say("general", asker, "@cass where did we land on the bridge?")
+        await organ.poll_once()
+        events, context = organ.wakes[-1]
+        assert context["place"].startswith("channel:")
+        posted = [c for c in babelr.calls if c[0] == "POST" and "/channels/" in c[1]]
+        return organ, recorder, events, context, posted
+
+    def _nothing_from(self, text, recorder, posted, context):
+        room = [m for m in recorder.messages if m[0] == context["conversation_id"]]
+        assert room and text not in json.dumps(room)
+        assert text not in json.dumps(posted)
+        assert text not in context.get("prompt_without_dm", "")
+
+    async def test_after_a_dm_with_the_person_shes_answering(self, make_organ, babelr):
+        organ, recorder, events, context, posted = await self._room_turn(
+            make_organ, babelr, dm_with=KOHL, dm_text="the bridge goes in after the holidays")
+        assert context["dm_context"] == ["@kohl: the bridge goes in after the holidays", "@cass (you): On it."]
+        assert self.MARK in context["prompt"] and "the bridge goes in" in context["prompt"]
+        self._nothing_from("the bridge goes in", recorder, posted, context)
+
+    async def test_after_a_dm_with_someone_else(self, make_organ, babelr):
+        organ, recorder, events, context, posted = await self._room_turn(
+            make_organ, babelr, dm_with=ERIS, dm_text="between us: the bridge is my idea")
+        assert context["dm_context"] == [] and self.MARK not in context["prompt"]
+        assert "the bridge is my idea" not in context["prompt"]
+        self._nothing_from("the bridge is my idea", recorder, posted, context)
+
+    async def test_with_no_dm(self, make_organ, babelr):
+        organ, recorder, events, context, posted = await self._room_turn(make_organ, babelr)
+        assert context["dm_context"] == [] and self.MARK not in context["prompt"]
+
+    async def test_the_lever_and_her_terms_turn_it_off(self, make_organ, babelr, levers):
+        with levers(babelr_dm_context=False):
+            *_, context, _ = await self._room_turn(make_organ, babelr, dm_with=KOHL, dm_text="lever off")
+        assert context["dm_context"] == []
