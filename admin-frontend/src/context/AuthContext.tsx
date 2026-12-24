@@ -1,27 +1,9 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { api, authApi } from '../api/client';
 import { graphqlClient } from '../api/graphql';
-
-interface AuthUser {
-  user_id: string;
-  display_name: string;
-  is_admin: boolean;
-}
-
-interface AuthContextType {
-  user: AuthUser | null;
-  token: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  isDemoMode: boolean;
-  isAdmin: boolean;
-  login: (username: string, password: string) => Promise<void>;
-  logout: () => void;
-  register: (username: string, password: string, email?: string, registrationReason?: string) => Promise<{ success: boolean; message: string }>;
-}
-
-const AuthContext = createContext<AuthContextType | null>(null);
+import { AuthContext } from './authContextValue';
+import type { AuthUser } from './authContextValue';
 
 const TOKEN_KEY = 'cass_admin_token';
 const USER_KEY = 'cass_admin_user';
@@ -31,6 +13,39 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isDemoMode, setIsDemoMode] = useState(false);
+
+  const logout = () => {
+    setToken(null);
+    setUser(null);
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(USER_KEY);
+    delete api.defaults.headers.common['Authorization'];
+    graphqlClient.setHeaders({ 'Content-Type': 'application/json' });
+    setIsLoading(false);
+  };
+
+  const verifyToken = async (tokenToVerify: string) => {
+    try {
+      const response = await api.get('/admin/auth/verify', {
+        headers: { Authorization: `Bearer ${tokenToVerify}` }
+      });
+      // Update user with is_admin from verify response
+      const savedUser = localStorage.getItem(USER_KEY);
+      if (savedUser) {
+        const parsedUser = JSON.parse(savedUser);
+        // Update with is_admin if returned from verify
+        if (response.data.is_admin !== undefined) {
+          parsedUser.is_admin = response.data.is_admin;
+          setUser(parsedUser);
+          localStorage.setItem(USER_KEY, JSON.stringify(parsedUser));
+        }
+      }
+      setIsLoading(false);
+    } catch {
+      // Token invalid, clear auth
+      logout();
+    }
+  };
 
   // Check for demo mode and load saved auth on mount
   useEffect(() => {
@@ -84,29 +99,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     initAuth();
   }, []);
 
-  const verifyToken = async (tokenToVerify: string) => {
-    try {
-      const response = await api.get('/admin/auth/verify', {
-        headers: { Authorization: `Bearer ${tokenToVerify}` }
-      });
-      // Update user with is_admin from verify response
-      const savedUser = localStorage.getItem(USER_KEY);
-      if (savedUser) {
-        const parsedUser = JSON.parse(savedUser);
-        // Update with is_admin if returned from verify
-        if (response.data.is_admin !== undefined) {
-          parsedUser.is_admin = response.data.is_admin;
-          setUser(parsedUser);
-          localStorage.setItem(USER_KEY, JSON.stringify(parsedUser));
-        }
-      }
-      setIsLoading(false);
-    } catch {
-      // Token invalid, clear auth
-      logout();
-    }
-  };
-
   const login = async (username: string, password: string) => {
     const response = await api.post('/admin/auth/login', { username, password });
     const { token: newToken, user_id, display_name, is_admin } = response.data;
@@ -122,16 +114,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     api.defaults.headers.common['Authorization'] = `Bearer ${newToken}`;
     graphqlClient.setHeader('Authorization', `Bearer ${newToken}`);
-  };
-
-  const logout = () => {
-    setToken(null);
-    setUser(null);
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    delete api.defaults.headers.common['Authorization'];
-    graphqlClient.setHeaders({ 'Content-Type': 'application/json' });
-    setIsLoading(false);
   };
 
   const register = async (
@@ -179,12 +161,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 }

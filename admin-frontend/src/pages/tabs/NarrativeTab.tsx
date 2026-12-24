@@ -84,6 +84,7 @@ export function NarrativeTab() {
   // Start/stop polling based on extraction status
   useEffect(() => {
     if (extractionStatus?.running) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- polling flag mirrors extraction status and triggers refetch on completion
       setIsPollingExtraction(true);
     } else if (isPollingExtraction && !extractionStatus?.running) {
       setIsPollingExtraction(false);

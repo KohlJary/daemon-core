@@ -1418,7 +1418,28 @@ export const CONSUMED_ARTICLES_DATES_QUERY = gql`
 `;
 
 // Transform camelCase from GraphQL to snake_case for frontend
-const transformArticle = (article: any): ConsumedArticle => ({
+interface RawConsumedArticle {
+  id: string;
+  url: string;
+  headline: string;
+  source: string | null;
+  category: string | null;
+  publishedAt: string | null;
+  authorName: string | null;
+  authorHandle: string | null;
+  authorEntityId: string | null;
+  summary: string | null;
+  processingStatus: string;
+  consumedAt: string | null;
+  processingTimeMs: number | null;
+  tokensUsed: number | null;
+  observations?: ExtractedObservation[];
+  questions?: Array<{ question: string; questionType: ExtractedQuestion['question_type']; importance: ExtractedQuestion['importance']; context: ExtractedQuestion['context'] }>;
+  opinions?: ExtractedOpinion[];
+  growthEdges?: Array<{ area: string; currentState: ExtractedGrowthEdge['current_state']; desiredState: ExtractedGrowthEdge['desired_state']; importance: ExtractedGrowthEdge['importance'] }>;
+}
+
+const transformArticle = (article: RawConsumedArticle): ConsumedArticle => ({
   id: article.id,
   url: article.url,
   headline: article.headline,
@@ -1434,14 +1455,14 @@ const transformArticle = (article: any): ConsumedArticle => ({
   processing_time_ms: article.processingTimeMs,
   tokens_used: article.tokensUsed,
   observations: article.observations || [],
-  questions: (article.questions || []).map((q: any) => ({
+  questions: (article.questions || []).map((q) => ({
     question: q.question,
     question_type: q.questionType,
     importance: q.importance,
     context: q.context,
   })),
   opinions: article.opinions || [],
-  growth_edges: (article.growthEdges || []).map((g: any) => ({
+  growth_edges: (article.growthEdges || []).map((g) => ({
     area: g.area,
     current_state: g.currentState,
     desired_state: g.desiredState,
@@ -1450,7 +1471,7 @@ const transformArticle = (article: any): ConsumedArticle => ({
 });
 
 export const fetchConsumedArticles = async (date?: string, limit?: number): Promise<ConsumedArticlesResult> => {
-  const result = await getGraphQLClient().request<{ consumedArticles: any }>(
+  const result = await getGraphQLClient().request<{ consumedArticles: { articles: RawConsumedArticle[]; total: number; date: string } }>(
     CONSUMED_ARTICLES_QUERY,
     { date, limit }
   );

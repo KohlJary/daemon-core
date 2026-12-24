@@ -1,12 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { conversationsApi, settingsApi, attachmentsApi, memoryApi } from '../api/client';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authContextValue';
 import { useWebSocket } from '../hooks/useWebSocket';
 import type { ChatMessage } from '../hooks/useWebSocket';
 import { parseGestureTags, formatTokens } from '../utils/gestures';
 import { AudioPlayer } from '../components/AudioPlayer';
-import { ImageThumbnail, parseImagesFromMessage } from '../components/ImageThumbnail';
+import { ImageThumbnail } from '../components/ImageThumbnail';
+import { parseImagesFromMessage } from '../components/parseImagesFromMessage';
 import './Chat.css';
 
 interface Conversation {
@@ -213,6 +214,7 @@ export function Chat() {
   // Update conversation id when response comes with new one
   useEffect(() => {
     if (currentConversationId && currentConversationId !== selectedConversationId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- adopt the server-assigned conversation id after a response, then refetch the list
       setSelectedConversationId(currentConversationId);
       refetchConversations().then(() => {
         // Restore focus after refetch

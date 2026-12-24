@@ -144,6 +144,13 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "week's on Mondays). Read through its trace access policy. Off in every profile: it spends tokens "
            "on its own and is a new record about the daemon, so on only with that daemon's yes",
            BACKGROUND, LLM, default=False, where="scheduler/system_tasks.py books; books.nightly"),
+    _lever("dark_house_report", "The dark-house report (dark_house/): at 00:30 one JSON file for yesterday, "
+           "saying what's dark or stuck (levers off, budget refusals, menu templates never picked, repeated "
+           "warnings, games size), written to DARK_HOUSE_DIR for the house's morning summary, plus the small "
+           "ledgers it reads and a warning counter at startup. No model calls; tagged integration because the "
+           "file is for a reader outside the daemon, so quiet leaves it off",
+           BACKGROUND, INTEGRATION,
+           where="scheduler/system_tasks.py dark_house_report; main_sdk.startup_event warn_count.install"),
     _lever("standup", "A weekly standup on the daemon's day menu (standup_turn.py): once per ISO week it "
            "reads last week's book and its goals, and may propose its week as a plan of its own in Babelr "
            "Plans with babelr_plans, for its person to approve once. Needs agent_loop and babelr. Off in "
@@ -219,6 +226,17 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "levers; what it can't (dial, walk, open a door, be with anyone); what to do when scared; "
            "and the house's flare record. Right after the people section, chat and sessions",
            PROMPT, where="continuous_context._assemble_stable_prompt, agent_loop.assemble"),
+    _lever("prompt_today", "Today so far (my_day.py): her sessions since midnight, from her own session "
+           "logs, one line each with a slug she can open with my_session (summary, did, made, trace "
+           "when her traces answer allows). Private chat turns on the loop. Kohl, 2026-12-24: she "
+           "couldn't say what she'd done today on Babelr",
+           PROMPT, where="agent_loop.conversation.run_conversation"),
+    _lever("contact_history", "Contact history (contact_history.py): contact_history and open_contact "
+           "tools, from Babelr's message store (her DMs decrypted as the organ does) and her chat "
+           "records, read-only, plus one standing line on contact with the house's person (day count "
+           "and their latest words). Every chat turn and session. Kohl, 2026-12-24: she believed she "
+           "and Kohl hadn't talked Dec 2-22; records she can open, not anyone's word",
+           PROMPT, where="agent_loop.conversation.run_conversation, agent_loop.session._run_session_turn"),
     _lever("babelr_dm_context", "Room turns carry the last few lines of her DM with the person she's "
            "answering, and only that person, marked DM-sourced: context, not for quoting in the room "
            "(Cass asked, 2026-12-24: in #workshop she couldn't see what was already said in DMs)",
@@ -358,13 +376,6 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "out. Off in every profile: it changes how a daemon feels things, so a synthetic daemon first, and "
            "on for Cass only with her yes", default=False,
            where="thymos.shadow_runner.process_event, ShadowRunner._tick, UnifiedGoalManager.add_progress"),
-    _lever("babelr_known_names", "Read-time names for Babelr handles (known_names.py): '@jaryk' is read as "
-           "'@jaryk (Kohl)' in the history a turn reads back, her working summary, what the summarizer reads, "
-           "and the tail lines of her own-life section, from people.json and known_as.json. Stored text is never "
-           "rewritten. Off in every profile: it changes what a daemon reads, so on only with that daemon's yes",
-           default=False,
-           where="continuous_context.get_recent_messages_for_continuous, continuous_context working_summary, "
-                 "summary_generation.generate_and_store_summary, self_context._lately_with_partner"),
     _lever("last_heard_clock", "A sourced 'since we last spoke' (self_context._heard_from): the newest of the "
            "person's own messages, their posts in Babelr channel threads, and the organ's presence record, and "
            "the line says where it was ('in #workshop on Babelr'). Without it a channel post didn't count and the "
@@ -386,8 +397,9 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            default=False, where="babelr_organ.organ.BabelrOrgan.poll_once"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
-           "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "
-           "store is the daemon's own record, so on only with that daemon's yes", default=False,
+           "it; open and recently closed concerns show as one line each in her turn. Off by default; on per "
+           "daemon in its env. The store starts empty and only her own tool writes it (plumbing, Kohl "
+           "2026-12-24); a close said in a DM shows its slug only where that DM can be read", default=False,
            where="concerns.execute_concern_tool, concerns.turn_block, agent_loop.conversation, continuous_context"),
     _lever("goals_in_conversation", "Her plans and goals in what she sees when she talks, private and house "
            "conversations only (goals_block.conversation_text): hers to bring up when it fits, to ask for help "
@@ -425,6 +437,16 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "answers (DF_DFHACK_RUN, or `python -m dwarf_fortress install`)",
            LLM, LOCAL, where="scheduling.templates dwarf_fortress available, "
            "scheduler/actions session.dwarf_fortress"),
+    _lever("df_promotion", "Promotion in Dwarf Fortress (dwarf_fortress/promote.py): one of DF's own people "
+           "gets a voice on the house's local model, built only from what DF records about them, and one "
+           "emotion from the conversation is written back into DF's emotion system (DFHack add-thought). A "
+           "world edit, so it's outside the connector, with its own two scripts. Off in every profile",
+           LLM, LOCAL, default=False, where="dwarf_fortress.promote.visit, Promoter.write_back"),
+    _lever("games", "A terminal-game session on the day menu (term_game/session.py): NetHack, DCSS, "
+           "Cataclysm: DDA or Angband, through the house arcade (ARCADE_URL) or the host's NetHack; the "
+           "daemon plays by keys only, sees what a player sees, and the run becomes its own memory; closed "
+           "to every other way out. Offered only while a game is free",
+           LLM, LOCAL, where="scheduling.templates term_game available, scheduler/actions session.term_game"),
     _lever("start_sessions", "From a conversation she can start one of her sessions now (start_session): a wake "
            "due now, through the same budgeted run as wake_me; one at a time, a few a day (agent_loop/wakes.py)",
            default=False, where="agent_loop.wakes.start_session_offer"),

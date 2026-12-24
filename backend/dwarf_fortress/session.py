@@ -15,8 +15,11 @@ DF must already be running with DFHack; dfhack-run is DF_DFHACK_RUN, else the on
 from __future__ import annotations
 
 import logging
+import os
+import re
+import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from .connector import DFHack
 from .game import ACTIONS, Game, brief
@@ -57,48 +60,112 @@ ACT_DEF = _def("df_act", "Do one thing in the game, as a player would, and see w
     "why": {"type": "string", "description": "what I'm trying to do (kept with the run)"},
 }, ["action"])
 NOTE_DEF = _def("df_note", "Keep something from this run in my own words: what happened, who I met, "
-                "what it meant to me. Becomes part of my memory of the run.",
-                {"text": {"type": "string"}}, ["text"])
+                "what it meant to me. Becomes part of my memory of the run. private: true keeps it "
+                "mine alone: it's never shown or posted, only that I made a note.",
+                {"text": {"type": "string"}, "private": {"type": "boolean"}}, ["text"])
+SHARE_DEF = _def("df_share", "At the end, if I'm asked: may this session's notes that aren't private be "
+                 "shared (yes) or not (no)? My answer for this session only.",
+                 {"answer": {"type": "string", "enum": ["yes", "no"]}}, ["answer"])
 
 
 class Session:
     """One session's tools over a Game. `df` and `data_dir` are for tests."""
 
     def __init__(self, *, daemon_id: Optional[str] = None, df: Optional[DFHack] = None,
-                 data_dir: Optional[Path] = None):
+                 data_dir: Optional[Path] = None, feed=None, sleep=time.sleep, clock=time.time):
+        from games import sharing
+        from games.feed import Feed
         self.df = df if df is not None else DFHack.from_env()
         self.data_dir = data_dir
+        self._sleep = sleep
+        self._clock = clock
         self.game = Game(self.df, daemon_id=daemon_id) if self.df is not None else None
+        self.sharing = sharing.get(data_dir)
+        self.session_ok: Optional[bool] = None
+        self.feed = feed if feed is not None else Feed.from_env(game="dwarf_fortress", daemon=daemon_id,
+                                                                  choice=self.sharing)
 
     def tools(self) -> Dict[str, Any]:
-        return {"df_look": (LOOK_DEF, self.look), "df_act": (ACT_DEF, self.act), "df_note": (NOTE_DEF, self.note)}
+        tools = {"df_look": (LOOK_DEF, self.look), "df_act": (ACT_DEF, self.act), "df_note": (NOTE_DEF, self.note)}
+        if self.sharing == "ask":
+            tools["df_share"] = (SHARE_DEF, self.share)
+        return tools
 
     def _no_game(self) -> Optional[Dict[str, Any]]:
         if self.game is None:
             return {"error": "Dwarf Fortress isn't reachable (no dfhack-run: DF_DFHACK_RUN unset and nothing installed in DF_HOME)."}
         return None
 
+    def _settled(self) -> Tuple[Dict[str, Any], float]:
+        """DF's own look, after any loading screen has passed. Loading a world takes a while; the
+        tool waits here (no model turn spent) rather than handing back a loading screen to puzzle
+        over. Gives up after LOAD_WAIT_S and says so."""
+        obs = self.game.look()
+        waited = 0.0
+        if not loading(obs):
+            return obs, waited
+        hook = getattr(self.df, "map_state", None)
+        start = self._clock()
+        if hook is not None and hook().get("known"):
+            # DF's own hook says when the map is up: wait on that, calling nothing in DF.
+            while waited < LOAD_WAIT_S:
+                st = hook()
+                if st.get("map") and st.get("at", 0) >= start - 2:
+                    break
+                self._sleep(HOOK_POLL_S)
+                waited += HOOK_POLL_S
+            return self.game.look(), waited
+        while loading(obs) and waited < LOAD_WAIT_S:
+            self._sleep(LOAD_POLL_S)
+            waited += LOAD_POLL_S
+            obs = self.game.look()
+        return obs, waited
+
     def look(self, _a: Dict[str, Any]) -> Dict[str, Any]:
         if (e := self._no_game()) or self.game is None:
             return e or {}
-        return {"seen": brief(self.game.look())}
+        obs, waited = self._settled()
+        seen = brief(obs)
+        self.feed.look(seen)
+        return {"seen": seen, **_wait_note(obs, waited)}
 
     def act(self, a: Dict[str, Any]) -> Dict[str, Any]:
         if (e := self._no_game()) or self.game is None:
             return e or {}
         result = self.game.act(dict(a))
-        return {"result": result, "now": brief(self.game.look())}
+        obs, waited = self._settled()
+        now = brief(obs)
+        self.feed.act(dict(a), result, now)
+        return {"result": result, "now": now, **_wait_note(obs, waited)}
 
     def note(self, a: Dict[str, Any]) -> Dict[str, Any]:
         if (e := self._no_game()) or self.game is None:
             return e or {}
-        return self.game.note(a.get("text") or "")
+        out = self.game.note(a.get("text") or "", private=bool(a.get("private")))
+        if out.get("noted"):
+            self.feed.note(self.game.run["notes"][-1])
+        return out
+
+    def share(self, a: Dict[str, Any]) -> Dict[str, Any]:
+        answer = a.get("answer")
+        if answer not in ("yes", "no"):
+            return {"error": "yes or no"}
+        self.session_ok = answer == "yes"
+        if self.game is not None:
+            self.game.run["share_ok"] = self.session_ok
+        return {"recorded": answer}
 
     def finish(self, summary: Optional[str], memory) -> Dict[str, Any]:
         if self.game is None:
             return {"remembered": False}
         self.game.look()   # the last of DF's messages
-        return remember(self.game.end(summary), memory, base=self.data_dir)
+        run = self.game.end(summary)
+        run["sharing"] = self.sharing
+        # The end event before the lease goes: the arcade files it with the lease's recording.
+        self.feed.end(run.get("summary"), self.session_ok)
+        if hasattr(self.df, "release"):
+            self.df.release()   # the arcade's lease: DF is free for another daemon now
+        return remember(run, memory, base=self.data_dir)
 
 
 REACHABLE_TTL = 120.0   # seconds a reachability answer is reused
@@ -119,7 +186,7 @@ def game_reachable(df: Optional[DFHack] = None, *, now: Optional[float] = None) 
         return c["ok"]
     try:
         df.timeout = min(df.timeout, 5.0)
-        ok = bool(df.screen().focus)
+        ok = df.reachable() if hasattr(df, "reachable") else bool(df.screen().focus)
     except Exception:
         ok = False
     c.update(at=now, key=key, ok=ok)
@@ -131,15 +198,49 @@ def available() -> bool:
     return is_enabled(LEVER) and is_enabled("agent_loop") and game_reachable()
 
 
+def sharing_line(session: "Session") -> str:
+    from games import sharing
+    return sharing.opening_line(session.sharing)
+
+
+LOAD_WAIT_S = float(os.environ.get("DF_LOAD_WAIT_S", "300"))
+HOOK_POLL_S = 2.0   # reading the hook file costs DF nothing
+LOAD_POLL_S = 5.0   # each look briefly pauses DF; polling gently lets the load run
+_LOADING_WORDS = re.compile(r"\b(loading|please wait|preparing|saving|generating|unpacking)\b", re.I)
+
+
+def loading(obs: Dict[str, Any]) -> bool:
+    """A loading, saving or world-building screen: nothing to decide, only to wait."""
+    focus = " ".join(obs.get("focus") or []).lower()
+    if any(f in focus for f in ("loadgame", "new_region", "savegame")):
+        return "dungeonmode" not in focus
+    if "dungeonmode" in focus or "dwarfmode" in focus:
+        return False
+    return bool(_LOADING_WORDS.search(obs.get("screen") or ""))
+
+
+def _wait_note(obs: Dict[str, Any], waited: float) -> Dict[str, Any]:
+    if not waited:
+        return {}
+    if loading(obs):
+        return {"waited": (f"The game was still loading after {int(waited)}s of waiting. It can take a "
+                           "few minutes; df_look again when you're ready, it waits on its own.")}
+    return {"waited": f"(the game was loading; waited {int(waited)}s for it)"}
+
+
+LOADING_LINE = ("Loading a world can take several minutes. df_look and df_act wait through loading "
+                "screens on their own, so there's no need to keep checking.")
+
+
 def opening(data_dir: Optional[Path] = None) -> str:
     runs = past_runs(3, data_dir)
     if not runs:
-        return "Time to play Dwarf Fortress. Start with df_look."
+        return f"Time to play Dwarf Fortress. {LOADING_LINE} Start with df_look."
     lines = ["Time to play Dwarf Fortress. Last time(s), in my words:"]
     for r in runs:
         said = r.get("summary") or "; ".join(r.get("notes") or []) or "(no notes)"
         lines.append(f"- as {r.get('adventurer') or 'an adventurer'}: {said}")
-    return "\n".join(lines + ["Start with df_look."])
+    return "\n".join(lines + [LOADING_LINE, "Start with df_look."])
 
 
 async def run_dwarf_fortress_turn(runner, *, memory=None, duration_minutes: int = 30, max_turns: int = 40,
@@ -157,7 +258,8 @@ async def run_dwarf_fortress_turn(runner, *, memory=None, duration_minutes: int 
     result = await run_session_turn(
         runner, session_type=TEMPLATE_ID, additions=INSTRUCTIONS, local_tools=session.tools(),
         duration_minutes=duration_minutes, focus=focus, max_turns=max_turns,
-        why=why or "I chose to play Dwarf Fortress", initial_message=opening(data_dir), **turn_kwargs)
+        why=why or "I chose to play Dwarf Fortress",
+        initial_message=opening(data_dir) + "\n" + sharing_line(session), **turn_kwargs)
     kept = session.finish(getattr(result, "summary", None), memory)
     logger.info(f"[dwarf_fortress] run kept: {kept}")
     return result

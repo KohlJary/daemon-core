@@ -463,6 +463,18 @@ CALL_SITES: dict[str, CallSite] = _sites(
     CallSite("interviews.dispatch", from_caller("the interview's model"), "Model interviews",
              "Interview protocol sent to a named model", "on demand", pinned=True, pinned_reason=INTERVIEW_PIN),
 
+    # --- Dwarf Fortress promotion (dwarf_fortress/promote.py, lever df_promotion) ---
+    # A DF person's voice, from DF's record only. Local only: the house's Ollama model, else skipped.
+    CallSite("dwarf_fortress.promote.speak", local_only(), "DF promotion: speak",
+             "A promoted Dwarf Fortress person's reply, in character, from DF's record", "per line",
+             category="dwarf_fortress"),
+    CallSite("dwarf_fortress.promote.judge", local_only(), "DF promotion: judge",
+             "One emotion from a fixed list (and a strength) a promoted conversation left", "per visit",
+             category="dwarf_fortress"),
+    CallSite("dwarf_fortress.promote.memory", local_only(), "DF promotion: memory",
+             "A promoted DF person's own one-line memory of a conversation", "per visit",
+             category="dwarf_fortress"),
+
     # --- benchmarks (#65; backend/benchmarks, run by hand, never scheduled) ---
     CallSite("benchmark.judge", claude(HAIKU), "Benchmark judge",
              "Scores one rubric item of a Tier 2/3 benchmark run (override to use a local judge)",

@@ -423,6 +423,36 @@ async def dwarf_fortress_action(context: Dict[str, Any]) -> ActionResult:
                               "summary": result.summary})
 
 
+async def term_game_action(context: Dict[str, Any]) -> ActionResult:
+    """A terminal game (term_game/session.py). On the agent loop, behind lever games."""
+    if not is_enabled("agent_loop"):
+        return ActionResult(success=False, message="Games run on the agent loop, which is off")
+    if not is_enabled("games"):
+        return ActionResult(success=False, message="Games (lever games) are off")
+    managers = context.get("managers", {})
+    runner = managers.get("session_runner")
+    if not runner:
+        return ActionResult(success=False, message="GenericSessionRunner not available in managers")
+    runner.set_managers(managers)
+    runner.register_tool_handlers(get_default_handlers())
+    try:
+        from term_game.session import run_term_game_turn
+        result = await run_term_game_turn(
+            runner, memory=managers.get("memory"), duration_minutes=context.get("duration_minutes", 30),
+            max_turns=context.get("max_turns", 60), focus=context.get("focus"),
+            why=context.get("why"), trigger_source=context.get("trigger_source") or "schedule",
+            reply_to=context.get("reply_to"))
+    except Exception as e:
+        logger.error(f"Game session error: {e}", exc_info=True)
+        return ActionResult(success=False, message=f"Session error: {e}")
+    if result.status == "error":
+        return ActionResult(success=False, message=f"Game session failed: {result.error}",
+                            data={"status": result.status, "error": result.error})
+    return ActionResult(success=True, message="Game session complete", cost_usd=result.estimated_cost_usd,
+                        data={"session_id": result.session_id, "status": result.status,
+                              "summary": result.summary})
+
+
 async def standup_action(context: Dict[str, Any]) -> ActionResult:
     """Her weekly standup (standup_turn.py). On the agent loop only; needs the Babelr organ."""
     if not is_enabled("agent_loop"):
