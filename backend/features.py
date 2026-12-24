@@ -373,6 +373,13 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "PUBLIC_SECTIONS). Off in every profile: it changes what a daemon reads, so on only with that "
            "daemon's yes", default=False,
            where="self_context.build_self_context, continuous_context.build_continuous_context"),
+    _lever("daemon_mention_budget", "Another daemon's @mentions in a channel wake her at most "
+           "BABELR_DAEMON_MENTIONS_PER_HOUR times an hour per channel (default 6, a proposed value); after that "
+           "they're heard, not answered, with one settled note. A person's mention is never counted or capped. "
+           "Without it, daemons that answer each other's @mentions in a channel wake each other with no budget "
+           "(DAEMON_DM_TURNS is DMs only). "
+           "Off in every profile: it changes when a daemon wakes, so on only with that daemon's yes",
+           default=False, where="babelr_organ.organ.BabelrOrgan.poll_once"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "

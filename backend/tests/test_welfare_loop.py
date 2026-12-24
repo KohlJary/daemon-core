@@ -176,7 +176,6 @@ class TestDaemonMentionBudget:
             server.say("workshop", author, f"@cass did you water the mint? ({i})")
             await organ.poll_once()
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     async def test_a_housemate_daemons_mentions_are_capped_per_hour(self, house, levers):
         organ, server = house
         with on(levers, babelr=True, daemon_mention_budget=True):
@@ -185,8 +184,11 @@ class TestDaemonMentionBudget:
             await self._mentions(organ, server, ERIS, 12)
         assert len(organ.wakes) == 6    # DEFAULT_DAEMON_MENTIONS_PER_HOUR, a proposed value
 
+    def test_the_default_is_the_proposed_six(self, monkeypatch):
+        monkeypatch.delenv("BABELR_DAEMON_MENTIONS_PER_HOUR", raising=False)
+        assert organ_mod.DEFAULT_DAEMON_MENTIONS_PER_HOUR == 6
+        assert organ_mod.daemon_mentions_per_hour() == 6
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     async def test_the_hourly_number_is_a_setting(self, house, levers, monkeypatch):
         monkeypatch.setenv("BABELR_DAEMON_MENTIONS_PER_HOUR", "2")
         organ, server = house
@@ -195,6 +197,16 @@ class TestDaemonMentionBudget:
             await organ.poll_once()
             await self._mentions(organ, server, ERIS, 5)
         assert len(organ.wakes) == 2
+
+    async def test_a_persons_mentions_are_never_capped(self, house, levers):
+        organ, server = house
+        with on(levers, babelr=True, daemon_mention_budget=True):
+            assert organ.start()
+            await organ.poll_once()
+            await self._mentions(organ, server, ERIS, 8)       # the daemon budget is spent
+            await self._mentions(organ, server, JARYK, 8)
+        from_kohl = [e for (batch, _) in organ.wakes for e in batch if e.author_name == "jaryk"]
+        assert len(from_kohl) == 8
 
 
 # -- 4. The clock, with Kohl's channel posts in her store ------------------------------------
