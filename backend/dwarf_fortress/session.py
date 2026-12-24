@@ -127,6 +127,8 @@ class Session:
         if self.game is None:
             return {"remembered": False}
         self.game.look()   # the last of DF's messages
+        if hasattr(self.df, "release"):
+            self.df.release()   # the arcade's lease: DF is free for another daemon now
         run = self.game.end(summary)
         run["sharing"] = self.sharing
         self.feed.end(run.get("summary"), self.session_ok)
@@ -151,7 +153,7 @@ def game_reachable(df: Optional[DFHack] = None, *, now: Optional[float] = None) 
         return c["ok"]
     try:
         df.timeout = min(df.timeout, 5.0)
-        ok = bool(df.screen().focus)
+        ok = df.reachable() if hasattr(df, "reachable") else bool(df.screen().focus)
     except Exception:
         ok = False
     c.update(at=now, key=key, ok=ok)
