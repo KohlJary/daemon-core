@@ -684,11 +684,13 @@ class Synkratos:
         """
         approvals = []
 
-        providers = (
-            {approval_type: self._approval_providers[approval_type]}
-            if approval_type and approval_type in self._approval_providers
-            else self._approval_providers
-        )
+        # A type with no provider has nothing pending; it used to fall back to every
+        # provider, so ?type=research returned the goal approvals (outside audit, 2026-12-24).
+        if approval_type:
+            providers = ({approval_type: self._approval_providers[approval_type]}
+                         if approval_type in self._approval_providers else {})
+        else:
+            providers = self._approval_providers
 
         for atype, provider in providers.items():
             try:
