@@ -452,6 +452,13 @@ class MemoryQueryableSource(QueryableSource):
                   AND COALESCE(journal_type, 'daily') = 'daily'
             """, (self._daemon_id,))
             journals_total = cursor.fetchone()["count"]
+            # Written today (created_at's date, local), for the dashboard's today card.
+            from datetime import date as _date
+            cursor = conn.execute("""
+                SELECT COUNT(*) as count FROM journals WHERE daemon_id = ?
+                  AND COALESCE(journal_type, 'daily') = 'daily' AND substr(created_at, 1, 10) = ?
+            """, (self._daemon_id, _date.today().isoformat()))
+            journals_today = cursor.fetchone()["count"]
 
             # Threads
             cursor = conn.execute("""
@@ -482,6 +489,7 @@ class MemoryQueryableSource(QueryableSource):
 
         return QueryResultData(value={
             "total_journals": journals_total,
+            "journals_today": journals_today,
             "total_threads": threads_total,
             "threads_active": threads_active,
             "total_questions": questions_total,

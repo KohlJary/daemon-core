@@ -363,14 +363,14 @@ class DailySummary:
     token_cost_usd: float
 
     # Goals
-    goals_completed: int
-    goals_created: int
+    goals_completed: Optional[int]
+    goals_created: Optional[int]
 
     # Research/Growth
-    journals_written: int
+    journals_written: Optional[int]
 
     # GitHub
-    commits: int
+    commits: Optional[int]
 
     # State
     current_activity: str
@@ -1290,10 +1290,12 @@ class Query:
         conversations_today = 0
         messages_today = 0
         token_cost = 0.0
-        goals_completed = 0
-        goals_created = 0
-        journals = 0
-        commits = 0
+        # None where there's no daily number to give (outside audit, 2026-12-24: commits were
+        # GitHub's 7-day star change, journals the lifetime total, goals always 0).
+        goals_completed = None
+        goals_created = None
+        journals = None
+        commits = None
 
         try:
             # Conversations
@@ -1313,26 +1315,10 @@ class Query:
             pass
 
         try:
-            # [STUB] Goals - returns all-time totals, not daily
-            # TODO: Filter by today's date for daily tracking
-            result = await bus.query(StateQuery(source="goals", metric="all"))
-        except Exception:
-            pass
-
-        try:
             # Memory (journals)
             result = await bus.query(StateQuery(source="memory", metric="all"))
             if result.data and isinstance(result.data.value, dict):
-                journals = result.data.value.get("total_journals", 0)
-        except Exception:
-            pass
-
-        try:
-            # [STUB] GitHub - uses stars_7d as proxy, not actual commits
-            # TODO: Add commit tracking via GitHub API
-            result = await bus.query(StateQuery(source="github", metric="all"))
-            if result.data and isinstance(result.data.value, dict):
-                commits = result.data.value.get("stars_7d", 0)
+                journals = result.data.value.get("journals_today")
         except Exception:
             pass
 

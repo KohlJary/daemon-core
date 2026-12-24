@@ -29,7 +29,7 @@ class CognitiveSnapshot:
         experience_claims: int = 0,
         uncertainty_expressions: int = 0,
         opinions_expressed: int = 0,
-        opinion_consistency_score: float = 0.0,
+        opinion_consistency_score: Optional[float] = None,   # not measured (2026-12-24)
         new_opinions_formed: int = 0,
         tool_usage: Dict[str, int] = None,
         tool_preference_shifts: List[Dict] = None,
@@ -124,7 +124,7 @@ class SelfSnapshotCreator:
                     experience_claims=row[10] or 0,
                     uncertainty_expressions=row[11] or 0,
                     opinions_expressed=row[12] or 0,
-                    opinion_consistency_score=row[13] or 0.0,
+                    opinion_consistency_score=row[13],
                     new_opinions_formed=row[14] or 0,
                     tool_usage=json_deserialize(row[15]) if row[15] else {},
                     tool_preference_shifts=json_deserialize(row[16]) if row[16] else [],
@@ -200,7 +200,7 @@ class SelfSnapshotCreator:
                     topic_engagement=json_deserialize(row[8]) if row[8] else {},
                     self_reference_rate=row[9] or 0.0,
                     experience_claims=row[10] or 0, uncertainty_expressions=row[11] or 0,
-                    opinions_expressed=row[12] or 0, opinion_consistency_score=row[13] or 0.0,
+                    opinions_expressed=row[12] or 0, opinion_consistency_score=row[13],
                     new_opinions_formed=row[14] or 0,
                     tool_usage=json_deserialize(row[15]) if row[15] else {},
                     tool_preference_shifts=json_deserialize(row[16]) if row[16] else [],
@@ -342,9 +342,10 @@ class SelfSnapshotCreator:
         ]
         new_opinions_formed = len(new_opinions)
 
-        # [STUB] Opinion consistency - returns fixed value
-        # TODO: Implement actual analysis comparing opinions over time for contradictions
-        opinion_consistency_score = 0.85
+        # Opinion consistency isn't measured: no analysis compares opinions over time. It was a
+        # fixed 0.85 shown to her as "Consistency score: 85%" (outside audit, 2026-12-24).
+        # None until something real computes it; snapshots from before still hold the 0.85.
+        opinion_consistency_score = None
 
         # Create snapshot
         snapshot = CognitiveSnapshot(
@@ -463,9 +464,9 @@ class SelfSnapshotCreator:
         valid_metrics = [
             'avg_response_length', 'response_length_std', 'question_frequency',
             'self_reference_rate', 'experience_claims', 'uncertainty_expressions',
-            'opinions_expressed', 'opinion_consistency_score', 'new_opinions_formed',
+            'opinions_expressed', 'new_opinions_formed',
             'conversations_analyzed', 'messages_analyzed', 'unique_users'
-        ]
+        ]   # opinion_consistency_score left out: never measured (a fixed 0.85)
 
         if metric_name not in valid_metrics:
             return {"error": f"Invalid metric. Valid options: {valid_metrics}"}

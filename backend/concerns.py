@@ -221,8 +221,9 @@ def _known_as() -> Dict[str, str]:
     """Handle -> who they are, from the same house files the Babelr organ reads."""
     from babelr_organ.organ import read_known_as
     out: Dict[str, str] = {}
-    for p in (Path("/shared/known_as.json"), Path.home() / "house" / "shared" / "known_as.json"):
-        out.update(read_known_as(p))
+    from house_people import shared_dirs
+    for d in shared_dirs():
+        out.update(read_known_as(d / "known_as.json"))
     return out
 
 
