@@ -309,6 +309,16 @@ def _turn_retry_on() -> bool:
     except Exception:
         return False
 
+def _rooms_in_parallel() -> bool:
+    """Lever babelr_rooms_in_parallel. Off (default): rooms are woken one after
+    another inside poll_once, as before."""
+    try:
+        from features import is_enabled
+        return bool(is_enabled("babelr_rooms_in_parallel"))
+    except Exception:
+        return False
+
+
 class BabelrOrgan:
     def __init__(
         self,
@@ -345,6 +355,12 @@ class BabelrOrgan:
         self._offered: set = set()
         self._everyone: set = set()   # Kohl's @everyone / @here posts waking her
         self._scanned_for_retries = False
+        # Lever babelr_rooms_in_parallel: each room's wake running on its own,
+        # and what reached a room while its wake was still running.
+        self._room_wakes: Dict[str, asyncio.Task] = {}
+        self._room_waiting: Dict[str, List[BabelrEvent]] = {}
+        # Rooms whose held batch is the organ's own retry of a failed turn.
+        self._room_waiting_retry: set = set()
 
     # -- lifecycle ----------------------------------------------------------
 
@@ -966,6 +982,9 @@ class BabelrOrgan:
                     self.state.data["settled"][-1]["mention_budget"] = True
                 del to_wake[place]
         self.state.save()  # before waking: a failed wake never re-delivers
+        if _rooms_in_parallel():
+            self._start_room_wakes(to_wake, set(retry_replies))
+            return events
         for place, batch in to_wake.items():
             batch.sort(key=lambda e: e.published)
             await self._wake(batch, auto_retry=place in retry_replies)
@@ -1044,6 +1063,51 @@ class BabelrOrgan:
         if self._note_delivered(last):
             self.state.save()
         self._watch.get(last.place, {}).pop(last.message_id, None)
+    def _start_room_wakes(self, to_wake: Dict[str, List[BabelrEvent]],
+                          retries: Optional[set] = None) -> None:
+        """Lever babelr_rooms_in_parallel: start each room's wake without waiting
+        for it, so one slow room doesn't hold up the others or the next poll.
+        A room whose wake is still running gets what reaches it held, and that
+        is woken, in order, when the running wake ends."""
+        retries = set(retries or ())
+        for place, held in list(self._room_waiting.items()):
+            if place not in self._room_wakes:
+                to_wake[place] = held + to_wake.get(place, [])
+                del self._room_waiting[place]
+                if place in self._room_waiting_retry:
+                    retries.add(place)
+                self._room_waiting_retry.discard(place)
+        for place, batch in to_wake.items():
+            batch.sort(key=lambda e: e.published)
+            if place in self._room_wakes:
+                self._room_waiting.setdefault(place, []).extend(batch)
+                if place in retries:
+                    self._room_waiting_retry.add(place)
+                continue
+            self._start_room_wake(place, batch, place in retries)
+
+    def _start_room_wake(self, place: str, batch: List[BabelrEvent], auto_retry: bool = False) -> None:
+        async def run():
+            try:
+                await self._wake(batch, auto_retry=auto_retry)
+            except Exception as e:
+                logger.error(f"[Babelr] Wake failed for {place}: {e}")
+            finally:
+                self._room_wakes.pop(place, None)
+                held = self._room_waiting.pop(place, None)
+                held_retry = place in self._room_waiting_retry
+                self._room_waiting_retry.discard(place)
+                if held and _rooms_in_parallel():
+                    held.sort(key=lambda e: e.published)
+                    self._start_room_wake(place, held, held_retry)
+                elif held:
+                    self._room_waiting[place] = held
+        self._room_wakes[place] = asyncio.ensure_future(run())
+
+    async def finish_wakes(self) -> None:
+        """Wait for every room wake started on its own (tests, shutdown)."""
+        while self._room_wakes:
+            await asyncio.gather(*list(self._room_wakes.values()), return_exceptions=True)
 
     # -- waking and memory ------------------------------------------------------
 
