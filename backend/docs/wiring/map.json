@@ -988,6 +988,7 @@
   "conversations": {
    "read_by": [
     "agent_loop.interrupt",
+    "contact_history",
     "continuous_context",
     "conversations",
     "daemon_export",
@@ -1340,6 +1341,7 @@
     "agent_loop.container",
     "agent_loop.interrupt",
     "benchmarks.chat_compare",
+    "contact_history",
     "conversations",
     "daemon_export",
     "journal_generation",
@@ -1930,6 +1932,7 @@
     "agent_loop.interrupt",
     "auth",
     "benchmarks.chat_compare",
+    "contact_history",
     "daemon_export",
     "face_identification",
     "handlers.user_model",

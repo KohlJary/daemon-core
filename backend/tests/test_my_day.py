@@ -67,7 +67,8 @@ def test_a_babelr_dm_turn_lists_todays_sessions_and_opens_one(day):
     assert "error" in my_day.record("[s:nope]")
 
 
-def test_a_public_room_turn_carries_neither(day):
+def test_a_public_room_turn_carries_both_with_the_room_note(day):
+    """12-24, Kohl: "usable *everywhere*". In a public room her day is her context, with a note."""
     from agent_loop.conversation import run_conversation
     from agent_loop.models import ModelReply
     seen = {}
@@ -87,7 +88,9 @@ def test_a_public_room_turn_carries_neither(day):
         system_prompt="KERNEL", continuous_messages=[], model_message="hi all",
         person={"user_name": "someone", "scope": "public"}, channel="babelr", provider="anthropic",
         model="m", client=Client(), catalog={}, workspace=Space(), run_router=lambda *a: None))
-    assert "TODAY SO FAR" not in seen["system"] and "my_session" not in seen["tools"]
+    import contact_history
+    assert "TODAY SO FAR" in seen["system"] and "my_session" in seen["tools"]
+    assert contact_history.ROOM_NOTE in seen["system"]
 
 
 def test_the_lever_turns_it_off(day, levers):

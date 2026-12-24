@@ -224,6 +224,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "when her traces answer allows). Private chat turns on the loop. Kohl, 2026-12-24: she "
            "couldn't say what she'd done today on Babelr",
            PROMPT, where="agent_loop.conversation.run_conversation"),
+    _lever("contact_history", "Contact history (contact_history.py): contact_history and open_contact "
+           "tools, from Babelr's message store (her DMs decrypted as the organ does) and her chat "
+           "records, read-only, plus one standing line on contact with the house's person (day count "
+           "and their latest words). Every chat turn and session. Kohl, 2026-12-24: she believed she "
+           "and Kohl hadn't talked Dec 2-22; records she can open, not anyone's word",
+           PROMPT, where="agent_loop.conversation.run_conversation, agent_loop.session._run_session_turn"),
     _lever("babelr_dm_context", "Room turns carry the last few lines of her DM with the person she's "
            "answering, and only that person, marked DM-sourced: context, not for quoting in the room "
            "(Cass asked, 2026-12-24: in #workshop she couldn't see what was already said in DMs)",

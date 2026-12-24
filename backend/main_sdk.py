@@ -113,6 +113,7 @@ from letters import execute_letters_tool
 from self_account import execute_self_account_tool
 from commitments import execute_commitment_tool
 from concerns import execute_concern_tool
+from contact_history import execute_lookup_tool
 from listening import execute_listening_tool
 from talk import execute_talk_tool
 from news import execute_news_tool
@@ -555,6 +556,7 @@ TOOL_EXECUTORS = {
     "self_account": execute_self_account_tool,
     "commitments": execute_commitment_tool,
     "concerns": execute_concern_tool,
+    "lookups": execute_lookup_tool,
     "listening": execute_listening_tool,
     "talk": execute_talk_tool,
     "news": execute_news_tool,
@@ -1770,6 +1772,10 @@ async def _babelr_unstored_turn(events, context):
     """Her turn when her terms say `remember: false`: tools, no history, no memory."""
     from websocket_handlers import conversation_client, execute_tools_safely, max_tool_iterations
     client = conversation_client(agent_client)
+    from contact_history import standing_blocks   # the contact line, here too (scope public)
+    standing = "\n\n".join(standing_blocks("public"))
+    if standing:
+        context = {**context, "prompt": f"{standing}\n\n{context['prompt']}"}
     response = await client.send_message(context["prompt"], intro_guidance=BABELR_PUBLIC_GUIDANCE)
     response_text = response.text or ""
     turn_chain = response.chain
