@@ -191,6 +191,13 @@ LEVER_COVERAGE = {
         "tests/smoke/test_books_job.py::test_books_job_registers_only_with_its_lever"],
         "note": "The job's handler writes yesterday's book from a session log against the fake LLM. "
                 "Fast-suite: tests/test_books.py."},
+    "dark_house_report": {"depth": "runs", "tests": [
+        "tests/smoke/test_dark_house_report.py::test_dark_house_report_one_cycle",
+        "tests/smoke/test_dark_house_report.py::test_dark_house_report_registers_only_with_its_lever",
+        "tests/smoke/test_dark_house_report.py::test_dark_house_cli_prints_a_day"],
+        "note": "One cycle for a synthetic daemon: a refusal through budget_refusal/BudgetManager, a pick "
+                "through the decision engine's note, warnings through the installed counter, a games file; "
+                "the job writes the day's JSON and the test reads every part. The 00:30 cron itself isn't run."},
     "outreach_review_babelr": {"depth": "partial", "tests": [
         "tests/smoke/test_outreach_review_babelr.py::test_one_review_cycle",
         "tests/smoke/test_outreach_review_babelr.py::test_bridge_starts_only_with_its_lever"],
@@ -472,6 +479,14 @@ LEVER_COVERAGE = {
                 "lines answered on the (fake) local model, one emotion judged and written back through "
                 "add_thought.lua, the trader's own line in the game changes. Fast-suite: "
                 "tests/test_df_promotion.py.",
+    },
+    "games": {
+        "depth": "gate",
+        "tests": [f"{AGENT_LOOP}::test_term_game_session_plays_and_remembers"],
+        "note": "One terminal-game session through the registry with the fake LLM, a synthetic daemon and "
+                "fake_game.py in a local pty: closed to DM/say/find/web tools, keys only, what comes into view "
+                "narrated, a private note a flag on the feed, the run in its memory. Fast-suite: "
+                "tests/test_term_game_session.py.",
     },
     "listening_session": {
         "depth": "gate",
