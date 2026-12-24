@@ -317,6 +317,8 @@ async def run_wake(w: Dict[str, Any], book: Optional[WakeBook] = None) -> Any:
                 ended=data.get("status") if isinstance(data, dict) else None,
                 summary=data.get("summary") if isinstance(data, dict) else None,
                 session_id=data.get("session_id") if isinstance(data, dict) else None)
+    if return_unused_allowance(w, book):
+        logger.info(f"[wakes] {w['activity']} ended without a painted round: today's allowance is back")
     return result
 
 
@@ -512,7 +514,39 @@ OWN_ALLOWANCE = {"lesson": 1}
 def _allowance_used(activity: str, book: Optional["WakeBook"], day: str) -> int:
     return sum(1 for w in (book or WakeBook())._load()
                if w.get("activity") == activity and w.get("allowance")
-               and str(w.get("at", "")).startswith(day))
+               and not w.get("allowance_returned") and str(w.get("at", "")).startswith(day))
+
+
+RETURNS_PER_DAY = 1   # an allowance given back at most this often a day, so empty sessions can't loop
+
+
+def return_unused_allowance(w: Dict[str, Any], book: Optional["WakeBook"] = None,
+                            data_dir=None) -> bool:
+    """A lesson session that ended without a painted round gives today's allowance back
+    (Eris, 2026-12-24: the 11:12 session ended at 0 of 30 minutes and used the day's lesson,
+    so the next one waited for midnight). Once a day at most. A skip she logged herself still
+    counts as the day's lesson, through lessons.done_today. True when it was given back."""
+    if not w.get("allowance") or w.get("activity") != "lesson":
+        return False
+    day = str(w.get("at", ""))[:10]
+    try:
+        from art_study.lessons import painted_on
+        if painted_on(day, data_dir):
+            return False
+    except Exception as e:
+        from strict import report_swallowed
+        report_swallowed(e, "wakes: lesson record unreadable; allowance kept used")
+        return False
+    book = book or WakeBook()
+    items = book._load()
+    returned = sum(1 for x in items if x.get("allowance_returned") and str(x.get("at", "")).startswith(day))
+    if returned >= RETURNS_PER_DAY:
+        return False
+    for x in items:
+        if x.get("id") == w.get("id"):
+            x["allowance_returned"] = datetime.now().isoformat(timespec="seconds")
+    book._save(items)
+    return True
 
 
 def _the_budget(budget=None):

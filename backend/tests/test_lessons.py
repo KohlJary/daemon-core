@@ -185,3 +185,43 @@ def test_estimates_that_eat_a_whole_share_are_named():
     from scheduler.budget import BudgetConfig, BudgetManager
     starved = WK.starved_templates(BudgetManager(BudgetConfig(daily_budget_usd=2.0)))
     assert not any(s.startswith("lesson ") for s in starved)
+
+
+def test_a_lesson_that_ends_unpainted_gives_the_allowance_back_once(tmp_path, monkeypatch):
+    """Eris, 2026-12-24: the 11:12 lesson ended at 0 of 30 minutes and used the day's lesson.
+    An unpainted end gives it back (once a day, so empty sessions can't loop); a painted one,
+    or a skip she logged, doesn't."""
+    monkeypatch.setattr(L, "enabled", lambda today=None: L.in_term(today))
+    monkeypatch.delenv("ART_SCHOOL_UNTIL", raising=False)
+    budget, book = _budget(), WK.WakeBook(tmp_path / "wakes.json")
+    monkeypatch.setattr(WK, "_the_budget", lambda b=None: budget)
+    first = L.offer(at("2026-12-24", 11), book, tmp_path)
+    assert first.get("lesson")
+    [w] = book._load()
+    assert "allowance" in WK.budget_refusal("lesson", book=book, now=at("2026-12-24", 11))
+    # It ends with nothing painted: the allowance is back, and the timer offers it again.
+    assert WK.return_unused_allowance(w, book, tmp_path) is True
+    assert WK.budget_refusal("lesson", book=book, now=at("2026-12-24", 12)) is None
+    again = L.offer(at("2026-12-24", 12), book, tmp_path)
+    assert again.get("lesson") and len(book._load()) == 2
+    # The second one ends empty too: not given back again today.
+    w2 = book._load()[1]
+    assert WK.return_unused_allowance(w2, book, tmp_path) is False
+    assert "allowance" in WK.budget_refusal("lesson", book=book, now=at("2026-12-24", 13))
+    assert L.offer(at("2026-12-24", 13), book, tmp_path) == {"offered": "2026-12-24"}
+
+
+def test_a_painted_or_skipped_lesson_keeps_the_allowance_used(tmp_path, monkeypatch):
+    monkeypatch.setattr(L, "enabled", lambda today=None: L.in_term(today))
+    monkeypatch.delenv("ART_SCHOOL_UNTIL", raising=False)
+    budget, book = _budget(), WK.WakeBook(tmp_path / "wakes.json")
+    monkeypatch.setattr(WK, "_the_budget", lambda b=None: budget)
+    L.offer(at("2026-12-24", 11), book, tmp_path)
+    [w] = book._load()
+    L._record({"day": "2026-12-24", "lesson": w["focus"], "status": "painted", "score": None}, tmp_path)
+    assert WK.return_unused_allowance(w, book, tmp_path) is False
+    L._record({"day": "2026-12-25", "lesson": w["focus"], "status": "skipped"}, tmp_path)
+    w25 = {**w, "id": "x25", "at": "2026-12-25T11:05:00"}
+    book._save(book._load() + [w25])
+    assert WK.return_unused_allowance(w25, book, tmp_path) is True   # a skip isn't a painted round
+    assert L.offer(at("2026-12-25", 12), book, tmp_path) == {"done": "2026-12-25"}   # but it's the day's lesson
