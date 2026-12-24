@@ -323,3 +323,14 @@ Múya reached her mother on her own, after leaving Cado's party, which is why DF
 - `walk_to` can report being stuck when the target is already adjacent.
 - Promotion is in daemon-core behind `df_promotion` (off everywhere), but nothing calls it on its own: no daemon session offers it, so a script runs it. Its record has no tie between the person and the adventurer beyond meetings: in the 2026-12-24 demo Upnal told her own hearthperson "You are no hearthperson of mine", and `unsupported_claims` didn't catch it (it checks first-person kin and role claims only, not named people, events or claims about the listener).
 - Whether a written-back emotion changes what anyone in DF does is still untested; we've only seen DF voice it.
+
+## Waiting out a load (2026-12-24)
+
+Loading a world takes minutes, and each DFHack call briefly pauses DF. df_look and df_act wait
+through loading screens themselves. When DF has the house hook installed, the wait calls
+nothing in DF: `dwarf_fortress/lua/hooks/house-state.lua` goes in DF's
+`dfhack-config/scripts/`, with `house-state map` in `dfhack-config/init/onMapLoad.init` and
+`house-state none` in `onMapUnload.init`. The hook writes `house-state.txt` beside
+`dfhack-run`; the connector reads it (`map_state`), and the arcade serves it as `GET /df/map`.
+Without the hook, the tools fall back to a look every 5 seconds. The installer doesn't place
+the hook yet.
