@@ -124,3 +124,19 @@ async def test_executor_and_turn_block_follow_the_lever(tmp_path, monkeypatch):
         assert not r["success"] and "already asked" in r["error"]
         assert "asked rook" in concerns.turn_block()
     assert (tmp_path / "concerns" / "concerns.jsonl").exists()
+
+
+def test_a_close_points_at_her_message_and_the_block_names_it(tmp_path):
+    """12-24, Kohl: "why isn't she able to resolve the hashes to the words". A close keeps a
+    contact_history slug for where they said it; open_contact resolves it under that message's
+    own access. A slug that doesn't parse isn't kept."""
+    from concerns import Concerns
+    c = Concerns(tmp_path / "c.jsonl")
+    c.raise_("birch", read_note=True)
+    rec = c.answer("birch", "I'm okay", at="2026-12-23T17:24:00+00:00", by="birch", place="workshop")["concern"]
+    assert rec["answer_slug"].startswith("[c:2026-12-2") and rec["answer_slug"].endswith(":#workshop:birch]")
+    assert f"Their words: open_contact {rec['answer_slug']}." in c.context_block()
+    c.raise_("ash", read_note=True)
+    assert c.answer("ash", "fine", slug="[c:2026-12-23:dm:ash]")["concern"]["answer_slug"] == "[c:2026-12-23:dm:ash]"
+    c.raise_("rowan", read_note=True)
+    assert c.answer("rowan", "fine", slug="not a slug")["concern"]["answer_slug"] is None
