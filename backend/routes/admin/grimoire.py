@@ -641,19 +641,20 @@ def _statement_to_info(stmt, depth: int = 0) -> StatementInfo:
         )
 
     elif isinstance(stmt, TaskAction):
-        params = ", ".join(f"{k}={v}" for k, v in stmt.params.items()) if stmt.params else ""
-        await_str = " AWAIT" if stmt.await_result else ""
+        values = {k: _expr_to_string(v) for k, v in stmt.parameters.items()}
+        params = ", ".join(f"{k}={v}" for k, v in values.items())
+        await_str = " AWAIT" if stmt.await_completion else ""
         return StatementInfo(
             type="task",
             summary=f"TASK {stmt.action}({params}){await_str}",
-            details={"action": stmt.action, "params": stmt.params, "await": stmt.await_result},
+            details={"action": stmt.action, "params": values, "await": stmt.await_completion},
         )
 
     elif isinstance(stmt, CareAction):
         if stmt.action_key:
             return StatementInfo(type="care", summary=f"CARE {stmt.action_key}")
-        elif stmt.need_name:
-            return StatementInfo(type="care", summary=f"CARE FOR {stmt.need_name}")
+        elif stmt.for_need:
+            return StatementInfo(type="care", summary=f"CARE FOR {_expr_to_string(stmt.for_need)}")
         return StatementInfo(type="care", summary="CARE")
 
     elif isinstance(stmt, DeltaAction):
