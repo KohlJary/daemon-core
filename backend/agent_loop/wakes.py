@@ -510,8 +510,8 @@ def goal_wake(activity: str, focus: str, why: str, book: Optional["WakeBook"] = 
 # the day's total budget (the hard cap) can still cover it. Nothing else gets this.
 # Games too (Kohl via RoboKohl, 2026-12-24): dwarf_fortress's $0.30 estimate was the whole
 # curiosity share, so one cent of other curiosity spend took it off her day menu; it was on
-# the menu and reachable all day and never ran. term_game sessions join here when they exist.
-OWN_ALLOWANCE = {"lesson": 1, "dwarf_fortress": 1}
+# the menu and reachable all day and never ran. term_game (every terminal game, one template) too.
+OWN_ALLOWANCE = {"lesson": 1, "dwarf_fortress": 1, "term_game": 1}
 
 
 def _uses_path(book: Optional["WakeBook"]) -> Path:
@@ -618,15 +618,19 @@ def budget_refusal(activity: str, budget=None, book: Optional["WakeBook"] = None
         day = (now or datetime.now()).date().isoformat()
         used = _allowance_used(activity, book, day)
         if used >= OWN_ALLOWANCE[activity]:
+            _note_refusal(activity, category, estimate, f"its own allowance ({OWN_ALLOWANCE[activity]} a day) is used")
             return (f"Not started: today's {activity} allowance ({OWN_ALLOWANCE[activity]} a day) "
                     f"is used. It resets at midnight.")
         left = budget.get_total_remaining()
         if estimate > left:
+            _note_refusal(activity, category, estimate, "over the day's total", left)
             return (f"Not started: today's whole budget can't cover a {activity} session "
                     f"(about ${estimate:.2f}; ${left:.2f} left). It resets at midnight.")
         return None
-    if budget.can_spend(category, estimate):
-        return None
+    from dark_house.ledger import asking
+    with asking(activity):
+        if budget.can_spend(category, estimate):
+            return None
     left = budget.get_remaining_budget(category)
     share = getattr(budget, "get_category_budget", lambda c: None)(category)
     never = (f" Its estimate is the whole of the {category.value} share (${share:.2f}) or more, so any "
@@ -634,6 +638,14 @@ def budget_refusal(activity: str, budget=None, book: Optional["WakeBook"] = None
     return (f"Not started: today's {category.value} budget can't cover a {activity} session "
             f"(about ${estimate:.2f}; ${left:.2f} left).{never} It resets at midnight. Nothing is running; "
             f"I can tell them so, or ask for the session another day (wake_me or my day plan).")
+
+
+def _note_refusal(activity: str, category, estimate: float, why: str,
+                  remaining: Optional[float] = None) -> None:
+    """An allowance refusal (it never reaches can_spend) into the dark-house ledger."""
+    from dark_house.ledger import record_refusal
+    record_refusal(getattr(category, "value", str(category)), estimate, why=why,
+                   remaining_usd=remaining, what=activity)
 
 
 def mark_allowance(wake: Dict[str, Any]) -> Dict[str, Any]:

@@ -110,3 +110,15 @@ def test_real_nethack_in_a_private_playground(tmp_path):
         assert any("lock" in n for n in names), names  # its lock file is in our playground
     finally:
         g.close()
+
+
+def test_a_page_without_the_status_line_is_not_a_map():
+    """The real 3.6.7 opening page (2026-12-24 smoke run): its letters were read as monsters."""
+    from term_game.pty import Screen
+    lines = [""] * 24
+    lines[1] = "NetHack, Copyright 1985-2023"
+    lines[7] = "Shall I pick character's race, role, gender and alignment for you? [ynaq]"
+    s = nethack.parse(Screen(lines, (75, 7)))
+    assert s.monsters == []
+    assert s.prompt.endswith("for you? [ynaq]")
+    assert changes(None, s).triggers == ["prompt"]
