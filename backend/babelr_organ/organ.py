@@ -1258,6 +1258,24 @@ class BabelrOrgan:
             lines.append(context["terms"])
         return "\n".join(lines)
 
+    def _signal_arrival(self, event: BabelrEvent) -> None:
+        """Tell a running autonomous session that a conversation reached her on
+        Babelr (agent_loop/interrupt.py), as the websocket, relay, POST /chat and
+        Home Assistant do. A no-op unless the babelr_signals_session lever is on
+        (off by default), and unless the agent_loop lever is on, since only the
+        agent loop reads the signal."""
+        try:
+            import features
+            if not features.is_enabled("babelr_signals_session"):
+                return
+            if not features.is_enabled("agent_loop"):
+                return
+            from agent_loop import interrupt
+            interrupt.note_conversation_arrived(f"@{event.author_name}" if event.author_name else None,
+                                                "Babelr")
+        except Exception as e:
+            logger.warning(f"[Babelr] could not note conversation arrival: {e}")
+
     async def _wake(self, events: List[BabelrEvent]) -> None:
         """Run her turn for what reached her and post her answer.
 
@@ -1270,10 +1288,11 @@ class BabelrOrgan:
         turn that dies with the process stays "working" and Babelr offers
         Retry after a while; either way, Retry comes back through
         _collect_retries."""
+        last = events[-1]
+        self._signal_arrival(last)
         if not self._wake_callback:
             logger.info("[Babelr] Something reached the daemon but no wake callback is set")
             return
-        last = events[-1]
         context = self._context_for(events)
         context["prompt"] = self.build_prompt(events, context)
         if context.get("dm_context"):
