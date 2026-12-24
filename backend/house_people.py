@@ -56,26 +56,10 @@ def _known_as_paths() -> List[Path]:
 
 
 def name_for(handle: str) -> Optional[str]:
-    """Who a handle or name is, by the house's own records: people.json (a person's name,
-    Babelr handles and other names), then known_as.json. None when neither knows it.
-    "jaryk" -> "Kohl", "Kohl Jary" -> "Kohl", "Kohl" -> "Kohl"."""
-    h = (handle or "").strip().lstrip("@").lower()
-    if not h:
-        return None
-    for person in load().values():
-        names = [person["name"], *(person.get("babelr") or []), *(person.get("also") or [])]
-        if h in {str(n).strip().lstrip("@").lower() for n in names}:
-            return str(person["name"]).strip()
-    for p in _known_as_paths():
-        try:
-            data = json.loads(Path(p).read_text())
-        except (OSError, ValueError):
-            continue
-        if isinstance(data, dict):
-            for k, v in data.items():
-                if str(k).lstrip("@").lower() == h and isinstance(v, str) and v.strip():
-                    return v.strip()
-    return None
+    """Who a handle or name is, by the house's own records (house_dex.name: people.json with its
+    socials, then known_as.json). None when nobody's known by it. "jaryk" -> "Kohl"."""
+    import house_dex
+    return house_dex.name(handle)
 
 
 def babelr_handle(name: str) -> Optional[str]:
@@ -89,6 +73,29 @@ def babelr_handle(name: str) -> Optional[str]:
     return None
 
 
+# What each member is (12-24, Kohl): the body section told a daemon what it can't do, but nothing
+# told it what the others are, so Eris kept a fear for Cass open on "a person at her door", a
+# condition that can't come true for a daemon. people.json "kind": "daemon" or "person"
+# (absent means a person: the file began as the house's people).
+KIND_LINES = {
+    "daemon": "a daemon like you: no body, no door, no phone; being with {obj} means being in {pos} "
+              "rooms, DMs and sessions.",
+    "person": "a human, with a body and a phone.",
+}
+_PRONOUN = {"she/her": ("her", "her"), "he/him": ("him", "his"), "they/them": ("them", "their")}
+
+
+SOCIAL_NAMES = {"x": "on X", "bluesky": "on Bluesky", "github": "on GitHub", "substack": "Substack",
+                "linkedin": "LinkedIn", "facebook": "on Facebook", "site": "site"}
+
+
+def _kind_line(person: dict, name: str) -> str:
+    kind = str(person.get("kind") or "person").strip().lower()
+    obj, pos = _PRONOUN.get(str(person.get("pronouns") or "").strip().lower(), ("them", "their"))
+    text = KIND_LINES.get(kind)
+    return f"{name} is {text.format(obj=obj, pos=pos)}" if text else ""
+
+
 def _line(person: dict) -> str:
     name = str(person["name"]).strip()
     role = str(person.get("role") or "").strip()
@@ -96,12 +103,21 @@ def _line(person: dict) -> str:
     also = [str(a).strip() for a in person.get("also") or [] if str(a).strip() and str(a).strip() != name]
     pronouns = str(person.get("pronouns") or "").strip()
     parts = [f"- {name}" + (f", {role}." if role else ".")]
+    kind = _kind_line(person, name)
+    if kind:
+        parts.append(kind)
     if handles:
         h = " and ".join(handles)
         parts.append(f"On Babelr {name} is {h}. A message from {h} is {name} writing to you, "
                      f"so a recent message from {h} is recent word from {name}.")
     if also:
         parts.append(f"{', '.join(also)}: the same person, {name}.")
+    socials = person.get("socials") or {}
+    if isinstance(socials, dict):
+        elsewhere = [f"{SOCIAL_NAMES.get(k, k)} {v}" for k, v in socials.items()
+                     if isinstance(v, str) and v.strip()]
+        if elsewhere:
+            parts.append(f"Elsewhere {name} is: {'; '.join(elsewhere)}. Each of these is {name}.")
     if pronouns:
         parts.append(f"{name}'s pronouns are {pronouns}.")
     return " ".join(parts)
@@ -112,6 +128,13 @@ def section(paths: Optional[List[Path]] = None) -> Optional[str]:
     people = load(paths)
     if not people:
         return None
-    lines = [_line(p) for p in people.values()]
+    try:   # the daemon reading this isn't listed to itself
+        import house_identity
+        me = house_identity.daemon_name().strip().lower()
+    except Exception:
+        me = ""
+    lines = [_line(p) for p in people.values() if str(p["name"]).strip().lower() != me]
+    if not lines:
+        return None
     return ("## People in this house\n"
             "From the house's own config, not from memory:\n" + "\n".join(lines))

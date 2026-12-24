@@ -1,31 +1,10 @@
-import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import type { ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client';
-import { useAuth } from './AuthContext';
-
-export interface Daemon {
-  id: string;
-  label: string;           // Display label (e.g., "cass")
-  name: string;            // Entity name for prompts (e.g., "Cass")
-  created_at: string;
-  kernel_version: string | null;
-  status: string;
-  activity_mode?: 'active' | 'dormant';  // Active = full temporal awareness, Dormant = sleeps until interaction
-}
-
-interface DaemonContextType {
-  currentDaemon: Daemon | null;
-  availableDaemons: Daemon[];
-  isLoading: boolean;
-  error: string | null;
-  setDaemon: (daemonId: string) => void;
-  refreshDaemons: () => Promise<void>;
-}
-
-const DaemonContext = createContext<DaemonContextType | null>(null);
-
-const DAEMON_KEY = 'cass_admin_daemon';
+import { useAuth } from './authContextValue';
+import { DaemonContext, DAEMON_KEY } from './daemonContextValue';
+import type { Daemon } from './daemonContextValue';
 
 export function DaemonProvider({ children }: { children: ReactNode }) {
   const [currentDaemon, setCurrentDaemon] = useState<Daemon | null>(null);
@@ -100,17 +79,4 @@ export function DaemonProvider({ children }: { children: ReactNode }) {
       {children}
     </DaemonContext.Provider>
   );
-}
-
-export function useDaemon() {
-  const context = useContext(DaemonContext);
-  if (!context) {
-    throw new Error('useDaemon must be used within a DaemonProvider');
-  }
-  return context;
-}
-
-// Export the daemon ID for use in API client interceptor
-export function getStoredDaemonId(): string | null {
-  return localStorage.getItem(DAEMON_KEY);
 }

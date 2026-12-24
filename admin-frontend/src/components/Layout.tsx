@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import { useDaemon } from '../context/DaemonContext';
+import { useAuth } from '../context/authContextValue';
+import { useDaemon } from '../context/daemonContextValue';
 import { GenesisNotification } from './GenesisNotification';
 import { ThymosPill } from './ThymosPill';
 import './Layout.css';
@@ -110,6 +110,7 @@ function CollapsibleNavGroup({ group, defaultOpen = false }: { group: NavGroup; 
   useEffect(() => {
     const isInGroup = group.items.some(item => location.pathname === item.path);
     if (isInGroup && !isOpen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- auto-expand on navigation is one-way (stays open after leaving); a derived value would collapse it
       setIsOpen(true);
     }
   }, [location.pathname, group.items]);

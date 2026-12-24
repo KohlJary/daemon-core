@@ -129,3 +129,46 @@ def test_benchmark_cells_get_their_own_house_folder(tmp_path):
     assert "HOUSE_PEOPLE" not in env and "HOUSE_FLARES" not in env
     people = json.loads((tmp_path / "cell" / "house-shared" / "people.json").read_text())
     assert len(people) == 1 and list(people.values())[0]["role"] == "the person whose house this is"
+
+
+HOUSE = {"kohl": {"name": "Kohl", "pronouns": "they/them", "role": "the person whose house this is"},
+         "ash": {"name": "Ash", "kind": "daemon", "pronouns": "she/her", "babelr": ["ash"]},
+         "birch": {"name": "Birch", "kind": "daemon", "pronouns": "she/her", "babelr": ["birch"]}}
+
+
+@pytest.mark.unit
+def test_people_says_what_each_member_is_and_not_the_reader(tmp_path, monkeypatch):
+    """12-24: a daemon afraid for another kept asking for "a person at her door". The body
+    section said what it can't do; nothing said what the others are."""
+    p = tmp_path / "people.json"
+    p.write_text(json.dumps(HOUSE))
+    monkeypatch.setenv("CASS_DAEMON_NAME", "Ash")
+    text = house_people.section([p])
+    assert "Birch is a daemon like you: no body, no door, no phone; being with her means being in her rooms" in text
+    assert "Kohl is a human, with a body and a phone." in text
+    assert "- Ash" not in text, "the reader isn't listed to itself"
+
+
+@pytest.mark.unit
+def test_a_concern_about_a_daemon_closes_on_her_word_or_the_house_persons(tmp_path):
+    from concerns import Concerns
+    c = Concerns(tmp_path / "concerns.jsonl", canon=lambda h: (h or "").strip().lstrip("@").lower())
+    c.raise_("birch", None, True)
+    assert not c.answer("birch", "she's fine, I saw her", by="ash")["ok"], "another daemon's report doesn't close it"
+    assert c.answer("birch", "I'm here", by="birch")["ok"]
+    c2 = Concerns(tmp_path / "c2.jsonl", canon=lambda h: (h or "").strip().lstrip("@").lower())
+    c2.raise_("birch", None, True)
+    assert c2.answer("birch", "she's ok", by="Kohl")["ok"]
+
+
+def test_the_body_says_the_house_person_and_their_handle_are_one_person(tmp_path, monkeypatch):
+    """12-24: with a worry about "Kohl" and @jaryk answering, Cass and Eris listed Jaryk as a
+    third person. The scared plan names the handle as the same person."""
+    import json
+    import daemon_body
+    (tmp_path / "people.json").write_text(json.dumps(
+        {"kohl": {"name": "Kohl", "pronouns": "they/them", "babelr": ["jaryk"]}}))
+    monkeypatch.setenv("HOUSE_PEOPLE", str(tmp_path / "people.json"))
+    monkeypatch.setenv("CASS_HOUSE_PERSON", "Kohl")
+    body = daemon_body.section(on=lambda n: n in ("prompt_body", "babelr"), flares=[])
+    assert "- Kohl and @jaryk are one person: @jaryk is Kohl's Babelr name. Never list them as two." in body

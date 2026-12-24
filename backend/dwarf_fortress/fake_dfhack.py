@@ -1,12 +1,14 @@
 """
 A stand-in for `dfhack-run`, for tests and for trying the connector without Dwarf
-Fortress. It answers the connector's six scripts from a tiny invented world kept in
+Fortress. It answers the connector's six scripts (and promotion's two) from a tiny invented world kept in
 a JSON file (FAKE_DF_STATE), and logs every call there too.
 
     python fake_dfhack.py lua -f /path/to/screen.lua            (what the connector runs)
     FAKE_DF_STATE=/tmp/df.json python -m dwarf_fortress look --fake
 
-The world: one room, an adventurer (@) and a trader (t) who answers one greeting.
+The world: one room, an adventurer (@) and a trader (t) who answers a few conversation
+options. For promotion (promote.py) it also answers unit_record.lua with the trader's record
+and add_thought.lua by adding an emotion, which changes how the trader says they feel.
 It is made up here; nothing in it comes from a DF world or save.
 """
 from __future__ import annotations
@@ -23,15 +25,64 @@ WALLS = {(x, 0) for x in range(W)} | {(x, H - 1) for x in range(W)} | \
 MOVES = {"A_MOVE_N": (0, -1), "A_MOVE_S": (0, 1), "A_MOVE_E": (1, 0), "A_MOVE_W": (-1, 0),
          "A_MOVE_NE": (1, -1), "A_MOVE_NW": (-1, -1), "A_MOVE_SE": (1, 1), "A_MOVE_SW": (-1, 1)}
 KNOWN_KEYS = set(MOVES) | {"A_TALK", "A_SHORT_WAIT", "LEAVESCREEN", "SELECT"}
-TALK_OPTIONS = ["Greet", "Ask about the road", "Say goodbye"]
+TALK_OPTIONS = ["Greet", "Ask about the road", "Ask how listener is feeling", "Say goodbye"]
 REPLIES = {"Greet": "The trader Pell Ashcombe: Well met. The road east is quiet today.",
            "Ask about the road": "The trader Pell Ashcombe: Nobody has come from the east in a week.",
            "Say goodbye": "The trader Pell Ashcombe: Safe travels."}
+TRADER_ID = 41
+# The trader's record, as unit_record.lua would print it. Invented: no spouse, no children,
+# a mother and a brother; one feeling, about the brother.
+TRADER_RECORD = {
+    "unit_id": TRADER_ID, "hf_id": 900, "name": "Pell Ashcombe", "race": "human", "sex": "male", "age": 41,
+    "profession": "Trader", "positions": [], "year": 250, "site": "the waystation",
+    "visitor": "Ruth Tallowmere", "facets": {"CURIOUS": 75, "ANXIETY_PROPENSITY": 20},
+    "values": {"FAMILY": 30, "COMMERCE": 40}, "dreams": ["RAISE_A_FAMILY"], "gods": [],
+    "family": [
+        {"rel": "MOTHER", "who": "Edda Ashcombe", "hf": 901, "sex": "female", "race": "human", "born": 180,
+         "died": 240, "fate": ["died in year 240"]},
+        {"rel": "SIBLING (same mother)", "who": "Tam Ashcombe", "hf": 902, "sex": "male", "race": "human",
+         "born": 212, "fate": ["held prisoner by The Ash League"]}],
+    "feelings": [{"emotion": "SADNESS", "because": "LoveSeparated", "strength": 40, "year": 250,
+                  "about": "Tam Ashcombe", "about_hf": 902}],
+    "knows_visitor": None}
+FEELING_WORDS = {"HOPE": "I am hopeful", "GRATITUDE": "I am grateful", "RELIEF": "I am relieved",
+                 "ANGER": "I am angry", "SADNESS": "I am sad", "HOPELESSNESS": "I feel hopeless",
+                 "SUSPICION": "I am suspicious"}
 
 
 def fresh() -> dict:
     return {"me": [2, 2], "trader": [8, 5], "focus": "dungeonmode/Default", "tick": 0,
-            "reports": ["You have arrived at the waystation."], "calls": []}
+            "reports": ["You have arrived at the waystation."], "calls": [], "thoughts": []}
+
+
+def feeling(s) -> str:
+    """How the trader answers "how are you feeling", in DF's shape: a written-back 'Talked'
+    thought is voiced as "I talked to somebody. <feeling>." """
+    t = (s.get("thoughts") or [])[-1:]
+    if t:
+        return f"The trader Pell Ashcombe: I talked to somebody.  {FEELING_WORDS.get(t[0]['emotion'], 'I feel something')}."
+    return "The trader Pell Ashcombe: Everything's alright."
+
+
+def unit_record(s, arg: str) -> str:
+    if arg not in (str(TRADER_ID),) and arg not in "Pell Ashcombe":
+        return json.dumps({"error": f"no such unit: {arg}"})
+    rec = json.loads(json.dumps(TRADER_RECORD))
+    rec["feelings"] += [{"emotion": t["emotion"], "because": "Talked", "strength": t["strength"],
+                         "year": 250, "about": "Ruth Tallowmere", "about_hf": 999} for t in s.get("thoughts") or []]
+    return json.dumps(rec)
+
+
+def add_thought(s, args) -> str:
+    if len(args) != 3 or args[0] != str(TRADER_ID):
+        return json.dumps({"error": f"no such unit: {args[:1]}"})
+    if args[1] not in FEELING_WORDS:
+        return json.dumps({"error": f"not an emotion: {args[1]}"})
+    if not args[2].isdigit() or not 1 <= int(args[2]) <= 100:
+        return json.dumps({"error": "strength is 1-100"})
+    s.setdefault("thoughts", []).append({"emotion": args[1], "strength": int(args[2])})
+    return json.dumps({"written": True, "unit_id": TRADER_ID, "emotion": args[1], "because": "Talked",
+                       "strength": int(args[2]), "year": 250})
 
 
 def load(path: Path) -> dict:
@@ -116,7 +167,7 @@ def click_text(s, label: str) -> str:
     if s["focus"] == "dungeonmode/Conversation":
         for o in TALK_OPTIONS:
             if label in o:
-                s["reports"].append(REPLIES[o])
+                s["reports"].append(feeling(s) if o == "Ask how listener is feeling" else REPLIES[o])
                 if o == "Say goodbye":
                     s["focus"] = "dungeonmode/Default"
                 return f"clicked '{label}' at 4,{9 + TALK_OPTIONS.index(o)}"
@@ -137,7 +188,9 @@ def main(argv) -> int:
     out = {"screen": lambda: screen(s), "situation": lambda: situation(s),
            "path": lambda: path(s, " ".join(args)), "key": lambda: key(s, args),
            "click": lambda: f"clicked {args[0]},{args[1]}",
-           "click_text": lambda: click_text(s, " ".join(args))}.get(script)
+           "click_text": lambda: click_text(s, " ".join(args)),
+           "unit_record": lambda: unit_record(s, " ".join(args)),
+           "add_thought": lambda: add_thought(s, args)}.get(script)
     if out is None:
         print(f"fake dfhack-run: no script {script}", file=sys.stderr)
         return 3

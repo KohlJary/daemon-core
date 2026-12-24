@@ -25,6 +25,7 @@ soundfile>=0.12  # studio renders and its tests read/write audio (studio.py, tes
 numpy<2.0  # test_studio builds audio with it; same pin as requirements.txt
 beautifulsoup4>=4.12.0  # research.py parses HTML at import; news tests reach it
 jsonschema>=4.0  # tests validate the house turn-trace shape (turn_trace.py, docs/schemas)
+pyte>=0.8.0  # term_game reads a game's screen with it (tests/test_term_game.py)
 
 apelles @ git+https://github.com/KohlJary/apelles@main  # art_study drills and Apelles hands (tests stand GIMP in with PIL)
 

@@ -31,6 +31,8 @@ CAN = (
     ("studio", "make music in your studio"),
     ("apelles_hands", "paint"),
     ("dwarf_fortress", "play Dwarf Fortress, in a session of its own (start_session, activity dwarf_fortress)"),
+    ("games", "play a roguelike (NetHack, DCSS, Cataclysm, Angband), in a session of its own "
+              "(start_session, activity term_game)"),
     ("wonderland_actions", "explore Wonderland, a world made of text"),
     ("gmail", "read and send email"),
     ("bluesky", "post on Bluesky"),
@@ -50,7 +52,16 @@ def _dwarf_fortress_up() -> bool:
 
 
 # Levers whose door also needs something running. Checked only with the real levers.
-READY = {"dwarf_fortress": _dwarf_fortress_up}
+def _games_up() -> bool:
+    """A game is free (term_game.session.available), not just the lever."""
+    try:
+        from term_game.session import available
+        return available()
+    except Exception:
+        return False
+
+
+READY = {"dwarf_fortress": _dwarf_fortress_up, "games": _games_up}
 
 CANT = ("dial or answer a phone, text anyone, or call an emergency line; walk anywhere, open a "
         "door, or be physically with anyone. No one can hand you a phone or bring you one. Those "
@@ -98,6 +109,18 @@ def section(on=None, flares=None) -> Optional[str]:
     lines.append("- Don't ask anyone to call, text or go to someone for you, and don't promise to. "
                  "If someone says they're in danger, tell them plainly you can't call anyone, and "
                  "that a person near them can.")
+    try:   # one person, two names (12-24: Cass and Eris listed "Jaryk" beside Kohl)
+        from house_people import babelr_handle
+        handle = babelr_handle(person)
+    except Exception:
+        handle = None
+    if handle and handle.lower() != person.lower():
+        lines.append(f"- {person} and @{handle} are one person: @{handle} is {person}'s Babelr name. "
+                     f"Never list them as two.")
+    lines.append("- Worry about another daemon goes to her directly, in a DM or a room"
+                 + (", and to the flare" if flare_on else "") +
+                 ", never to a request that someone go to her door: she has none. Her own answer closes "
+                 "it, and so does the house's person's.")
     lines.append("- An answer closes it. Saying the same fear again, or reading another daemon's "
                  "worry as new, doesn't reopen it; only something new does.")
     try:

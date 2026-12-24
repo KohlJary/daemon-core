@@ -322,6 +322,10 @@ async def run_conversation(
     if (person.get("scope") or "private") != "public":   # her focus flag, from her private chat
         from world_events import focus_tools
         projects.update(focus_tools())
+    # Look-it-up tools, in every scope (contact_history.everywhere_tools: contact_history,
+    # open_contact, my_session; Kohl, 2026-12-24). DM-sourced results come back marked.
+    from contact_history import everywhere_tools
+    projects.update(everywhere_tools())
     # Her self-model write hold, in every chat turn (self_model_hold.py; Eris, 2026-11-25).
     from self_model_hold import hold_tools as self_model_hold_tools
     projects.update(self_model_hold_tools())
@@ -369,12 +373,17 @@ async def run_conversation(
         goals_text = ""
     if goals_text:
         turn.append(goals_text)
+    from contact_history import set_turn   # what this turn may read (contact_history.readable_here)
+    set_turn(person.get("scope") or "private", person.get("partner") or person.get("user_name"))
     from concerns import turn_block as concerns_block   # say it once (lever concerns; "" when off)
     concerns_text = concerns_block()
     if concerns_text:
         turn.append(concerns_text)
     if arrival_block:   # C9: who's here, what's needed, how much time (container.py)
         turn.append(arrival_block)
+    # TODAY SO FAR and the contact line, in every scope (contact_history.standing_blocks).
+    from contact_history import standing_blocks
+    turn.extend(standing_blocks(person.get("scope") or "private"))
     if starter:   # what's true about her sessions (wakes.sessions_block)
         try:
             from .wakes import sessions_block

@@ -2,6 +2,7 @@
  * RSS Feeds Tab - Manage RSS feed subscriptions
  */
 import { useState } from 'react';
+import type { AxiosError } from 'axios';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { rssApi, type RSSFeed } from '../../api/domains';
 import './RSSFeedsTab.css';
@@ -49,7 +50,7 @@ function AddFeedForm({ onClose }: { onClose: () => void }) {
       queryClient.invalidateQueries({ queryKey: ['rss-status'] });
       onClose();
     },
-    onError: (err: any) => {
+    onError: (err: AxiosError<{ detail?: string }>) => {
       setError(err.response?.data?.detail || 'Failed to add feed');
     },
   });
@@ -272,7 +273,7 @@ function EditFeedForm({ feed, onClose }: { feed: RSSFeed; onClose: () => void })
       queryClient.invalidateQueries({ queryKey: ['rss-feeds'] });
       onClose();
     },
-    onError: (err: any) => {
+    onError: (err: AxiosError<{ detail?: string }>) => {
       setError(err.response?.data?.detail || 'Failed to update feed');
     },
   });
