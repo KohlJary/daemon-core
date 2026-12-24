@@ -82,6 +82,20 @@ class BabelrConfig:
         return self.dir / "known_as.json"
 
 
+def _house_handle() -> str:
+    """Whose /attend and @everyone she follows when BABELR_ATTEND_FROM isn't set: the house's
+    person, by their Babelr username (people.json), else CASS_HOUSE_PERSON. It was "jaryk" in
+    every house (reference daemon on Babelr, 2026-12-24)."""
+    try:
+        import house_identity
+        import house_people
+        handle = house_identity.house_handle()
+        return house_people.babelr_handle(handle) or house_people.babelr_handle(
+            house_identity.house_person()) or handle
+    except Exception:
+        return "jaryk"
+
+
 def load_config(data_dir: Path | None = None) -> BabelrConfig:
     """Read the config from the environment. `data_dir` defaults to config.DATA_DIR."""
     if data_dir is None:
@@ -92,7 +106,7 @@ def load_config(data_dir: Path | None = None) -> BabelrConfig:
     return BabelrConfig(
         url=os.getenv("BABELR_URL", "http://localhost:3000").rstrip("/"),
         server_name=os.getenv("BABELR_SERVER", "Chapter House"),
-        attend_from=os.getenv("BABELR_ATTEND_FROM", "jaryk").lstrip("@").lower(),
+        attend_from=(os.getenv("BABELR_ATTEND_FROM") or _house_handle()).lstrip("@").lower(),
         dir=base,
         token_file=token_file,
         poll_seconds=max(5, _int_env("BABELR_POLL_SECONDS", 8)),
