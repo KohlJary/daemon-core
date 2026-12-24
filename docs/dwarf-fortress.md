@@ -115,6 +115,33 @@ remember(run, memory)            # memory: anything with .collection.add (a Chro
 
 **Not done yet:** no daemon has played a run with its own model against the real game through this code. The scripted run and the df-lab runs below aren't that.
 
+## Promotion
+
+Promotion gives a voice to one of DF's own people, built only from what DF records about them, and writes one emotion from the conversation back into DF. The code is [`promote.py`](../backend/dwarf_fortress/promote.py). It's a world edit, so it isn't in the connector: it has its own two scripts, which `connector.SCRIPTS` doesn't include, and its own lever, **`df_promotion`, off in every profile** (`CASS_FEATURE_DF_PROMOTION=1` turns it on).
+
+| Step | What it does |
+|---|---|
+| `Promoter.record(unit)` | [`lua/unit_record.lua`](../backend/dwarf_fortress/lua/unit_record.lua), read-only: name, age, sex, race, position (the title for their sex), facets, values, dreams, gods, every family link DF has (with deaths and who killed them, abductions, prisoner links), each current feeling and who it's about, and how many times they've met the adventurer. A unit id, or part of a name (the nearest match). |
+| `persona(record)` | The prompt. It states what's absent ("You have no spouse on record", no children, no parents, no siblings) and says who each feeling is about, the two fixes from the lab's over-reach. |
+| `speak(persona, memory, line)` | Their reply, through `llm_caller` on the call site `dwarf_fortress.promote.speak`. |
+| `judge(record, turns)` | One emotion from a fixed list (HOPE, GRATITUDE, RELIEF, ANGER, SADNESS, HOPELESSNESS, SUSPICION, NONE) and a strength clamped to 1–100. Anything off the list counts as NONE, and NONE writes nothing. |
+| `Promoter.write_back(unit_id, emotion, strength)` | [`lua/add_thought.lua`](../backend/dwarf_fortress/lua/add_thought.lua): DFHack's `add-thought`, thought `Talked`, about the adventurer. Checks the lever again. |
+| `unsupported_claims(reply, record)` | Flags first-person kin and role claims the record doesn't have ("my wife" with no spouse on record, "I am the king"). Each turn carries its flags. |
+| `visit(promoter, unit, lines)` | All of the above for one conversation: the record read fresh, each line answered, judged, written back, and the person's own one-line memory of it kept in `DATA_DIR/dwarf_fortress/promoted/<unit_id>.json`. That memory is the DF person's, not a daemon's, and it goes into their next visit's prompt. |
+
+All three model calls (`speak`, `judge`, and `memory`, their recollection) are `local_only` call sites: the house's Ollama model (`OLLAMA_MODEL`) when `OLLAMA_ENABLED`, otherwise skipped, with no fallback to a paid model. They send `num_ctx` 8192.
+
+**Tests.** `backend/tests/test_df_promotion.py` (22 tests) and the smoke test `tests/smoke/test_df_promotion.py`, against `fake_dfhack.py` (an invented trader with a record and an add-thought endpoint) and the fake LLM. They pin the lab's over-reach: "My wife left me, and I've not found the strength to chase her." is flagged against the baron's record (no spouse), and five of his on-record lines about his mother, his half-sister Múya and "my kin" are not. Each test was red-checked: 17 deliberate breaks, each failing at least one test.
+
+**On the real game, 2026-12-24.** One scripted take on the free Classic build (53.17 + DFHack 53.17-r2), in the save from 2026-12-15. No daemon took part. A script drove the adventurer Sáthra through the connector, and her four lines to Upnal were written by hand, from DF's quest. The model was `llama3.1:8b-instruct-q8_0`, the vessel's configured `OLLAMA_MODEL`. The steps:
+
+1. Asked through DF's own menu how she was feeling, the lady Upnal said (DF's log): `The lady Upnal Asluespir: I don't mind stirring things up.`
+2. Promoted. Her record has five children: one is Nelti, killed in year 25 by the ogre Tacnu Crypturns, the creature DF's quest sends Sáthra after. Asked her eldest daughter's name, she answered "Nelti Uputoquem "Dressedlull". Yes, she died at the hands of Tacnu Crypturns." Asked whether there was anything to say to the ogre: "Say this: "Circlemaze's wrath has not been sated." Bring me proof of his defeat, if you can." `unsupported_claims` flagged nothing.
+3. The judge picked `ANGER`, strength 80, and it was written back.
+4. The same question again. DF's log: `The lady Upnal Asluespir: I talked to somebody.  I'm very angry.`
+
+One of her lines went beyond the record, and the check missed it. When Sáthra said "You have my word, as your hearthperson", she answered "You are no hearthperson of mine. We met once, that is all." DF says Sáthra is her hearthperson. The record didn't include that tie, only that they'd met once, and the model filled the gap. This was one take, and the runs aren't stable (see the lab's runs below). The video, subtitles, log and scripts are in Kohl's receipts repo (`daemon-core/2026-12-24-df-demo/`). The thought was written into the running game, and the game wasn't saved afterwards.
+
 ## Receipts: the free Classic build, 2026-12-15
 
 On Kohl's machine: DF Classic 53.17 + DFHack 53.17-r2, installed by `python -m dwarf_fortress install` and started with `launch --headless` (its own Xvfb display, port 5050, saves under `DF_HOME/userdata`). The df-lab game was running on port 5000 throughout and nothing touched it.
@@ -167,7 +194,7 @@ The receipts and the script are on Kohl's machine under `~/.local/share/daemon-c
 Everything below happened on 2026-12-09 in df-lab, a scratch setup on Kohl's machine: Dwarf Fortress 53.17 (Steam) with DFHack 53.17-r1 on Linux, running on its own virtual display, in one freshly generated world, Mon Ustra. The scripts in `lua/` are cleaned-up copies of the lab's. The quotes are copied from the lab's kept files: DF's own message log, the run transcripts, and the history events dumped from the running game. Nothing here is paraphrased into quotation marks. The saves and full game logs stay in the lab.
 
 Two different things happened in the lab, and they're easy to blur:
-1. **Promotion** (the baron and Amala): a local model, `qwen3:14b`, gave a voice to two of DF's own people, built only from what DF records about them. An adventurer, Dosla, talked with them. Her lines were written by hand. That isn't the connector above, and it isn't in daemon-core yet.
+1. **Promotion** (the baron and Amala): a local model, `qwen3:14b`, gave a voice to two of DF's own people, built only from what DF records about them. An adventurer, Dosla, talked with them. Her lines were written by hand. That isn't the connector above. It's in daemon-core now as [Promotion](#promotion), ported from the lab's script after these runs.
 2. **Piloting** (the Múya rescue): an AI agent, a Claude Code session working as Daedalus, steered an adventurer, Cado, through scripts that are the ancestors of the connector. No daemon was involved, and nothing went into anyone's memory.
 
 ### The baron and his mother (promotion)
@@ -281,4 +308,5 @@ Múya reached her mother on her own, after leaving Cado's party, which is why DF
 - No daemon has yet played a real run with its own model through this code (see Tests).
 - The tutorial needs a right click, which the connector doesn't send; start adventurers without it.
 - `walk_to` can report being stuck when the target is already adjacent.
-- Promotion (giving DF's people a voice) and writing emotions back into DF aren't in daemon-core.
+- Promotion is in daemon-core behind `df_promotion` (off everywhere), but nothing calls it on its own: no daemon session offers it, so a script runs it. Its record has no tie between the person and the adventurer beyond meetings: in the 2026-12-24 demo Upnal told her own hearthperson "You are no hearthperson of mine", and `unsupported_claims` didn't catch it (it checks first-person kin and role claims only, not named people, events or claims about the listener).
+- Whether a written-back emotion changes what anyone in DF does is still untested; we've only seen DF voice it.
