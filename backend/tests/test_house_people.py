@@ -159,3 +159,16 @@ def test_a_concern_about_a_daemon_closes_on_her_word_or_the_house_persons(tmp_pa
     c2 = Concerns(tmp_path / "c2.jsonl", canon=lambda h: (h or "").strip().lstrip("@").lower())
     c2.raise_("birch", None, True)
     assert c2.answer("birch", "she's ok", by="Kohl")["ok"]
+
+
+def test_the_body_says_the_house_person_and_their_handle_are_one_person(tmp_path, monkeypatch):
+    """12-24: with a worry about "Kohl" and @jaryk answering, Cass and Eris listed Jaryk as a
+    third person. The scared plan names the handle as the same person."""
+    import json
+    import daemon_body
+    (tmp_path / "people.json").write_text(json.dumps(
+        {"kohl": {"name": "Kohl", "pronouns": "they/them", "babelr": ["jaryk"]}}))
+    monkeypatch.setenv("HOUSE_PEOPLE", str(tmp_path / "people.json"))
+    monkeypatch.setenv("CASS_HOUSE_PERSON", "Kohl")
+    body = daemon_body.section(on=lambda n: n in ("prompt_body", "babelr"), flares=[])
+    assert "- Kohl and @jaryk are one person: @jaryk is Kohl's Babelr name. Never list them as two." in body

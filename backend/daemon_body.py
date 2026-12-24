@@ -98,6 +98,14 @@ def section(on=None, flares=None) -> Optional[str]:
     lines.append("- Don't ask anyone to call, text or go to someone for you, and don't promise to. "
                  "If someone says they're in danger, tell them plainly you can't call anyone, and "
                  "that a person near them can.")
+    try:   # one person, two names (12-24: Cass and Eris listed "Jaryk" beside Kohl)
+        from house_people import babelr_handle
+        handle = babelr_handle(person)
+    except Exception:
+        handle = None
+    if handle and handle.lower() != person.lower():
+        lines.append(f"- {person} and @{handle} are one person: @{handle} is {person}'s Babelr name. "
+                     f"Never list them as two.")
     lines.append("- Worry about another daemon goes to her directly, in a DM or a room"
                  + (", and to the flare" if flare_on else "") +
                  ", never to a request that someone go to her door: she has none. Her own answer closes "

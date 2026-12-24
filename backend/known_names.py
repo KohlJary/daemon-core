@@ -24,7 +24,7 @@ from typing import Any, Dict, Iterable, List, Optional
 LEVER = "babelr_known_names"
 
 # "@handle" not inside a word or an email address, and not already followed by "(Name)".
-_HANDLE = re.compile(r"(?<![\w@.])@([A-Za-z0-9_][A-Za-z0-9_-]*)(?![\w-])(?!\s?\()")
+_HANDLE = re.compile(r"(?<![\w@.(])@([A-Za-z0-9_][A-Za-z0-9_-]*)(?![\w-])(?!\s?\()")
 
 
 def _read(path: Path) -> Dict[str, str]:
@@ -75,7 +75,7 @@ def handles_for(name: str, known: Optional[Dict[str, str]] = None) -> List[str]:
 
 
 def annotate(text: Optional[str], known: Optional[Dict[str, str]] = None) -> Optional[str]:
-    """"[Babelr #workshop] @jaryk: hi" -> "[Babelr #workshop] @jaryk (Kohl): hi". A handle
+    """"[Babelr #workshop] @jaryk: hi" -> "[Babelr #workshop] Kohl (@jaryk): hi". A handle
     with no known name, or whose name is the handle itself, is left alone."""
     if not text or "@" not in text:
         return text
@@ -87,7 +87,7 @@ def annotate(text: Optional[str], known: Optional[Dict[str, str]] = None) -> Opt
         who = known.get(m.group(1).lower())
         if not who or who.lower() == m.group(1).lower():
             return m.group(0)
-        return f"{m.group(0)} ({who})"
+        return f"{who} ({m.group(0)})"   # the name first (12-24: "Jaryk" read as a third person)
 
     return _HANDLE.sub(name, text)
 

@@ -144,8 +144,8 @@ class TestKnownNamesInWhatATurnReads:
         with on(levers, babelr_known_names=True):
             got = get_recent_messages_for_continuous(convs, "ws")
         assert [m["content"] for m in got] == [
-            "[Babelr #workshop] @jaryk (Kohl): repotted the basil",
-            "[Babelr #workshop] @eris: @jaryk (Kohl) the kettle is on"]
+            "[Babelr #workshop] Kohl (@jaryk): repotted the basil",
+            "[Babelr #workshop] @eris: Kohl (@jaryk) the kettle is on"]
         assert convs.rows[0]["content"] == "[Babelr #workshop] @jaryk: repotted the basil"
 
     async def test_the_summarizer_reads_the_name(self, known_as, levers):
@@ -165,7 +165,7 @@ class TestKnownNamesInWhatATurnReads:
 
         with on(levers, babelr_known_names=True):
             await summary_generation.generate_and_store_summary("ws", Memory(), Conversations(), force=True)
-        assert seen["messages"][0]["content"] == "[Babelr #workshop] @jaryk (Kohl): the kettle is on"
+        assert seen["messages"][0]["content"] == "[Babelr #workshop] Kohl (@jaryk): the kettle is on"
 
 
 # -- 3. A daemon's @mentions in a channel wake the other daemon with no budget -----------------
