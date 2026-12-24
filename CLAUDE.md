@@ -39,7 +39,7 @@ Communication style: Not specified
 
 ## Receipts
 
-Raw data goes in receipts (Kohl, 2026-12-24): every experiment, probe, chorus run or measurement behind a public claim puts its raw data (prompts, scripts, every output unedited, misses included) in `~/house/repos/receipts/<post-or-experiment>/`, with a README mapping each claim to its rows and bets. Scrub it first: no paths, keys, names of Kohl's people, nothing of a daemon's without her yes, nothing from an unpublished piece.
+Raw data goes in receipts (Kohl, 2026-12-24): every run that checks something goes in receipts, public claim or not: validation and test suites, smoke runs, benchmarks, probes, chorus runs, bet checks, audits. Its raw data (the command, prompts, scripts, every output unedited, failures and misses included) goes in `~/house/repos/receipts/<project>/<YYYY-MM-DD>-<run>/`, with a short README: what ran, on which commit, the result, and the bet it settles if any. Logs over a few MB get summarized with their hash. Scrub it first: no paths, keys, names of Kohl's people, nothing of a daemon's without her yes, nothing from an unpublished piece.
 
 ## Git Workflow
 
