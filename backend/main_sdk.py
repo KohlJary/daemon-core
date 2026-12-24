@@ -1312,6 +1312,14 @@ async def process_relay_chat_message(
         # Handle location update from mobile app
         return await _handle_location_update(user_id, payload)
 
+    if message_type == "onboarding_demo":
+        # The mobile onboarding demo, through the relay as through the direct WebSocket.
+        # The person is the relay's authenticated user, never a user_id in the payload.
+        from websocket_handlers import onboarding_demo_reply
+        if not user_id:
+            return {"type": "error", "message": "Not authenticated"}
+        return await onboarding_demo_reply(user_id, payload.get("profile") or {}, payload.get("message"))
+
     if message_type != "chat":
         return {"type": "error", "message": f"Unknown message type: {message_type}"}
 

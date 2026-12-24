@@ -188,6 +188,52 @@ def set_tts_state(enabled: bool, voice: str = "kirsty", provider: str = "piper")
     _state["tts_provider"] = provider
 
 
+async def onboarding_demo_reply(user_id: str, profile_data: Optional[Dict[str, Any]] = None,
+                                message: Optional[str] = None) -> Dict[str, Any]:
+    """The onboarding demo's reply, for the direct WebSocket and the relay alike: the
+    daemon proposes a collaborative exercise, or continues it when `message` is the
+    person's answer. A {"type": "response"} or {"type": "error"} dict."""
+    from config import ONBOARDING_DEMO_PROMPT
+    user_manager = _state["user_manager"]
+    agent_client = _state["agent_client"]
+    profile = user_manager.load_profile(user_id) if user_manager else None
+    if not profile:
+        return {"type": "error", "message": "User not found"}
+    profile_data = profile_data or {}
+    parts = []
+    if profile_data.get("relationship"):
+        parts.append(f"- Relationship: {profile_data['relationship']}")
+    if (profile_data.get("background") or {}).get("context"):
+        parts.append(f"- What's on their mind: {profile_data['background']['context']}")
+    if (profile_data.get("communication") or {}).get("style"):
+        parts.append(f"- Communication style: {profile_data['communication']['style']}")
+    if profile_data.get("values"):
+        parts.append(f"- Values: {', '.join(profile_data['values'])}")
+    profile_context = "\n".join(parts) if parts else "No additional profile information provided."
+    if not (_state.get("use_agent_sdk") and agent_client):
+        return {"type": "error", "message": "Agent client not available for onboarding demo"}
+    try:
+        if message:
+            response = await conversation_client(agent_client).send_message(
+                message=message,
+                memory_context=f"[Onboarding demo conversation with {profile.display_name}. Continue the collaborative exchange, showing genuine partnership.]",
+                project_id=None, unsummarized_count=0)
+        else:
+            demo_context = ONBOARDING_DEMO_PROMPT.format(
+                display_name=profile.display_name,
+                relationship=profile_data.get("relationship", profile.relationship),
+                profile_context=profile_context)
+            response = await conversation_client(agent_client).send_message(
+                message="[Start the onboarding demo by proposing a collaborative exercise based on what you know about this person.]",
+                memory_context=demo_context, project_id=None, unsummarized_count=0)
+    except Exception as e:
+        print(f"Onboarding demo error: {e}")
+        return {"type": "error", "message": f"Failed to generate demo response: {str(e)}"}
+    return {"type": "response", "text": response.text, "animations": response.gestures,
+            "input_tokens": response.input_tokens, "output_tokens": response.output_tokens,
+            "timestamp": datetime.now().isoformat()}
+
+
 def conversation_client(default):
     """The client a conversational call outside the chat turn should use: the local
     one under LLM_LOCAL_MODEL (llm_config.local_model), else `default`."""
@@ -968,82 +1014,17 @@ async def websocket_endpoint(websocket: WebSocket, token: Optional[str] = None):
                     })
                     continue
 
-                # Load user profile
-                profile = user_manager.load_profile(user_id)
-                if not profile:
-                    await websocket.send_json({
-                        "type": "error",
-                        "message": "User not found"
-                    })
+                if not user_manager.load_profile(user_id):
+                    await websocket.send_json({"type": "error", "message": "User not found"})
                     continue
-
                 # Set as current user
                 manager.set_user_id(websocket, user_id)
-
-                # Build profile context from both stored profile and passed preferences
-                profile_parts = []
-                if profile_data.get("relationship"):
-                    profile_parts.append(f"- Relationship: {profile_data['relationship']}")
-                if profile_data.get("background", {}).get("context"):
-                    profile_parts.append(f"- What's on their mind: {profile_data['background']['context']}")
-                if profile_data.get("communication", {}).get("style"):
-                    profile_parts.append(f"- Communication style: {profile_data['communication']['style']}")
-                if profile_data.get("values"):
-                    profile_parts.append(f"- Values: {', '.join(profile_data['values'])}")
-
-                profile_context = "\n".join(profile_parts) if profile_parts else "No additional profile information provided."
-
-                # Send thinking status
                 await websocket.send_json({
                     "type": "thinking",
                     "status": "Cass is thinking...",
                     "timestamp": datetime.now().isoformat()
                 })
-
-                try:
-                    if USE_AGENT_SDK and agent_client:
-                        if message:
-                            # User responded - continue the demo conversation
-                            response = await conversation_client(agent_client).send_message(
-                                message=message,
-                                memory_context=f"[Onboarding demo conversation with {profile.display_name}. Continue the collaborative exchange, showing genuine partnership.]",
-                                project_id=None,
-                                unsummarized_count=0
-                            )
-                        else:
-                            # Initial demo - Cass proposes a collaborative exercise
-                            demo_context = ONBOARDING_DEMO_PROMPT.format(
-                                display_name=profile.display_name,
-                                relationship=profile_data.get("relationship", profile.relationship),
-                                profile_context=profile_context
-                            )
-                            response = await conversation_client(agent_client).send_message(
-                                message="[Start the onboarding demo by proposing a collaborative exercise based on what you know about this person.]",
-                                memory_context=demo_context,
-                                project_id=None,
-                                unsummarized_count=0
-                            )
-
-                        # Send response
-                        await websocket.send_json({
-                            "type": "response",
-                            "text": response.text,
-                            "animations": response.gestures,
-                            "input_tokens": response.input_tokens,
-                            "output_tokens": response.output_tokens,
-                            "timestamp": datetime.now().isoformat()
-                        })
-                    else:
-                        await websocket.send_json({
-                            "type": "error",
-                            "message": "Agent client not available for onboarding demo"
-                        })
-                except Exception as e:
-                    print(f"Onboarding demo error: {e}")
-                    await websocket.send_json({
-                        "type": "error",
-                        "message": f"Failed to generate demo response: {str(e)}"
-                    })
+                await websocket.send_json(await onboarding_demo_reply(user_id, profile_data, message))
 
     except WebSocketDisconnect:
         print(f"[WebSocket] Client disconnected normally")
