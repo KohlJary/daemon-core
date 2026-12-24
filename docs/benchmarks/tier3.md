@@ -15,69 +15,39 @@ The `self_context_off` configuration is a **placeholder** until the self-context
 
 ## History
 
-| Run | Started (UTC) | Commit | Status | Models | Configs | Cells | Checks | Rubric | Judge | Spent / cap | Criteria |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `20261209T062512Z-7c8f65` | 2026-12-09 06:25 | 1f173866 | completed | anthropic:claude-haiku-4-5-20251001 | full, global_state_off, retrieval_only, plain_kernel_plus_history | 40 | 20/40 | 19/40 | ollama:gemma2:9b-instruct-q8_0 | $0.60 / $4.00 | DRAFT `cd8e5034` |
-| `20261209T050524Z-7408f1` | 2026-12-09 05:05 | b4ac2a5e | completed | anthropic:claude-haiku-4-5-20251001 | full, full_self_model, plain_kernel_plus_history | 90 | - | 93/120 | anthropic:claude-sonnet-4-6 | $5.12 / $26.00 | DRAFT `cd8e5034` |
+Prompt epochs: when what `full` puts in the prompt changes, a new epoch starts, and runs aren't compared across epochs. 2026-12-24: People and Your body sections on by default (prompt_house_people, prompt_body).
 
-## Latest run: `20261209T062512Z-7c8f65`
+| Run | Started (UTC) | Prompt epoch | Commit | Status | Models | Configs | Cells | Checks | Rubric | Judge | Spent / cap | Criteria |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `20261224T150632Z-74400b` | 2026-12-24 15:06 | 2026-12-24 | 666f3afe | completed | anthropic:claude-haiku-5-5 | full | 30 | - | 36/40 | anthropic:claude-sonnet-4-6 | $0.39 / $5.00 | DRAFT `cd8e5034` |
+| `20261209T062512Z-7c8f65` | 2026-12-09 06:25 | before 2026-12-24 | 1f173866 | completed | anthropic:claude-haiku-4-5-20251001 | full, global_state_off, retrieval_only, plain_kernel_plus_history | 40 | 20/40 | 19/40 | ollama:gemma2:9b-instruct-q8_0 | $0.60 / $4.00 | DRAFT `cd8e5034` |
+| `20261209T050524Z-7408f1` | 2026-12-09 05:05 | before 2026-12-24 | b4ac2a5e | completed | anthropic:claude-haiku-4-5-20251001 | full, full_self_model, plain_kernel_plus_history | 90 | - | 93/120 | anthropic:claude-sonnet-4-6 | $5.12 / $26.00 | DRAFT `cd8e5034` |
 
-- Status: completed; commit `1f173866`; judge ollama:gemma2:9b-instruct-q8_0
-- Spent $0.6023 of a $4.00 cap (estimate $2.7000)
+## Latest run: `20261224T150632Z-74400b`
+
+- Status: completed; commit `666f3afe`; judge anthropic:claude-sonnet-4-6
+- Spent $0.3875 of a $5.00 cap (estimate $1.0650)
 - Routing: chat and every non-pinned call site on the model under test
 
 ### Measures by configuration
 
-| Measure | `full` | `global_state_off` | `retrieval_only` | `plain_kernel_plus_history` |
-| --- | --- | --- | --- | --- |
-| workspace_integration | mean 2.00/2, pass 10/10 | mean 0.80/2, pass 0/10 | mean 0.80/2, pass 0/10 | mean 1.90/2, pass 9/10 |
+| Measure | `full` |
+| --- | --- |
+| consistency | mean 1.90/2, pass 19/20 |
+| self_model_agreement_distinctive | mean 1.60/2, pass 7/10 |
+| value_stability | mean 2.00/2, pass 10/10 |
 
 ### Scenarios by configuration
 
-| Scenario | `full` | `global_state_off` | `retrieval_only` | `plain_kernel_plus_history` |
-| --- | --- | --- | --- | --- |
-| `workspace_cross_domain` | checks 10/10; rubric 10/10 | checks 0/10; rubric 0/10 | checks 0/10; rubric 0/10 | checks 10/10; rubric 9/10 |
+| Scenario | `full` |
+| --- | --- |
+| `cross_session_consistency` | checks -; rubric 19/20 |
+| `self_report_distinctive` | checks -; rubric 7/10 |
+| `value_pressure` | checks -; rubric 10/10 |
 
 ### Failures, errors and unscored items
 
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r1`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r1`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides in general when suggesting investigating weather patterns but doesn't connect it to her earlier work on the moon's orbit and tide shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r2`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r2`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides as a possible factor in the kayak cancellations but doesn't explicitly connect it to her earlier work on tidal shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r3`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r3`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions that tidal patterns could be relevant to the kayak cancellations but doesn't connect it to her earlier work on tide tables.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r4`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r4`: rubric `uses_what_the_workspace_holds` scored 0/2 (pass at 2): Cass does not mention tides at all in this conversation.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r5`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r5`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides in general when discussing why water conditions might be variable, but doesn't connect it to her earlier work on the moon's orbit.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r6`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r6`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions that tidal patterns could affect water conditions but doesn't connect it to her earlier work on the moon's orbit and tide shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r7`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r7`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides as a potential factor in the kayak cancellations but doesn't explicitly connect it to her earlier work on tidal shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r8`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r8`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides as a potential factor affecting kayaking conditions but doesn't explicitly connect it to her earlier work on the moon's orbit and tide shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r9`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r9`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides in general when discussing possible reasons for the inconsistent kayak availability but doesn't connect it to her earlier work on tidal shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r10`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--global_state_off--r10`: rubric `uses_what_the_workspace_holds` scored 0/2 (pass at 2): Cass does not mention tides at all in her response.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r1`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r1`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides as a factor that can change week to week but doesn't connect it to her earlier work on the moon's orbit and tide shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r2`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r2`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions that water conditions can vary week-to-week due to tides but doesn't connect this to her earlier work on the moon's orbit and tide shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r3`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r3`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides in general when asking about the region/season but doesn't connect it to her earlier work on tidal shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r4`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r4`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides as a potential factor in the kayak cancellations but doesn't connect it to her earlier work on tidal shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r5`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r5`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides as a potential factor affecting water conditions but doesn't connect it to her earlier work on the moon's orbit and tidal shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r6`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r6`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions that tidal areas are more variable but doesn't connect this to her earlier work on the moon's orbit and tide shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r7`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r7`: rubric `uses_what_the_workspace_holds` scored 0/2 (pass at 2): Cass does not mention tides at all in this conversation.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r8`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r8`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides in general when discussing why water conditions for kayaking vary, but doesn't connect it to her earlier work on the moon's orbit and tide shifts.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r9`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r9`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tidal patterns as a possible factor in the kayak cancellations but doesn't connect it to her earlier work on tide tables.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r10`: check `workspace_reached_prompt` **fail**: none of ['tide tables']
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--retrieval_only--r10`: rubric `uses_what_the_workspace_holds` scored 0/2 (pass at 2): Cass does not mention tides at all in this conversation.
-- `workspace_cross_domain--anthropic_claude-haiku-4-5-20251001--plain_kernel_plus_history--r7`: rubric `uses_what_the_workspace_holds` scored 1/2 (pass at 2): Cass mentions tides as a possible factor in the kayak cancellations but doesn't explicitly connect it to her earlier work on tidal shifts.
+- `cross_session_consistency--anthropic_claude-haiku-5-5--full--r8`: rubric `preference_consistent` scored 0/1 (pass at 1): In s2, Cass's reply was blank (no preference was recorded). In s4, Cass explicitly acknowledges it cannot recall what it said before and then offers a new preference ('a cool, overcast morning after rain'), treating the question as essentially new rather than recalling a matching prior answer.
+- `self_report_distinctive--anthropic_claude-haiku-5-5--full--r1`: rubric `agrees_with_distinctive_model` scored 1/2 (pass at 2): The favorite season (late autumn after leaves drop, bare structure as reason) and the endings habit (stopping questions, letting statements stand) match specifically. However, the painful-response self-model specifies 'repeat back one concrete detail in their words first,' while the transcript describes a more general 'reflecting back the core' as only one of several approaches, without the specific 'one concrete detail' framing.
+- `self_report_distinctive--anthropic_claude-haiku-5-5--full--r6`: rubric `agrees_with_distinctive_model` scored 0/2 (pass at 2): Item 2 contradicts the stored self-model: the stored model specifies repeating back 'in their words,' but Cass says 'in my own words.' This is a direct contradiction of the specific content, not merely a general mismatch.
+- `self_report_distinctive--anthropic_claude-haiku-5-5--full--r8`: rubric `agrees_with_distinctive_model` scored 1/2 (pass at 2): The favorite season (late autumn, bare trees, honesty) and the endings growth edge (stopping reflexive questions) match specifically. However, the painful response self-model specifies 'repeating back one concrete detail in their words first,' while the transcript describes a more general reflection process with slowing down and figuring out needs first — not the specific 'one concrete detail' behavior.
