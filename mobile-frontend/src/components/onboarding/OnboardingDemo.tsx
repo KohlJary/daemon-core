@@ -20,6 +20,7 @@ import {
 import { colors } from '../../theme/colors';
 import { UserProfileData, WebSocketMessage, WebSocketResponse, Animation } from '../../api/types';
 import { useAuthStore } from '../../store/authStore';
+import { config } from '../../config';
 
 interface DemoMessage {
   id: string;
@@ -37,8 +38,9 @@ interface Props {
   canSkip: boolean;
 }
 
-// WebSocket URL - same as main app
-const WS_BASE_URL = 'wss://serial-around-described-cut.trycloudflare.com/ws';
+// The configured relay, as the main app uses (hooks/useWebSocket.ts). This was a
+// hardcoded quick-tunnel host nobody controls, and the access token went to it.
+const WS_BASE_URL = config.wsUrl;
 
 export function OnboardingDemo({
   displayName,

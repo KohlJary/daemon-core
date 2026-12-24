@@ -94,34 +94,35 @@ def register_approval_providers(
         )
         logger.info("Registered research approval provider")
 
-    # Research scheduler (session requests)
+    # Research scheduler (session requests). The provider called get_pending_requests,
+    # admin_approve and admin_reject, none of which exist, so hasattr() was always false and
+    # research session requests never reached the queue (outside audit, 2026-12-24).
     research_scheduler = managers.get("research_scheduler")
-    if research_scheduler and hasattr(research_scheduler, 'get_pending_requests'):
+    if research_scheduler and hasattr(research_scheduler, "list_schedules"):
         def get_session_approvals() -> List[ApprovalItem]:
-            pending = research_scheduler.get_pending_requests()
+            pending = research_scheduler.list_schedules(status="pending_approval")
             return [
                 ApprovalItem(
-                    approval_id=f"session-{r.get('schedule_id', str(uuid.uuid4())[:8])}",
+                    approval_id=f"session-{r['schedule_id']}",
                     approval_type=ApprovalType.RESEARCH,
-                    title=r.get('description', 'Research Session Request'),
-                    description=r.get('reason', ''),
-                    source_id=r.get('schedule_id', ''),
+                    title=r.get("focus_description") or "Research session request",
+                    description=(f"{r.get('session_type', 'session')}, {r.get('duration_minutes', 30)} min"
+                                 + (f", at {r['preferred_time']}" if r.get("preferred_time") else "")
+                                 + (f"; requested by {r['requested_by']}" if r.get("requested_by") else "")),
+                    source_id=r["schedule_id"],
                     source_data=r,
                     priority=TaskPriority.NORMAL,
                 )
-                for r in pending
+                for r in pending if r.get("schedule_id")
             ]
 
         def approve_session(source_id: str, approved_by: str) -> bool:
-            result = research_scheduler.admin_approve(source_id)
-            return result.get('success', False) if isinstance(result, dict) else bool(result)
+            return bool(research_scheduler.approve_schedule(source_id, approved_by).get("success"))
 
         def reject_session(source_id: str, rejected_by: str, reason: str) -> bool:
-            result = research_scheduler.admin_reject(source_id, reason)
-            return result.get('success', False) if isinstance(result, dict) else bool(result)
+            return bool(research_scheduler.reject_schedule(source_id, rejected_by, reason).get("success"))
 
-        # Note: This would double-register RESEARCH type, need to handle
-        # For now, only register if wiki_scheduler wasn't registered
+        # One provider per type: wiki proposals and session requests are both RESEARCH.
         if not wiki_scheduler:
             scheduler.register_approval_provider(
                 ApprovalType.RESEARCH,

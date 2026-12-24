@@ -23,14 +23,19 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 
+def shared_dirs() -> List[Path]:
+    """Where the house's shared folder is. HOUSE_SHARED_DIR, when set, is the only place:
+    a benchmark cell or a test that names its own folder never falls through to the live
+    house's (2026-12-24: every benchmark arm carried the house's real people section).
+    Otherwise /shared (a member's container), then ~/house/shared (the host)."""
+    if os.getenv("HOUSE_SHARED_DIR"):
+        return [Path(os.environ["HOUSE_SHARED_DIR"])]
+    return [Path("/shared"), Path.home() / "house" / "shared"]
+
+
 def _paths() -> List[Path]:
-    out = []
-    for raw in (os.getenv("HOUSE_PEOPLE"), os.getenv("HOUSE_SHARED_DIR") and
-                str(Path(os.environ["HOUSE_SHARED_DIR"]) / "people.json"), "/shared/people.json"):
-        if raw:
-            out.append(Path(raw))
-    out.append(Path.home() / "house" / "shared" / "people.json")
-    return out
+    out = [Path(os.environ["HOUSE_PEOPLE"])] if os.getenv("HOUSE_PEOPLE") else []
+    return out + [d / "people.json" for d in shared_dirs()]
 
 
 def load(paths: Optional[List[Path]] = None) -> Dict[str, dict]:
@@ -47,10 +52,7 @@ def load(paths: Optional[List[Path]] = None) -> Dict[str, dict]:
 
 def _known_as_paths() -> List[Path]:
     out = [Path(os.environ["BABELR_KNOWN_AS"])] if os.getenv("BABELR_KNOWN_AS") else []
-    if os.getenv("HOUSE_SHARED_DIR"):
-        out.append(Path(os.environ["HOUSE_SHARED_DIR"]) / "known_as.json")
-    out += [Path("/shared/known_as.json"), Path.home() / "house" / "shared" / "known_as.json"]
-    return out
+    return out + [d / "known_as.json" for d in shared_dirs()]
 
 
 def name_for(handle: str) -> Optional[str]:

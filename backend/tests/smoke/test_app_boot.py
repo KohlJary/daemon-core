@@ -62,3 +62,26 @@ def test_autonomy_state_is_admin_only_and_read_only(booted_app, smoke_admin, smo
     assert set(r.json()) == {"stopped", "all_stopped", "calls_per_hour", "log"}
     assert booted_app.get("/admin/autonomy", headers={"Authorization": f"Bearer {user_token}"}).status_code in (401, 403)
     assert booted_app.post("/admin/autonomy", headers={"Authorization": f"Bearer {admin_token}"}).status_code in (404, 405)
+
+
+def test_health_is_degraded_when_memory_is_down(booted_app, monkeypatch):
+    """12-24 (outside audit): health said ok with the memory subsystem down."""
+    import main_sdk
+
+    class Broken:
+        def count(self):
+            raise RuntimeError("chroma gone")
+
+    monkeypatch.setattr(main_sdk, "memory", Broken())
+    r = booted_app.get("/health")
+    assert r.status_code == 503 and r.json()["status"] == "degraded"
+    monkeypatch.setattr(main_sdk, "memory", None)
+    r = booted_app.get("/health")
+    assert r.status_code == 503 and r.json()["memory"] == "unavailable"
+
+
+def test_health_says_starting_until_memory_is_ready(booted_app, monkeypatch):
+    import main_sdk
+    monkeypatch.setattr(main_sdk, "_heavy_components_ready", False)
+    r = booted_app.get("/health")
+    assert r.status_code == 503 and r.json()["status"] == "starting"
