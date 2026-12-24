@@ -189,6 +189,13 @@ class AsyncDreamSession:
                 full_system = f"{system}\n\n{thymos_context}"
         except ImportError:
             pass  # Thymos not available
+        try:   # TODAY SO FAR and the contact line (contact_history.standing_blocks); no tools here
+            from contact_history import standing_blocks
+            standing = "\n\n".join(standing_blocks("private"))
+            if standing:
+                full_system = f"{full_system}\n\n{standing}"
+        except Exception as e:
+            import logging; logging.getLogger("cass-vessel").warning(f"[dream] standing lines: {e}")
 
         from llm_caller import create_message
         response = await create_message(

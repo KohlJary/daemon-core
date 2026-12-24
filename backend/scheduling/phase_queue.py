@@ -868,6 +868,21 @@ class PhaseQueueManager:
                 },
             )
 
+            estimate = work_unit.estimated_cost_usd
+            from agent_loop.wakes import OWN_ALLOWANCE, use_allowance
+            if work_unit.template_id in OWN_ALLOWANCE:
+                # Its own daily allowance (games, lessons: 2026-12-24): asked for here, so the
+                # gate admits it on that rather than the category share. Its spend is still
+                # measured and charged to the category as it runs.
+                refused = use_allowance(work_unit.template_id)
+                if refused:
+                    # Dropped, not retried: left at the head of the queue it would be asked
+                    # again every tick and hold up the work behind it.
+                    logger.info(f"Not dispatching '{work_unit.name}' (dropped from the queue): {refused}")
+                    return True
+                estimate = 0.0
+                task.estimated_cost_usd = 0.0
+
             if heartbeat_owns("phase_queue"):
                 # Heartbeat (#62): one Once run per work unit, through the one
                 # budget gate and run log. One at a time per category, as the
@@ -878,7 +893,7 @@ class PhaseQueueManager:
                     handler,
                     lever="scheduler",
                     budget_class=task_category,
-                    estimated_cost_usd=work_unit.estimated_cost_usd,
+                    estimated_cost_usd=estimate,
                     group=f"queue:{task_category.value}",
                     priority=queued.priority,
                 )

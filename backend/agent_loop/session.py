@@ -355,6 +355,13 @@ async def _run_session_turn(
         catalog = tools_mod.router_catalog()
     from . import reply_back as RB
     origin = RB.origin(reply_to)
+    # What this session may read (contact_history.readable_here): her own time is private, unless it
+    # was started from a conversation, which it reports back to: then that conversation's scope.
+    from contact_history import set_turn
+    if reply_to:
+        set_turn(reply_to.get("scope") or "house", reply_to.get("partner") or reply_to.get("who"))
+    else:
+        set_turn("private")
     if origin and RB.ROUTES[origin["channel"]][0] in catalog:
         router = run_router or tools_mod.live_router(daemon_id)
         run_router = router
@@ -393,9 +400,14 @@ async def _run_session_turn(
         from house_wiki import wiki_tools   # what we're building, in every session (plan the-house-wiki)
         local_tools = {**wiki_tools(), **(local_tools or {})}
     from world_events import focus_tools   # her do-not-disturb, in every session (lever world_events)
-    local_tools = {**focus_tools(), **local_tools}
+    local_tools = {**focus_tools(), **(local_tools or {})}
     from self_model_hold import hold_tools as self_model_hold_tools   # her write hold, every session
     local_tools = {**self_model_hold_tools(), **local_tools}
+    # Look-it-up tools, in every session, closed ones too (contact_history.everywhere_tools:
+    # contact_history, open_contact, my_session; Kohl, 2026-12-24: "usable *everywhere*").
+    from contact_history import everywhere_tools, standing_blocks
+    lookups = everywhere_tools()
+    local_tools = {**lookups, **(local_tools or {})}
     from .spec import LOOP_MIN_STEPS, MAKING_SESSIONS
     steps = max(max_turns, LOOP_MIN_STEPS)
     if session_type in MAKING_SESSIONS:
@@ -438,7 +450,7 @@ async def _run_session_turn(
         tool_names.append("answer_them")
     if asking:
         tool_names.append("answer_trace_ask")
-    for every in ("project", "house_wiki", "focus"):   # every session (above), not only one pack
+    for every in ("project", "house_wiki", "focus", *lookups):   # every session (above), not only one pack
         if every in (local_tools or {}) and every not in tool_names:
             tool_names.append(every)
     if origin and RB.TOOL in (local_tools or {}):
@@ -468,6 +480,10 @@ async def _run_session_turn(
         # or a GPT / local model if Settings > LLM assigns one.
         # A session type can have its own assignment (session.social, ...), else session.generic.
         client, model = model_client_for(session_call_site(session_type), model, runner.client)
+    # TODAY SO FAR and the contact line (contact_history.standing_blocks), as of the start.
+    standing = "\n\n".join(standing_blocks("private"))
+    if standing:
+        additions = f"{additions}\n\n{standing}" if additions else standing
     # The model she's on and her write hold (model_line.py): a session's prompt is
     # built once, at its start, so this is as of then.
     from model_line import turn_lines

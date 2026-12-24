@@ -880,7 +880,7 @@ def get_recent_messages_for_continuous(
 
 def _with_known_names(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     """Copies of rows with "@jaryk" read as "@jaryk (Kohl)" when the lever
-    babelr_known_names is on (known_names.py); the stored rows are untouched."""
+    the house knows the handle (known_names.py, always on); the stored rows are untouched."""
     try:
         import known_names
         return known_names.annotate_messages(rows) if known_names.enabled() else rows

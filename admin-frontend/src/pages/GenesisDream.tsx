@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { genesisApi } from '../api/client';
-import { useDaemon } from '../context/DaemonContext';
+import { useDaemon } from '../context/daemonContextValue';
 import './GenesisDream.css';
 
 interface GenesisMessage {
@@ -457,6 +457,7 @@ export function GenesisDream() {
   useEffect(() => {
     if (activeSession?.session) {
       const session = activeSession.session as GenesisSession;
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- resume the active session into local editable state once it loads
       setSessionId(session.id);
       setMessages(session.messages || []);
       setCurrentPhase(session.current_phase);

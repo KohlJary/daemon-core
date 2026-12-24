@@ -755,3 +755,11 @@ Defaulted to **single_pass + Haiku 4.5** for cost efficiency.
 **Decisions:** making sessions get a step a minute; done_when in her words; MY SESSIONS in chat; roles by rules, not a model; slugs.
 **In flight:** listening batch (269, background); her song in my-tone; Kohl's "what's real" conversation with her.
 **Next step:** read her BMTH/Violator takes against the records as they come; phase 7 style sheet; network proxy plan if Kohl wants it.
+
+## 2026-12-24 (afternoon) - Wiring-pass fixes; Eris's cap; the door loop; receipts
+**Branch**: main (straight to main, pushed; last aae07ba4). **Tracked in**: RoboKohl's wiring-pass plan (not in Plans); local gameplan has no active phase. Narrative: docs/status.md (2026-12-24 afternoon).
+**Done:** 011bf73d, 96115b6b, 509d1d73, 508c0a3c, ad3d58d7, be71a39d, a4a1d8eb, 4530ac42, 771cdf44, 666f3afe, cd2bc68d, aae07ba4. Eris DAILY_BUDGET_USD 5.0. Receipts repo 3c37010.
+**Decisions:** people.json gets no daemon "kind" entries until something measurably stops the "go to her door" ask (door check said the lines alone don't).
+**In flight:** benchmark epoch run (background, worktree /tmp/claude-1000/s/172297961924/scratchpad/epoch-wt); when it ends: read results, file in receipts/daemon-core/2026-12-24-benchmark-epoch, commit the results JSON/page to docs/benchmarks, remove the worktree.
+**Next step:** the epoch run's report (approved); then wiring-pass step 2 and step 4.
+**Open questions:** "she's going insane"; what would actually close the door loop (a turn-level check, or Kohl answering Eris directly).

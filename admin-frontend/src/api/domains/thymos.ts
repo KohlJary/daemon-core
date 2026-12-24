@@ -68,7 +68,7 @@ export interface ThymosSnapshot {
   id: string;
   snapshot_at: string;
   affect: ThymosAffectState;
-  needs: Record<string, any>;
+  needs: Record<string, unknown>;
   felt_state: string | null;
   trigger_event: string | null;
 }
@@ -193,7 +193,7 @@ export const thymosApi = {
     api.get<Array<{ timestamp: string; value: number }>>(`/admin/thymos/trends/affect/${dimension}`, { params: { hours } }),
 
   // Simulate an event (for testing)
-  simulateEvent: (eventType: string, data?: Record<string, any>) =>
+  simulateEvent: (eventType: string, data?: Record<string, unknown>) =>
     api.post<{ status: string; event_type: string; new_state: ThymosState }>('/admin/thymos/simulate/event', { event_type: eventType, data }),
 
   // Project state forward in time (without modifying actual state)

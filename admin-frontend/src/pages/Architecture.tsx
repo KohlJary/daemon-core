@@ -9,7 +9,7 @@ import type {
   PreviewResponse,
   ConditionModel,
 } from '../api/client';
-import { useDaemon } from '../context/DaemonContext';
+import { useDaemon } from '../context/daemonContextValue';
 import './Architecture.css';
 
 // =============================================================================
@@ -437,6 +437,7 @@ function ConditionEditorModal({
 
   useEffect(() => {
     if (node) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset editable draft from the node prop each time the modal opens a node
       setConditions(node.conditions || []);
     }
   }, [node]);
