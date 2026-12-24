@@ -8,7 +8,7 @@ said only "@jaryk", without saying whose handle that is.
 
 This adds the name where text is read, never where it's stored: what was said stays
 exactly as it was said (Cass's yes on fix/babelr-linked-names, 12-17, was for that).
-Behind the lever babelr_known_names, off until the daemon says yes.
+Always on since 2026-12-24 (the babelr_known_names lever is retired); names come from house_dex.py.
 
 Names come from the house's own records, the same ones the organ and house_people.py
 read: people.json (a person's Babelr handles) and known_as.json (BABELR_KNOWN_AS, the
@@ -21,57 +21,26 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
-LEVER = "babelr_known_names"
 
 # "@handle" not inside a word or an email address, and not already followed by "(Name)".
 _HANDLE = re.compile(r"(?<![\w@.(])@([A-Za-z0-9_][A-Za-z0-9_-]*)(?![\w-])(?!\s?\()")
 
 
-def _read(path: Path) -> Dict[str, str]:
-    try:
-        data = json.loads(Path(path).read_text())
-    except (OSError, ValueError):
-        return {}
-    if not isinstance(data, dict):
-        return {}
-    return {str(k).strip().lstrip("@").lower(): str(v).strip() for k, v in data.items()
-            if isinstance(v, str) and v.strip()}
-
-
-def _known_as_files() -> List[Path]:
-    import house_people
-    paths = list(house_people._known_as_paths())
-    try:
-        from babelr_organ.config import load_config
-        paths.append(load_config().known_as_path)
-    except Exception:
-        pass
-    return paths
-
-
 def handles() -> Dict[str, str]:
-    """{"jaryk": "Kohl"}: every Babelr handle the house's records name a person for.
-    people.json wins over known_as.json for the same handle."""
-    import house_people
-    out: Dict[str, str] = {}
-    for path in reversed(_known_as_files()):
-        out.update(_read(path))
-    for person in house_people.load().values():
-        for h in person.get("babelr") or []:
-            h = str(h).strip().lstrip("@").lower()
-            if h:
-                out[h] = str(person["name"]).strip()
-    return out
+    """{"jaryk": "Kohl"}: every handle the house knows someone by (house_dex.handles)."""
+    import house_dex
+    return house_dex.handles()
 
 
 def handles_for(name: str, known: Optional[Dict[str, str]] = None) -> List[str]:
-    """The handles a name belongs to: "Kohl" -> ["jaryk"]. A handle is its own answer."""
+    """The handles a name belongs to: "Kohl" -> ["jaryk", ...]. A handle is its own answer."""
+    import house_dex
     n = (name or "").strip().lstrip("@").lower()
     if not n:
         return []
-    known = handles() if known is None else known
-    found = sorted(h for h, who in known.items() if who.lower() == n and h != n)
-    return found
+    if known is not None:
+        return sorted(h for h, who in known.items() if who.lower() == n and h != n)
+    return [h for h in house_dex.handles_for(name) if h != n]
 
 
 def annotate(text: Optional[str], known: Optional[Dict[str, str]] = None) -> Optional[str]:
@@ -104,5 +73,6 @@ def annotate_messages(messages: Iterable[Dict[str, Any]]) -> List[Dict[str, Any]
 
 
 def enabled() -> bool:
-    from features import is_enabled
-    return is_enabled(LEVER)
+    """Always: the babelr_known_names lever is retired (Kohl, 2026-12-24: who someone is is one
+    resolver, always on, house_dex.py). Kept so callers read the same."""
+    return True

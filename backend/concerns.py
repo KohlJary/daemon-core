@@ -289,7 +289,12 @@ def _known_as() -> Dict[str, str]:
 def canon(handle: str) -> str:
     """One name per person: @jaryk and Kohl are the same concern."""
     h = (handle or "").strip().lstrip("@")
-    return (_known_as().get(h.lower()) or h).lower()
+    try:
+        import house_dex
+        found = house_dex.name(h)
+    except Exception:
+        found = None
+    return (found or _known_as().get(h.lower()) or h).lower()
 
 
 def store(data_dir: Optional[Path] = None) -> Concerns:

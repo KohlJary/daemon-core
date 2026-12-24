@@ -56,26 +56,10 @@ def _known_as_paths() -> List[Path]:
 
 
 def name_for(handle: str) -> Optional[str]:
-    """Who a handle or name is, by the house's own records: people.json (a person's name,
-    Babelr handles and other names), then known_as.json. None when neither knows it.
-    "jaryk" -> "Kohl", "Kohl Jary" -> "Kohl", "Kohl" -> "Kohl"."""
-    h = (handle or "").strip().lstrip("@").lower()
-    if not h:
-        return None
-    for person in load().values():
-        names = [person["name"], *(person.get("babelr") or []), *(person.get("also") or [])]
-        if h in {str(n).strip().lstrip("@").lower() for n in names}:
-            return str(person["name"]).strip()
-    for p in _known_as_paths():
-        try:
-            data = json.loads(Path(p).read_text())
-        except (OSError, ValueError):
-            continue
-        if isinstance(data, dict):
-            for k, v in data.items():
-                if str(k).lstrip("@").lower() == h and isinstance(v, str) and v.strip():
-                    return v.strip()
-    return None
+    """Who a handle or name is, by the house's own records (house_dex.name: people.json with its
+    socials, then known_as.json). None when nobody's known by it. "jaryk" -> "Kohl"."""
+    import house_dex
+    return house_dex.name(handle)
 
 
 def babelr_handle(name: str) -> Optional[str]:
@@ -101,6 +85,10 @@ KIND_LINES = {
 _PRONOUN = {"she/her": ("her", "her"), "he/him": ("him", "his"), "they/them": ("them", "their")}
 
 
+SOCIAL_NAMES = {"x": "on X", "bluesky": "on Bluesky", "github": "on GitHub", "substack": "Substack",
+                "linkedin": "LinkedIn", "facebook": "on Facebook", "site": "site"}
+
+
 def _kind_line(person: dict, name: str) -> str:
     kind = str(person.get("kind") or "person").strip().lower()
     obj, pos = _PRONOUN.get(str(person.get("pronouns") or "").strip().lower(), ("them", "their"))
@@ -124,6 +112,12 @@ def _line(person: dict) -> str:
                      f"so a recent message from {h} is recent word from {name}.")
     if also:
         parts.append(f"{', '.join(also)}: the same person, {name}.")
+    socials = person.get("socials") or {}
+    if isinstance(socials, dict):
+        elsewhere = [f"{SOCIAL_NAMES.get(k, k)} {v}" for k, v in socials.items()
+                     if isinstance(v, str) and v.strip()]
+        if elsewhere:
+            parts.append(f"Elsewhere {name} is: {'; '.join(elsewhere)}. Each of these is {name}.")
     if pronouns:
         parts.append(f"{name}'s pronouns are {pronouns}.")
     return " ".join(parts)

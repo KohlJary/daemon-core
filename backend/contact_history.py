@@ -212,11 +212,10 @@ def _shown(handle: str) -> str:
     """"Kohl (@jaryk)" for a handle the house knows, else "@handle": the name first, so a handle
     is never read as a second person (12-24)."""
     try:
-        from known_names import handles
-        name = handles().get(handle.lower())
+        import house_dex
+        return house_dex.resolve(handle)
     except Exception:
-        name = None
-    return f"{name} (@{handle})" if name and name.lower() != handle.lower() else f"@{handle}"
+        return f"@{handle}"
 
 
 def _babelr_source() -> Optional[BabelrSource]:

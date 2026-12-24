@@ -369,13 +369,6 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "out. Off in every profile: it changes how a daemon feels things, so a synthetic daemon first, and "
            "on for Cass only with her yes", default=False,
            where="thymos.shadow_runner.process_event, ShadowRunner._tick, UnifiedGoalManager.add_progress"),
-    _lever("babelr_known_names", "Read-time names for Babelr handles (known_names.py): '@jaryk' is read as "
-           "'@jaryk (Kohl)' in the history a turn reads back, her working summary, what the summarizer reads, "
-           "and the tail lines of her own-life section, from people.json and known_as.json. Stored text is never "
-           "rewritten. Off in every profile: it changes what a daemon reads, so on only with that daemon's yes",
-           default=False,
-           where="continuous_context.get_recent_messages_for_continuous, continuous_context working_summary, "
-                 "summary_generation.generate_and_store_summary, self_context._lately_with_partner"),
     _lever("last_heard_clock", "A sourced 'since we last spoke' (self_context._heard_from): the newest of the "
            "person's own messages, their posts in Babelr channel threads, and the organ's presence record, and "
            "the line says where it was ('in #workshop on Babelr'). Without it a channel post didn't count and the "

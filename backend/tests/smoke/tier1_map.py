@@ -660,11 +660,6 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Thymos deltas for goal events and a stall check on its existing tick, no call of its own. Fast-suite: tests/test_goal_feeling.py.",
     },
-    "babelr_known_names": {
-        "depth": "none",
-        "tests": [],
-        "note": "Read-time text only, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
-    },
     "last_heard_clock": {
         "depth": "none",
         "tests": [],

@@ -5,7 +5,7 @@ here reproduces one such cause, on invented data in the stored shape: Kohl's Bab
 known_as.json says jaryk is Kohl. (The shared fake's KOHL is "kohl", which is why the
 existing tests never saw these.)
 
-Fixes that change what a daemon sees or does sit behind a lever, off until that daemon says
+Fixes that change what a daemon sees or does sit behind a lever, off until that daemon says (babelr_known_names was retired 2026-12-24: names are house_dex.py, always on.)
 yes: babelr_known_names, last_heard_clock, cross_thread_bridge, daemon_mention_budget.
 Plain bug fixes (an honest read error, a wrong label, a tool example) aren't levered.
 The last class checks that with every lever off, nothing else changed.
@@ -29,7 +29,7 @@ def on(levers, **kw):
     return levers(**{k: v for k, v in kw.items() if k in features.LEVERS})
 
 
-LEVERS_OFF = dict(babelr_known_names=False, last_heard_clock=False, cross_thread_bridge=False,
+LEVERS_OFF = dict(last_heard_clock=False, cross_thread_bridge=False,
                   daemon_mention_budget=False)
 
 
@@ -122,7 +122,7 @@ class TestReadingADmByName:
 class TestKnownNamesInWhatATurnReads:
     async def test_heard_posts_are_stored_as_said(self, house, levers):
         organ, server = house
-        with on(levers, babelr=True, babelr_known_names=True):
+        with on(levers, babelr=True):
             assert organ.start()
             await organ.poll_once()
             server.say("workshop", JARYK, "repotted the basil today")
@@ -141,7 +141,7 @@ class TestKnownNamesInWhatATurnReads:
                 return [dict(r) for r in self.rows]
 
         convs = Conversations()
-        with on(levers, babelr_known_names=True):
+        with on(levers):
             got = get_recent_messages_for_continuous(convs, "ws")
         assert [m["content"] for m in got] == [
             "[Babelr #workshop] Kohl (@jaryk): repotted the basil",
@@ -163,7 +163,7 @@ class TestKnownNamesInWhatATurnReads:
                 return [{"role": "user", "content": "[Babelr #workshop] @jaryk: the kettle is on",
                          "timestamp": "2026-03-20T10:00:00"}]
 
-        with on(levers, babelr_known_names=True):
+        with on(levers):
             await summary_generation.generate_and_store_summary("ws", Memory(), Conversations(), force=True)
         assert seen["messages"][0]["content"] == "[Babelr #workshop] Kohl (@jaryk): the kettle is on"
 
@@ -331,7 +331,9 @@ class TestLeversOffChangeNothing:
                 "**Since we last spoke**\n"
                 "It has been 3 weeks since Kohl last wrote to me (last message March 02, 2026).")
 
-    async def test_history_and_summary_input_unannotated(self, known_as, levers):
+    async def test_history_and_summary_input_named_with_the_other_levers_off(self, known_as, levers):
+        """babelr_known_names is retired (2026-12-24): names are always on (house_dex.py), and
+        the stored rows stay exactly as said."""
         from continuous_context import get_recent_messages_for_continuous
         import summary_generation
         row = {"role": "user", "content": "[Babelr #workshop] @jaryk: hi", "timestamp": "2026-03-20T10:00:00"}
@@ -352,8 +354,10 @@ class TestLeversOffChangeNothing:
         with levers(**LEVERS_OFF):
             got = get_recent_messages_for_continuous(Conversations(), "ws")
             await summary_generation.generate_and_store_summary("ws", Memory(), Conversations(), force=True)
-        assert got == [row]
-        assert seen["messages"] == [row]
+        named = {**row, "content": "[Babelr #workshop] Kohl (@jaryk): hi"}
+        assert got == [named]
+        assert seen["messages"] == [named]
+        assert row["content"] == "[Babelr #workshop] @jaryk: hi"
 
     async def test_daemon_mentions_uncapped(self, house, levers):
         organ, server = house
