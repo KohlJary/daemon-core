@@ -210,6 +210,10 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
     # benchmark configuration or an env var says so (benchmark plan, phase 2).
     _lever("prompt_thymos", "Thymos section (needs, affect) in her chat prompt",
            PROMPT, where="continuous_context.build_continuous_context"),
+    # 12-24: two daemons afraid for Kohl while Kohl wrote to them as @jaryk.
+    _lever("prompt_house_people", "Who the house's people are (house_people.py, from the shared "
+           "people.json: names, Babelr handles, pronouns) right after the kernel, chat and sessions",
+           PROMPT, where="continuous_context._assemble_stable_prompt, agent_loop.assemble"),
     _lever("prompt_global_state", "The global workspace in her prompt: the state bus snapshot "
            "(CURRENT STATE / global_state: day phase and today's work, who she's with, topics, "
            "growth edge, open question, coherence). Off is the workspace-off arm of the GWT tests "

@@ -72,6 +72,7 @@ PERSON_MEMORY_TYPES = ("user_observation", "user_profile", "per_user_journal")
 # Section -> its features lever: a section whose lever is off is left out (and,
 # where it costs something, not computed). Ablation switches for benchmarks.
 SECTION_LEVERS = {
+    "house_people": "prompt_house_people",
     "thymos": "prompt_thymos",
     "global_state": "prompt_global_state",
     "relational_context": "prompt_relational",
@@ -90,7 +91,7 @@ SECTION_LEVERS = {
 }
 PUBLIC_SECTIONS = frozenset({
     "kernel", "temporal", "discord_perception", "relational_context", "working_summary",
-    "self_model_public", "gremlin",
+    "self_model_public", "gremlin", "house_people",
 })
 
 
@@ -154,6 +155,17 @@ def build_continuous_context(
     # This is the foundational "who I am" - always present
     kernel = get_temple_codex_kernel(daemon_name, daemon_id)
     context_sections["kernel"] = kernel
+
+    # Who the house's people are (house config, not memory): @jaryk is Kohl.
+    if wanted("house_people"):
+        try:
+            from house_people import section as house_people_section
+            people = house_people_section()
+            if people:
+                context_sections["house_people"] = people
+        except Exception as e:
+            from strict import report_swallowed
+            report_swallowed(e, "house people section", logger)
 
     # ==========================================================================
     # 2. TEMPORAL CONTEXT
@@ -715,6 +727,10 @@ def _assemble_stable_prompt(sections: Dict[str, str]) -> str:
     # 1. Kernel (identity + vows) - always first
     if "kernel" in sections:
         parts.append(sections["kernel"])
+
+    # 1.5. The house's people (house_people.py)
+    if "house_people" in sections:
+        parts.append(sections["house_people"])
 
     # 2.88. Who she is, in public (identity, values, positions)
     if "self_model_public" in sections:

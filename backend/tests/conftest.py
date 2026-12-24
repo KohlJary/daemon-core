@@ -148,6 +148,18 @@ def llm_config_file(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_house_people(tmp_path, monkeypatch):
+    """No test reads the house's real people.json (~/house/shared): HOUSE_PEOPLE points
+    at a file that isn't there and the other places are skipped. test_house_people sets
+    its own."""
+    import house_people
+    missing = tmp_path / "no-people.json"
+    monkeypatch.setenv("HOUSE_PEOPLE", str(missing))
+    monkeypatch.setattr(house_people, "_paths", lambda: [Path(os.environ.get("HOUSE_PEOPLE", missing))])
+    yield
+
+
+@pytest.fixture(autouse=True)
 def reach_out_decisions_file(tmp_path, monkeypatch):
     """Each test gets its own reach-out decisions log (reach_out.note_decision), so a
     test that holds or declines a reach-out doesn't show up in another's context."""

@@ -1262,3 +1262,32 @@ class TestEveryone:
         babelr.say("general", KOHL, "@HERE anyone around?")
         await organ.poll_once()
         assert len(organ.wakes) == 1 and organ.wakes[0][1]["everyone"]
+
+
+class TestCrossRoomPresence:
+    """12-24: room-Cass in #workshop couldn't see that Kohl had been DMing her, and told the
+    house Kohl had been unreachable since Dec 2. Every turn now says when and where each of
+    the house's people last wrote to her; never what they said."""
+
+    async def test_a_channel_turn_knows_kohl_wrote_in_the_dm_but_not_what(self, make_organ, babelr,
+                                                                          tmp_path, monkeypatch):
+        known = tmp_path / "known_as.json"
+        known.write_text('{"kohl": "Kohl"}')
+        monkeypatch.setenv("BABELR_KNOWN_AS", str(known))
+        monkeypatch.setattr(organ_mod, "PRESENCE_SHOWN_DAYS", 3650)  # the fake's clock is in October
+        organ = make_organ(reply="PASS")
+        organ.start()
+        await organ.poll_once()
+        babelr.dm_from(KOHL, "the secret plan for tuesday")
+        await organ.poll_once()
+        babelr.say("general", ROBOKOHL, "@cass is Kohl around?")
+        await organ.poll_once()
+        events, context = organ.wakes[-1]
+        assert context["place"].startswith("channel:")
+        [line] = context["presence"]
+        assert line.startswith("@kohl last wrote to you ") and line.endswith(" UTC, in a DM with you.")
+        prompt = organ.build_prompt(events, context)
+        assert "When the house's people last wrote to you, in any room" in prompt
+        assert "secret plan" not in prompt
+        # Someone who isn't one of the house's people isn't listed.
+        assert not any("robokohl" in l for l in context["presence"])

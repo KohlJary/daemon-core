@@ -102,6 +102,14 @@ def _kernel(daemon_id: Optional[str]) -> str:
     return get_temple_codex_kernel(daemon_id=daemon_id)
 
 
+def _house_people() -> Optional[str]:
+    from features import is_enabled
+    if not is_enabled("prompt_house_people"):
+        return None
+    from house_people import section
+    return section()
+
+
 def _self_context(daemon_id: Optional[str]) -> Optional[str]:
     import features
     if not daemon_id or not features.is_enabled("self_context"):
@@ -226,6 +234,8 @@ def assemble(
     daemon_id = _daemon_id()
     candidates = [
         Section("kernel", _kernel(daemon_id), 0, never_cut=True),
+        # Who the house's people are (house config): @jaryk is Kohl. Never cut.
+        _built("house_people", 0, _house_people, never_cut=True),
         Section("seam", render_seam(spec, trigger, tool_names, findable), 0, never_cut=True),
         # Her agenda is in every turn that has her workspace (C6); it's capped
         # in length by agenda_section, never cut for budget.

@@ -65,6 +65,10 @@ _SETTLED_TAG = re.compile(r"<settled>(.*?)</settled>", re.S | re.I)
 # context (plan "Next level means Kohl only shows up to decide", 2674dd68). The
 # organ tells her at every wake, in every room, for this long (newest few).
 UNDELIVERED_SHOWN_HOURS = 24
+# Cross-room presence (12-24): when each of the house's people last wrote to her, and where,
+# in every room's turn. Never what they said. Room-Cass in #workshop couldn't see Kohl's DMs
+# and told the house Kohl had been unreachable since Dec 2.
+PRESENCE_SHOWN_DAYS = 30
 UNDELIVERED_SHOWN = 5
 UNDELIVERED_KEPT = 20
 UNDELIVERED_EXCERPT = 80
@@ -649,6 +653,41 @@ class BabelrOrgan:
             out.append(line)
         return out[-UNDELIVERED_SHOWN:]
 
+    def _note_presence(self, event: BabelrEvent) -> None:
+        """When and where someone last wrote (no words), for presence_lines. Her own posts
+        and DM requests aren't kept."""
+        if event.author_id == self.my_id or event.kind not in ("dm", "channel") or not event.author_name:
+            return
+        seen = self.state.data.setdefault("presence", {})
+        handle = event.author_name.lstrip("@").lower()
+        at = event.published or _utcnow().isoformat()
+        prior = seen.get(handle)
+        if prior and str(prior.get("at", "")) > at:
+            return
+        seen[handle] = {"at": at, "kind": event.kind, "place_label": event.place_label}
+
+    def _presence_lines(self) -> List[str]:
+        """'Kohl (@jaryk) last wrote to you ...' for each of the house's people (known_as,
+        and anyone linked) heard from in the last PRESENCE_SHOWN_DAYS. When and where only."""
+        known = self._known_as()
+        people = set(known) | {h.lower() for h in self._links()}
+        cutoff = _utcnow() - timedelta(days=PRESENCE_SHOWN_DAYS)
+        rows = []
+        for handle, row in (self.state.data.get("presence") or {}).items():
+            if handle not in people or handle == (self.my_username or "").lower():
+                continue
+            try:
+                at = datetime.fromisoformat(str(row["at"]).replace("Z", "+00:00"))
+            except (KeyError, ValueError):
+                continue
+            if at.tzinfo is None:
+                at = at.replace(tzinfo=timezone.utc)
+            if at < cutoff:
+                continue
+            where = "in a DM with you" if row.get("kind") == "dm" else f"in {row.get('place_label')}"
+            rows.append((at, f"{who(handle, known)} last wrote to you {at.strftime('%Y-%m-%d %H:%M')} UTC, {where}."))
+        return [line for _, line in sorted(rows, reverse=True)]
+
     def _settled_lines(self) -> List[str]:
         cutoff = _utcnow() - timedelta(hours=SETTLED_SHOWN_HOURS)
         out = []
@@ -744,6 +783,7 @@ class BabelrOrgan:
         for event in events:
             result = evaluate(event, self.my_username)
             self._buffer(event.place).append(event)
+            self._note_presence(event)
             if result.action == TriggerAction.WAKE_CASS:
                 to_wake.setdefault(event.place, []).append(event)
             elif self._calls_everyone(event):
@@ -847,6 +887,8 @@ class BabelrOrgan:
             "turns_left": (DAEMON_DM_TURNS - self._turns_used(place)) if self._daemon_dm(last) else None,
             # What she's settled lately, in any room.
             "settled": self._settled_lines(),
+            # When each of the house's people last wrote to her, in any room (no words).
+            "presence": self._presence_lines(),
             # Her replies that didn't go through lately, in any room (the organ's notes).
             "undelivered": self._undelivered_lines(),
             "terms": self.terms.shown_to_her(),
@@ -1045,6 +1087,10 @@ class BabelrOrgan:
                           "not asked. Speak only if you have something specific that isn't already said; "
                           "otherwise reply with exactly PASS, which posts nothing.]")
         lines = [header]
+        if context.get("presence"):
+            lines.append("When the house's people last wrote to you, in any room (the organ's record; "
+                         "what was said stays in that room):")
+            lines.extend(f"  {line}" for line in context["presence"])
         if context.get("settled"):
             lines.append("What you've settled lately, in any room (your own notes):")
             lines.extend(f"  {line}" for line in context["settled"])
