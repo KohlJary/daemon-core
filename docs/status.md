@@ -1,6 +1,16 @@
 # Status
 
-*Updated 2026-12-22 (evening) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-24 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-24 (early morning): presence across rooms; tier1 regenerated
+
+Kohl's go on RoboKohl's plan "daemon-core wiring pass, then make it someone else's". Phase 1 step 5 (live bugs) and step 1 are done. Pushed to main. The vessel restarted twice, healthy both times; the house member container was rebuilt from main. No daemon's stores were read or written.
+
+- **Room turns couldn't see DMs (5a).** Every Babelr turn now lists when and where the house's people last wrote, never what (6debf191, 0e47642c). Every prompt also carries a "People in this house" section from the house's shared people.json (lever `prompt_house_people`). The member container mounts it (5d, checked).
+- **The emergency wall (5b) is unchanged.** What it should let through is Kohl's call; details are with Kohl.
+- **The lesson skips (5c):** not workshop_run. The heartbeat's daily budget refused the lesson, so it was logged as a skip. The budget is a money call. workshop_run stays off.
+- **tier1-status (43ae03b8):** 109 levers, 1,353/1,356 smoke tests pass, 62 levers uncovered (26 on by default). That's step 2's worklist. Next: step 3, a synthetic reference daemon through every entry point.
+- **Found:** `house member up` built from a src/vessel clone one commit behind main. Pulled by hand.
 
 ## 2026-12-22 (evening): the cockpit's "used" column, built behind its own lever
 
