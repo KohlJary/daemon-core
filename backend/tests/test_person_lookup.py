@@ -428,3 +428,29 @@ def test_not_answered_is_not_a_no(monkeypatch):
     web = FakeWeb([hit("https://wren.example.org/about", "Wren Alder is a potter who makes tea bowls.")])
     out = look(web, babelr_handle="@Wren", website="wren.example.org")
     assert out.get("success", True) is not False
+
+
+def test_a_long_run_of_word_characters_is_stripped_in_linear_time():
+    # CI: test_outreach_babelr_review's 200,000-character body hit the 60 s timeout.
+    # The email pattern retried "[\w.+-]+" from every position of a long run with no
+    # "@" (quadratic: about 1.7 s at 20,000 characters). It now starts a match only
+    # where an address can begin.
+    import time
+    text = "b" * 200_000
+    started = time.perf_counter()
+    assert pl.strip_by(text, ["email"]) == text
+    assert time.perf_counter() - started < 2.0
+
+
+@pytest.mark.parametrize("text, emails", [
+    ("write to wren@example.com today", ["wren@example.com"]),
+    ("a+b@mail.co.uk, c_d@x-y.org;", ["a+b@mail.co.uk", "c_d@x-y.org"]),
+    ("Wren <wren.alder@sub.example.io>", ["wren.alder@sub.example.io"]),
+    ("(mailto:hi@there.dev) and first.last@uni.edu.", ["hi@there.dev", "first.last@uni.edu"]),
+    ("@jaryk said hi; user@localhost; x@y", []),
+])
+def test_the_email_pattern_finds_the_same_addresses(text, emails):
+    import re
+    before = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")   # the pattern this replaced
+    (now,) = pl.STRIP_GROUPS["email"]
+    assert now.findall(text) == before.findall(text) == emails

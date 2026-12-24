@@ -58,6 +58,8 @@ class BabelrEvent:
     # Set for a welcome: someone new joined and Babelr opened this (empty) DM so
     # she can say hello first. {"id", "invited_by", "invited_as", "note", "server"}
     welcome: Optional[Dict[str, Any]] = None
+    # The author's Babelr actor kind ("agent" for a daemon), when Babelr gives it.
+    author_kind: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return dict(self.__dict__)

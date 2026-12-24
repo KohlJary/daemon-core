@@ -27,6 +27,7 @@ Rules:
 """
 from __future__ import annotations
 
+import re
 import json
 import logging
 from datetime import datetime
@@ -112,9 +113,82 @@ def _last_wrote_on_babelr(user_id: str) -> Optional[datetime]:
         return None
 
 
+_POSTED = re.compile(r"^\[(Babelr [^\]]+)\] @([A-Za-z0-9_][A-Za-z0-9_-]*):", re.M)
+
+
+def _where_babelr(bracket: str) -> str:
+    """"Babelr #workshop" -> "#workshop on Babelr"; "Babelr DM ..." -> "a DM on Babelr"."""
+    place = bracket[len("Babelr"):].strip()
+    if not place or place.upper().startswith("DM"):
+        return "a DM on Babelr"
+    return f"{place.split(' in ')[0].split(' - ')[0]} on Babelr"
+
+
+def _heard_from(conn, user_id: str) -> List[tuple]:
+    """(when, where) for each place this person last wrote that she has a record of:
+    their own messages to her, their posts in Babelr threads (stored as
+    "[Babelr #place] @handle: ..."), and the organ's presence record. Lever last_heard_clock.
+    Without the lever a person's channel posts didn't count toward the clock."""
+    heard = []
+    row = conn.execute(
+        "SELECT m.timestamp, m.content, c.title, c.is_continuous FROM messages m "
+        "LEFT JOIN conversations c ON c.id = m.conversation_id "
+        "WHERE m.user_id = ? AND m.role = 'user' ORDER BY m.timestamp DESC LIMIT 1", (user_id,)).fetchone()
+    if row and _parse_ts(row[0]):
+        content = str(row[1] or "")
+        if content.startswith("[Via: Babelr DM") or content.startswith("[Babelr DM"):
+            where = "a DM on Babelr"
+        else:
+            where = "our main thread" if row[3] else (row[2] or "another thread")
+        heard.append((_parse_ts(row[0]), where))
+    handles = set(_partner_babelr_names(user_id))
+    try:
+        import known_names
+        handles.update(known_names.handles_for(_display_name(conn, user_id)))
+    except Exception:
+        pass
+    for handle in sorted(h for h in handles if h):
+        like = handle.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        for ts, content in conn.execute(
+                "SELECT timestamp, content FROM messages WHERE role = 'user' AND content LIKE '[Babelr%' "
+                "AND content LIKE ? ESCAPE '!' AND COALESCE(excluded, 0) = 0 "
+                "ORDER BY timestamp DESC LIMIT 5", (f"%@{like}:%",)).fetchall():
+            hit = next((m for m in _POSTED.finditer(str(content)) if m.group(2).lower() == handle), None)
+            if hit and _parse_ts(ts):
+                heard.append((_parse_ts(ts), _where_babelr(hit.group(1))))
+                break
+    try:
+        from babelr_organ.config import load_config
+        from babelr_organ.state import OrganState
+        data = OrganState(load_config().state_path).data
+        presence = data.get("presence") or {}
+        wrote = data.get("last_wrote") or {}
+        for handle in handles:
+            seen = presence.get(handle)
+            if isinstance(seen, dict) and _parse_ts(seen.get("at")):
+                label = seen.get("place_label")
+                heard.append((_parse_ts(seen["at"]), f"{label} on Babelr" if label else "Babelr, place not recorded"))
+            elif _parse_ts(wrote.get(handle)):
+                heard.append((_parse_ts(wrote[handle]), "Babelr, place not recorded"))
+    except Exception:
+        pass
+    return heard
+
+
 def _since_we_last_spoke(conn, daemon_id: str, user_id: Optional[str], now: datetime) -> List[str]:
     if not user_id:
         return []
+    import features
+    if features.is_enabled("last_heard_clock"):
+        heard = _heard_from(conn, user_id)
+        if not heard:
+            return []
+        last, where = max(heard, key=lambda h: h[0])
+        if (now - last).total_seconds() < GAP_WORTH_NAMING_HOURS * 3600:
+            return []
+        name = _display_name(conn, user_id)
+        return [f"It has been {_describe_gap(last, now)} since {name} last wrote to me "
+                f"(last message {last.strftime('%B %d, %Y')}, in {where})."]
     row = conn.execute(
         "SELECT MAX(timestamp) AS last FROM messages WHERE user_id = ? AND role = 'user'",
         (user_id,),
@@ -139,6 +213,28 @@ def _since_we_last_spoke(conn, daemon_id: str, user_id: Optional[str], now: date
 
     # What she did meanwhile is in "My life lately" (lately.py), as what it
     # was, not counts.
+    return lines
+
+
+ELSEWHERE_THREADS = 3
+
+
+def _elsewhere_with(conn, user_id: Optional[str], conversation_id: Optional[str]) -> List[str]:
+    """Header and one line per other thread with this person: where and when it was last
+    active, never what was said. Lever cross_thread_bridge. Without it, a turn in one
+    thread with a person didn't say that their other threads, such as their DM,
+    existed. self_context is never in a public turn
+    (PUBLIC_SECTIONS), so this reaches only turns that carry the person's private context."""
+    import features
+    if not user_id or not features.is_enabled("cross_thread_bridge"):
+        return []
+    rows = [t for t in _partner_threads(conn, user_id) if t["id"] != conversation_id][:ELSEWHERE_THREADS]
+    if not rows:
+        return []
+    name = _display_name(conn, user_id)
+    lines = [f"**Elsewhere with {name}** (other threads; when, not what: open them to read)"]
+    for t in rows:
+        lines.append(f"- {t['where']}: last active {str(t['last'])[:16].replace('T', ' ')}")
     return lines
 
 
@@ -233,11 +329,14 @@ def build_self_context(
     daemon_id: str,
     user_id: Optional[str] = None,
     now: Optional[datetime] = None,
+    conversation_id: Optional[str] = None,
 ) -> str:
-    """Return the self-context section body (no header), or "" if empty."""
+    """Return the self-context section body (no header), or "" if empty.
+    conversation_id: the thread the turn is in, left out of "Elsewhere with"."""
     now = now or datetime.now()
     with get_db() as conn:
         gap = _safe(lambda: _since_we_last_spoke(conn, daemon_id, user_id, now), "since-we-last-spoke")
+        elsewhere = _safe(lambda: _elsewhere_with(conn, user_id, conversation_id), "elsewhere-with")
         threads = _safe(lambda: _own_threads(conn, daemon_id), "own-threads")
     pins = _safe(_pins, "pins")
     # Her reaching out this week, standing (her ask, 2026-11-18): the pattern as it forms.
@@ -256,6 +355,8 @@ def build_self_context(
         head.append(f"**Lately with {partner[0]}** (where we've talked most recently, as I've summarized it)\n{partner[1]}")
     if gap:
         head.append("**Since we last spoke**\n" + "\n".join(gap))
+    if elsewhere:
+        head.append(elsewhere[0] + "\n" + "\n".join(elsewhere[1:]))
     if reach:
         head.append("**My reaching out**\n" + "\n".join(reach))
     rest = "\n\n".join(head + (["**My own threads**\n" + "\n".join(threads)] if threads else []))
@@ -351,6 +452,11 @@ def _lately_with_partner(daemon_id: str):
     with get_db() as conn:
         threads = _partner_threads(conn, partner)
     from prompt_provenance import note
+    try:
+        import known_names
+        named = known_names.annotate if known_names.enabled() else None
+    except Exception:
+        named = None
     parts = []
     for t in threads:
         summary = " ".join(t["summary"].split())
@@ -363,8 +469,18 @@ def _lately_with_partner(daemon_id: str):
             for role, content, at in t["tail"]:
                 note("message", f"conversations:{t['id']}@{at}", str(content), role=role)
                 text = " ".join(str(content).split())
+                if named:
+                    text = named(text)
                 text = text[:TAIL_CHARS] + ("…" if len(text) > TAIL_CHARS else "")
-                lines.append(f"- {'me' if role == 'assistant' else name}: {text}")
+                if role == "assistant":
+                    lines.append(f"- me: {text}")
+                elif text.startswith("[Babelr"):
+                    # A channel post is stored as "[Babelr #place] @author: ...", and its
+                    # author is in it; it isn't the partner's just because it's in a
+                    # thread with them (before, it was listed as "Kohl: ...").
+                    lines.append(f"- {text}")
+                else:
+                    lines.append(f"- {name}: {text}")
         if len(lines) > 1:
             parts.append("\n".join(lines))
     text = "\n\n".join(parts)
