@@ -131,8 +131,10 @@ def _f(x, fmt="{:+.2f}"):
 
 def render(run: dict, baseline: str = "full") -> str:
     """A markdown table of compare(); exploratory unless the run was pre-registered."""
+    from .spec import epoch_of
     rows = compare(run, baseline)
-    lines = [f"Paired against `{baseline}` on (scenario, repeat, rubric item); scores 0-2. "
+    lines = [f"Prompt epoch: {epoch_of(run)} (within this run only; never compared across epochs). "
+             f"Paired against `{baseline}` on (scenario, repeat, rubric item); scores 0-2. "
              f"Bootstrap {BOOTSTRAP_RESAMPLES} resamples, seed {SEED}. The sign test needs at least "
              f"{min_pairs_for()} one-directional nonzero pairs to reach p<0.05.", "",
              "| Config | Pairs | Mean diff | 95% CI | Better / worse | Sign test p | Prompt chars vs baseline |",

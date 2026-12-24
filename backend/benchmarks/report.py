@@ -121,8 +121,9 @@ def _esc(text) -> str:
 # ---------------------------------------------------------------------------
 
 def _history(runs: List[dict]) -> List[str]:
-    lines = ["| Run | Started (UTC) | Commit | Status | Models | Configs | Cells | Checks | Rubric | Judge | Spent / cap | Criteria |",
-             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+    from .spec import epoch_of
+    lines = ["| Run | Started (UTC) | Prompt epoch | Commit | Status | Models | Configs | Cells | Checks | Rubric | Judge | Spent / cap | Criteria |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in runs:
         cells = r.get("cells") or []
         crit = r.get("criteria") or {}
@@ -131,7 +132,8 @@ def _history(runs: List[dict]) -> List[str]:
             crit_s += f" `{crit['sha256'][:8]}`"
         spent = r.get("spent_usd")
         lines.append("| " + " | ".join(_esc(x) for x in [
-            f"`{r.get('run_id')}`", (r.get("started_at") or "")[:16].replace("T", " "), r.get("commit") or "?",
+            f"`{r.get('run_id')}`", (r.get("started_at") or "")[:16].replace("T", " "), epoch_of(r),
+            r.get("commit") or "?",
             r.get("status"), ", ".join(r.get("targets") or []),
             ", ".join(c["name"] for c in r.get("configs") or []), len(cells),
             _frac(tally_checks(cells)), _frac(tally_rubric(cells)), r.get("judge") or "none",
@@ -239,7 +241,11 @@ def render_page(tier: int, runs: List[dict]) -> str:
     if not runs:
         out += ["## History", "", "No runs yet.", ""]
         return "\n".join(out)
-    out += ["## History", "", *_history(runs), ""]
+    from .spec import PROMPT_EPOCHS
+    out += ["## History", "",
+            "Prompt epochs: when what `full` puts in the prompt changes, a new epoch starts, and runs "
+            "aren't compared across epochs. " + " ".join(f"{d}: {why}." for d, why in PROMPT_EPOCHS), "",
+            *_history(runs), ""]
     latest = runs[0]
     out += [f"## Latest run: `{latest.get('run_id')}`", "",
             f"- Status: {latest.get('status')}; commit `{latest.get('commit')}`; judge {latest.get('judge') or 'none'}"

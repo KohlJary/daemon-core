@@ -140,6 +140,9 @@ def compare(results: Dict[str, Dict[str, Any]], base: str = "full") -> List[Dict
         added = {k: n for k, n in s.items() if k not in bs}
         row = {"config": name, "removed": removed, "added": added, "prompt_chars_delta": chars(r) - bc,
                "turns": len(r.get("turns") or []), "error": r.get("error") or b.get("error")}
+        # The delta is summed over the scenario's turns (2026-12-24: metacog_off read -21555
+        # against a 7185-char kernel cut; the scenario has three turns). Per turn, too.
+        row["prompt_chars_per_turn"] = round(row["prompt_chars_delta"] / row["turns"]) if row["turns"] else 0
         row["vacuous"] = (not row["error"] and not removed and not added
                           and row["prompt_chars_delta"] == 0)
         rows.append(row)
@@ -152,13 +155,14 @@ def render(base_sections: Dict[str, int], rows: List[Dict[str, Any]], scenario_i
              f"{'`' + str(store) + '`' if store else 'none (fresh cells)'}; fake model, nothing spent.",
              "", "`full` sections: " + (", ".join(f"{k} ({n})" for k, n in sorted(base_sections.items()))
                                          or "none"), "",
-             "| Config | Removes | Adds | Prompt chars vs full | Verdict |", "| --- | --- | --- | --- | --- |"]
+             "| Config | Removes | Adds | Prompt chars vs full, per turn (all turns) | Verdict |",
+             "| --- | --- | --- | --- | --- |"]
     for r in rows:
         removed = ", ".join(f"{k} ({n})" for k, n in sorted(r["removed"].items())) or "nothing"
         added = ", ".join(f"{k} ({n})" for k, n in sorted(r.get("added", {}).items())) or "nothing"
         verdict = ("error: " + r["error"][:120]) if r["error"] else (
             "**vacuous**: changes nothing here" if r["vacuous"] else "changes the prompt")
-        lines.append(f"| `{r['config']}` | {removed} | {added} | {r['prompt_chars_delta']:+d} | {verdict} |")
+        lines.append(f"| `{r['config']}` | {removed} | {added} | {r.get('prompt_chars_per_turn', 0):+d} ({r['prompt_chars_delta']:+d} over {r.get('turns', 0)}) | {verdict} |")
     return "\n".join(lines)
 
 
