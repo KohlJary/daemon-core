@@ -119,6 +119,10 @@ def done_today(day: str, data_dir=None) -> bool:
     return any(r.get("day") == day for r in records(data_dir))
 
 
+def painted_on(day: str, data_dir=None) -> bool:
+    return any(r.get("day") == day and r.get("status") == "painted" for r in records(data_dir))
+
+
 def today_lesson(data_dir=None) -> Optional[str]:
     have = available()
     if not have:
@@ -230,8 +234,9 @@ def offer(now: Optional[datetime] = None, book=None, data_dir=None) -> Dict[str,
     if done_today(day, data_dir):
         return {"done": day}
     items = book._load()
-    if any(w.get("started_from") == "lesson" and str(w.get("at", "")).startswith(day) for w in items):
-        return {"offered": day}
+    if any(w.get("started_from") == "lesson" and str(w.get("at", "")).startswith(day)
+           and not w.get("allowance_returned") for w in items):
+        return {"offered": day}   # a wake whose allowance came back (wakes.return_unused_allowance) doesn't count
     lesson = today_lesson(data_dir)
     if lesson is None:
         return {"skipped": "no lesson in the syllabus has a drill yet"}
