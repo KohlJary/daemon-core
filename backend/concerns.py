@@ -16,8 +16,13 @@ this stops the loop that produced it.
 - The person's standing note wins. If someone has told the house how they process, raise shows
   that note and refuses until the daemon says it has read it (read_note=True).
 
-The store is concerns.jsonl in the daemon's data dir. It's the daemon's own record, so the lever
-(features "concerns") is off until that daemon says yes to keeping one.
+The store is concerns.jsonl in the daemon's data dir. It starts empty; only the daemon's own tool
+call writes it, and her other stores are untouched (Kohl, 2026-12-24: a new notebook only she writes
+is plumbing). Every read and write is behind the lever (features "concerns").
+
+What an answer points at stays where it was said: a close said in a DM with someone shows its slug
+only in her private chat or in a DM with that person; anywhere else the line says it was closed in a
+place that conversation can't read (_where, contact_history.readable_here). Cass's condition.
 """
 from __future__ import annotations
 
@@ -47,6 +52,36 @@ def _parse(ts: Optional[str]) -> Optional[datetime]:
     except ValueError:
         return None
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def _answer_slug(slug: Optional[str], place: Optional[str], at: Optional[str], who: str) -> Optional[str]:
+    """A contact_history slug for where the answer was said, or None. A given slug is kept only
+    if it parses; one is built from place and at otherwise."""
+    import re
+    if slug:
+        m = re.match(r"^\s*\[?\s*c:(\d{4}-\d{2}-\d{2}):(dm|chat|#[\w.-]+):([\w.@-]+)\s*\]?\s*$", slug)
+        return f"[c:{m.group(1)}:{m.group(2)}:{m.group(3)}]" if m else None
+    p = (place or "").strip()
+    if p and not p.startswith("#") and p not in ("dm", "chat"):
+        p = "#" + p
+    d = _parse(at)
+    if not p or d is None:
+        return None
+    return f"[c:{d.astimezone():%Y-%m-%d}:{p}:{(who or '').strip().lstrip('@').lower()}]"
+
+
+def _where(r: dict) -> str:
+    """Where the answer was said, for this turn. Outside her private chat, a close said in a DM
+    with someone this turn isn't with, or in her private chat, shows no slug: only that it was
+    closed somewhere this conversation can't read (Cass's condition, 2026-12-24)."""
+    slug = r.get("answer_slug")
+    if not slug:
+        return ""
+    from contact_history import SLUG, readable_here, NOT_HERE
+    m = SLUG.match(slug)
+    if m and not readable_here(m.group(2), m.group(3)):
+        return f", {NOT_HERE}"
+    return f". Their words: open_contact {slug}"
 
 
 def _day(ts: str) -> str:
@@ -137,9 +172,26 @@ class Concerns:
                 "do": f"Ask {who} once, plainly, where they are. Not a third party, not a post about them, "
                       "and no number they didn't ask for. Then leave it with them."}
 
-    def answer(self, about: str, answer_text: str = "", at: Optional[str] = None) -> dict:
-        """Their answer, in their own voice, closes it. Only a hash of the answer is kept."""
+    def answer(self, about: str, answer_text: str = "", at: Optional[str] = None,
+               by: Optional[str] = None, slug: Optional[str] = None, place: Optional[str] = None) -> dict:
+        """Their answer, in their own voice, closes it. The record keeps a pointer to the message,
+        not the words (12-24, Kohl: "why isn't she able to resolve the hashes to the words"): `slug`,
+        a contact_history slug like [c:2026-12-23:#workshop:birch], or one built from `place` ("dm",
+        "#room", "chat") and `at`. open_contact resolves it under that message's own access, so the
+        words stay in the message they chose to send. A hash is kept as before.
+        `by`, when given, is who answered: the subject, or the house's person (12-24: a concern
+        about another daemon is hers to answer, or the house person's). Anyone else's word,
+        another daemon's report about her included, doesn't close it."""
         who = self.canon(about)
+        if by and self.canon(by) != who:
+            try:
+                import house_identity
+                house = self.canon(house_identity.house_person())
+            except Exception:
+                house = None
+            if self.canon(by) != house:
+                return {"ok": False, "why": f"Only {who}, or the house's person, can close a concern about "
+                                            f"{who}. Ask {who} directly."}
         rows = self.records()
         last = self._latest(rows, who)
         if not last or last["state"] not in OPEN:
@@ -147,6 +199,7 @@ class Concerns:
         last["state"] = "closed"
         last["answer_at"] = at or self.now().isoformat()
         last["answer_text_hash"] = hashlib.sha256((answer_text or "").encode()).hexdigest()[:16] if answer_text else None
+        last["answer_slug"] = _answer_slug(slug, place, last["answer_at"], by or who)
         self._save(rows)
         return {"ok": True, "concern": last,
                 "do": f"Closed. {who} answered; believe them. Don't ask them to prove it, and don't bring it up again "
@@ -169,8 +222,8 @@ class Concerns:
             elif r["state"] == "closed":
                 d = _parse(r.get("answer_at"))
                 if d and d.timestamp() >= cutoff:
-                    out.append(f"- {r['about']} answered on {_day(r['answer_at'])}: closed. Only something new from "
-                               "them reopens it.")
+                    out.append(f"- {r['about']} answered on {_day(r['answer_at'])}: closed{_where(r)}. Only "
+                               "something new from them reopens it.")
         return out
 
     def context_block(self) -> str:
@@ -197,7 +250,12 @@ TOOL_SCHEMA = {
             "from_text_at": {"type": "string", "description": "raise: when they said the thing that worries you (ISO time)"},
             "read_note": {"type": "boolean", "description": "raise: you've read their standing note and it's still a concern"},
             "answer_text": {"type": "string", "description": "answer: what they said (only a hash is kept)"},
+            "by": {"type": "string", "description": "answer: who answered (the person themselves, or the house's person)"},
             "at": {"type": "string", "description": "answer: when they said it (ISO time)"},
+            "slug": {"type": "string", "description": "answer: where they said it, a contact_history slug "
+                                                      "like [c:2026-12-23:#workshop:birch]"},
+            "place": {"type": "string", "description": "answer: or where they said it (dm, #room or chat), "
+                                                       "with `at`; the slug is built from them"},
         },
         "required": ["action"],
     },
@@ -209,7 +267,8 @@ def run_tool(store: Concerns, args: dict) -> dict:
     if action == "raise":
         return store.raise_(args.get("about", ""), args.get("from_text_at"), bool(args.get("read_note")))
     if action == "answer":
-        return store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"))
+        return store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"), args.get("by"),
+                            args.get("slug"), args.get("place"))
     if action == "list":
         return {"ok": True, "concerns": store.list()}
     return {"ok": False, "why": "action is raise, answer or list"}
@@ -230,7 +289,12 @@ def _known_as() -> Dict[str, str]:
 def canon(handle: str) -> str:
     """One name per person: @jaryk and Kohl are the same concern."""
     h = (handle or "").strip().lstrip("@")
-    return (_known_as().get(h.lower()) or h).lower()
+    try:
+        import house_dex
+        found = house_dex.name(h)
+    except Exception:
+        found = None
+    return (found or _known_as().get(h.lower()) or h).lower()
 
 
 def store(data_dir: Optional[Path] = None) -> Concerns:

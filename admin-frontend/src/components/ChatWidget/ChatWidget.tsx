@@ -18,7 +18,8 @@ import { conversationsApi } from '../../api/client';
 import { useWebSocket } from '../../hooks/useWebSocket';
 import type { ChatMessage } from '../../hooks/useWebSocket';
 import { parseGestureTags, formatTokens } from '../../utils/gestures';
-import { ImageThumbnail, parseImagesFromMessage } from '../ImageThumbnail';
+import { ImageThumbnail } from '../ImageThumbnail';
+import { parseImagesFromMessage } from '../parseImagesFromMessage';
 import './ChatWidget.css';
 
 // User ID management - in production this would come from auth context

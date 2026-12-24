@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authContextValue';
 import { faceApi } from '../api/domains/face';
 import type { EnrollmentSession, EnrollmentStatus } from '../api/domains/face';
 import './FaceEnrollment.css';
@@ -55,19 +55,6 @@ export function FaceEnrollment() {
     checkStatus();
   }, [userId]);
 
-  // Start camera when enrolling
-  useEffect(() => {
-    if (state === 'enrolling' || state === 'capturing') {
-      startCamera();
-    } else {
-      stopCamera();
-    }
-
-    return () => {
-      stopCamera();
-    };
-  }, [state]);
-
   const startCamera = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -94,6 +81,20 @@ export function FaceEnrollment() {
     }
     setCameraReady(false);
   };
+
+  // Start camera when enrolling
+  useEffect(() => {
+    if (state === 'enrolling' || state === 'capturing') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- camera start/stop is a side effect of the enrollment state; stopCamera also resets cameraReady
+      startCamera();
+    } else {
+      stopCamera();
+    }
+
+    return () => {
+      stopCamera();
+    };
+  }, [state]);
 
   // Start enrollment session
   const startEnrollment = async () => {
