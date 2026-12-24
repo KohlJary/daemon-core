@@ -240,7 +240,8 @@ LOCAL_FIRST = ["memory.journal_entry",
                "self_observation_extraction", "self_observation_extraction.conversation",
                "user_observation_extraction"]
 LOCAL_NO_FALLBACK = ["opinion_extraction", "memory.observation_extraction"]
-LOCAL_ONLY = ["memory.gist", "memory.journal_summary", "query_constructor"]
+LOCAL_ONLY = ["memory.gist", "memory.journal_summary", "query_constructor",
+              "dwarf_fortress.promote.speak", "dwarf_fortress.promote.judge", "dwarf_fortress.promote.memory"]
 
 
 @pytest.mark.unit
