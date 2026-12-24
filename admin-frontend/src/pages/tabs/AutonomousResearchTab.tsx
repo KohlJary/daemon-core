@@ -81,6 +81,7 @@ export function AutonomousResearchTab() {
 
   useEffect(() => {
     if (status?.is_running) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- polling flag also toggled by mutation callbacks; mirrors server status
       setIsPolling(true);
     } else {
       setIsPolling(false);

@@ -124,7 +124,7 @@ export function WikiReader({
       }
     }
     return content;
-  }, [pageData?.content]);
+  }, [pageData]);
 
   const renderContent = useCallback((content: string) => {
     const cleanContent = content.replace(/\[\[([^\]]+)\]\]/g, '$1');

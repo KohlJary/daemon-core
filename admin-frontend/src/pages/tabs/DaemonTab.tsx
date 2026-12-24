@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { daemonsApi, genesisApi } from '../../api/client';
-import { useDaemon } from '../../context/DaemonContext';
-import type { Daemon } from '../../context/DaemonContext';
+import { useDaemon } from '../../context/daemonContextValue';
+import type { Daemon } from '../../context/daemonContextValue';
 
 interface SeedExport {
   filename: string;

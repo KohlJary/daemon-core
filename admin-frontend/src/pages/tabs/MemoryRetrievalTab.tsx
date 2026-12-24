@@ -7,7 +7,7 @@ interface RetrievalResult {
   content: string;
   type: string;
   similarity: number;
-  metadata: Record<string, any>;
+  metadata: Record<string, unknown>;
 }
 
 export function MemoryRetrievalTab() {

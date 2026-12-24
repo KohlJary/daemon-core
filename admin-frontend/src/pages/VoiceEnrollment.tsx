@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authContextValue';
 import { voiceApi } from '../api/domains/voice';
 import type { EnrollmentSession, EnrollmentStatus } from '../api/domains/voice';
 import './VoiceEnrollment.css';
@@ -49,7 +49,7 @@ export function VoiceEnrollment() {
   }, [userId]);
 
   // Audio level visualization
-  const updateAudioLevel = useCallback(() => {
+  const updateAudioLevel = useCallback(function updateAudioLevel() {
     if (!analyserRef.current) return;
 
     const dataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
