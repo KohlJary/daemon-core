@@ -57,21 +57,34 @@ ACT_DEF = _def("df_act", "Do one thing in the game, as a player would, and see w
     "why": {"type": "string", "description": "what I'm trying to do (kept with the run)"},
 }, ["action"])
 NOTE_DEF = _def("df_note", "Keep something from this run in my own words: what happened, who I met, "
-                "what it meant to me. Becomes part of my memory of the run.",
-                {"text": {"type": "string"}}, ["text"])
+                "what it meant to me. Becomes part of my memory of the run. private: true keeps it "
+                "mine alone: it's never shown or posted, only that I made a note.",
+                {"text": {"type": "string"}, "private": {"type": "boolean"}}, ["text"])
+SHARE_DEF = _def("df_share", "At the end, if I'm asked: may this session's notes that aren't private be "
+                 "shared (yes) or not (no)? My answer for this session only.",
+                 {"answer": {"type": "string", "enum": ["yes", "no"]}}, ["answer"])
 
 
 class Session:
     """One session's tools over a Game. `df` and `data_dir` are for tests."""
 
     def __init__(self, *, daemon_id: Optional[str] = None, df: Optional[DFHack] = None,
-                 data_dir: Optional[Path] = None):
+                 data_dir: Optional[Path] = None, feed=None):
+        from games import sharing
+        from games.feed import Feed
         self.df = df if df is not None else DFHack.from_env()
         self.data_dir = data_dir
         self.game = Game(self.df, daemon_id=daemon_id) if self.df is not None else None
+        self.sharing = sharing.get(data_dir)
+        self.session_ok: Optional[bool] = None
+        self.feed = feed if feed is not None else Feed.from_env(game="dwarf_fortress", daemon=daemon_id,
+                                                                  choice=self.sharing)
 
     def tools(self) -> Dict[str, Any]:
-        return {"df_look": (LOOK_DEF, self.look), "df_act": (ACT_DEF, self.act), "df_note": (NOTE_DEF, self.note)}
+        tools = {"df_look": (LOOK_DEF, self.look), "df_act": (ACT_DEF, self.act), "df_note": (NOTE_DEF, self.note)}
+        if self.sharing == "ask":
+            tools["df_share"] = (SHARE_DEF, self.share)
+        return tools
 
     def _no_game(self) -> Optional[Dict[str, Any]]:
         if self.game is None:
@@ -81,24 +94,43 @@ class Session:
     def look(self, _a: Dict[str, Any]) -> Dict[str, Any]:
         if (e := self._no_game()) or self.game is None:
             return e or {}
-        return {"seen": brief(self.game.look())}
+        seen = brief(self.game.look())
+        self.feed.look(seen)
+        return {"seen": seen}
 
     def act(self, a: Dict[str, Any]) -> Dict[str, Any]:
         if (e := self._no_game()) or self.game is None:
             return e or {}
         result = self.game.act(dict(a))
-        return {"result": result, "now": brief(self.game.look())}
+        now = brief(self.game.look())
+        self.feed.act(dict(a), result, now)
+        return {"result": result, "now": now}
 
     def note(self, a: Dict[str, Any]) -> Dict[str, Any]:
         if (e := self._no_game()) or self.game is None:
             return e or {}
-        return self.game.note(a.get("text") or "")
+        out = self.game.note(a.get("text") or "", private=bool(a.get("private")))
+        if out.get("noted"):
+            self.feed.note(self.game.run["notes"][-1])
+        return out
+
+    def share(self, a: Dict[str, Any]) -> Dict[str, Any]:
+        answer = a.get("answer")
+        if answer not in ("yes", "no"):
+            return {"error": "yes or no"}
+        self.session_ok = answer == "yes"
+        if self.game is not None:
+            self.game.run["share_ok"] = self.session_ok
+        return {"recorded": answer}
 
     def finish(self, summary: Optional[str], memory) -> Dict[str, Any]:
         if self.game is None:
             return {"remembered": False}
         self.game.look()   # the last of DF's messages
-        return remember(self.game.end(summary), memory, base=self.data_dir)
+        run = self.game.end(summary)
+        run["sharing"] = self.sharing
+        self.feed.end(run.get("summary"), self.session_ok)
+        return remember(run, memory, base=self.data_dir)
 
 
 REACHABLE_TTL = 120.0   # seconds a reachability answer is reused
@@ -131,6 +163,11 @@ def available() -> bool:
     return is_enabled(LEVER) and is_enabled("agent_loop") and game_reachable()
 
 
+def sharing_line(session: "Session") -> str:
+    from games import sharing
+    return sharing.opening_line(session.sharing)
+
+
 def opening(data_dir: Optional[Path] = None) -> str:
     runs = past_runs(3, data_dir)
     if not runs:
@@ -157,7 +194,8 @@ async def run_dwarf_fortress_turn(runner, *, memory=None, duration_minutes: int 
     result = await run_session_turn(
         runner, session_type=TEMPLATE_ID, additions=INSTRUCTIONS, local_tools=session.tools(),
         duration_minutes=duration_minutes, focus=focus, max_turns=max_turns,
-        why=why or "I chose to play Dwarf Fortress", initial_message=opening(data_dir), **turn_kwargs)
+        why=why or "I chose to play Dwarf Fortress",
+        initial_message=opening(data_dir) + "\n" + sharing_line(session), **turn_kwargs)
     kept = session.finish(getattr(result, "summary", None), memory)
     logger.info(f"[dwarf_fortress] run kept: {kept}")
     return result
