@@ -56,6 +56,10 @@ DM_SEED = 10      # a DM's last messages, hers included, put back in front of he
 # her replies in one DM are capped per hour. Persisted, so a restart doesn't reset it.
 DAEMON_DM_TURNS = 6
 DAEMON_DM_WINDOW_SECONDS = 60 * 60
+# Lever daemon_mention_budget: wakes an hour, per channel, from another daemon's
+# @mention. A proposed value, Kohl's to set (BABELR_DAEMON_MENTIONS_PER_HOUR).
+# A person's mention is never counted or capped.
+DEFAULT_DAEMON_MENTIONS_PER_HOUR = 6
 # What she's settled, in any room, shown at every wake for this long (newest few).
 SETTLED_SHOWN_HOURS = 24
 SETTLED_SHOWN = 5
@@ -220,6 +224,14 @@ WakeCallback = Callable[[List[BabelrEvent], Dict[str, Any]], Awaitable[Optional[
 def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
 
+
+
+def daemon_mentions_per_hour() -> int:
+    """BABELR_DAEMON_MENTIONS_PER_HOUR, else DEFAULT_DAEMON_MENTIONS_PER_HOUR."""
+    try:
+        return max(0, int(os.getenv("BABELR_DAEMON_MENTIONS_PER_HOUR", "")))
+    except ValueError:
+        return DEFAULT_DAEMON_MENTIONS_PER_HOUR
 
 
 def house_dm_names() -> set:
@@ -569,6 +581,37 @@ class BabelrOrgan:
 
     # -- daemon DMs: the turn budget, and what she's settled ----------------------
 
+    def _from_a_daemon(self, event: BabelrEvent) -> bool:
+        """Written by a daemon: an agent actor, or a housemate (BABELR_HOUSE_DMS). The
+        person she attends to (attend_from) never is."""
+        handle = (event.author_name or "").lstrip("@").lower()
+        if handle and handle == (self.config.attend_from or "").lower():
+            return False
+        return event.author_kind == "agent" or handle in house_dm_names()
+
+    def _daemon_mentions_used(self, place: str) -> int:
+        cutoff = _utcnow().timestamp() - DAEMON_DM_WINDOW_SECONDS
+        used = self.state.data.setdefault("daemon_mentions", {})
+        kept = [t for t in used.get(place, []) if t > cutoff]
+        used[place] = kept
+        return len(kept)
+
+    def _over_daemon_mentions(self, place: str, batch: List[BabelrEvent]) -> bool:
+        """Lever daemon_mention_budget. True when a channel batch is daemons only and this
+        channel's daemon wakes for the hour are spent; else counts the wake (daemons only)
+        and returns False. Without it, two daemons that each answer the other's @mention
+        in a channel wake each other with no budget (DAEMON_DM_TURNS is DMs only)."""
+        from features import is_enabled
+        if not batch or batch[-1].kind != "channel" or not is_enabled("daemon_mention_budget"):
+            return False
+        if not all(e.kind == "channel" and self._from_a_daemon(e) for e in batch):
+            return False   # a person is in it: never capped
+        limit = daemon_mentions_per_hour()
+        if self._daemon_mentions_used(place) >= limit:
+            return True
+        self.state.data["daemon_mentions"].setdefault(place, []).append(_utcnow().timestamp())
+        return False
+
     def _turns_used(self, place: str) -> int:
         cutoff = _utcnow().timestamp() - DAEMON_DM_WINDOW_SECONDS
         turns = self.state.data.setdefault("daemon_dm_turns", {})
@@ -805,6 +848,7 @@ class BabelrOrgan:
                     text=msg.get("content", ""), published=msg["published"], channel_id=cid,
                     attachments=(msg.get("properties") or {}).get("attachments") or [],
                     reactions=self._named(_reactions(msg)),
+                    author_kind=author.get("kind"),
                 ))
         return out
 
@@ -879,6 +923,18 @@ class BabelrOrgan:
                                        f"in the DM with @{last.author_name}; the organ stopped waking me there "
                                        "for the rest of the hour.")
                     self.state.data["settled"][-1]["budget"] = True
+                del to_wake[place]
+            elif self._over_daemon_mentions(place, batch):
+                limit = daemon_mentions_per_hour()
+                logger.info(f"[Babelr] {last.place_label}: daemon mention budget spent ({limit}/h); not waking her")
+                for event in batch:
+                    self._record_heard(event)
+                if not any(s.get("place_label") == last.place_label and s.get("mention_budget")
+                           for s in self.state.data.get("settled", [])[-SETTLED_SHOWN:]):
+                    self._settle(last, f"Daemons' @mentions in {last.place_label} reached the hour's budget "
+                                       f"({limit} wakes); the organ stopped waking me for them there for the rest "
+                                       "of the hour. A person's mention still wakes me.")
+                    self.state.data["settled"][-1]["mention_budget"] = True
                 del to_wake[place]
         self.state.save()  # before waking: a failed wake never re-delivers
         for place, batch in to_wake.items():
@@ -1407,6 +1463,27 @@ class BabelrOrgan:
                 known.update(read_known_as(Path(path)))
         return known
 
+    def _person_handle(self, name: str) -> Optional[str]:
+        """The Babelr handle for a handle or a person's name: a handle she has seen, else
+        the handle the house's records (known_as.json, people.json) or Babelr's display
+        names give that name. None when nothing does."""
+        h = (name or "").strip().lstrip("@").lower()
+        if not h:
+            return None
+        if self.state.person_id(h):
+            return h
+        names = dict(self.state.data.get("display_names") or {})
+        try:
+            from known_names import handles
+            names.update(handles())
+        except Exception as e:
+            logger.debug(f"[Babelr] house names unreadable: {e}")
+        names.update(self._known_as())
+        for handle, who in sorted(names.items()):
+            if str(who).strip().lower() == h and self.state.person_id(handle):
+                return handle
+        return None
+
     def _links(self) -> Dict[str, str]:
         """links.json: Babelr usernames whose DMs are their chat with her."""
         return read_links(self.config.links_path)
@@ -1792,7 +1869,8 @@ class BabelrOrgan:
         `reach_out` marks the message as written unprompted (reach_out.py's deliveries)."""
         if not self.enabled:
             return {"success": False, "error": f"Babelr organ not running ({self.disabled_reason})"}
-        partner_id = self.state.person_id(person)
+        handle = self._person_handle(person)
+        partner_id = self.state.person_id(handle) if handle else None
         if not partner_id:
             return {"success": False, "error": f"I haven't seen '{person}' on Babelr yet"}
         try:
@@ -1819,9 +1897,22 @@ class BabelrOrgan:
             if cid:
                 key = f"channel:{cid}"
             else:
-                pid = self.state.person_id(place)
+                # A person: their handle, or a name the house's records give that handle
+                # ("Kohl" is @jaryk). Before, a name that matched no channel and no
+                # handle she'd seen answered success with an empty list.
+                handle = self._person_handle(place)
+                pid = self.state.person_id(handle) if handle else None
+                if not pid:
+                    channels = ", ".join(f"#{c.get('name')}" for c in self._channels.values()) or "none"
+                    return {"success": False, "error": (
+                        f"No channel or person I know as '{place}' on Babelr (channels: {channels}). "
+                        "For a DM, use their handle or a name the house's records give it.")}
                 key = next((p for p, buf in self._buffers.items()
-                            if any(e.partner_id == pid for e in buf)), place) if pid else place
+                            if any(e.partner_id == pid for e in buf)), None)
+                if key is None:
+                    return {"success": False, "error": (
+                        f"No messages with @{handle} have reached me since the organ last started, "
+                        "so I can't show that DM from here. That isn't the same as the DM being empty.")}
         events = list(self._buffer(key))[-max(1, min(limit, BUFFER_PER_PLACE)):]
         out: Dict[str, Any] = {"success": True, "place": key, "messages": [
             {"id": e.message_id, "from": e.author_name, "text": e.text, "published": e.published,

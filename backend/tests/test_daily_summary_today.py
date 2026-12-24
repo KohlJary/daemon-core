@@ -2,6 +2,7 @@
 commits were GitHub's 7-day star change. Journals are now today's; commits and goals are absent."""
 import asyncio
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -24,9 +25,9 @@ def test_memory_source_counts_journals_written_today(test_db):
 
 @pytest.mark.unit
 def test_daily_summary_has_no_stand_in_numbers():
-    import inspect
-    import graphql_schema
-    src = inspect.getsource(graphql_schema)
+    # Read the source: importing graphql_schema needs strawberry, which the
+    # fast CI job leaves out. The assertions are the same.
+    src = Path(__file__).resolve().parents[1].joinpath("graphql_schema.py").read_text()
     i = src.index("async def daily_summary")
     body = src[i:src.index("def actions", i)]
     assert "stars_7d" not in body and "total_journals" not in body

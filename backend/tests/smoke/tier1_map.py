@@ -648,6 +648,27 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Thymos deltas for goal events and a stall check on its existing tick, no call of its own. Fast-suite: tests/test_goal_feeling.py.",
     },
+    "babelr_known_names": {
+        "depth": "none",
+        "tests": [],
+        "note": "Read-time text only, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
+    },
+    "last_heard_clock": {
+        "depth": "none",
+        "tests": [],
+        "note": "One line of her self-context, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
+    },
+    "cross_thread_bridge": {
+        "depth": "none",
+        "tests": [],
+        "note": "A few lines of her self-context, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
+    },
+    "daemon_mention_budget": {
+        "depth": "none",
+        "tests": [],
+        "note": "When the organ wakes her, no call of its own. Fast-suite: tests/test_welfare_loop.py; "
+                "tests/room_replay.py measures it.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],

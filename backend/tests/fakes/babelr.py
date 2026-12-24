@@ -13,6 +13,9 @@ CASS = {"id": "actor-cass", "preferredUsername": "cass", "displayName": "Cass", 
 KOHL = {"id": "actor-kohl", "preferredUsername": "kohl", "displayName": "Kohl"}
 ROBOKOHL = {"id": "actor-robokohl", "preferredUsername": "robokohl", "displayName": "RoboKohl", "kind": "agent"}
 ERIS = {"id": "actor-eris", "preferredUsername": "eris", "displayName": "Eris", "kind": "agent"}
+# Kohl's real handle is jaryk (known_as.json: "jaryk" -> "Kohl"). KOHL above stays as the
+# older tests wrote it; tests/test_welfare_loop.py uses this one.
+JARYK = {"id": "actor-jaryk", "preferredUsername": "jaryk", "displayName": "Kohl"}
 
 POLICY_ROUTES = ("/auth/dm-settings", "/auth/dm-allowlist", "/blocks", "/request/accept",
                  "/request/decline", "/leave")
@@ -145,7 +148,7 @@ class FakeAgent:
 
     def open_dm(self, partner_id: str) -> dict:
         self.server.calls.append(("POST", "/dms", {"participantId": partner_id}))
-        partner = next(a for a in (KOHL, ROBOKOHL, ERIS) if a["id"] == partner_id)
+        partner = next(a for a in (KOHL, JARYK, ROBOKOHL, ERIS) if a["id"] == partner_id)
         dm_id = self.server._id("dm")
         self.server.dm_list[dm_id] = {"id": dm_id, "participants": [CASS, partner]}
         self.server.dm_messages[dm_id] = []
