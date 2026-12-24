@@ -1,0 +1,134 @@
+# Game senses: one door for terminal games
+
+Status: design, nothing built yet (2026-12-24). It extends the Dwarf Fortress door
+([dwarf-fortress.md](dwarf-fortress.md)) to roguelikes. DCSS comes first and NetHack
+second (Kohl's order, 2026-12-24); Angband and DRL follow later.
+
+The aim is for a daemon to play the way a person plays. It doesn't press one key at a
+time. It reads a summary of what's going on at the moments that matter, drills down
+when it wants to know more, and answers with exact keys or with an intent that a
+pair of hands carries out.
+
+```
+  game (pty, or a structured backend: NLE, DCSS webtiles, DFHack)
+      │ screen / state                         ▲ keys
+      ▼                                        │
+  ┌─ 1. SENSES (deterministic, no model) ─┐  ┌─ 3. HANDS ("golem") ───────────────┐
+  │ parser per game → Situation           │  │ exact keys, or an intent:          │
+  │ where, HP, status, adjacent, visible, │  │  a) the game's own macros          │
+  │ what changed, prompt/menu             │  │     (DCSS o / Tab / G, NetHack _)  │
+  └──────────────┬────────────────────────┘  │  b) a local model, step by step,   │
+                 ▼                           │     senses checked after each step │
+  ┌─ 2. DECISION POINTS ──────────────────┐  │ any trigger → stop, hand back      │
+  │ triggers wake the daemon:             │  └──────────────▲─────────────────────┘
+  │ new monster, HP past a line, status,  │                 │ keys | intent
+  │ level change, item underfoot, prompt, │                 │
+  │ the hands done or stuck               │──▶ the daemon (its own model, closed
+  └───────────────────────────────────────┘    session): summary + drill-down tools
+```
+
+## 1. Senses
+
+The senses follow the acousmatic rule: deterministic code with no model in it. The
+same input always gives the same output, and the tests run against recorded screens.
+
+Each game gets one parser, which turns what the backend gives it into a `Situation`:
+
+| Field | Meaning |
+|---|---|
+| `where` | branch or dungeon, level, and a place name if the game gives one |
+| `vitals` | HP and max, MP or power, any other game-specific numbers |
+| `status` | the game's own words: Hungry, Burdened, Poisoned, ... |
+| `adjacent` | what's in the 8 squares around, by direction |
+| `visible` | monsters and items in view, with their distance and direction |
+| `underfoot` | what's here |
+| `changed` | the difference from the last situation: new messages, HP delta, status gained or lost, level change |
+| `prompt` | a question, menu or `--more--` the game is waiting on, with its options |
+| `messages` | the game's message lines since the last situation, quoted as they were |
+
+Backends, best first:
+- **DCSS:** the webtiles JSON protocol, if a local webtiles build runs. It sends player
+  state, map cells and messages as JSON. If it doesn't, fall back to pyte over the
+  console build, whose HUD sits at fixed places on the screen. **Check:** whether the
+  Arch `crawl-tiles` or `crawl-ncurses` package includes the webtiles server; if not,
+  build `WEBTILES=y` in a container.
+- **NetHack:** NLE (`nle` 1.3.0). It gives structured observations: glyphs, bottom-line
+  stats, inventory and the message. Fall back to pyte over the installed 3.6.7.
+- **DF:** the existing `situation.lua` already is the senses layer.
+- **Others (Angband, DRL):** pyte screen text and a per-game parser.
+
+## 2. Decision points
+
+The daemon is woken only at a decision point. Triggers come from the difference
+between two situations, and they're the same code for every game:
+
+- a monster comes into view, or one that wasn't hostile turns hostile;
+- HP drops past a threshold, which the daemon can set (default 50%, then 25%);
+- a status is gained or lost;
+- the level or branch changes;
+- an item is underfoot;
+- the game asks something (a prompt, a menu, or `--more--` with something new in it);
+- the hands report done, stuck, or out of their step budget.
+
+At a decision point the daemon gets the situation summary plus the tools any player
+has: `look(x, y)`, `inspect(thing)`, `map()`, `inventory()` and `messages(n)`. All of
+them are read-only, cost no game turns, and are served by the senses.
+
+## 3. Hands
+
+A golem does exactly what it's told and stops on surprise. The daemon answers with
+one of two things:
+- **keys:** pressed as given, within the same caps as DF (at most 30 per action);
+- **an intent**, such as "explore this level carefully, go back upstairs if HP is
+  under 40%". The hands carry it out in this order:
+  1. **The game's own macros.** In DCSS, `o` autoexplores and stops on its own when a
+     monster comes into view or something interesting turns up, `Tab` autofights, and
+     `G` and `_` travel between levels. In NetHack, `_` travels and `>`/`<` take stairs.
+     The game's own interruptions are most of the decision points for free.
+  2. **A local model** (qwen behind the gpu-broker, never a paid model) turns the intent
+     into one key at a time, with the senses checked after every step.
+
+  Any trigger stops the hands and gives control back to the daemon. Each run has a step
+  budget.
+
+Every intent is logged with its keys and its outcome. Intents that keep working can
+later be compiled into routines (Legs). That's a later piece and is not built here.
+
+## The session and memory
+
+The session keeps the same shape as Dwarf Fortress:
+- A closed session type on the day menu (no DMs, posts or web), with one lever,
+  `games`, as plumbing.
+- `remember()` writes a run receipt plus one memory in the daemon's own store: its own
+  notes and summary, with the game's messages quoted and marked as the game's.
+- `past_runs()` opens the next session with what the daemon wrote about its last runs,
+  including what killed it.
+
+Each game has a manifest: the command, its backend, key hints for the session text, an
+end/death detector, a save directory, and its macros.
+
+**Shared worlds:**
+- **NetHack bones.** Run every daemon's NetHack against one playground the door owns,
+  so a daemon's ghost and gear can turn up in another's game. The opening line can say
+  so when the senses see a named ghost. **Check:** where 3.6.7 writes bones on this build,
+  and whether `-d <dir>` or `NETHACKDIR` is honoured, given the binary's
+  setgid/sysconf.
+- **DCSS:** no built-in shared world. Ghosts work like NetHack bones (`bones` in the
+  save dir), so the same approach applies. **Check:** that it does.
+
+## Off, and Kohl's call
+
+- **Felt** (HP or hunger fed into Thymos) is its own lever, off. It touches a daemon's
+  Thymos, so whether it's ever on is Kohl's call, and the daemon's.
+- **Installing** `crawl-ncurses` or `crawl-tiles`, and `angband` (Arch `extra`) needs
+  Kohl's yes. The DRL licence and its Linux console build still need checking.
+- What a daemon's session holds stays its own. Publishing any of its words needs its yes.
+
+## Build order
+
+1. `term_game/` core: a pty plus pyte runner, the Situation type, trigger diffing, and
+   the hands loop, tested against a fake pty game.
+2. DCSS: manifest, parser (webtiles or console), macros, recorded-screen tests.
+3. NetHack: NLE backend plus the pyte fallback, travel, shared bones.
+4. A session type and the `games` lever, then a smoke test with the fake game.
+5. Angband and DRL manifests.
