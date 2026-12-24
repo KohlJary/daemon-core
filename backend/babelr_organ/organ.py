@@ -298,6 +298,17 @@ def failure_text(e: BaseException) -> str:
         return "Couldn't reach the model. Check the network, then retry."
     return (raw.strip().splitlines() or ["the turn didn't run"])[0][:120]
 
+
+def _turn_retry_on() -> bool:
+    """Lever babelr_retry_failed_turn: after a failed turn, the organ runs it once
+    more by itself. Off (default): the message stays failed until a person presses
+    Retry, as before."""
+    try:
+        from features import is_enabled
+        return bool(is_enabled("babelr_retry_failed_turn"))
+    except Exception:
+        return False
+
 class BabelrOrgan:
     def __init__(
         self,
@@ -328,6 +339,8 @@ class BabelrOrgan:
         # Messages whose reply failed or may have died mid-turn, by place:
         # watched for the author pressing Retry under them in Babelr.
         self._watch: Dict[str, Dict[str, BabelrEvent]] = {}
+        self._unkept_replies: Dict[tuple, str] = {}
+        self._recorded_on_failure: set = set()
         # Kohl's posts that offer her a turn (house attention), by message id.
         self._offered: set = set()
         self._everyone: set = set()   # Kohl's @everyone / @here posts waking her
@@ -896,6 +909,16 @@ class BabelrOrgan:
         for hello in hellos:
             if hello.place not in to_wake:
                 to_wake[hello.place] = [hello]
+        # Her own second try, once, after a turn or a post failed.
+        again = self._take_auto_retries()
+        retry_replies = {}
+        for item in again["post"]:
+            await self._repost(item)
+        for events in (again["turn"] if _turn_retry_on() else []):
+            last = events[-1]
+            if last.message_id not in {e.message_id for e in to_wake.get(last.place, [])}:
+                to_wake.setdefault(last.place, []).extend(events)
+                retry_replies[last.place] = None
         # Someone pressed Retry under a message she didn't answer.
         for event in await asyncio.to_thread(self._collect_retries):
             if event.message_id not in {e.message_id for e in to_wake.get(event.place, [])}:
@@ -945,8 +968,82 @@ class BabelrOrgan:
         self.state.save()  # before waking: a failed wake never re-delivers
         for place, batch in to_wake.items():
             batch.sort(key=lambda e: e.published)
-            await self._wake(batch)
+            await self._wake(batch, auto_retry=place in retry_replies)
         return events
+
+
+    # -- one automatic retry ------------------------------------------------------
+
+    def _queue_auto_retry(self, events: List[BabelrEvent], reply: Optional[str], recorded: bool) -> None:
+        """Try once more on a later poll after a turn failed (reply None) or her
+        reply didn't post (reply: the text already written)."""
+        pending = self.state.data.setdefault("auto_retry", [])
+        ids = {e.message_id for e in events}
+        if any(ids & set(p.get("ids", [])) for p in pending):
+            return
+        remember = bool(self.terms.remember) and all(
+            e.kind != "dm" or self.terms.remembers(e.author_name) for e in events)
+        pending.append({"ids": sorted(ids), "events": [e.to_dict() for e in events],
+                        "reply": reply if remember else None, "recorded": bool(recorded)})
+        if reply and not remember:
+            # Her terms don't keep this room: the reply waits in memory only, never on disk.
+            self._unkept_replies[tuple(sorted(ids))] = reply
+        try:
+            self.state.save()
+        except Exception as e:
+            logger.debug(f"[Babelr] auto retry not saved: {e}")
+
+    def _take_auto_retries(self) -> Dict[str, list]:
+        pending, self.state.data["auto_retry"] = self.state.data.get("auto_retry", []), []
+        out: Dict[str, list] = {"turn": [], "post": []}
+        for p in pending:
+            events = [BabelrEvent.from_dict(d) for d in p.get("events", [])]
+            if not events:
+                continue
+            reply = p.get("reply") or self._unkept_replies.pop(tuple(p.get("ids", [])), None)
+            if reply:
+                out["post"].append((events, reply, bool(p.get("recorded"))))
+            else:
+                out["turn"].append(events)
+        return out
+
+    def _her_recent_texts(self, place: str) -> Optional[List[str]]:
+        """Texts of her own recent messages in `place`, or None if they can't be read."""
+        kind, pid = place.split(":", 1)
+        try:
+            if kind == "dm":
+                rows = self.client.messages(pid) or []
+                return [m.get("text") or "" for m in rows if (m.get("author") or {}).get("id") == self.my_id]
+            rows = (self.client._req("GET", f"/channels/{pid}/messages") or {}).get("messages", [])
+            return [(r.get("message") or {}).get("content") or "" for r in rows
+                    if ((r.get("message") or {}).get("author") or r.get("author") or {}).get("id") == self.my_id]
+        except Exception as e:
+            logger.warning(f"[Babelr] Couldn't read {place} before posting a reply again: {e}")
+            return None
+
+    async def _repost(self, item) -> None:
+        """Post again a reply that was written but didn't post, unless it landed."""
+        events, reply, recorded = item
+        last = events[-1]
+        texts = await asyncio.to_thread(self._her_recent_texts, last.place)
+        if texts is None:
+            return  # can't tell whether it landed: leave it for a person's Retry
+        if any(t.strip() == reply.strip() or t.strip().startswith(reply.strip()[:200]) for t in texts):
+            logger.info(f"[Babelr] {last.place_label}: the reply had landed after all; not posting it again")
+            await asyncio.to_thread(self._reply_status, last, "done")
+            if self._note_delivered(last):
+                self.state.save()
+            self._watch.get(last.place, {}).pop(last.message_id, None)
+            return
+        result = await asyncio.to_thread(
+            self._send_to_place, last.place, reply, last.partner_id, not recorded)
+        if not result.get("success"):
+            logger.warning(f"[Babelr] Reply not posted on the second try: {result.get('error')}")
+            return
+        await asyncio.to_thread(self._reply_status, last, "done")
+        if self._note_delivered(last):
+            self.state.save()
+        self._watch.get(last.place, {}).pop(last.message_id, None)
 
     # -- waking and memory ------------------------------------------------------
 
@@ -1265,7 +1362,7 @@ class BabelrOrgan:
         except Exception as e:
             logger.warning(f"[Babelr] could not note conversation arrival: {e}")
 
-    async def _wake(self, events: List[BabelrEvent]) -> None:
+    async def _wake(self, events: List[BabelrEvent], auto_retry: bool = False) -> None:
         """Run her turn for what reached her and post her answer.
 
         The wake callback returns her text, or {"text", "recorded"} when the
@@ -1296,6 +1393,13 @@ class BabelrOrgan:
             await asyncio.to_thread(self._reply_status, last, "failed", why)
             self._note_undelivered(last, why)
             self._watch.setdefault(last.place, {})[last.message_id] = last
+            if _turn_retry_on():
+                for event in events:
+                    if not event.welcome and event.message_id not in self._recorded_on_failure:
+                        self._record_incoming(event)
+                        self._recorded_on_failure.add(event.message_id)
+                if not auto_retry:
+                    self._queue_auto_retry(events, None, False)
             return
         recorded = False
         if isinstance(reply, dict):
@@ -1331,8 +1435,9 @@ class BabelrOrgan:
                     logger.debug(f"[Babelr] welcome not marked done: {e}")
         if not recorded:
             for event in events:
-                if not event.welcome:  # nobody said anything yet
+                if not event.welcome and event.message_id not in self._recorded_on_failure:
                     self._record_incoming(event)
+                self._recorded_on_failure.discard(event.message_id)
         if reply and reply.strip():
             result = await asyncio.to_thread(
                 self._send_to_place, last.place, reply.strip(), last.partner_id, not recorded)
@@ -1343,6 +1448,9 @@ class BabelrOrgan:
                 self._note_undelivered(last, str(result.get("error") or "unknown error"), reply,
                                        remember=bool(context.get("remember", True)))
                 self._watch.setdefault(last.place, {})[last.message_id] = last
+                err = str(result.get("error") or "")
+                if not auto_retry and not err.startswith("posted "):
+                    self._queue_auto_retry(events, reply.strip(), recorded)
                 return
         if context.get("daemon_dm") and reply and reply.strip():
             self._spend_turn(last.place)

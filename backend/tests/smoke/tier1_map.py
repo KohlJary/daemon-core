@@ -690,6 +690,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A signal from the Babelr wake to a running session, no call of its own. Fast-suite: tests/test_babelr_signals_running_session.py.",
     },
+    "babelr_retry_failed_turn": {
+        "depth": "none",
+        "tests": [],
+        "note": "One automatic rerun of a failed Babelr turn, no call of its own. Fast-suite: tests/test_babelr_failed_reply_retry.py.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
