@@ -16,8 +16,13 @@ this stops the loop that produced it.
 - The person's standing note wins. If someone has told the house how they process, raise shows
   that note and refuses until the daemon says it has read it (read_note=True).
 
-The store is concerns.jsonl in the daemon's data dir. It's the daemon's own record, so the lever
-(features "concerns") is off until that daemon says yes to keeping one.
+The store is concerns.jsonl in the daemon's data dir. It starts empty; only the daemon's own tool
+call writes it, and her other stores are untouched (Kohl, 2026-12-24: a new notebook only she writes
+is plumbing). Every read and write is behind the lever (features "concerns").
+
+What an answer points at stays where it was said: a close said in a DM with someone shows its slug
+only in her private chat or in a DM with that person; anywhere else the line says it was closed in a
+place that conversation can't read (_where, contact_history.readable_here). Cass's condition.
 """
 from __future__ import annotations
 
@@ -63,6 +68,20 @@ def _answer_slug(slug: Optional[str], place: Optional[str], at: Optional[str], w
     if not p or d is None:
         return None
     return f"[c:{d.astimezone():%Y-%m-%d}:{p}:{(who or '').strip().lstrip('@').lower()}]"
+
+
+def _where(r: dict) -> str:
+    """Where the answer was said, for this turn. Outside her private chat, a close said in a DM
+    with someone this turn isn't with, or in her private chat, shows no slug: only that it was
+    closed somewhere this conversation can't read (Cass's condition, 2026-12-24)."""
+    slug = r.get("answer_slug")
+    if not slug:
+        return ""
+    from contact_history import SLUG, readable_here, NOT_HERE
+    m = SLUG.match(slug)
+    if m and not readable_here(m.group(2), m.group(3)):
+        return f", {NOT_HERE}"
+    return f". Their words: open_contact {slug}"
 
 
 def _day(ts: str) -> str:
@@ -203,9 +222,8 @@ class Concerns:
             elif r["state"] == "closed":
                 d = _parse(r.get("answer_at"))
                 if d and d.timestamp() >= cutoff:
-                    where = (f" Their words: open_contact {r['answer_slug']}." if r.get("answer_slug") else "")
-                    out.append(f"- {r['about']} answered on {_day(r['answer_at'])}: closed.{where} Only something "
-                               "new from them reopens it.")
+                    out.append(f"- {r['about']} answered on {_day(r['answer_at'])}: closed{_where(r)}. Only "
+                               "something new from them reopens it.")
         return out
 
     def context_block(self) -> str:

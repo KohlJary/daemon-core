@@ -397,8 +397,9 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            default=False, where="babelr_organ.organ.BabelrOrgan.poll_once"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
-           "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "
-           "store is the daemon's own record, so on only with that daemon's yes", default=False,
+           "it; open and recently closed concerns show as one line each in her turn. Off by default; on per "
+           "daemon in its env. The store starts empty and only her own tool writes it (plumbing, Kohl "
+           "2026-12-24); a close said in a DM shows its slug only where that DM can be read", default=False,
            where="concerns.execute_concern_tool, concerns.turn_block, agent_loop.conversation, continuous_context"),
     _lever("goals_in_conversation", "Her plans and goals in what she sees when she talks, private and house "
            "conversations only (goals_block.conversation_text): hers to bring up when it fits, to ask for help "
