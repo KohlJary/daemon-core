@@ -942,6 +942,17 @@ class BabelrOrgan:
                                        "of the hour. A person's mention still wakes me.")
                     self.state.data["settled"][-1]["mention_budget"] = True
                 del to_wake[place]
+            elif self._post_limit_spent(place):
+                # The post limit is spent, so her reply couldn't be posted: don't
+                # make (and pay for) a turn whose reply would be dropped. What
+                # arrived waits, as in quiet hours, and wakes her once the limit
+                # has room again.
+                logger.info(f"[Babelr] {last.place_label}: post limit spent "
+                            f"({self.config.rate_limit_messages} per {self.config.rate_limit_window} s); "
+                            "holding what arrived until it has room")
+                for event in batch:
+                    self.state.defer(event.to_dict())
+                del to_wake[place]
         self.state.save()  # before waking: a failed wake never re-delivers
         for place, batch in to_wake.items():
             batch.sort(key=lambda e: e.published)
@@ -1247,6 +1258,24 @@ class BabelrOrgan:
             lines.append(context["terms"])
         return "\n".join(lines)
 
+    def _signal_arrival(self, event: BabelrEvent) -> None:
+        """Tell a running autonomous session that a conversation reached her on
+        Babelr (agent_loop/interrupt.py), as the websocket, relay, POST /chat and
+        Home Assistant do. A no-op unless the babelr_signals_session lever is on
+        (off by default), and unless the agent_loop lever is on, since only the
+        agent loop reads the signal."""
+        try:
+            import features
+            if not features.is_enabled("babelr_signals_session"):
+                return
+            if not features.is_enabled("agent_loop"):
+                return
+            from agent_loop import interrupt
+            interrupt.note_conversation_arrived(f"@{event.author_name}" if event.author_name else None,
+                                                "Babelr")
+        except Exception as e:
+            logger.warning(f"[Babelr] could not note conversation arrival: {e}")
+
     async def _wake(self, events: List[BabelrEvent]) -> None:
         """Run her turn for what reached her and post her answer.
 
@@ -1259,10 +1288,11 @@ class BabelrOrgan:
         turn that dies with the process stays "working" and Babelr offers
         Retry after a while; either way, Retry comes back through
         _collect_retries."""
+        last = events[-1]
+        self._signal_arrival(last)
         if not self._wake_callback:
             logger.info("[Babelr] Something reached the daemon but no wake callback is set")
             return
-        last = events[-1]
         context = self._context_for(events)
         context["prompt"] = self.build_prompt(events, context)
         if context.get("dm_context"):
@@ -1693,6 +1723,14 @@ class BabelrOrgan:
         return place
 
     # -- acting -------------------------------------------------------------------
+
+    def _post_limit_spent(self, place: str) -> bool:
+        """Whether a post to `place` would be refused by the post limit now.
+        Looks only: unlike _check_rate_limit it counts nothing."""
+        now = datetime.now(timezone.utc).timestamp()
+        window_start = now - self.config.rate_limit_window
+        stamps = [t for t in self._action_timestamps.get(place, []) if t > window_start]
+        return len(stamps) >= self.config.rate_limit_messages
 
     def _check_rate_limit(self, place: str) -> bool:
         now = datetime.now(timezone.utc).timestamp()

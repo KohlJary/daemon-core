@@ -338,6 +338,39 @@ def max_tool_iterations() -> int:
     return CHAT_MAX_TOOL_ITERATIONS
 
 
+def _keep_unsaved_memory(error, user_message, assistant_response, conversation_id, user_id, metadata) -> None:
+    """An exchange whose memory save failed, kept as one JSON file in
+    DATA_DIR/memory_unsaved so it can be saved once memory works again.
+    Never raises."""
+    import json
+    import uuid
+    from datetime import datetime
+    import logging
+    logger = logging.getLogger(__name__)
+    where = "not kept"
+    try:
+        from config import DATA_DIR
+        from pathlib import Path
+        folder = Path(DATA_DIR) / "memory_unsaved"
+        folder.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now()
+        path = folder / f"{stamp.strftime('%Y%m%dT%H%M%S')}_{uuid.uuid4().hex[:8]}.json"
+        path.write_text(json.dumps({
+            "failed_at": stamp.isoformat(),
+            "error": f"{type(error).__name__}: {error}",
+            "user_message": user_message,
+            "assistant_response": assistant_response,
+            "conversation_id": conversation_id,
+            "user_id": user_id,
+            "metadata": metadata,
+        }, ensure_ascii=False, indent=2), encoding="utf-8")
+        where = f"kept in {path}"
+    except Exception as e:
+        where = f"not kept ({type(e).__name__}: {e})"
+    logger.error(f"Saving a chat exchange to memory failed ({type(error).__name__}: {error}); "
+                 f"the reply is still delivered, and the exchange is {where}")
+
+
 async def finalize_chat_turn(
     *,
     user_message: str,
@@ -441,13 +474,19 @@ async def finalize_chat_turn(
 
     # Store in memory (with conversation_id and user_id if provided)
     if memory:
-        await memory.store_conversation(
-            user_message=user_message,
-            assistant_response=raw_response,
-            conversation_id=conversation_id,
-            user_id=user_id,
-            metadata=memory_metadata,
-        )
+        try:
+            await memory.store_conversation(
+                user_message=user_message,
+                assistant_response=raw_response,
+                conversation_id=conversation_id,
+                user_id=user_id,
+                metadata=memory_metadata,
+            )
+        except Exception as e:
+            # The reply is already paid for and made: a failed memory save must
+            # not lose it. The turn goes on (conversation, tokens), the failure
+            # is logged, and the exchange is kept to save later.
+            _keep_unsaved_memory(e, user_message, raw_response, conversation_id, user_id, memory_metadata)
 
     # Track token usage (a turn on the loop already filed each model call
     # through llm_caller, agent_loop/conversation.py; record_tokens=False).

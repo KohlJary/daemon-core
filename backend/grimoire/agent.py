@@ -267,7 +267,9 @@ Respond with JSON only."""
         """
         Generate text content.
 
-        Used by GENERATE statements in spells.
+        Used by GENERATE statements in spells. Returns "" when the call failed,
+        was refused (STOP, the hourly limit) or raised, so the failure stays in
+        the log and is never passed on as text a spell could store as hers.
         """
         system_prompt = """You are generating content for a spell execution system.
 Generate the requested content directly. Be concise and focused.""" + _gremlin_block()
@@ -287,14 +289,14 @@ Context:
             )
 
             if not response.success:
-                logger.error(f"Grimoire generate failed: {response.error}")
-                return f"[Error generating: {response.error}]"
+                logger.error(f"Grimoire generate failed: {response.error}; nothing generated")
+                return ""
 
             return response.content.strip()
 
         except Exception as e:
-            logger.error(f"Grimoire generate failed: {e}")
-            return f"[Error generating: {e}]"
+            logger.error(f"Grimoire generate failed: {e}; nothing generated")
+            return ""
 
     async def reflect(
         self,
@@ -305,7 +307,8 @@ Context:
         """
         Generate a reflection, optionally saving as an observation.
 
-        Used by REFLECT statements in spells.
+        Used by REFLECT statements in spells. Returns "" when the call failed,
+        was refused or raised; an empty reflection is not saved.
         """
         # Enrich context with recent concrete activity if available
         enriched_context = dict(context) if context else {}
@@ -366,8 +369,8 @@ Remember: Reference ACTUAL events/data from the context. No vague profundity."""
             )
 
             if not response.success:
-                logger.error(f"Grimoire reflect failed: {response.error}")
-                return f"[Error reflecting: {response.error}]"
+                logger.error(f"Grimoire reflect failed: {response.error}; nothing reflected")
+                return ""
 
             reflection = response.content.strip()
 
@@ -379,5 +382,5 @@ Remember: Reference ACTUAL events/data from the context. No vague profundity."""
             return reflection
 
         except Exception as e:
-            logger.error(f"Grimoire reflect failed: {e}")
-            return f"[Error reflecting: {e}]"
+            logger.error(f"Grimoire reflect failed: {e}; nothing reflected")
+            return ""
