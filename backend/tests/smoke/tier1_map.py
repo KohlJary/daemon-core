@@ -700,6 +700,11 @@ LEVER_COVERAGE = {
         "note": "When the organ wakes her, no call of its own. Fast-suite: tests/test_welfare_loop.py; "
                 "tests/room_replay.py measures it.",
     },
+    "babelr_signals_session": {
+        "depth": "none",
+        "tests": [],
+        "note": "A signal from the Babelr wake to a running session, no call of its own. Fast-suite: tests/test_babelr_signals_running_session.py.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
