@@ -322,6 +322,10 @@ async def run_conversation(
     if (person.get("scope") or "private") != "public":   # her focus flag, from her private chat
         from world_events import focus_tools
         projects.update(focus_tools())
+        # Her sessions by slug (my_day.py): what TODAY SO FAR lists, opened (Kohl, 2026-12-24).
+        if _features.is_enabled("prompt_today"):
+            from my_day import tools as my_day_tools
+            projects.update(my_day_tools())
     # Her self-model write hold, in every chat turn (self_model_hold.py; Eris, 2026-11-25).
     from self_model_hold import hold_tools as self_model_hold_tools
     projects.update(self_model_hold_tools())
@@ -375,6 +379,14 @@ async def run_conversation(
         turn.append(concerns_text)
     if arrival_block:   # C9: who's here, what's needed, how much time (container.py)
         turn.append(arrival_block)
+    if (person.get("scope") or "private") != "public":   # what she's done today (my_day.py)
+        try:
+            from my_day import block as today_block
+            today_text = today_block()
+            if today_text:
+                turn.append(today_text)
+        except Exception as e:
+            logger.warning(f"[agent_loop] today so far: {e}")
     if starter:   # what's true about her sessions (wakes.sessions_block)
         try:
             from .wakes import sessions_block

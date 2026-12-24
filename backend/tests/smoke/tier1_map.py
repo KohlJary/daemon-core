@@ -363,6 +363,12 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A prompt section; nothing starts. Fast-suite: tests/test_flare.py.",
     },
+    "prompt_today": {
+        "depth": "none",
+        "tests": [],
+        "note": "A prompt block and a lookup tool in private chat turns; nothing starts. "
+                "Fast-suite: tests/test_my_day.py.",
+    },
     "babelr_dm_context": {
         "depth": "none",
         "tests": [],

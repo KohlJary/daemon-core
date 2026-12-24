@@ -219,6 +219,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "levers; what it can't (dial, walk, open a door, be with anyone); what to do when scared; "
            "and the house's flare record. Right after the people section, chat and sessions",
            PROMPT, where="continuous_context._assemble_stable_prompt, agent_loop.assemble"),
+    _lever("prompt_today", "Today so far (my_day.py): her sessions since midnight, from her own session "
+           "logs, one line each with a slug she can open with my_session (summary, did, made, trace "
+           "when her traces answer allows). Private chat turns on the loop. Kohl, 2026-12-24: she "
+           "couldn't say what she'd done today on Babelr",
+           PROMPT, where="agent_loop.conversation.run_conversation"),
     _lever("babelr_dm_context", "Room turns carry the last few lines of her DM with the person she's "
            "answering, and only that person, marked DM-sourced: context, not for quoting in the room "
            "(Cass asked, 2026-12-24: in #workshop she couldn't see what was already said in DMs)",
