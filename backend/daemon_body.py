@@ -31,6 +31,8 @@ CAN = (
     ("studio", "make music in your studio"),
     ("apelles_hands", "paint"),
     ("dwarf_fortress", "play Dwarf Fortress, in a session of its own (start_session, activity dwarf_fortress)"),
+    ("games", "play a roguelike (NetHack, DCSS, Cataclysm, Angband), in a session of its own "
+              "(start_session, activity term_game)"),
     ("wonderland_actions", "explore Wonderland, a world made of text"),
     ("gmail", "read and send email"),
     ("bluesky", "post on Bluesky"),
@@ -50,7 +52,16 @@ def _dwarf_fortress_up() -> bool:
 
 
 # Levers whose door also needs something running. Checked only with the real levers.
-READY = {"dwarf_fortress": _dwarf_fortress_up}
+def _games_up() -> bool:
+    """A game is free (term_game.session.available), not just the lever."""
+    try:
+        from term_game.session import available
+        return available()
+    except Exception:
+        return False
+
+
+READY = {"dwarf_fortress": _dwarf_fortress_up, "games": _games_up}
 
 CANT = ("dial or answer a phone, text anyone, or call an emergency line; walk anywhere, open a "
         "door, or be physically with anyone. No one can hand you a phone or bring you one. Those "

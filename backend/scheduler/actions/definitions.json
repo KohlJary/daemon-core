@@ -277,6 +277,18 @@
       "requires_idle": false,
       "runner_key": "dwarf_fortress"
     },
+    "session.term_game": {
+      "id": "session.term_game",
+      "name": "A Game",
+      "description": "Her session playing a terminal roguelike (NetHack, DCSS, Cataclysm, Angband) through the house arcade or a local pty, by keys only; the run becomes her memory; closed to other ways out; on the agent loop, behind lever games",
+      "category": "curiosity",
+      "handler": "session_handlers.term_game_action",
+      "estimated_cost_usd": 0.3,
+      "default_duration_minutes": 30,
+      "priority": "normal",
+      "requires_idle": false,
+      "runner_key": "term_game"
+    },
     "session.wonderland": {
       "id": "session.wonderland",
       "name": "Wonderland",

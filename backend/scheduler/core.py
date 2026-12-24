@@ -20,6 +20,7 @@ import uuid
 import re
 
 from .budget import BudgetManager, TaskCategory
+from dark_house.ledger import asking
 
 logger = logging.getLogger(__name__)
 
@@ -456,7 +457,9 @@ class Synkratos:
 
                 # Check budget (unless CRITICAL)
                 if self.strict_budget or task.priority != TaskPriority.CRITICAL:
-                    if not self.budget.can_spend(task.category, task.estimated_cost_usd):
+                    with asking(task.name):
+                        allowed = self.budget.can_spend(task.category, task.estimated_cost_usd)
+                    if not allowed:
                         logger.debug(f"Budget blocked: {task.name}")
                         continue
 
@@ -540,7 +543,9 @@ class Synkratos:
 
             # Check budget (unless CRITICAL)
             if self.strict_budget or task.priority != TaskPriority.CRITICAL:
-                if not self.budget.can_spend(category, task.estimated_cost_usd):
+                with asking(task.name):
+                    allowed = self.budget.can_spend(category, task.estimated_cost_usd)
+                if not allowed:
                     task.status = TaskStatus.BUDGET_BLOCKED
                     queue.running.remove(task)
                     logger.debug(f"Budget blocked task: {task.name}")
