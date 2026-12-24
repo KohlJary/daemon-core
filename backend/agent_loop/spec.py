@@ -171,6 +171,10 @@ PACKS: Dict[str, ToolPack] = {p.name: p for p in [
     ToolPack("dwarf_fortress", "play Dwarf Fortress in adventure mode: see the screen and my adventurer, "
                                "act by keys and clicks as a player would, and note what I want to remember",
              ("df_look", "df_act", "df_note")),
+    # Terminal roguelikes through the house arcade or a local pty (term_game/session.py).
+    ToolPack("term_game", "play a roguelike (NetHack, DCSS, Cataclysm, Angband): see what changed and "
+                          "the screen, press keys as a player would, and note what I want to remember",
+             ("game_look", "game_act", "game_note")),
     ToolPack("session", "end the session when I'm done (with what I'd pick up next), or extend it once",
              ("session_complete", "extend_session")),
     # Her self-model write hold, in every session (self_model_hold.py; Eris, 2026-11-25).
@@ -184,12 +188,12 @@ ROUTER_PACKS = frozenset({"chat_core", "work", "chapter_house", "social", "plans
                           "listening", "studio_chat", "concerns"})
 LOOP_PACKS = frozenset({"find", "workspace", "say", "wake", "day_plan", "homepage", "wonderland",
                         "daedalus", "kohl_blog", "workshop", "happenings", "self_model_hold", "mixtape",
-                        "dwarf_fortress"})
+                        "dwarf_fortress", "term_game"})
 
 # Sessions closed to everything but their own packs (plus core, memory, workspace and
 # session): no DM or post to anyone, no say, no find, no web search of their own. The
 # mixtape session's guardrails live in its tools, so nothing else may route around them.
-CLOSED_ACTIVITIES = frozenset({"mixtape", "dwarf_fortress"})
+CLOSED_ACTIVITIES = frozenset({"mixtape", "dwarf_fortress", "term_game"})
 
 # Capabilities she has elsewhere but not in any pack the loop offers yet.
 # Named so a missing capability is visible rather than silently absent [C3].
@@ -232,6 +236,7 @@ ACTIVITY_PACKS: Dict[str, Tuple[str, ...]] = {
     "standup": ("plans", "self"),   # standup_turn.py: her week, proposed with her own babelr_plans
     "mixtape": ("mixtape", "creative"),   # closed: CLOSED_ACTIVITIES
     "dwarf_fortress": ("dwarf_fortress",),   # closed: CLOSED_ACTIVITIES
+    "term_game": ("term_game",),   # closed: CLOSED_ACTIVITIES
     "listening": ("listening", "plans"),
     "lesson": ("plans",),   # its own tool (lesson) comes from lesson_turn.py
     "new_capabilities": ("self", "plans", "daedalus"),
@@ -264,6 +269,7 @@ ACTIVITY_WORDS: Dict[str, str] = {
     "standup": "my weekly standup: last week's book, my goals, and whether to propose this week",
     "mixtape": "a mixtape session, making something for someone I've met here",
     "dwarf_fortress": "a Dwarf Fortress session, playing adventure mode",
+    "term_game": "a game session, playing a roguelike in a terminal",
     "listening": "a listening session",
     "lesson": "today's lesson in my art school",
     "new_capabilities": "a session about capabilities I don't have yet and want",
