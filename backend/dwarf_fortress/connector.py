@@ -162,10 +162,24 @@ class DFHack:
             raise ValueError("off the screen")
         return self._run("click", str(x), str(y)).strip()
 
+    def map_state(self) -> Dict[str, Any]:
+        """DF's map state from house-state.txt, written by DF's own onMapLoad/onMapUnload hooks
+        (dfhack-config/scripts/house-state.lua). Reading it calls nothing in DF, so a load can be
+        waited out without slowing it. known False when the hook isn't installed."""
+        return _read_map_state(Path(self.command[-1]).parent / "house-state.txt")
+
     def click_text(self, label: str) -> bool:
         """Click `label` where it appears on screen. False if it isn't there."""
         out = self._run("click_text", _label(label)).strip()
         return not out.startswith("NOT FOUND")
+
+
+def _read_map_state(path: Path) -> Dict[str, Any]:
+    try:
+        word, at = path.read_text().split()[:2]
+        return {"known": True, "map": word == "map", "at": int(at)}
+    except (OSError, ValueError, IndexError):
+        return {"known": False, "map": False, "at": 0}
 
 
 class ArcadeDFHack(DFHack):
@@ -195,6 +209,14 @@ class ArcadeDFHack(DFHack):
         except ArcadeError:
             return False
         return bool(st.get("up") and st.get("free"))
+
+    def map_state(self) -> Dict[str, Any]:
+        from games.arcade import ArcadeError
+        try:
+            st = self.client.call("GET", "/df/map", timeout=10.0)
+        except ArcadeError:
+            return {"known": False, "map": False, "at": 0}
+        return {"known": bool(st.get("known")), "map": bool(st.get("map")), "at": int(st.get("at") or 0)}
 
     def release(self) -> None:
         from games.arcade import ArcadeError
