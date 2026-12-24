@@ -442,6 +442,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "emotion from the conversation is written back into DF's emotion system (DFHack add-thought). A "
            "world edit, so it's outside the connector, with its own two scripts. Off in every profile",
            LLM, LOCAL, default=False, where="dwarf_fortress.promote.visit, Promoter.write_back"),
+    _lever("games", "A terminal-game session on the day menu (term_game/session.py): NetHack, DCSS, "
+           "Cataclysm: DDA or Angband, through the house arcade (ARCADE_URL) or the host's NetHack; the "
+           "daemon plays by keys only, sees what a player sees, and the run becomes its own memory; closed "
+           "to every other way out. Offered only while a game is free",
+           LLM, LOCAL, where="scheduling.templates term_game available, scheduler/actions session.term_game"),
     _lever("start_sessions", "From a conversation she can start one of her sessions now (start_session): a wake "
            "due now, through the same budgeted run as wake_me; one at a time, a few a day (agent_loop/wakes.py)",
            default=False, where="agent_loop.wakes.start_session_offer"),
