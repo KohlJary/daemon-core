@@ -130,6 +130,15 @@ FACET_WORDS = {
     "THOUGHTLESSNESS": ("careful and deliberate", "speaks without much forethought"),
     "GREGARIOUSNESS": ("prefers solitude", "enjoys company"),
     "TRUST": ("slow to trust", "trusting"),
+    "ENVY_PROPENSITY": ("rarely envious", "often envious"),
+    "GRATITUDE": ("slow to feel grateful", "quick to feel grateful"),
+    "GREED": ("not greedy", "greedy"),
+    "SWAYED_BY_EMOTIONS": ("not swayed by emotions", "easily swayed by emotions"),
+    "VIOLENT": ("not given to violence", "given to violence"),
+    "IMMODESTY": ("modest", "immodest"),
+    "HUMOR": ("rarely joking", "fond of a joke"),
+    "POLITENESS": ("blunt", "polite"),
+    "FRIENDLINESS": ("unfriendly", "friendly"),
 }
 
 REL_WORDS = {"MOTHER": "your mother", "FATHER": "your father", "CHILD": "your child",
@@ -168,13 +177,18 @@ def persona(record: Dict[str, Any], visitor: Optional[str] = None) -> str:
     lines = [f"You are {name}, a {r.get('age', '?')}-year-old {r.get('sex', '')} {r.get('race', '')}{where}. "
              f"It is year {r.get('year', '?')}. Your position: {role}.", "",
              "What the record of your life says (all of it true, and all you know about yourself):"]
-    facets = [FACET_WORDS.get(k, (f"low in {k.lower()}", f"high in {k.lower()}"))[1 if v >= 50 else 0]
-              for k, v in (r.get("facets") or {}).items()]
+    def facet(k: str, v: int) -> str:
+        word = k.lower().replace("_", " ")
+        return FACET_WORDS.get(k, (f"low in {word}", f"high in {word}"))[1 if v >= 50 else 0]
+    facets = [facet(k, v) for k, v in (r.get("facets") or {}).items()]
     if facets:
         lines.append(f"- Temperament: {'; '.join(facets)}.")
     vals = [k.lower().replace("_", " ") for k, v in (r.get("values") or {}).items() if v >= 20]
     if vals:
         lines.append(f"- You value: {', '.join(vals)}.")
+    scorn = [k.lower().replace("_", " ") for k, v in (r.get("values") or {}).items() if v <= -15]
+    if scorn:
+        lines.append(f"- You put little stock in: {', '.join(scorn)}.")
     if r.get("dreams"):
         lines.append(f"- Your dream: {', '.join(d.lower().replace('_', ' ') for d in r['dreams'])}.")
     lines.append(f"- You worship: {', '.join(r['gods'])}." if r.get("gods") else "- No god is on record for you.")
@@ -215,8 +229,13 @@ def persona(record: Dict[str, Any], visitor: Optional[str] = None) -> str:
     return "\n".join(lines)
 
 
+NUM_CTX = 8192          # a persona is a few thousand tokens; keep the local model's footprint small
+
+
 def _llm(site: str, **kw):
     import llm_caller
+    kw.setdefault("ollama_options", {"num_ctx": NUM_CTX, "temperature": kw.get("temperature"),
+                                     "num_predict": kw.get("max_tokens")})
     if site == SPEAK_SITE:
         return llm_caller.call_llm_sync("dwarf_fortress.promote.speak", **kw)
     if site == JUDGE_SITE:

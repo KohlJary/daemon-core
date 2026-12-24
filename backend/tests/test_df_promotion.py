@@ -226,3 +226,17 @@ def test_dfs_own_line_changes_after_the_write_back(fake, fake_llm, on, tmp_path)
     said = [m for m in game.run["df_messages"] if m.startswith("The trader")]
     assert said == ["The trader Pell Ashcombe: Everything's alright.",
                     "The trader Pell Ashcombe: I talked to somebody.  I am grateful."]
+
+
+def test_persona_words_temperament_and_values_from_the_record():
+    text = P.persona({"name": "X", "facets": {"GREED": 90, "SOME_NEW_FACET": 10},
+                      "values": {"FRIENDSHIP": -25, "FAMILY": 30, "TRANQUILITY": -3}})
+    assert "greedy" in text and "low in some new facet" in text
+    assert "You value: family." in text and "You put little stock in: friendship." in text
+    assert "tranquility" not in text
+
+
+def test_model_calls_keep_a_small_context(fake, fake_llm, on):
+    fake_llm.queue_text("Hello.")
+    P.speak("You are X.", [], "Hi")
+    assert fake_llm.calls[0].kwargs["options"]["num_ctx"] == P.NUM_CTX
