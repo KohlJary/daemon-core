@@ -24,6 +24,8 @@ FAKE = Path(C.__file__).parent / "fake_dfhack.py"
 def no_real_install(tmp_path, monkeypatch):
     """Never find a DF installed on the machine running the tests."""
     monkeypatch.setenv(I.ENV_HOME, str(tmp_path / "df-home"))
+    for var in ("ARCADE_URL", "ARCADE_TOKEN", "ARCADE_TOKEN_FILE"):   # nor the house arcade
+        monkeypatch.delenv(var, raising=False)
     S._reachable_cache.update(at=0.0, key=None, ok=False)
 
 
@@ -300,7 +302,7 @@ def test_session_tools_without_a_game(monkeypatch):
 
 def test_session_tools(df, tmp_path):
     s = Session(daemon_id="testdaemon", df=df, data_dir=tmp_path)
-    assert set(s.tools()) == {"df_look", "df_act", "df_note"}
+    assert set(s.tools()) == {"df_look", "df_act", "df_note", "df_share"}  # sharing defaults to ask
     assert "Ruth Tallowmere" in s.look({})["seen"]
     out = s.act({"action": "walk_to", "target": "Pell"})
     assert out["result"]["arrived"] and "FOCUS" in out["now"]

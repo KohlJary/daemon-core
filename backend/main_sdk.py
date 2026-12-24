@@ -1831,6 +1831,14 @@ async def startup_event():
     # (features.py). Log what's on/off once so a boot log shows it.
     log_lever_table(logger)
 
+    # The dark-house report counts repeated warnings from here on (dark_house/warn_count.py).
+    if is_enabled("dark_house_report"):
+        try:
+            from dark_house import warn_count
+            warn_count.install()
+        except Exception as e:
+            logger.warning(f"[dark_house] warning counter not installed: {e}")
+
     # How she works (self_account.py): compare her shape with the last start's,
     # so her next session can show what changed.
     try:
