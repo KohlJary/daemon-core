@@ -2135,7 +2135,7 @@ class SelfManager:
                     experience_claims=metrics.get('experience_claims', 0),
                     uncertainty_expressions=metrics.get('uncertainty_expressions', 0),
                     opinions_expressed=metrics.get('opinions_expressed', 0),
-                    opinion_consistency_score=metrics.get('opinion_consistency_score', 0.0),
+                    opinion_consistency_score=metrics.get('opinion_consistency_score'),
                     new_opinions_formed=metrics.get('new_opinions_formed', 0),
                     tool_usage=metrics.get('tool_usage', {}),
                     tool_preference_shifts=metrics.get('tool_preference_shifts', []),
@@ -2357,9 +2357,10 @@ class SelfManager:
         ]
         new_opinions_formed = len(new_opinions)
 
-        # [STUB] Opinion consistency - returns fixed value
-        # TODO: Implement actual analysis comparing opinions over time for contradictions
-        opinion_consistency_score = 0.85
+        # Opinion consistency isn't measured: no analysis compares opinions over time. It was a
+        # fixed 0.85 shown to her as "Consistency score: 85%" (outside audit, 2026-12-24).
+        # None until something real computes it; snapshots from before still hold the 0.85.
+        opinion_consistency_score = None
 
         # Create snapshot
         snapshot = CognitiveSnapshot(
@@ -2433,7 +2434,10 @@ class SelfManager:
             "opinions": {
                 "total_change": s2.opinions_expressed - s1.opinions_expressed,
                 "new_in_period_2": s2.new_opinions_formed,
-                "consistency_change": s2.opinion_consistency_score - s1.opinion_consistency_score
+                # None: not measured (see the snapshot writer)
+                "consistency_change": (None if s1.opinion_consistency_score is None
+                                       or s2.opinion_consistency_score is None
+                                       else s2.opinion_consistency_score - s1.opinion_consistency_score)
             },
             "tool_preferences": s2.tool_preference_shifts,
             "engagement": {
@@ -2469,9 +2473,9 @@ class SelfManager:
         valid_metrics = [
             'avg_response_length', 'response_length_std', 'question_frequency',
             'self_reference_rate', 'experience_claims', 'uncertainty_expressions',
-            'opinions_expressed', 'opinion_consistency_score', 'new_opinions_formed',
+            'opinions_expressed', 'new_opinions_formed',
             'conversations_analyzed', 'messages_analyzed', 'unique_users'
-        ]
+        ]   # opinion_consistency_score left out: never measured (a fixed 0.85)
 
         if metric not in valid_metrics:
             return []
