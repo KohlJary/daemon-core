@@ -72,12 +72,13 @@ class Session:
     """One session's tools over a Game. `df` and `data_dir` are for tests."""
 
     def __init__(self, *, daemon_id: Optional[str] = None, df: Optional[DFHack] = None,
-                 data_dir: Optional[Path] = None, feed=None, sleep=time.sleep):
+                 data_dir: Optional[Path] = None, feed=None, sleep=time.sleep, clock=time.time):
         from games import sharing
         from games.feed import Feed
         self.df = df if df is not None else DFHack.from_env()
         self.data_dir = data_dir
         self._sleep = sleep
+        self._clock = clock
         self.game = Game(self.df, daemon_id=daemon_id) if self.df is not None else None
         self.sharing = sharing.get(data_dir)
         self.session_ok: Optional[bool] = None
@@ -101,6 +102,19 @@ class Session:
         over. Gives up after LOAD_WAIT_S and says so."""
         obs = self.game.look()
         waited = 0.0
+        if not loading(obs):
+            return obs, waited
+        hook = getattr(self.df, "map_state", None)
+        start = self._clock()
+        if hook is not None and hook().get("known"):
+            # DF's own hook says when the map is up: wait on that, calling nothing in DF.
+            while waited < LOAD_WAIT_S:
+                st = hook()
+                if st.get("map") and st.get("at", 0) >= start - 2:
+                    break
+                self._sleep(HOOK_POLL_S)
+                waited += HOOK_POLL_S
+            return self.game.look(), waited
         while loading(obs) and waited < LOAD_WAIT_S:
             self._sleep(LOAD_POLL_S)
             waited += LOAD_POLL_S
@@ -189,6 +203,7 @@ def sharing_line(session: "Session") -> str:
 
 
 LOAD_WAIT_S = float(os.environ.get("DF_LOAD_WAIT_S", "300"))
+HOOK_POLL_S = 2.0   # reading the hook file costs DF nothing
 LOAD_POLL_S = 5.0   # each look briefly pauses DF; polling gently lets the load run
 _LOADING_WORDS = re.compile(r"\b(loading|please wait|preparing|saving|generating|unpacking)\b", re.I)
 

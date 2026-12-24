@@ -64,3 +64,32 @@ def test_a_long_load_gives_up_and_says_so(tmp_path, monkeypatch):
 
 def test_the_opening_says_the_tools_wait(tmp_path):
     assert LOADING_LINE in opening(tmp_path)
+
+
+def test_with_dfs_hook_it_waits_on_the_hook_and_calls_nothing_in_df(tmp_path):
+    looks = []
+    frames = iter([LOADING, PLAYING])
+    slept = []
+    s = Session(daemon_id="test", df=DFHack([sys.executable, str(FAKE)]), data_dir=tmp_path,
+                sleep=slept.append, clock=lambda: 1000.0)
+    s.game.look = lambda: (looks.append(1), next(frames))[1]
+    states = iter([{"known": True, "map": True, "at": 900},     # the check: hook installed (old map)
+                   {"known": True, "map": True, "at": 900},     # still the old load: keep waiting
+                   {"known": False, "map": False, "at": 0},
+                   {"known": True, "map": True, "at": 1004}])   # loaded after we started
+    s.df.map_state = lambda: next(states)
+    out = s.look({})
+    assert "You stand in the road" in out["seen"]
+    assert len(looks) == 2          # one to see the loading screen, one after the hook said ready
+    assert len(slept) == 2
+
+
+def test_the_hook_file_beside_dfhack_run(tmp_path):
+    run = tmp_path / "dfhack-run"
+    run.write_text("")
+    df = DFHack([str(run)])
+    assert df.map_state() == {"known": False, "map": False, "at": 0}
+    (tmp_path / "house-state.txt").write_text("map 1798141480\n")
+    assert df.map_state() == {"known": True, "map": True, "at": 1798141480}
+    (tmp_path / "house-state.txt").write_text("none 1798141999\n")
+    assert df.map_state()["map"] is False
