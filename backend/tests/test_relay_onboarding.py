@@ -8,6 +8,7 @@ import pytest
 
 @pytest.mark.unit
 def test_relay_routes_onboarding_demo_with_the_relays_user(monkeypatch):
+    pytest.importorskip("slowapi")  # imports main_sdk, which needs the full runtime deps (CI "full" job)
     import main_sdk
     import websocket_handlers
     seen = {}
@@ -27,6 +28,7 @@ def test_relay_routes_onboarding_demo_with_the_relays_user(monkeypatch):
 
 @pytest.mark.unit
 def test_relay_refuses_onboarding_without_a_user(monkeypatch):
+    pytest.importorskip("slowapi")  # imports main_sdk, which needs the full runtime deps (CI "full" job)
     import main_sdk
     out = asyncio.run(main_sdk.process_relay_chat_message("client-1", "", {"type": "onboarding_demo"}))
     assert out["type"] == "error"
