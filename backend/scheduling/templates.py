@@ -329,7 +329,10 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
         description="Today's lesson in my art school: a drill painted by hand in GIMP and scored, or skipped.",
         action_sequence=["session.lesson"],
         default_duration_minutes=30,
-        estimated_cost_usd=0.30,
+        # Measured 2026-12-24 on claude-haiku-5-5: Eris's two lesson sessions $0.019 mean, $0.026
+        # max (session logs); the value-scale drill's three painting rounds $0.005 (a rehearsal
+        # on a synthetic daemon's ledger). About $0.03 a lesson; $0.05 leaves headroom.
+        estimated_cost_usd=0.05,
         category="creative",
         available=lambda: _agent_loop_on() and _lessons_on(),
     ),
