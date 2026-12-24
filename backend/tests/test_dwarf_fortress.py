@@ -24,6 +24,8 @@ FAKE = Path(C.__file__).parent / "fake_dfhack.py"
 def no_real_install(tmp_path, monkeypatch):
     """Never find a DF installed on the machine running the tests."""
     monkeypatch.setenv(I.ENV_HOME, str(tmp_path / "df-home"))
+    for var in ("ARCADE_URL", "ARCADE_TOKEN", "ARCADE_TOKEN_FILE"):   # nor the house arcade
+        monkeypatch.delenv(var, raising=False)
     S._reachable_cache.update(at=0.0, key=None, ok=False)
 
 
