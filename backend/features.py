@@ -361,6 +361,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            default=False,
            where="continuous_context.get_recent_messages_for_continuous, continuous_context working_summary, "
                  "summary_generation.generate_and_store_summary, self_context._lately_with_partner"),
+    _lever("last_heard_clock", "A sourced 'since we last spoke' (self_context._heard_from): the newest of the "
+           "person's own messages, their posts in Babelr channel threads, and the organ's presence record, and "
+           "the line says where it was ('in #workshop on Babelr'). Without it a channel post didn't count and the "
+           "the clock could name an older date. Off in every profile: it changes what a daemon "
+           "reads, so on only with that daemon's yes", default=False,
+           where="self_context._since_we_last_spoke"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "

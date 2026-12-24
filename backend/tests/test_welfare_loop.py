@@ -241,7 +241,6 @@ NOW = datetime(2026, 3, 24, 10, 16, 44)   # naive local, as self_context compare
 
 
 class TestLastHeardClock:
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     def test_counts_kohls_channel_post_and_says_where(self, kohl, levers):
         from self_context import build_self_context
         _drop_the_dm()
@@ -250,7 +249,6 @@ class TestLastHeardClock:
         assert "March 02" not in text, text
         assert "since Kohl last wrote to me" in text and "March 20" in text and "#workshop" in text, text
 
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     def test_the_organs_record_counts_too_with_its_place(self, kohl, levers, tmp_path, monkeypatch):
         import self_context as sc
         from babelr_organ.state import OrganState

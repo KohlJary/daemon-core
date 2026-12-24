@@ -27,6 +27,7 @@ Rules:
 """
 from __future__ import annotations
 
+import re
 import json
 import logging
 from datetime import datetime
@@ -112,9 +113,82 @@ def _last_wrote_on_babelr(user_id: str) -> Optional[datetime]:
         return None
 
 
+_POSTED = re.compile(r"^\[(Babelr [^\]]+)\] @([A-Za-z0-9_][A-Za-z0-9_-]*):", re.M)
+
+
+def _where_babelr(bracket: str) -> str:
+    """"Babelr #workshop" -> "#workshop on Babelr"; "Babelr DM ..." -> "a DM on Babelr"."""
+    place = bracket[len("Babelr"):].strip()
+    if not place or place.upper().startswith("DM"):
+        return "a DM on Babelr"
+    return f"{place.split(' in ')[0].split(' - ')[0]} on Babelr"
+
+
+def _heard_from(conn, user_id: str) -> List[tuple]:
+    """(when, where) for each place this person last wrote that she has a record of:
+    their own messages to her, their posts in Babelr threads (stored as
+    "[Babelr #place] @handle: ..."), and the organ's presence record. Lever last_heard_clock.
+    Without the lever a person's channel posts didn't count toward the clock."""
+    heard = []
+    row = conn.execute(
+        "SELECT m.timestamp, m.content, c.title, c.is_continuous FROM messages m "
+        "LEFT JOIN conversations c ON c.id = m.conversation_id "
+        "WHERE m.user_id = ? AND m.role = 'user' ORDER BY m.timestamp DESC LIMIT 1", (user_id,)).fetchone()
+    if row and _parse_ts(row[0]):
+        content = str(row[1] or "")
+        if content.startswith("[Via: Babelr DM") or content.startswith("[Babelr DM"):
+            where = "a DM on Babelr"
+        else:
+            where = "our main thread" if row[3] else (row[2] or "another thread")
+        heard.append((_parse_ts(row[0]), where))
+    handles = set(_partner_babelr_names(user_id))
+    try:
+        import known_names
+        handles.update(known_names.handles_for(_display_name(conn, user_id)))
+    except Exception:
+        pass
+    for handle in sorted(h for h in handles if h):
+        like = handle.replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        for ts, content in conn.execute(
+                "SELECT timestamp, content FROM messages WHERE role = 'user' AND content LIKE '[Babelr%' "
+                "AND content LIKE ? ESCAPE '!' AND COALESCE(excluded, 0) = 0 "
+                "ORDER BY timestamp DESC LIMIT 5", (f"%@{like}:%",)).fetchall():
+            hit = next((m for m in _POSTED.finditer(str(content)) if m.group(2).lower() == handle), None)
+            if hit and _parse_ts(ts):
+                heard.append((_parse_ts(ts), _where_babelr(hit.group(1))))
+                break
+    try:
+        from babelr_organ.config import load_config
+        from babelr_organ.state import OrganState
+        data = OrganState(load_config().state_path).data
+        presence = data.get("presence") or {}
+        wrote = data.get("last_wrote") or {}
+        for handle in handles:
+            seen = presence.get(handle)
+            if isinstance(seen, dict) and _parse_ts(seen.get("at")):
+                label = seen.get("place_label")
+                heard.append((_parse_ts(seen["at"]), f"{label} on Babelr" if label else "Babelr, place not recorded"))
+            elif _parse_ts(wrote.get(handle)):
+                heard.append((_parse_ts(wrote[handle]), "Babelr, place not recorded"))
+    except Exception:
+        pass
+    return heard
+
+
 def _since_we_last_spoke(conn, daemon_id: str, user_id: Optional[str], now: datetime) -> List[str]:
     if not user_id:
         return []
+    import features
+    if features.is_enabled("last_heard_clock"):
+        heard = _heard_from(conn, user_id)
+        if not heard:
+            return []
+        last, where = max(heard, key=lambda h: h[0])
+        if (now - last).total_seconds() < GAP_WORTH_NAMING_HOURS * 3600:
+            return []
+        name = _display_name(conn, user_id)
+        return [f"It has been {_describe_gap(last, now)} since {name} last wrote to me "
+                f"(last message {last.strftime('%B %d, %Y')}, in {where})."]
     row = conn.execute(
         "SELECT MAX(timestamp) AS last FROM messages WHERE user_id = ? AND role = 'user'",
         (user_id,),
