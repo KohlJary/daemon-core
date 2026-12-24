@@ -180,6 +180,14 @@ end/death detector, a save directory, and its macros.
   `house-roguelikes` image, saves per daemon) as pty sessions: start, screen, send (at most
   30 keys), end. One session per game, the save name is the daemon's own. The arcade moves
   keys and screens; the senses stay in the vessel.
+- **Recordings** (2026-12-24): the arcade records each session (a DF lease as video, a
+  terminal session as screen frames) with the vessel's feed beside it. `games/feed.py`
+  sends every event it writes locally to the arcade's `POST /feed` when `ARCADE_URL` is set:
+  a private note is a flag with no text, the end carries the summary and `share_ok`, and
+  the daemon's sharing choice rides along for the arcade's readers (Babelr) to apply. A
+  failed post is logged once and never stops the game. Both sessions send the end before
+  they release DF or close the game, so it lands in that session's recording. The read
+  API and the storage layout are in `~/house/arcade/README.md`, "Recordings".
 - **`term_game/`**: the pty runner, the NetHack and DCSS screen parsers, and `senses.changes`
   (triggers and the narrative of what changed). `backend.py` runs a game locally (the host's
   NetHack only) or through the arcade (`ARCADE_URL`).
