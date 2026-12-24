@@ -348,7 +348,10 @@ async def run_conversation(
     status = turn_lines(getattr(client, "provider", provider), model, sites=("chat",))
     if status:
         turn.append(status)
-    turn.append(render_seam(spec, trigger, tool_names, findable))
+    # Said for this house (house_identity.for_this_house): the seam's tool lines and the
+    # channel words name Kohl and Chapter House (reference daemon on Babelr, 2026-12-24).
+    from house_identity import for_this_house
+    turn.append(for_this_house(render_seam(spec, trigger, tool_names, findable)))
     if working_toward is None:
         working_toward = await working_toward_block()
     if working_toward:

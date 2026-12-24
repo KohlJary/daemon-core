@@ -88,3 +88,17 @@ def test_an_unknown_handle_stays_as_configured(monkeypatch):
     import house_identity
     monkeypatch.setenv("CASS_HOUSE_PERSON", "ada")
     assert house_identity.house_person() == "ada"
+
+
+@pytest.mark.unit
+def test_the_organ_attends_to_this_houses_person(people_file, monkeypatch):
+    from babelr_organ.config import load_config
+    monkeypatch.delenv("BABELR_ATTEND_FROM", raising=False)
+    monkeypatch.delenv("CASS_HOUSE_PERSON", raising=False)
+    assert load_config(people_file.parent).attend_from == "jaryk"    # Kohl's house: Kohl is @jaryk
+    monkeypatch.setenv("CASS_HOUSE_PERSON", "jaryk")
+    assert load_config(people_file.parent).attend_from == "jaryk"
+    monkeypatch.setenv("CASS_HOUSE_PERSON", "ada")                   # no people.json entry: as configured
+    assert load_config(people_file.parent).attend_from == "ada"
+    monkeypatch.setenv("BABELR_ATTEND_FROM", "@Someone")
+    assert load_config(people_file.parent).attend_from == "someone"

@@ -76,6 +76,17 @@ def name_for(handle: str) -> Optional[str]:
     return None
 
 
+def babelr_handle(name: str) -> Optional[str]:
+    """The person's first Babelr username in people.json ("Kohl" -> "jaryk"), or None."""
+    n = (name or "").strip().lstrip("@").lower()
+    for person in load().values():
+        names = {str(x).strip().lstrip("@").lower()
+                 for x in [person.get("name"), *(person.get("babelr") or []), *(person.get("also") or [])] if x}
+        if n in names and person.get("babelr"):
+            return str(person["babelr"][0]).lstrip("@")
+    return None
+
+
 def _line(person: dict) -> str:
     name = str(person["name"]).strip()
     role = str(person.get("role") or "").strip()
