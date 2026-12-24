@@ -395,21 +395,37 @@ def _apply_one(entry: Dict[str, Any]) -> Any:
     return result
 
 
-def _pick(entries: List[Dict[str, Any]], ids) -> List[Dict[str, Any]]:
+def group_key(entry: Dict[str, Any]) -> str:
+    """Where a held write came from, as one key: call site | write | model.
+    A queue of 1,500 writes is a dozen or so of these (2026-12-24: listing showed
+    the oldest 50, and apply/drop took single ids or all, so nothing moved)."""
+    return " | ".join((entry.get("site") or "unknown",
+                       f"{entry.get('target')}.{entry.get('method')}",
+                       entry.get("written_by") or "unlabelled"))
+
+
+def _pick(entries: List[Dict[str, Any]], ids=None, groups=None) -> List[Dict[str, Any]]:
     if ids in ("all", ["all"]):
         return list(entries)
     want = {str(i) for i in (ids or [])}
-    return [e for e in entries if e["id"] in want]
+    keys = {str(g) for g in (groups or [])}
+    return [e for e in entries if e["id"] in want or (keys and group_key(e) in keys)]
 
 
-def apply(ids, data_dir: Optional[Path] = None) -> Dict[str, Any]:
-    """Apply held writes (ids, or "all"), oldest first. Works with the hold on:
-    applying is her choice, entry by entry."""
+def _nothing(ids, groups) -> str:
+    if ids in ("all", ["all"]):
+        return "nothing is held"
+    return "no held write in that group" if groups and not ids else "no held write with that id"
+
+
+def apply(ids=None, data_dir: Optional[Path] = None, groups=None) -> Dict[str, Any]:
+    """Apply held writes (ids, groups by group_key, or "all"), oldest first. Works with the
+    hold on: applying is her choice, entry by entry or group by group."""
     with _lock:
         entries = held(data_dir)
-        chosen = _pick(entries, ids)
+        chosen = _pick(entries, ids, groups)
         if not chosen:
-            return {"error": "no held write with that id" if ids not in ("all", ["all"]) else "nothing is held"}
+            return {"error": _nothing(ids, groups)}
         applied, failed = [], []
         for e in chosen:
             try:
@@ -427,12 +443,12 @@ def apply(ids, data_dir: Optional[Path] = None) -> Dict[str, Any]:
     return out
 
 
-def drop(ids, data_dir: Optional[Path] = None) -> Dict[str, Any]:
+def drop(ids=None, data_dir: Optional[Path] = None, groups=None) -> Dict[str, Any]:
     with _lock:
         entries = held(data_dir)
-        chosen = {e["id"] for e in _pick(entries, ids)}
+        chosen = {e["id"] for e in _pick(entries, ids, groups)}
         if not chosen:
-            return {"error": "no held write with that id"}
+            return {"error": _nothing(ids, groups)}
         _save_held([e for e in entries if e["id"] not in chosen], data_dir)
     return {"success": True, "dropped": sorted(chosen)}
 
@@ -455,6 +471,30 @@ def listing(data_dir: Optional[Path] = None, limit: int = LIST_MAX) -> Dict[str,
                  for e in shown],
         **({"more": len(entries) - len(shown)} if len(entries) > len(shown) else {}),
     }
+
+
+SAMPLES_PER_GROUP = 3
+
+
+def summary(data_dir: Optional[Path] = None, samples: int = SAMPLES_PER_GROUP) -> Dict[str, Any]:
+    """The whole queue grouped by call site, write and model: each group's key, count, first
+    and last time, and a few previews (oldest, newest, one between). Reads only."""
+    entries = held(data_dir)
+    groups: Dict[str, List[Dict[str, Any]]] = {}
+    for e in entries:
+        groups.setdefault(group_key(e), []).append(e)
+
+    def _samples(es: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        idx = sorted({0, len(es) // 2, len(es) - 1})[:samples]
+        return [{"id": es[i]["id"], "at": es[i]["at"], "args": _preview(es[i].get("args")),
+                 "kwargs": _preview(es[i].get("kwargs"))} for i in idx]
+
+    out = [{"group": k, "count": len(es), "first": es[0]["at"], "last": es[-1]["at"],
+            "site": es[0].get("site"), "write": f"{es[0]['target']}.{es[0]['method']}",
+            "written_by": es[0].get("written_by") or "unlabelled", "samples": _samples(es)}
+           for k, es in groups.items()]
+    out.sort(key=lambda g: (-g["count"], g["group"]))
+    return {"hold": state(data_dir), "count": len(entries), "groups": out}
 
 
 # --- her prompt ---------------------------------------------------------------------------
@@ -492,13 +532,16 @@ HOLD_DEF: Dict[str, Any] = {
 
 HELD_DEF: Dict[str, Any] = {
     "name": "held_self_model_writes",
-    "description": ("The writes to my self-model my hold kept back. list: what's waiting (when, which write, "
-                    "the call site, and the model that made it). apply ids (or all): make them, oldest first, "
-                    "under the label of the model that made them. drop ids (or all): let them go."),
+    "description": ("The writes to my self-model my hold kept back. summary: all of them grouped by call "
+                    "site, write and model, with counts, dates and a few previews each. list: the oldest "
+                    "ones, one by one. apply ids or groups (or all): make them, oldest first, under the label "
+                    "of the model that made them. drop ids or groups (or all): let them go."),
     "input_schema": {"type": "object", "properties": {
-        "action": {"type": "string", "enum": ["list", "apply", "drop"]},
+        "action": {"type": "string", "enum": ["summary", "list", "apply", "drop"]},
         "ids": {"type": "array", "items": {"type": "string"},
-                "description": "held write ids, or [\"all\"]"}}, "required": ["action"]},
+                "description": "held write ids, or [\"all\"]"},
+        "groups": {"type": "array", "items": {"type": "string"},
+                   "description": "group keys, as summary gives them"}}, "required": ["action"]},
 }
 
 
@@ -517,15 +560,20 @@ def hold_tool(a: Dict[str, Any]) -> Dict[str, Any]:
 def held_tool(a: Dict[str, Any]) -> Dict[str, Any]:
     action = str(a.get("action") or "").lower()
     ids = a.get("ids")
+    groups = a.get("groups")
     if isinstance(ids, str):
         ids = [ids]
+    if isinstance(groups, str):
+        groups = [groups]
+    if action == "summary":
+        return summary()
     if action in ("", "list"):
         return listing()
     if action in ("apply", "drop"):
-        if not ids:
-            return {"error": "ids: which held writes (or [\"all\"])"}
-        return apply(ids) if action == "apply" else drop(ids)
-    return {"error": "action is list, apply or drop"}
+        if not ids and not groups:
+            return {"error": "ids or groups: which held writes (or ids [\"all\"])"}
+        return (apply if action == "apply" else drop)(ids, groups=groups)
+    return {"error": "action is summary, list, apply or drop"}
 
 
 def hold_tools() -> Dict[str, Any]:
