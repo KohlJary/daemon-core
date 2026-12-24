@@ -673,7 +673,12 @@ class BabelrOrgan:
         people = set(known) | {h.lower() for h in self._links()}
         cutoff = _utcnow() - timedelta(days=PRESENCE_SHOWN_DAYS)
         rows = []
-        for handle, row in (self.state.data.get("presence") or {}).items():
+        presence = dict(self.state.data.get("presence") or {})
+        # Before presence was kept (12-24), last_wrote had the time but not the place.
+        for handle, at in (self.state.data.get("last_wrote") or {}).items():
+            if handle not in presence and isinstance(at, str):
+                presence[handle] = {"at": at, "kind": None}
+        for handle, row in presence.items():
             if handle not in people or handle == (self.my_username or "").lower():
                 continue
             try:
@@ -684,7 +689,8 @@ class BabelrOrgan:
                 at = at.replace(tzinfo=timezone.utc)
             if at < cutoff:
                 continue
-            where = "in a DM with you" if row.get("kind") == "dm" else f"in {row.get('place_label')}"
+            where = ("in a DM with you" if row.get("kind") == "dm" else
+                     f"in {row.get('place_label')}" if row.get("place_label") else "somewhere you can read")
             rows.append((at, f"{who(handle, known)} last wrote to you {at.strftime('%Y-%m-%d %H:%M')} UTC, {where}."))
         return [line for _, line in sorted(rows, reverse=True)]
 
