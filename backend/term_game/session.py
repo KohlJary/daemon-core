@@ -262,15 +262,17 @@ class Session:
                                         any(w in m for m in self.run["game_messages"][-8:]) for w in DIED)
             self.run["ending"] = ("I died" if died else "the game ended" if self.saw_end
                                   else "I saved and left; my character is still there")
+        if summary:
+            self.run["summary"] = " ".join(str(summary).split())[:2000]
+        # The end event before the session closes: the arcade files it with its recording.
+        self.feed.end(self.run.get("summary"), self.session_ok)
+        if self.game is not None:
             try:
                 self.run["closed"] = self.backend.end()
             except GameError as e:
                 self.run["errors"].append(str(e))
-        if summary:
-            self.run["summary"] = " ".join(str(summary).split())[:2000]
         self.run["ended"] = _now()
         self.run["sharing"] = self.sharing
-        self.feed.end(self.run.get("summary"), self.session_ok)
         return remember(self.run, memory, base=self.data_dir)
 
 
