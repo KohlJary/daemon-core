@@ -1291,3 +1291,13 @@ class TestCrossRoomPresence:
         assert "secret plan" not in prompt
         # Someone who isn't one of the house's people isn't listed.
         assert not any("robokohl" in l for l in context["presence"])
+
+    def test_a_time_kept_before_presence_still_counts(self, make_organ, tmp_path, monkeypatch):
+        known = tmp_path / "known_as.json"
+        known.write_text('{"jaryk": "Kohl"}')
+        monkeypatch.setenv("BABELR_KNOWN_AS", str(known))
+        organ = make_organ()
+        now = organ_mod._utcnow().isoformat()
+        organ.state.data["last_wrote"] = {"jaryk": now}
+        [line] = organ._presence_lines()
+        assert line.startswith("@jaryk (Kohl) last wrote to you ") and line.endswith("somewhere you can read.")
