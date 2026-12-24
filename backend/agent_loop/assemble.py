@@ -102,6 +102,11 @@ def _kernel(daemon_id: Optional[str]) -> str:
     return get_temple_codex_kernel(daemon_id=daemon_id)
 
 
+def _for_this_house(text: str) -> str:
+    from house_identity import for_this_house
+    return for_this_house(text)
+
+
 def _house_people() -> Optional[str]:
     from features import is_enabled
     if not is_enabled("prompt_house_people"):
@@ -236,7 +241,8 @@ def assemble(
         Section("kernel", _kernel(daemon_id), 0, never_cut=True),
         # Who the house's people are (house config): @jaryk is Kohl. Never cut.
         _built("house_people", 0, _house_people, never_cut=True),
-        Section("seam", render_seam(spec, trigger, tool_names, findable), 0, never_cut=True),
+        # Said for this house: the seam's tool lines named Kohl and Chapter House to every daemon.
+        Section("seam", _for_this_house(render_seam(spec, trigger, tool_names, findable)), 0, never_cut=True),
         # Her agenda is in every turn that has her workspace (C6); it's capped
         # in length by agenda_section, never cut for budget.
         _built("agenda", 1, lambda: _agenda(spec, workspace), never_cut=True),
