@@ -290,7 +290,7 @@ Places the map can't read literally:
 - `scheduling/day_phase.py:318`: StateDelta(event=...) with a computed event name
 - `session_runner.py:413`: StateDelta(emotional_delta=...) built elsewhere
 - `state_bus.py:162`: emit_event() with a computed event name
-- `websocket_handlers.py:515`: StateDelta(emotional_delta=...) built elsewhere
+- `websocket_handlers.py:554`: StateDelta(emotional_delta=...) built elsewhere
 - `wonderland/world_simulation.py:101`: _emit_event() with a computed event name
 - `wonderland/world_simulation.py:242`: _emit_event() with a computed event name
 - `wonderland/world_simulation.py:263`: _emit_event() with a computed event name
