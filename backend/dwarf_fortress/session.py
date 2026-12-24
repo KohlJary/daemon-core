@@ -159,11 +159,12 @@ class Session:
         if self.game is None:
             return {"remembered": False}
         self.game.look()   # the last of DF's messages
-        if hasattr(self.df, "release"):
-            self.df.release()   # the arcade's lease: DF is free for another daemon now
         run = self.game.end(summary)
         run["sharing"] = self.sharing
+        # The end event before the lease goes: the arcade files it with the lease's recording.
         self.feed.end(run.get("summary"), self.session_ok)
+        if hasattr(self.df, "release"):
+            self.df.release()   # the arcade's lease: DF is free for another daemon now
         return remember(run, memory, base=self.data_dir)
 
 
