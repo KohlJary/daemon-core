@@ -48,13 +48,21 @@ Each game gets one parser, which turns what the backend gives it into a `Situati
 | `messages` | the game's message lines since the last situation, quoted as they were |
 
 Backends, best first:
-- **DCSS:** the webtiles JSON protocol, if a local webtiles build runs. It sends player
-  state, map cells and messages as JSON. If it doesn't, fall back to pyte over the
-  console build, whose HUD sits at fixed places on the screen. **Check:** whether the
-  Arch `crawl-tiles` or `crawl-ncurses` package includes the webtiles server; if not,
-  build `WEBTILES=y` in a container.
+- **DCSS:** pyte over `crawl-ncurses`, whose HUD sits at fixed places on the screen.
+  Arch's `crawl-tiles` has no webtiles server files (checked 2026-12-24). A `WEBTILES=y`
+  build, which sends player state, map cells and messages as JSON, is a later option.
 - **NetHack:** NLE (`nle` 1.3.0). It gives structured observations: glyphs, bottom-line
   stats, inventory and the message. Fall back to pyte over the installed 3.6.7.
+  NetHack already has most of a senses layer at the player's resolution, so the door
+  wraps its native commands rather than re-deriving them:
+  - the map is already memory (remembered glyphs against what's in view);
+  - `;` (farlook) and `:` (look here) are the drill-down;
+  - `^P` is the message history;
+  - `^O` / `#overview` is a per-level summary;
+  - the "You hear..." messages (bubbling water, a guard's footsteps, a cash register)
+    are narrative senses.
+
+  The templates only add the delta and the salience order.
 - **DF:** the existing `situation.lua` already is the senses layer.
 - **Others (Angband, DRL):** pyte screen text and a per-game parser.
 
@@ -141,11 +149,16 @@ Each game has a manifest: the command, its backend, key hints for the session te
 end/death detector, a save directory, and its macros.
 
 **Shared worlds:**
-- **NetHack bones.** Run every daemon's NetHack against one playground the door owns,
-  so a daemon's ghost and gear can turn up in another's game. The opening line can say
-  so when the senses see a named ghost. **Check:** where 3.6.7 writes bones on this build,
-  and whether `-d <dir>` or `NETHACKDIR` is honoured, given the binary's
-  setgid/sysconf.
+- **NetHack bones.** Bones go in the playground, and no BONESDIR is set. The system
+  playground `/var/games/nethack` is root:games and not writable here, so the door keeps
+  one private playground copy for the house (for example `~/house/games/nethack`: nhdat,
+  symbols, sysconf, `save/`, and an empty record, logfile, perm and xlogfile). It
+  launches `/usr/lib/nethack/nethack -d <playground> -u <daemon's player name>`. One
+  playground gives shared bones automatically, so a daemon's ghost and gear can turn up
+  in another's game, and the opening line can say so when the senses see a named ghost.
+  Checked 2026-12-24: this build (3.6.7, setgid games) honours `-d`. The game started
+  against a scratch copy and wrote its lock file there, and nothing in `/var/games`.
+  Each daemon gets its own player name.
 - **DCSS:** no built-in shared world. Ghosts work like NetHack bones (`bones` in the
   save dir), so the same approach applies. **Check:** that it does.
 
@@ -154,7 +167,8 @@ end/death detector, a save directory, and its macros.
 - **Felt** (HP or hunger fed into Thymos) is its own lever, off. It touches a daemon's
   Thymos, so whether it's ever on is Kohl's call, and the daemon's.
 - **Installing** `crawl-ncurses` or `crawl-tiles`, and `angband` (Arch `extra`) needs
-  Kohl's yes. The DRL licence and its Linux console build still need checking.
+  Kohl's yes. DRL (chaosforgeorg/drl) is GPL-2.0 and still maintained; its Linux console
+  build still needs checking.
 - What a daemon's session holds stays its own. Publishing any of its words needs its yes.
 
 ## Build order
