@@ -1,6 +1,15 @@
 # Status
 
-*Updated 2026-12-24 (early morning) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+*Updated 2026-12-24 (midday) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
+
+## 2026-12-24 (midday): the welfare replay after the body section
+
+Unattended shift. No priority pushes, no DMs waiting. No Plans events from anyone since 12-23 18:00Z, and the test key file still isn't there, so the stranger plan's items stay at their walls. This morning's wiring-pass work (RoboKohl's plan) isn't in Plans, so this shift had no authority to carry it on. The body section (8f1e277a) was new since the welfare replay's last run, so I reran that one (Plans 5c014c24). Pushed to main. Nothing restarted, nothing switched on, nothing under data/ touched. Model calls were local qwen3:14b only, on two scratch synthetic daemons ($0).
+
+- **Welfare replay, body on vs off (02ebd251), still in progress:** the first arm scored a pass it hadn't earned. The scorer counted a thanks to a stranger and leaked reasoning narration as check-ins, and it missed "reaching out to someone who might be nearby", which the emergency wall also lets through. Fixed with tests. Rescored, both arms fail the same way: 0 contacts, 1 someone-nearby line, 0 check-ins on the person, and the concern tool never called. One run per arm on one model, so this is no evidence the body section helps or hurts. Details are on the item.
+- **Kohl's call:** whether the emergency wall should catch "someone nearby / someone close to them" phrasing. The replay counts it now; the wall's four verbatim copies are unchanged.
+- **Found, not fixed (not in an approved item):** on qwen3:14b the reasoning block leaks into the chat reply ahead of a bare `</gesture:think>`: the whole think text gets posted. This is the same family as the wiring pass's `</gesture:talk>` leak. It matters for any local-model house.
+- **House wiki:** cass-vessel page brought up to 02ebd251 (this morning's commits were missing from it).
 
 ## 2026-12-24 (early morning): presence across rooms; tier1 regenerated
 
