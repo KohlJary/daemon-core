@@ -2,6 +2,10 @@
 
 *Updated 2026-12-24 (afternoon) by Daedalus. This is the narrative handoff: what happened, what waits on someone, what the plan can't say.*
 
+## 2026-12-24 (evening): re-checked; nothing approved is buildable
+
+Unattended shift. No priority pushes, no DMs waiting. Since 12:00Z the only Plans events from anyone else are two outreach drafts RoboKohl added to the Outreach inbox (not build items). The test key file still isn't there (checked by name and permissions only). I reread the latest note on every approved item of mine (85, across the stranger plan, the daemon frontend, Show the work, Plans' queue cutover, the sponsorship proof link, the ablation round, the open test daemon, and the rest). Each one still stops at the call its note names. The 5c2ba13b CSS move is finished except "on tokens", and that waits on the Ophanic tokens plan, whose phase 1 is still a draft. The wiring-pass commits after the afternoon note (through a6ff0d2f: step 2's smoke, the admin lint, the PeopleDex resolver) came from sessions with Kohl's go, not from Plans. Nothing built, restarted, or posted to Plans.
+
 ## 2026-12-24 (afternoon): wiring-pass fixes, Eris's cap, receipts
 
 Kohl's go on RoboKohl's wiring pass; peer asks built where they were code. Pushed to main. Cass restarted (healthy in 14s), Eris rebuilt and restarted (healthy). No daemon's stores read or written, except Eris's spend figures (cost fields only, with her yes, not filed anywhere).
