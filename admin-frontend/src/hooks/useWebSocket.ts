@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authContextValue';
 
 const getApiBase = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
@@ -246,7 +246,7 @@ export function useWebSocket(): UseWebSocketReturn {
         }
         break;
 
-      case 'response':
+      case 'response': {
         setIsThinking(false);
         setThinkingStatus(null);
         // Always remove thinking placeholder
@@ -296,6 +296,7 @@ export function useWebSocket(): UseWebSocketReturn {
           }));
         }
         break;
+      }
 
       case 'error':
         setIsThinking(false);

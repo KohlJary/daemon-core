@@ -41,6 +41,13 @@ BUDGET_CATEGORY = {
 }
 
 
+def _note_picks(source: str, units) -> None:
+    """Templates chosen, into the dark-house pick ledger (lever dark_house_report)."""
+    from dark_house.ledger import record_pick
+    for u in units or ():
+        record_pick(getattr(u, "template_id", None), source)
+
+
 def budget_category(template_category: str) -> str:
     return BUDGET_CATEGORY.get(template_category, "reflection")
 
@@ -307,14 +314,17 @@ class SchedulingDecisionEngine:
             if is_enabled("agent_loop"):
                 from .day_turn import plan_day_in_turn
                 try:
-                    return await plan_day_in_turn(
+                    plan = await plan_day_in_turn(
                         session_runner, candidates, phases, context.remaining_budget,
                         getattr(self, "_unavailable", None) or (),
                         budget_by_category=dict(getattr(context, "budget_by_category", None) or {}))
+                    _note_picks("day_plan", [u for units in (plan or {}).values() for u in units])
+                    return plan
                 except Exception as e:
                     logger.error(f"Her planning turn failed, using the one-shot planner: {e}")
 
         plan = await self._plan_day_with_llm(phases, candidates, context)
+        _note_picks("day_plan", [u for units in (plan or {}).values() for u in units])
         return plan
 
     async def _plan_day_with_llm(
@@ -562,12 +572,22 @@ class SchedulingDecisionEngine:
             # reached her menu.
             category = budget_category(template.category)
             category_budget = context.budget_by_category.get(category, 0)
-            if template.cost() > category_budget:
+            from agent_loop.wakes import OWN_ALLOWANCE, budget_refusal
+            if template_id in OWN_ALLOWANCE:
+                # Its own daily allowance, not the share (games, lessons: 2026-12-24).
+                refused = budget_refusal(template_id)
+                if refused:
+                    self._unavailable.append(f"{template.name} ({refused.removeprefix('Not started: ')})")
+                    continue
+            elif template.cost() > category_budget:
                 # Named to her, with the arithmetic (her ask, 2026-11-18), not
                 # silently left off.
                 self._unavailable.append(
                     f"{template.name} (needs ${template.cost():.2f}; {category} has "
                     f"${category_budget:.2f} left today)")
+                from dark_house.ledger import record_refusal
+                record_refusal(category, template.cost(), why="left off the menu: over its category's share",
+                               remaining_usd=category_budget, what=template_id)
                 continue
 
             # Check idle requirement
@@ -890,6 +910,7 @@ class SchedulingDecisionEngine:
                         work_unit.motivation = data.get("motivation", "")
                         self._name_drive(work_unit, data.get("drive"))
                         self._record_drives("decide_next_work", [work_unit])
+                        _note_picks("decision", [work_unit])
                         return work_unit
 
         except json.JSONDecodeError:
@@ -899,6 +920,7 @@ class SchedulingDecisionEngine:
         if candidates:
             work_unit = candidates[0].work_unit
             work_unit.motivation = "Chosen as most relevant option"
+            _note_picks("decision_fallback", [work_unit])
             return work_unit
 
         return None

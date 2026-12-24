@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useWonderlandSession } from '../hooks/useWonderlandSession';
-import { useDaemon } from '../context/DaemonContext';
+import { useDaemon } from '../context/daemonContextValue';
 import './Wonderland.css';
 
 export function Wonderland() {

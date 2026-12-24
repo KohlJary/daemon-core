@@ -39,6 +39,7 @@ export function SelfDevelopment() {
   useEffect(() => {
     const tabParam = searchParams.get('tab') as TabId;
     if (tabParam && tabs.some((t) => t.id === tabParam)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- URL ?tab= param seeds local tab state, which the tab buttons also set
       setActiveTab(tabParam);
     }
   }, [searchParams]);

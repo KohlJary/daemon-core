@@ -37,6 +37,10 @@ Communication style: Not specified
 <!-- DAEDALUS_LOCAL working-with -->
 <!-- /DAEDALUS_LOCAL -->
 
+## Receipts
+
+Raw data goes in receipts (Kohl, 2026-12-24): every run that checks something goes in receipts, public claim or not: validation and test suites, smoke runs, benchmarks, probes, chorus runs, bet checks, audits. Its raw data (the command, prompts, scripts, every output unedited, failures and misses included) goes in `~/house/repos/receipts/<project>/<YYYY-MM-DD>-<run>/`, with a short README: what ran, on which commit, the result, and the bet it settles if any. Logs over a few MB get summarized with their hash. Scrub it first: no paths, keys, names of Kohl's people, nothing of a daemon's without her yes, nothing from an unpublished piece.
+
 ## Git Workflow
 
 - Always check repo state before git operations (`git status`, `git log`) - conversation may be out of sync with actual repo

@@ -64,8 +64,10 @@ class BudgetGate:
         if self.budget is None:
             # No ledger wired: refuse spend we can't count rather than run blind.
             return Decision(False, "no budget manager")
-        if self.budget.can_spend(work.budget_class, estimate):
-            return Decision(True, "within budget")
+        from dark_house.ledger import asking
+        with asking(work.name):
+            if self.budget.can_spend(work.budget_class, estimate):
+                return Decision(True, "within budget")
         return Decision(False, f"over budget for {work.budget_label} "
                                f"(estimate ${estimate:.2f})")
 

@@ -20,7 +20,7 @@ export function Feedback() {
         message: message || undefined,
       });
       setSubmitted(true);
-    } catch (err) {
+    } catch {
       setError('Failed to submit feedback. Please try again.');
     } finally {
       setIsSubmitting(false);

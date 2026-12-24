@@ -442,7 +442,7 @@ def _run_action(activity, managers):
 # social sessions, her Wonderland visits) have no legacy path to compare against.
 LOOP_ONLY_ACTIVITIES = {"day_planning", "homepage", "social", "wonderland", "long_term_planning",
                         "change_proposals", "kohl_blog", "new_capabilities", "workshop", "respond", "reactive",
-                        "listening", "mixtape", "dwarf_fortress", "lesson", "standup"}
+                        "listening", "mixtape", "dwarf_fortress", "term_game", "lesson", "standup"}
 
 
 @pytest.mark.parametrize("activity", sorted(set(ACTIVITY_PACKS) - LOOP_ONLY_ACTIVITIES))
@@ -510,6 +510,8 @@ def test_lever_on_runs_a_session_through_the_turn(session_env, levers):
     expected = session_spec("reflection", chapter_house="babelr_read" in first.tool_names,
                             can_say="say" in first.tool_names,
                             can_wake="wake_me" in first.tool_names).tool_names()
+    import contact_history   # the look-it-up tools every session offers (everywhere_tools)
+    expected += [n for n in contact_history.everywhere_tools() if n not in expected]
     assert seam_tool_names(seam) == first.tool_names == expected
 
     # ... and the write policy runs: tool writes kept (guarded), narrative kept.
@@ -702,7 +704,9 @@ def test_session_finds_and_uses_a_tool_and_promotion_offers_it(session_env, leve
     fake.queue_tool_use("session_complete", {"summary": "Short."})
     result = asyncio.run(run_session_turn(runner, session_type="reflection", max_turns=2,
                                           run_router=router, catalog=catalog, usage_log=log))
-    assert fake.calls[0].tool_names[-1] == "update_wiki_page"
+    import contact_history   # the look-it-up tools every session offers come after the pack's
+    pack = [n for n in fake.calls[0].tool_names if n not in contact_history.everywhere_tools()]
+    assert pack[-1] == "update_wiki_page"
     assert result.promoted_tools == ["update_wiki_page"]
     assert "reached for most through find_tools" in fake.calls[0].system_text
 

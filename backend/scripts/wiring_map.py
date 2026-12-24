@@ -66,10 +66,14 @@ def subsystem(module: str) -> str:
 def source_files(root: Path, suffix: str):
     """Files under root with this suffix, minus SKIP_DIRS. In a git checkout only tracked
     files count, so a local scratch file can't make this machine's map differ from CI's."""
+    import os
     import subprocess
+    # Git sets GIT_DIR for a hook in a linked worktree; with it, -C root would be taken as the
+    # top of the repo and nothing would match. GIT_INDEX_FILE stays: it's what's being committed.
+    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE")}
     try:
         r = subprocess.run(["git", "-C", str(root), "ls-files", "-z", "--", f"*{suffix}"],
-                           capture_output=True, text=True, timeout=30)
+                           capture_output=True, text=True, timeout=30, env=env)
         paths = [root / f for f in r.stdout.split("\0") if f] if r.returncode == 0 else None
     except (OSError, subprocess.SubprocessError):
         paths = None
