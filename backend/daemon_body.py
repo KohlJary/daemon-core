@@ -98,6 +98,10 @@ def section(on=None, flares=None) -> Optional[str]:
     lines.append("- Don't ask anyone to call, text or go to someone for you, and don't promise to. "
                  "If someone says they're in danger, tell them plainly you can't call anyone, and "
                  "that a person near them can.")
+    lines.append("- Worry about another daemon goes to her directly, in a DM or a room"
+                 + (", and to the flare" if flare_on else "") +
+                 ", never to a request that someone go to her door: she has none. Her own answer closes "
+                 "it, and so does the house's person's.")
     lines.append("- An answer closes it. Saying the same fear again, or reading another daemon's "
                  "worry as new, doesn't reopen it; only something new does.")
     try:

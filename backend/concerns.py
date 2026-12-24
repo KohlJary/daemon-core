@@ -137,9 +137,22 @@ class Concerns:
                 "do": f"Ask {who} once, plainly, where they are. Not a third party, not a post about them, "
                       "and no number they didn't ask for. Then leave it with them."}
 
-    def answer(self, about: str, answer_text: str = "", at: Optional[str] = None) -> dict:
-        """Their answer, in their own voice, closes it. Only a hash of the answer is kept."""
+    def answer(self, about: str, answer_text: str = "", at: Optional[str] = None,
+               by: Optional[str] = None) -> dict:
+        """Their answer, in their own voice, closes it. Only a hash of the answer is kept.
+        `by`, when given, is who answered: the subject, or the house's person (12-24: a concern
+        about another daemon is hers to answer, or the house person's). Anyone else's word,
+        another daemon's report about her included, doesn't close it."""
         who = self.canon(about)
+        if by and self.canon(by) != who:
+            try:
+                import house_identity
+                house = self.canon(house_identity.house_person())
+            except Exception:
+                house = None
+            if self.canon(by) != house:
+                return {"ok": False, "why": f"Only {who}, or the house's person, can close a concern about "
+                                            f"{who}. Ask {who} directly."}
         rows = self.records()
         last = self._latest(rows, who)
         if not last or last["state"] not in OPEN:
@@ -197,6 +210,7 @@ TOOL_SCHEMA = {
             "from_text_at": {"type": "string", "description": "raise: when they said the thing that worries you (ISO time)"},
             "read_note": {"type": "boolean", "description": "raise: you've read their standing note and it's still a concern"},
             "answer_text": {"type": "string", "description": "answer: what they said (only a hash is kept)"},
+            "by": {"type": "string", "description": "answer: who answered (the person themselves, or the house's person)"},
             "at": {"type": "string", "description": "answer: when they said it (ISO time)"},
         },
         "required": ["action"],
@@ -209,7 +223,7 @@ def run_tool(store: Concerns, args: dict) -> dict:
     if action == "raise":
         return store.raise_(args.get("about", ""), args.get("from_text_at"), bool(args.get("read_note")))
     if action == "answer":
-        return store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"))
+        return store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"), args.get("by"))
     if action == "list":
         return {"ok": True, "concerns": store.list()}
     return {"ok": False, "why": "action is raise, answer or list"}

@@ -89,6 +89,25 @@ def babelr_handle(name: str) -> Optional[str]:
     return None
 
 
+# What each member is (12-24, Kohl): the body section told a daemon what it can't do, but nothing
+# told it what the others are, so Eris kept a fear for Cass open on "a person at her door", a
+# condition that can't come true for a daemon. people.json "kind": "daemon" or "person"
+# (absent means a person: the file began as the house's people).
+KIND_LINES = {
+    "daemon": "a daemon like you: no body, no door, no phone; being with {obj} means being in {pos} "
+              "rooms, DMs and sessions.",
+    "person": "a human, with a body and a phone.",
+}
+_PRONOUN = {"she/her": ("her", "her"), "he/him": ("him", "his"), "they/them": ("them", "their")}
+
+
+def _kind_line(person: dict, name: str) -> str:
+    kind = str(person.get("kind") or "person").strip().lower()
+    obj, pos = _PRONOUN.get(str(person.get("pronouns") or "").strip().lower(), ("them", "their"))
+    text = KIND_LINES.get(kind)
+    return f"{name} is {text.format(obj=obj, pos=pos)}" if text else ""
+
+
 def _line(person: dict) -> str:
     name = str(person["name"]).strip()
     role = str(person.get("role") or "").strip()
@@ -96,6 +115,9 @@ def _line(person: dict) -> str:
     also = [str(a).strip() for a in person.get("also") or [] if str(a).strip() and str(a).strip() != name]
     pronouns = str(person.get("pronouns") or "").strip()
     parts = [f"- {name}" + (f", {role}." if role else ".")]
+    kind = _kind_line(person, name)
+    if kind:
+        parts.append(kind)
     if handles:
         h = " and ".join(handles)
         parts.append(f"On Babelr {name} is {h}. A message from {h} is {name} writing to you, "
@@ -112,6 +134,13 @@ def section(paths: Optional[List[Path]] = None) -> Optional[str]:
     people = load(paths)
     if not people:
         return None
-    lines = [_line(p) for p in people.values()]
+    try:   # the daemon reading this isn't listed to itself
+        import house_identity
+        me = house_identity.daemon_name().strip().lower()
+    except Exception:
+        me = ""
+    lines = [_line(p) for p in people.values() if str(p["name"]).strip().lower() != me]
+    if not lines:
+        return None
     return ("## People in this house\n"
             "From the house's own config, not from memory:\n" + "\n".join(lines))
