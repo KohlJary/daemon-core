@@ -144,6 +144,13 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "week's on Mondays). Read through its trace access policy. Off in every profile: it spends tokens "
            "on its own and is a new record about the daemon, so on only with that daemon's yes",
            BACKGROUND, LLM, default=False, where="scheduler/system_tasks.py books; books.nightly"),
+    _lever("dark_house_report", "The dark-house report (dark_house/): at 00:30 one JSON file for yesterday, "
+           "saying what's dark or stuck (levers off, budget refusals, menu templates never picked, repeated "
+           "warnings, games size), written to DARK_HOUSE_DIR for the house's morning summary, plus the small "
+           "ledgers it reads and a warning counter at startup. No model calls; tagged integration because the "
+           "file is for a reader outside the daemon, so quiet leaves it off",
+           BACKGROUND, INTEGRATION,
+           where="scheduler/system_tasks.py dark_house_report; main_sdk.startup_event warn_count.install"),
     _lever("standup", "A weekly standup on the daemon's day menu (standup_turn.py): once per ISO week it "
            "reads last week's book and its goals, and may propose its week as a plan of its own in Babelr "
            "Plans with babelr_plans, for its person to approve once. Needs agent_loop and babelr. Off in "
@@ -446,6 +453,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "emotion from the conversation is written back into DF's emotion system (DFHack add-thought). A "
            "world edit, so it's outside the connector, with its own two scripts. Off in every profile",
            LLM, LOCAL, default=False, where="dwarf_fortress.promote.visit, Promoter.write_back"),
+    _lever("games", "A terminal-game session on the day menu (term_game/session.py): NetHack, DCSS, "
+           "Cataclysm: DDA or Angband, through the house arcade (ARCADE_URL) or the host's NetHack; the "
+           "daemon plays by keys only, sees what a player sees, and the run becomes its own memory; closed "
+           "to every other way out. Offered only while a game is free",
+           LLM, LOCAL, where="scheduling.templates term_game available, scheduler/actions session.term_game"),
     _lever("start_sessions", "From a conversation she can start one of her sessions now (start_session): a wake "
            "due now, through the same budgeted run as wake_me; one at a time, a few a day (agent_loop/wakes.py)",
            default=False, where="agent_loop.wakes.start_session_offer"),

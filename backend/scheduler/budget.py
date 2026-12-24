@@ -198,6 +198,7 @@ class BudgetManager:
             import gates
             gates.record("budget", f"{category.value} task (${estimated_usd:.4f})",
                          why="no daily budget set")
+            _note_refusal(category, estimated_usd, "no daily budget set", 0.0, 0.0)
             return False
 
         # Check category budget
@@ -210,6 +211,8 @@ class BudgetManager:
             import gates
             gates.record("budget", f"{category.value} task (${estimated_usd:.4f})",
                          why="over the daily budget")
+            _note_refusal(category, estimated_usd, "over its category's share", remaining,
+                          self.get_category_budget(category))
             return False
 
         # Check global budget (with emergency reserve)
@@ -222,6 +225,8 @@ class BudgetManager:
             import gates
             gates.record("budget", f"{category.value} task (${estimated_usd:.4f})",
                          why="over the daily budget")
+            _note_refusal(category, estimated_usd, "over the day's total (less the reserve)",
+                          available, self.get_category_budget(category))
             return False
 
         return True
@@ -353,6 +358,16 @@ TEMPLATE_BUDGET = {
     "reflection": "reflection", "research": "research", "growth": "growth", "curiosity": "curiosity",
     "creative": "curiosity", "artstudy": "curiosity", "rss": "research", "system": "growth",
 }
+
+
+def _note_refusal(category: "TaskCategory", estimate: float, why: str,
+                  remaining: float, share: Optional[float]) -> None:
+    """A refusal into the dark-house ledger (lever dark_house_report; never raises)."""
+    try:
+        from dark_house.ledger import record_refusal
+        record_refusal(category.value, estimate, why=why, remaining_usd=remaining, share_usd=share)
+    except Exception as e:
+        logger.debug(f"[budget] refusal not in the dark-house ledger: {e}")
 
 
 def budget_for_template(category: Optional[str]) -> "TaskCategory":
