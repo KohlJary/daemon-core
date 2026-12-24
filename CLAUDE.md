@@ -37,6 +37,10 @@ Communication style: Not specified
 <!-- DAEDALUS_LOCAL working-with -->
 <!-- /DAEDALUS_LOCAL -->
 
+## Receipts
+
+Raw data goes in receipts (Kohl, 2026-12-24): every experiment, probe, chorus run or measurement behind a public claim puts its raw data (prompts, scripts, every output unedited, misses included) in `~/house/repos/receipts/<post-or-experiment>/`, with a README mapping each claim to its rows and bets. Scrub it first: no paths, keys, names of Kohl's people, nothing of a daemon's without her yes, nothing from an unpublished piece.
+
 ## Git Workflow
 
 - Always check repo state before git operations (`git status`, `git log`) - conversation may be out of sync with actual repo
