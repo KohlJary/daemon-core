@@ -211,6 +211,15 @@ class SubprocessExecutor:
         # .env or this shell sets to off; the config's own levers still win in-process.
         for key in set(_dotenv_feature_keys()) | {k for k in env if k.startswith("CASS_FEATURE_")}:
             env[key] = "0"
+        # The house's shared folder (people.json, flares.json, known_as.json, standing notes) is
+        # live house config: a cell gets its own, empty, beside its DATA_DIR. Found 2026-12-24:
+        # every arm carried the house's real people section, and would have carried live flares.
+        house = Path(data_dir).parent / "house-shared"
+        house.mkdir(parents=True, exist_ok=True)
+        env["HOUSE_SHARED_DIR"] = str(house)
+        env["HOUSE_STANDING_NOTES"] = str(house / "standing_notes.json")
+        for key in ("HOUSE_PEOPLE", "HOUSE_FLARES", "BABELR_KNOWN_AS"):
+            env.pop(key, None)
         env.pop("LLM_CONFIG_PATH", None)  # the cell's llm_config lives in its own DATA_DIR
         env.pop("CASS_STRICT", None)
         return env

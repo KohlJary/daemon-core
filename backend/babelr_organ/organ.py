@@ -1365,8 +1365,8 @@ class BabelrOrgan:
         """Her own known_as.json, over the house's shared one (BABELR_KNOWN_AS,
         /shared in a member container, ~/house/shared on the host)."""
         known: Dict[str, str] = {}
-        for path in (os.getenv("BABELR_KNOWN_AS"), "/shared/known_as.json",
-                     str(Path.home() / "house" / "shared" / "known_as.json"),
+        from house_people import shared_dirs   # HOUSE_SHARED_DIR alone, when set
+        for path in (os.getenv("BABELR_KNOWN_AS"), *(str(d / "known_as.json") for d in shared_dirs()),
                      self.config.known_as_path):
             if path:
                 known.update(read_known_as(Path(path)))
