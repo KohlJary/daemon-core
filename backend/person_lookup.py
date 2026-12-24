@@ -216,7 +216,10 @@ STRIP_GROUPS = {
         r"\b[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\b",
         r"\b\d{5}-\d{4}\b",
     ),
-    "email": _rx(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"),
+    # A match starts only where an address can (not inside a run of [\w.+-]): without the
+    # lookbehind a long run with no "@" was retried from every position, quadratic
+    # (a 200,000-character outreach body took minutes). Same addresses found.
+    "email": _rx(r"(?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)+"),
     "phone": _rx(
         r"\+\d{1,3}(?:[\s.-]?\(?\d{1,4}\)?){2,5}",
         r"(?:\b1[\s.-]?)?\(?\b\d{3}\)?[\s.-]?\d{3}[\s.-]\d{4}\b",
