@@ -358,6 +358,16 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Off by default; dream seeds only. Fast-suite: tests/test_entropy.py.",
     },
+    "prompt_body": {
+        "depth": "none",
+        "tests": [],
+        "note": "A prompt section; nothing starts. Fast-suite: tests/test_flare.py.",
+    },
+    "flare": {
+        "depth": "none",
+        "tests": [],
+        "note": "A tool and a hook in the Babelr organ; nothing starts. Fast-suite: tests/test_flare.py.",
+    },
     "prompt_house_people": {
         "depth": "none",
         "tests": [],

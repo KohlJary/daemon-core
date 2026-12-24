@@ -410,6 +410,7 @@ TOOL_REGISTRY = {
     "meme_sources": "babelr",
     "babelr_boundaries": "babelr",
     "babelr_plans": "babelr",
+    "flare": "babelr",
 
     # Her room in Chapter House (room.py): what she chooses to share
     "share_to_room": "room",

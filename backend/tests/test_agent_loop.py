@@ -525,7 +525,7 @@ def test_lever_on_runs_a_session_through_the_turn(session_env, levers):
     assert log["agent_loop"] is True and log["kind"] == "session"
     assert log["summary"] == action.data["summary"]
     assert [w["tool"] for w in log["withheld"]] == ["record_insight"]
-    assert log["prompt_sections"][:2] == ["kernel", "seam"]
+    assert log["prompt_sections"][:3] == ["kernel", "body", "seam"]
     assert "seam" in log["prompt_sections"] and "THIS MOMENT" not in json.dumps(log)
 
 

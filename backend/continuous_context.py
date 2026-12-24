@@ -73,6 +73,7 @@ PERSON_MEMORY_TYPES = ("user_observation", "user_profile", "per_user_journal")
 # where it costs something, not computed). Ablation switches for benchmarks.
 SECTION_LEVERS = {
     "house_people": "prompt_house_people",
+    "body": "prompt_body",
     "thymos": "prompt_thymos",
     "global_state": "prompt_global_state",
     "relational_context": "prompt_relational",
@@ -91,7 +92,7 @@ SECTION_LEVERS = {
 }
 PUBLIC_SECTIONS = frozenset({
     "kernel", "temporal", "discord_perception", "relational_context", "working_summary",
-    "self_model_public", "gremlin", "house_people",
+    "self_model_public", "gremlin", "house_people", "body",
 })
 
 
@@ -169,6 +170,17 @@ def build_continuous_context(
         except Exception as e:
             from strict import report_swallowed
             report_swallowed(e, "house people section", logger)
+
+    # What its body is: can, can't, and the doors it has when scared (daemon_body.py).
+    if wanted("body"):
+        try:
+            from daemon_body import section as body_section
+            body = body_section()
+            if body:
+                context_sections["body"] = body
+        except Exception as e:
+            from strict import report_swallowed
+            report_swallowed(e, "body section", logger)
 
     # ==========================================================================
     # 2. TEMPORAL CONTEXT
@@ -734,6 +746,8 @@ def _assemble_stable_prompt(sections: Dict[str, str]) -> str:
     # 1.5. The house's people (house_people.py)
     if "house_people" in sections:
         parts.append(sections["house_people"])
+    if "body" in sections:
+        parts.append(sections["body"])
 
     # 2.88. Who she is, in public (identity, values, positions)
     if "self_model_public" in sections:
