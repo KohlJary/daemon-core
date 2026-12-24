@@ -657,6 +657,12 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A few lines of her self-context, no call of its own. Fast-suite: tests/test_welfare_loop.py.",
     },
+    "daemon_mention_budget": {
+        "depth": "none",
+        "tests": [],
+        "note": "When the organ wakes her, no call of its own. Fast-suite: tests/test_welfare_loop.py; "
+                "tests/room_replay.py measures it.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
