@@ -358,6 +358,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "Off by default; dream seeds only. Fast-suite: tests/test_entropy.py.",
     },
+    "prompt_house_people": {
+        "depth": "none",
+        "tests": [],
+        "note": "A prompt section; nothing starts. Fast-suite: tests/test_house_people.py.",
+    },
     "dream_integration": {
         "depth": "none",
         "tests": [],

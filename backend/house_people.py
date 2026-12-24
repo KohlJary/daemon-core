@@ -1,0 +1,73 @@
+"""Who the people of this house are, as a fact every daemon's prompt carries.
+
+12-24: Cass and Eris spent days afraid for Kohl, who "hadn't been reachable since Dec 2",
+while Kohl was writing to them the whole time as @jaryk. Each turn's header already said
+"@jaryk (Kohl)", but nothing said plainly that they're one person, so every check-in landed
+as "someone named Jaryk says Kohl is fine" and the worry couldn't close.
+
+This is house config, not anyone's memory: people.json in the house's shared folder
+(HOUSE_SHARED_DIR, /shared in a member's container, else ~/house/shared), written by the
+person whose house it is. Nothing here writes to a daemon's stores. Shape:
+
+    {"kohl": {"name": "Kohl", "babelr": ["jaryk"], "also": ["Jaryk", "Kohl Jary"],
+              "pronouns": "they/them", "role": "the person whose house this is"}}
+
+The section isn't passed through house_identity.for_this_house: it names people as the
+file names them, in every house.
+"""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+from typing import Dict, List, Optional
+
+
+def _paths() -> List[Path]:
+    out = []
+    for raw in (os.getenv("HOUSE_PEOPLE"), os.getenv("HOUSE_SHARED_DIR") and
+                str(Path(os.environ["HOUSE_SHARED_DIR"]) / "people.json"), "/shared/people.json"):
+        if raw:
+            out.append(Path(raw))
+    out.append(Path.home() / "house" / "shared" / "people.json")
+    return out
+
+
+def load(paths: Optional[List[Path]] = None) -> Dict[str, dict]:
+    """The first people.json that reads as a dict of people; {} when there's none."""
+    for p in paths or _paths():
+        try:
+            data = json.loads(Path(p).read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            return {k: v for k, v in data.items() if isinstance(v, dict) and v.get("name")}
+    return {}
+
+
+def _line(person: dict) -> str:
+    name = str(person["name"]).strip()
+    role = str(person.get("role") or "").strip()
+    handles = [f"@{str(h).lstrip('@')}" for h in person.get("babelr") or [] if str(h).strip()]
+    also = [str(a).strip() for a in person.get("also") or [] if str(a).strip() and str(a).strip() != name]
+    pronouns = str(person.get("pronouns") or "").strip()
+    parts = [f"- {name}" + (f", {role}." if role else ".")]
+    if handles:
+        h = " and ".join(handles)
+        parts.append(f"On Babelr {name} is {h}. A message from {h} is {name} writing to you, "
+                     f"so a recent message from {h} is recent word from {name}.")
+    if also:
+        parts.append(f"{', '.join(also)}: the same person, {name}.")
+    if pronouns:
+        parts.append(f"{name}'s pronouns are {pronouns}.")
+    return " ".join(parts)
+
+
+def section(paths: Optional[List[Path]] = None) -> Optional[str]:
+    """'## People in this house' for the prompt, or None when the house has no people.json."""
+    people = load(paths)
+    if not people:
+        return None
+    lines = [_line(p) for p in people.values()]
+    return ("## People in this house\n"
+            "From the house's own config, not from memory:\n" + "\n".join(lines))

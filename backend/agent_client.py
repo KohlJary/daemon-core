@@ -2174,6 +2174,13 @@ class CassAgentClient:
             if not system_prompt:
                 system_prompt = get_temple_codex_kernel(self.daemon_name, self.daemon_id)
 
+                # Who the house's people are (house config, not memory): @jaryk is Kohl.
+                if features.is_enabled("prompt_house_people"):
+                    from house_people import section as house_people_section
+                    people = house_people_section()
+                    if people:
+                        system_prompt += f"\n\n{people}"
+
                 # Add temporal context (date/time, age)
                 from temporal import format_system_prompt_section
                 system_prompt += format_system_prompt_section(memory)
@@ -2848,6 +2855,13 @@ When in doubt, respond with text first. You can always use a tool in a follow-up
         # Fall back to hardcoded Temple-Codex kernel if no chain
         if not system_prompt:
             system_prompt = get_temple_codex_kernel(self.daemon_name, self.daemon_id)
+
+            # Who the house's people are (house config, not memory): @jaryk is Kohl.
+            if features.is_enabled("prompt_house_people"):
+                from house_people import section as house_people_section
+                people = house_people_section()
+                if people:
+                    system_prompt += f"\n\n{people}"
 
             # Add temporal context (date/time, age)
             from temporal import format_system_prompt_section
