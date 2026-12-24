@@ -936,6 +936,17 @@ class BabelrOrgan:
                                        "of the hour. A person's mention still wakes me.")
                     self.state.data["settled"][-1]["mention_budget"] = True
                 del to_wake[place]
+            elif self._post_limit_spent(place):
+                # The post limit is spent, so her reply couldn't be posted: don't
+                # make (and pay for) a turn whose reply would be dropped. What
+                # arrived waits, as in quiet hours, and wakes her once the limit
+                # has room again.
+                logger.info(f"[Babelr] {last.place_label}: post limit spent "
+                            f"({self.config.rate_limit_messages} per {self.config.rate_limit_window} s); "
+                            "holding what arrived until it has room")
+                for event in batch:
+                    self.state.defer(event.to_dict())
+                del to_wake[place]
         self.state.save()  # before waking: a failed wake never re-delivers
         for place, batch in to_wake.items():
             batch.sort(key=lambda e: e.published)
@@ -1687,6 +1698,14 @@ class BabelrOrgan:
         return place
 
     # -- acting -------------------------------------------------------------------
+
+    def _post_limit_spent(self, place: str) -> bool:
+        """Whether a post to `place` would be refused by the post limit now.
+        Looks only: unlike _check_rate_limit it counts nothing."""
+        now = datetime.now(timezone.utc).timestamp()
+        window_start = now - self.config.rate_limit_window
+        stamps = [t for t in self._action_timestamps.get(place, []) if t > window_start]
+        return len(stamps) >= self.config.rate_limit_messages
 
     def _check_rate_limit(self, place: str) -> bool:
         now = datetime.now(timezone.utc).timestamp()
