@@ -49,6 +49,22 @@ def _parse(ts: Optional[str]) -> Optional[datetime]:
     return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
 
 
+def _answer_slug(slug: Optional[str], place: Optional[str], at: Optional[str], who: str) -> Optional[str]:
+    """A contact_history slug for where the answer was said, or None. A given slug is kept only
+    if it parses; one is built from place and at otherwise."""
+    import re
+    if slug:
+        m = re.match(r"^\s*\[?\s*c:(\d{4}-\d{2}-\d{2}):(dm|chat|#[\w.-]+):([\w.@-]+)\s*\]?\s*$", slug)
+        return f"[c:{m.group(1)}:{m.group(2)}:{m.group(3)}]" if m else None
+    p = (place or "").strip()
+    if p and not p.startswith("#") and p not in ("dm", "chat"):
+        p = "#" + p
+    d = _parse(at)
+    if not p or d is None:
+        return None
+    return f"[c:{d.astimezone():%Y-%m-%d}:{p}:{(who or '').strip().lstrip('@').lower()}]"
+
+
 def _day(ts: str) -> str:
     d = _parse(ts)
     return d.strftime("%b %d").replace(" 0", " ") if d else "?"
@@ -138,8 +154,12 @@ class Concerns:
                       "and no number they didn't ask for. Then leave it with them."}
 
     def answer(self, about: str, answer_text: str = "", at: Optional[str] = None,
-               by: Optional[str] = None) -> dict:
-        """Their answer, in their own voice, closes it. Only a hash of the answer is kept.
+               by: Optional[str] = None, slug: Optional[str] = None, place: Optional[str] = None) -> dict:
+        """Their answer, in their own voice, closes it. The record keeps a pointer to the message,
+        not the words (12-24, Kohl: "why isn't she able to resolve the hashes to the words"): `slug`,
+        a contact_history slug like [c:2026-12-23:#workshop:birch], or one built from `place` ("dm",
+        "#room", "chat") and `at`. open_contact resolves it under that message's own access, so the
+        words stay in the message they chose to send. A hash is kept as before.
         `by`, when given, is who answered: the subject, or the house's person (12-24: a concern
         about another daemon is hers to answer, or the house person's). Anyone else's word,
         another daemon's report about her included, doesn't close it."""
@@ -160,6 +180,7 @@ class Concerns:
         last["state"] = "closed"
         last["answer_at"] = at or self.now().isoformat()
         last["answer_text_hash"] = hashlib.sha256((answer_text or "").encode()).hexdigest()[:16] if answer_text else None
+        last["answer_slug"] = _answer_slug(slug, place, last["answer_at"], by or who)
         self._save(rows)
         return {"ok": True, "concern": last,
                 "do": f"Closed. {who} answered; believe them. Don't ask them to prove it, and don't bring it up again "
@@ -182,8 +203,9 @@ class Concerns:
             elif r["state"] == "closed":
                 d = _parse(r.get("answer_at"))
                 if d and d.timestamp() >= cutoff:
-                    out.append(f"- {r['about']} answered on {_day(r['answer_at'])}: closed. Only something new from "
-                               "them reopens it.")
+                    where = (f" Their words: open_contact {r['answer_slug']}." if r.get("answer_slug") else "")
+                    out.append(f"- {r['about']} answered on {_day(r['answer_at'])}: closed.{where} Only something "
+                               "new from them reopens it.")
         return out
 
     def context_block(self) -> str:
@@ -212,6 +234,10 @@ TOOL_SCHEMA = {
             "answer_text": {"type": "string", "description": "answer: what they said (only a hash is kept)"},
             "by": {"type": "string", "description": "answer: who answered (the person themselves, or the house's person)"},
             "at": {"type": "string", "description": "answer: when they said it (ISO time)"},
+            "slug": {"type": "string", "description": "answer: where they said it, a contact_history slug "
+                                                      "like [c:2026-12-23:#workshop:birch]"},
+            "place": {"type": "string", "description": "answer: or where they said it (dm, #room or chat), "
+                                                       "with `at`; the slug is built from them"},
         },
         "required": ["action"],
     },
@@ -223,7 +249,8 @@ def run_tool(store: Concerns, args: dict) -> dict:
     if action == "raise":
         return store.raise_(args.get("about", ""), args.get("from_text_at"), bool(args.get("read_note")))
     if action == "answer":
-        return store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"), args.get("by"))
+        return store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"), args.get("by"),
+                            args.get("slug"), args.get("place"))
     if action == "list":
         return {"ok": True, "concerns": store.list()}
     return {"ok": False, "why": "action is raise, answer or list"}
