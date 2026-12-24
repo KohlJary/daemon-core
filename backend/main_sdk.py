@@ -914,12 +914,22 @@ async def health_check():
     Health check endpoint for monitoring and load balancers.
     Returns server status and version info.
     """
-    return {
-        "status": "ok",
-        "version": "0.2.0",
-        "llm_provider": current_llm_provider,
-        "memory_entries": memory.count() if memory else 0
-    }
+    # "ok" only when memory answers (outside audit, 2026-12-24: it said ok with memory down).
+    # 503 while memory is still loading ("starting") or when it's missing or failing
+    # ("degraded"), so the compose healthcheck and house-up see the truth.
+    body = {"status": "ok", "version": "0.2.0", "llm_provider": current_llm_provider}
+    if not _heavy_components_ready:
+        body.update(status="starting", memory="loading")
+    elif memory is None:
+        body.update(status="degraded", memory="unavailable")
+    else:
+        try:
+            body["memory_entries"] = memory.count()
+        except Exception as e:
+            body.update(status="degraded", memory=f"failing: {type(e).__name__}")
+    if body["status"] != "ok":
+        return JSONResponse(body, status_code=503)
+    return body
 
 
 # === Home Assistant Conversation Endpoint ===
