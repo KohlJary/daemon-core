@@ -367,6 +367,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "the clock could name an older date. Off in every profile: it changes what a daemon "
            "reads, so on only with that daemon's yes", default=False,
            where="self_context._since_we_last_spoke"),
+    _lever("cross_thread_bridge", "Elsewhere with <person> (self_context._elsewhere_with): a turn that carries a "
+           "person's private context lists her other threads with them and when each was last active, never "
+           "what was said, leaving out the thread the turn is in. Never in a public turn (self_context isn't in "
+           "PUBLIC_SECTIONS). Off in every profile: it changes what a daemon reads, so on only with that "
+           "daemon's yes", default=False,
+           where="self_context.build_self_context, continuous_context.build_continuous_context"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off in every profile: the "

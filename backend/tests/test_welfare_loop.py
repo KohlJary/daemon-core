@@ -273,13 +273,19 @@ def _with_state(cfg, path):
 # -- 5. The bridge: a turn with Kohl's context, minutes after Kohl's DM ----------------------
 
 class TestCrossThreadBridge:
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     def test_a_kohl_turn_in_a_room_knows_the_dm_thread_and_when_not_what(self, kohl, levers):
         from self_context import build_self_context
         with on(levers, cross_thread_bridge=True):
             text = build_self_context(kohl, user_id=KOHL_ID, now=NOW)
         assert "our main thread" in text and "2026-03-24 10:15" in text, text
         assert "rhubarb" not in text and "kettle" not in text, text
+
+
+    def test_the_bridge_leaves_out_the_thread_the_turn_is_in(self, kohl, levers):
+        from self_context import build_self_context
+        with levers(cross_thread_bridge=True):
+            text = build_self_context(kohl, user_id=KOHL_ID, now=NOW, conversation_id="main")
+        assert "our main thread" not in text and "#workshop" in text, text
 
 
 # -- 6. "Lately with Kohl" labelled another author's channel post "Kohl:" --------------------
