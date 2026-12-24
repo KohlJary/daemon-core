@@ -33,6 +33,9 @@ _RUNNING: Dict[str, Tuple[datetime, int]] = {}
 # Whose session each one is (Plans ca1eb782): the daemon id it started under. Another
 # daemon's phase queue asks only about its own; the process daemon's asks about all.
 _OWNER: Dict[str, Optional[str]] = {}
+# What kind of session each one is (listening, reflection, ...), for the "Right now" line
+# (lever prompt_running_session). Never the focus.
+_TYPES: Dict[str, str] = {}
 
 
 def running(now: Optional[datetime] = None, daemon_id: Optional[str] = None) -> List[str]:
@@ -43,10 +46,48 @@ def running(now: Optional[datetime] = None, daemon_id: Optional[str] = None) -> 
             and (daemon_id is None or _OWNER.get(sid) == daemon_id)]
 
 
+def running_sessions(daemon_id: Optional[str] = None,
+                     now: Optional[datetime] = None) -> List[Tuple[str, datetime]]:
+    """(session type, started) for the sessions running now, oldest first: every daemon's,
+    or only daemon_id's when given. Same expiry as running()."""
+    ids = set(running(now, daemon_id))
+    out = [(_TYPES.get(sid) or "session", began) for sid, (began, _mins) in list(_RUNNING.items())
+           if sid in ids]
+    return sorted(out, key=lambda x: x[1])
+
+
+def _article(words: str) -> str:
+    return "an" if words[:1].lower() in "aeiou" else "a"
+
+
+def running_line(daemon_id: Optional[str] = None, now: Optional[datetime] = None) -> str:
+    """'Right now: a listening session, started 14:10.' for her own running sessions, or ""
+    when none is running or the lever prompt_running_session is off. Type and start time only."""
+    import features
+    if not features.is_enabled("prompt_running_session"):
+        return ""
+    try:
+        sessions = running_sessions(daemon_id, now)
+    except Exception as e:
+        from strict import report_swallowed
+        report_swallowed(e, "[agent_loop] couldn't read which sessions are running", logger, logging.WARNING)
+        return ""
+    if not sessions:
+        return ""
+    parts = []
+    for kind, began in sessions:
+        words = (kind or "session").replace("_", " ").strip() or "session"
+        if words != "session" and not words.endswith(" session"):
+            words = f"{words} session"
+        parts.append(f"{_article(words)} {words}, started {began:%H:%M}")
+    return "Right now: " + "; ".join(parts) + "."
+
+
 def session_started(daemon_id: Optional[str], session_type: str, session_id: str,
                     focus: Optional[str], duration_minutes: int) -> None:
     _RUNNING[session_id] = (datetime.now(), int(duration_minutes or 30))
     _OWNER[session_id] = daemon_id
+    _TYPES[session_id] = session_type
     try:
         bus = _bus(daemon_id)
         if bus is None:
@@ -70,6 +111,7 @@ def session_ended(daemon_id: Optional[str], session_type: str, session_id: str, 
                   end_reason: Optional[str], minutes: float, steps: int, tool_calls: int) -> None:
     _RUNNING.pop(session_id, None)
     _OWNER.pop(session_id, None)
+    _TYPES.pop(session_id, None)
     try:
         bus = _bus(daemon_id)
         if bus is None:

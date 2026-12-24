@@ -231,6 +231,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "when her traces answer allows). Private chat turns on the loop. Kohl, 2026-12-24: she "
            "couldn't say what she'd done today on Babelr",
            PROMPT, where="agent_loop.conversation.run_conversation"),
+    _lever("prompt_running_session", "The 'Right now' line in her private chat turns (agent_loop/felt.py "
+           "running_line, beside TODAY SO FAR): when one of her own sessions is running, its type and start "
+           "time, e.g. 'Right now: a listening session, started 14:10.' Never the focus or summary. "
+           "Off in every profile: it adds to what she reads, so on only with that daemon's yes",
+           default=False, where="contact_history.standing_blocks"),
     _lever("contact_history", "Contact history (contact_history.py): contact_history and open_contact "
            "tools, from Babelr's message store (her DMs decrypted as the organ does) and her chat "
            "records, read-only, plus one standing line on contact with the house's person (day count "

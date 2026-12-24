@@ -377,6 +377,11 @@ LEVER_COVERAGE = {
         "note": "The real websocket chat turn, lever on and off (its source seeded where a bare turn is empty). " "A prompt block and a lookup tool in private chat turns; nothing starts. "
                 "Fast-suite: tests/test_my_day.py.",
     },
+    "prompt_running_session": {
+        "depth": "none",
+        "tests": [],
+        "note": "One line in private turns while one of her sessions runs, no call of its own. Fast-suite: tests/test_running_session_line.py.",
+    },
     "contact_history": {
         "depth": "gate",
         "tests": [f"{PROMPT_TURNS}::test_a_seeded_section_follows_its_lever"],
