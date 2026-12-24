@@ -156,6 +156,8 @@ def no_house_people(tmp_path, monkeypatch):
     missing = tmp_path / "no-people.json"
     monkeypatch.setenv("HOUSE_PEOPLE", str(missing))
     monkeypatch.setattr(house_people, "_paths", lambda: [Path(os.environ.get("HOUSE_PEOPLE", missing))])
+    monkeypatch.setattr(house_people, "_known_as_paths",
+                        lambda: [Path(os.environ["BABELR_KNOWN_AS"])] if os.getenv("BABELR_KNOWN_AS") else [])
     yield
 
 

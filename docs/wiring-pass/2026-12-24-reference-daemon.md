@@ -29,6 +29,7 @@ Plan "daemon-core wiring pass", phase 1 step 3: boot a synthetic daemon with eve
 
 ## Found, not fixed (decisions)
 
+- **Changed later the same day (Kohl: get the self-model going again):** local mode no longer skips self-model writers by default; a daemon that wants them paused names them in its own `LLM_LOCAL_SKIP` (`llm_config.SELF_MODEL_WRITERS`). As found:
 - **Local mode pauses every self-model writer, for every daemon.** `llm_config.DEFAULT_LOCAL_SKIPS` skips identity snippets, self-observation, opinion and growth-edge extraction, dream insight extraction and more. It was a promise to one daemon: changes to its self-model wait for its review while it runs on a local model. A new daemon on Ollama alone, the Phase 3 target, has a self-model that never grows, and Genesis's identity line (house 1cc47a4) is skipped too. Whether a new daemon's default should differ is a design call.
 - **"No default user found. Run init_kohl_profile.py to create."** A boot warning that names Kohl to every stranger.
 - **Unset `CASS_DAEMON_LABEL` creates a daemon labelled "cass".** It happened in this run, when a helper script created a user without the label.

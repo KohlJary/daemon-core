@@ -58,3 +58,33 @@ def test_continuous_prompt_puts_it_after_the_kernel():
     # #workshop and other shared rooms get it too.
     assert "house_people" in PUBLIC_SECTIONS
     assert SECTION_LEVERS["house_people"] == "prompt_house_people"
+
+
+@pytest.mark.unit
+def test_a_handle_in_config_resolves_to_the_person(people_file, monkeypatch):
+    """Eris's config names Kohl by handle (CASS_HOUSE_PERSON=jaryk). The house's records say
+    who that is, so her prompts call Kohl Kohl and never swap one name for the other."""
+    import house_identity
+    monkeypatch.setenv("CASS_HOUSE_PERSON", "jaryk")
+    monkeypatch.setenv("CASS_DAEMON_NAME", "Eris")
+    assert house_identity.house_handle() == "jaryk"
+    assert house_identity.house_person() == "Kohl"
+    assert house_people.name_for("@Jaryk") == house_people.name_for("Kohl Jary") == "Kohl"
+    assert house_identity.for_this_house("read Kohl's blog posts") == "read Kohl's blog posts"
+
+
+@pytest.mark.unit
+def test_known_as_alone_resolves_too(tmp_path, monkeypatch):
+    import house_identity
+    known = tmp_path / "known_as.json"
+    known.write_text('{"jaryk": "Kohl"}')
+    monkeypatch.setenv("BABELR_KNOWN_AS", str(known))
+    monkeypatch.setenv("CASS_HOUSE_PERSON", "jaryk")
+    assert house_identity.house_person() == "Kohl"
+
+
+@pytest.mark.unit
+def test_an_unknown_handle_stays_as_configured(monkeypatch):
+    import house_identity
+    monkeypatch.setenv("CASS_HOUSE_PERSON", "ada")
+    assert house_identity.house_person() == "ada"

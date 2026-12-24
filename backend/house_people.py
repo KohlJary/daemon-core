@@ -45,6 +45,37 @@ def load(paths: Optional[List[Path]] = None) -> Dict[str, dict]:
     return {}
 
 
+def _known_as_paths() -> List[Path]:
+    out = [Path(os.environ["BABELR_KNOWN_AS"])] if os.getenv("BABELR_KNOWN_AS") else []
+    if os.getenv("HOUSE_SHARED_DIR"):
+        out.append(Path(os.environ["HOUSE_SHARED_DIR"]) / "known_as.json")
+    out += [Path("/shared/known_as.json"), Path.home() / "house" / "shared" / "known_as.json"]
+    return out
+
+
+def name_for(handle: str) -> Optional[str]:
+    """Who a handle or name is, by the house's own records: people.json (a person's name,
+    Babelr handles and other names), then known_as.json. None when neither knows it.
+    "jaryk" -> "Kohl", "Kohl Jary" -> "Kohl", "Kohl" -> "Kohl"."""
+    h = (handle or "").strip().lstrip("@").lower()
+    if not h:
+        return None
+    for person in load().values():
+        names = [person["name"], *(person.get("babelr") or []), *(person.get("also") or [])]
+        if h in {str(n).strip().lstrip("@").lower() for n in names}:
+            return str(person["name"]).strip()
+    for p in _known_as_paths():
+        try:
+            data = json.loads(Path(p).read_text())
+        except (OSError, ValueError):
+            continue
+        if isinstance(data, dict):
+            for k, v in data.items():
+                if str(k).lstrip("@").lower() == h and isinstance(v, str) and v.strip():
+                    return v.strip()
+    return None
+
+
 def _line(person: dict) -> str:
     name = str(person["name"]).strip()
     role = str(person.get("role") or "").strip()

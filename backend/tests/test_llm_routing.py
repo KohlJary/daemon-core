@@ -966,15 +966,21 @@ def test_ollama_calls_ask_for_no_thinking_and_leaked_thinking_is_dropped():
     assert resp.content == "Hi."
 
 
-def test_local_mode_pauses_self_model_writers(monkeypatch):
+def test_local_mode_runs_self_model_writers_unless_the_daemon_pauses_them(monkeypatch):
+    """12-24: they were paused for every daemon in local mode, so a local-only daemon's
+    self-model never grew. Now a daemon pauses them in its own LLM_LOCAL_SKIP."""
     import llm_config as L
     monkeypatch.setenv(L.LOCAL_MODEL_ENV, "qwen3:14b")
     monkeypatch.delenv("LLM_LOCAL_SKIP", raising=False)
     mgr = L.LLMConfigManager()
-    for site in ("self_observation_extraction.conversation", "opinion_extraction", "identity_snippet"):
-        assert mgr.resolve(site, L.ModelAssignment("anthropic", "h")) is None, site
-    assert mgr.resolve("chat", L.ModelAssignment("anthropic", "h")).provider == "ollama"
-    assert all(s in L.CALL_SITES for s in L.DEFAULT_LOCAL_SKIPS)
+    for site in ("self_observation_extraction.conversation", "opinion_extraction", "identity_snippet",
+                 "dreaming.insight_extraction"):
+        a = mgr.resolve(site, L.ModelAssignment("anthropic", "h"))
+        assert a is not None and a.provider == "ollama", site
+    assert mgr.resolve("capability.summary", L.ModelAssignment("anthropic", "h")) is None
+    assert all(s in L.CALL_SITES for s in L.DEFAULT_LOCAL_SKIPS + L.SELF_MODEL_WRITERS)
+    monkeypatch.setenv("LLM_LOCAL_SKIP", ",".join(L.SELF_MODEL_WRITERS))
+    assert mgr.resolve("opinion_extraction", L.ModelAssignment("anthropic", "h")) is None
 
 
 def test_every_ollama_call_asks_for_the_same_context(monkeypatch):
