@@ -105,8 +105,21 @@ run = await play(game, decide)   # decide(observation, run) -> {"action": ..., "
 remember(run, memory)            # memory: anything with .collection.add (a ChromaDB collection)
 ```
 
+### Through the house arcade
+
+A vessel that can't reach dfhack-run itself (Eris's runs in a container) plays through the
+house arcade (`~/house/arcade`, a service on the host at 127.0.0.1:8096). Set `ARCADE_URL`
+and `ARCADE_TOKEN_FILE` (or `ARCADE_TOKEN`) and `DFHack.from_env()` returns an
+`ArcadeDFHack`: the same six scripts and the same checks, sent to the arcade instead of run
+locally, so `Game` and the session don't change. The arcade runs only those six scripts
+(nothing from promotion), and holds DF for one daemon at a time: the first call takes a
+lease, each call renews it, the session's end gives it back, and it lapses after 10 minutes
+without a call. While another daemon holds it, the session isn't on the menu
+(`game_reachable` asks the arcade's `/df/status`) and every call is an error.
+
 ## Tests
 
+- `backend/tests/test_dwarf_fortress_arcade.py` runs the same fake world through a stand-in arcade: `ARCADE_URL` wins over a local dfhack-run, the trader walk plays the same, bad keys and non-connector scripts are refused before anything is sent, someone else's lease is an error, reachable means up and free, a wrong token or a missing arcade is unreachable, and the session gives DF back at its end.
 - `backend/tests/test_dwarf_fortress.py` runs against `fake_dfhack.py` through a real subprocess. It covers: observing; only the bundled scripts can run; keys are checked; clicks are bounded; a game that's down or timing out returns an error instead of crashing; walking stops when stuck; `play()` with a scripted `decide`; the receipt and the memory text; nothing is kept from an empty run; the lever is on in `full` and off elsewhere; the session isn't offered without a game that answers, and that check is cached; the installer's version picking and its md5 check (no network).
 - `backend/tests/smoke/test_agent_loop_session.py::test_dwarf_fortress_session_plays_and_remembers` runs one session through the action registry as the smoke suite's synthetic test daemon, with the fake LLM and the fake DFHack. It checks: the session is closed to DM, `say`, find and web tools; only connector scripts reached the game; DF's reply is in the run; and the run landed as a receipt and as a memory in that daemon's store.
 - Against the real game, on 2026-12-14, we ran a read-only check: `screen`, `situation` and `path` on the df-lab DF that was already running, with no keys and no clicks. It read the focus `dungeonmode/Default`, the date 250-1-25, the site Mountainraced, the adventurer Cado "Woodenyearlings", a spearman, with 8 units nearby, and it planned a 73-step walk to the baron.
