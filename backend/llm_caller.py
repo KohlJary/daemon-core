@@ -759,6 +759,19 @@ def _as_message(resp: LLMResponse):
     )
 
 
+def _local_mode_refusal(call_site: str, assignment: ModelAssignment, why: str) -> RuntimeError:
+    """The error for a request local mode can't run locally. Logged and written to
+    llm_call_failures, so a refused call leaves more than the caller's error."""
+    from llm_config import local_model
+    msg = (f"{call_site}: {why}, which can't run on the local model "
+           f"{assignment.provider}:{assignment.model_id}; local mode (LLM_LOCAL_MODEL="
+           f"{local_model()}) never sends it to a hosted model, so this call was not made")
+    logger.error(f"[llm:{call_site}] {msg}")
+    record_failure(call_site, assignment.provider, assignment.model_id, "local_mode", msg,
+                   time.time(), {}, fell_back=False)
+    return RuntimeError(msg)
+
+
 def plan_message(call_site: str, model: Optional[str] = None,
                  default: Optional[ModelAssignment] = None, request: Optional[dict] = None) -> ModelAssignment:
     """The assignment a Messages-API request for `call_site` will run on."""
@@ -774,6 +787,12 @@ def plan_message(call_site: str, model: Optional[str] = None,
         raise RuntimeError(f"No model assigned to call site {call_site}")
     reason = _needs_claude(request or {})
     if reason:
+        from llm_config import local_model
+        if local_model() and assignment.provider != "anthropic":
+            # Local mode: nothing falls back to a hosted model (llm_config.local_model).
+            # This path can't carry tools or images to Ollama, so the call fails
+            # here, visibly, instead of running the hosted default.
+            raise _local_mode_refusal(call_site, assignment, f"the request uses {reason}")
         if assignment.provider != "anthropic":
             fallback = manager.default_for(call_site, default)
             if fallback is None or fallback.provider != "anthropic":
@@ -988,6 +1007,10 @@ async def openai_raw(
         raise RuntimeError(why)
     default = ModelAssignment("openai", default_model or payload.get("model"))
     assignment = resolve_model(call_site, default) or default
+    from llm_config import local_model
+    if local_model():
+        # Local mode: an OpenAI-native request would run the hosted default here.
+        raise _local_mode_refusal(call_site, assignment, "the request is OpenAI-native")
     if assignment.provider != "openai":
         logger.warning(f"[llm:{call_site}] assigned {assignment.provider}:{assignment.model_id} "
                        f"but this request is OpenAI-native; running {default.model_id}")

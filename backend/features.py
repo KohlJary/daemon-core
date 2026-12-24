@@ -400,6 +400,12 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "(DAEMON_DM_TURNS is DMs only). "
            "Off in every profile: it changes when a daemon wakes, so on only with that daemon's yes",
            default=False, where="babelr_organ.organ.BabelrOrgan.poll_once"),
+    _lever("babelr_signals_session", "A Babelr message that reaches her (a DM, an @mention) tells a running "
+           "autonomous session that a conversation arrived, as the websocket, relay, POST /chat and Home "
+           "Assistant do, so the session can end cleanly for it. Only matters with agent_loop on. "
+           "Off in every profile: it changes when a session ends and what she does next, so on only with that "
+           "daemon's yes", default=False,
+           where="babelr_organ.organ.BabelrOrgan._wake"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off by default; on per "
