@@ -231,7 +231,7 @@
       "path": "/admin/auth/login",
       "sources": [
         "admin-frontend/src/api/domains/core.ts:58",
-        "admin-frontend/src/context/AuthContext.tsx:111"
+        "admin-frontend/src/context/AuthContext.tsx:103"
       ]
     },
     {
@@ -248,7 +248,7 @@
       "path": "/admin/auth/status",
       "sources": [
         "admin-frontend/src/api/domains/core.ts:60",
-        "admin-frontend/src/context/AuthContext.tsx:40"
+        "admin-frontend/src/context/AuthContext.tsx:55"
       ]
     },
     {
@@ -257,7 +257,7 @@
       "path": "/admin/auth/verify",
       "sources": [
         "admin-frontend/src/api/domains/core.ts:59",
-        "admin-frontend/src/context/AuthContext.tsx:89"
+        "admin-frontend/src/context/AuthContext.tsx:29"
       ]
     },
     {

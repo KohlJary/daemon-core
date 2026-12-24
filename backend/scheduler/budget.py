@@ -77,6 +77,22 @@ class TaskCategory(Enum):
     MESSAGE = "message"         # Chat handling (future)
 
 
+def share_usd_from_env(env=None) -> Dict["TaskCategory", float]:
+    """BUDGET_SHARE_USD_<CATEGORY>=<dollars> for any category; unset or unreadable is ignored."""
+    import os
+    env = os.environ if env is None else env
+    out = {}
+    for c in TaskCategory:
+        raw = env.get(f"BUDGET_SHARE_USD_{c.value.upper()}")
+        if raw in (None, ""):
+            continue
+        try:
+            out[c] = max(0.0, float(raw))
+        except ValueError:
+            logger.warning(f"BUDGET_SHARE_USD_{c.value.upper()}={raw!r} isn't a number; ignored")
+    return out
+
+
 @dataclass
 class BudgetConfig:
     """Configuration for budget management."""
@@ -90,6 +106,11 @@ class BudgetConfig:
     # house's own gate, as before; another daemon's counts interviews.dispatch, the
     # spend its own interview dispatcher makes (daemon_interview_dispatcher).
     also_counts: frozenset = frozenset()
+    # A share set in dollars instead of a fraction of the day (BUDGET_SHARE_USD_<CATEGORY>,
+    # e.g. BUDGET_SHARE_USD_CURIOSITY=5). Kohl, 2026-12-24: curiosity and reflection to $5 "and
+    # see how much we actually spend": their estimates were the whole share, so sessions
+    # starved. The day's total (daily_budget_usd) still caps everything.
+    share_usd: Dict[TaskCategory, float] = field(default_factory=lambda: share_usd_from_env())
 
     # Category allocations (should sum to ≤1.0)
     # Remaining budget after allocations goes to emergency reserve
@@ -142,6 +163,8 @@ class BudgetManager:
 
     def get_category_budget(self, category: TaskCategory) -> float:
         """Get the total daily budget for a category."""
+        if category in self.config.share_usd:
+            return self.config.share_usd[category]
         allocation = self.config.allocations.get(category, 0.0)
         return self.config.daily_budget_usd * allocation
 

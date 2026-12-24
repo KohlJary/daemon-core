@@ -50,9 +50,10 @@ class PtyGame:
         Returns False once the game has gone away."""
         end = time.monotonic() + timeout
         quiet_since = time.monotonic()
+        poller = select.poll()  # not select(): it refuses descriptors past 1024
+        poller.register(self.fd, select.POLLIN | select.POLLHUP)
         while time.monotonic() < end:
-            r, _, _ = select.select([self.fd], [], [], 0.05)
-            if r:
+            if poller.poll(50):
                 try:
                     data = os.read(self.fd, 65536)
                 except OSError:
