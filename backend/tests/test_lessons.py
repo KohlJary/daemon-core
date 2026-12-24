@@ -148,7 +148,8 @@ def test_a_spent_curiosity_share_still_lets_the_lesson_start(tmp_path, monkeypat
     assert refused and "allowance" in refused
     # Other sessions in the spent share are still refused: nothing else is exempt.
     from scheduling.templates import WORK_TEMPLATES
-    other = next(n for n in WORK_TEMPLATES if n != "lesson" and WK.wake_budget(n)[0] == TaskCategory.CURIOSITY)
+    other = next(n for n in WORK_TEMPLATES
+                 if n not in WK.OWN_ALLOWANCE and WK.wake_budget(n)[0] == TaskCategory.CURIOSITY)
     assert WK.budget_refusal(other, budget=budget, book=book)
 
 

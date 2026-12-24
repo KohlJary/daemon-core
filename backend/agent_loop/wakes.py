@@ -508,13 +508,56 @@ def goal_wake(activity: str, focus: str, why: str, book: Optional["WakeBook"] = 
 # curiosity share, 15% of $2.00 = $0.30, the lesson's whole estimate, so any curiosity spend
 # that day starved it). N sessions a day, each up to the template's estimate, admitted while
 # the day's total budget (the hard cap) can still cover it. Nothing else gets this.
-OWN_ALLOWANCE = {"lesson": 1}
+# Games too (Kohl via RoboKohl, 2026-12-24): dwarf_fortress's $0.30 estimate was the whole
+# curiosity share, so one cent of other curiosity spend took it off her day menu; it was on
+# the menu and reachable all day and never ran. term_game sessions join here when they exist.
+OWN_ALLOWANCE = {"lesson": 1, "dwarf_fortress": 1}
+
+
+def _uses_path(book: Optional["WakeBook"]) -> Path:
+    """Allowance uses by sessions that didn't start as a wake (a day-plan pick)."""
+    return (book or WakeBook()).path.with_name("allowance_uses.json")
 
 
 def _allowance_used(activity: str, book: Optional["WakeBook"], day: str) -> int:
-    return sum(1 for w in (book or WakeBook())._load()
-               if w.get("activity") == activity and w.get("allowance")
-               and not w.get("allowance_returned") and str(w.get("at", "")).startswith(day))
+    woken = sum(1 for w in (book or WakeBook())._load()
+                if w.get("activity") == activity and w.get("allowance")
+                and not w.get("allowance_returned") and str(w.get("at", "")).startswith(day))
+    try:
+        uses = json.loads(_uses_path(book).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        uses = []
+    planned = sum(1 for u in uses if u.get("activity") == activity and str(u.get("at", "")).startswith(day))
+    return woken + planned
+
+
+def use_allowance(activity: str, book: Optional["WakeBook"] = None, budget=None,
+                  now: Optional[datetime] = None) -> Optional[str]:
+    """A planned (day-plan) session with its own allowance asks for it as it starts: None and
+    the use is recorded, or the reason it can't start. Wakes are marked instead (mark_allowance)."""
+    refused = budget_refusal(activity, budget=budget, book=book, now=now)
+    if refused:
+        return refused
+    path = _uses_path(book)
+    try:
+        uses = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        uses = []
+    now = now or datetime.now()
+    day = now.date().isoformat()
+    uses = [u for u in uses if str(u.get("at", "")) >= (now - timedelta(days=7)).isoformat()]
+    uses.append({"activity": activity, "at": now.isoformat(timespec="seconds"), "from": "day_plan"})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(uses, indent=1), encoding="utf-8")
+    try:
+        import gates
+        gates.record("budget", f"{activity} session", enforced=False,
+                     why=f"its own daily allowance ({OWN_ALLOWANCE[activity]} a day), outside its "
+                         f"category's share (day plan, {day})")
+    except Exception as e:
+        from strict import report_swallowed
+        report_swallowed(e, "wakes: allowance not recorded")
+    return None
 
 
 RETURNS_PER_DAY = 1   # an allowance given back at most this often a day, so empty sessions can't loop

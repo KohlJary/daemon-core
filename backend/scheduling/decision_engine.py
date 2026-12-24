@@ -562,7 +562,14 @@ class SchedulingDecisionEngine:
             # reached her menu.
             category = budget_category(template.category)
             category_budget = context.budget_by_category.get(category, 0)
-            if template.cost() > category_budget:
+            from agent_loop.wakes import OWN_ALLOWANCE, budget_refusal
+            if template_id in OWN_ALLOWANCE:
+                # Its own daily allowance, not the share (games, lessons: 2026-12-24).
+                refused = budget_refusal(template_id)
+                if refused:
+                    self._unavailable.append(f"{template.name} ({refused.removeprefix('Not started: ')})")
+                    continue
+            elif template.cost() > category_budget:
                 # Named to her, with the arithmetic (her ask, 2026-11-18), not
                 # silently left off.
                 self._unavailable.append(
