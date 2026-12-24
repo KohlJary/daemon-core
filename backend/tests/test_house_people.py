@@ -102,3 +102,28 @@ def test_the_organ_attends_to_this_houses_person(people_file, monkeypatch):
     assert load_config(people_file.parent).attend_from == "ada"
     monkeypatch.setenv("BABELR_ATTEND_FROM", "@Someone")
     assert load_config(people_file.parent).attend_from == "someone"
+
+
+@pytest.mark.unit
+def test_a_named_shared_folder_is_the_only_place(tmp_path, monkeypatch):
+    """A benchmark cell or test that names HOUSE_SHARED_DIR never falls through to the live
+    house's folder (12-24: every benchmark arm carried the house's real people section)."""
+    home = tmp_path / "home"
+    (home / "house" / "shared").mkdir(parents=True)
+    (home / "house" / "shared" / "people.json").write_text(json.dumps(KOHL))
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.delenv("HOUSE_PEOPLE", raising=False)
+    real = lambda: [d / "people.json" for d in house_people.shared_dirs()]   # _paths, unpatched
+    assert house_people.load(real()) != {}         # the host's folder, when nothing's named
+    empty = tmp_path / "cell-shared"
+    empty.mkdir()
+    monkeypatch.setenv("HOUSE_SHARED_DIR", str(empty))
+    assert house_people.shared_dirs() == [empty] and house_people.load(real()) == {}
+
+
+@pytest.mark.unit
+def test_benchmark_cells_get_their_own_house_folder(tmp_path):
+    from benchmarks.runner import SubprocessExecutor
+    env = SubprocessExecutor(tmp_path).env_for(tmp_path / "cell" / "data")
+    assert env["HOUSE_SHARED_DIR"] == str(tmp_path / "cell" / "house-shared")
+    assert "HOUSE_PEOPLE" not in env and "HOUSE_FLARES" not in env
