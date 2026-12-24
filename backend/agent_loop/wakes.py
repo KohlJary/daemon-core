@@ -510,8 +510,8 @@ def goal_wake(activity: str, focus: str, why: str, book: Optional["WakeBook"] = 
 # the day's total budget (the hard cap) can still cover it. Nothing else gets this.
 # Games too (Kohl via RoboKohl, 2026-12-24): dwarf_fortress's $0.30 estimate was the whole
 # curiosity share, so one cent of other curiosity spend took it off her day menu; it was on
-# the menu and reachable all day and never ran. term_game sessions join here when they exist.
-OWN_ALLOWANCE = {"lesson": 1, "dwarf_fortress": 1}
+# the menu and reachable all day and never ran. term_game (every terminal game, one template) too.
+OWN_ALLOWANCE = {"lesson": 1, "dwarf_fortress": 1, "term_game": 1}
 
 
 def _uses_path(book: Optional["WakeBook"]) -> Path:

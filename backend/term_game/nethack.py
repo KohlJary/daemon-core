@@ -59,6 +59,13 @@ def parse(screen: Screen) -> Situation:
     text = screen.text()
     s.ended = any(e in text for e in ENDED)
     window = _window(lines)
+    if window is None and "hp" not in s.vitals:
+        # No status line: the map isn't up yet (the copyright page, character choice, the
+        # end). Its letters aren't monsters; the page is what the game waits on.
+        body = [l.strip() for l in lines if l.strip()]
+        window = " / ".join(body) if body else None
+        if window is None:
+            return s
     if window:
         # A text page or menu over the map (the intro, an inventory, a list): its letters
         # aren't monsters, and the map under it can't be read. It's what the game waits on.
