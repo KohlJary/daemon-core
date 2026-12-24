@@ -68,6 +68,7 @@ export function Gallery() {
   // Load revisions when an image is selected
   useEffect(() => {
     if (selectedImage) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- loading flag is set before the revisions fetch starts
       setLoadingRevisions(true);
       galleryApi.getRevisions(selectedImage.id)
         .then(r => {

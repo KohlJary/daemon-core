@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authContextValue';
 import './Login.css';
 import './Register.css';  // For the register-link style
 
@@ -20,7 +20,7 @@ export function Login() {
     try {
       await login(username, password);
       navigate('/');
-    } catch (err) {
+    } catch {
       setError('Invalid credentials');
     } finally {
       setIsLoading(false);

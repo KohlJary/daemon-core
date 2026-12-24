@@ -21,6 +21,24 @@ interface PendingUser {
   created_at: string;
 }
 
+interface UserProfile {
+  user_id: string;
+  display_name?: string;
+  relationship?: string;
+  background?: Record<string, unknown>;
+  communication?: Record<string, unknown>;
+  values?: string[];
+  notes?: string;
+  created_at: string;
+}
+
+interface UserConversation {
+  id: string;
+  title?: string;
+  message_count: number;
+  updated_at: string;
+}
+
 interface Observation {
   id: string;
   timestamp: string;
@@ -366,9 +384,9 @@ function UserDetailView({
   hasPassword,
   onRefresh,
 }: {
-  profile: any;
+  profile: UserProfile;
   observations: Observation[];
-  conversations?: any[];
+  conversations?: UserConversation[];
   userModel?: UserModel;
   relationshipModel?: RelationshipModel;
   isAdmin: boolean;
@@ -878,7 +896,7 @@ function UserDetailView({
           <div className="conversations-view">
             {conversations && conversations.length > 0 ? (
               <div className="conversation-list">
-                {conversations.map((conv: any) => (
+                {conversations.map((conv) => (
                   <a
                     key={conv.id}
                     href={`/conversations?id=${conv.id}`}

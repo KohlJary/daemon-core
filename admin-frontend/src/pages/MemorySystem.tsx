@@ -34,6 +34,7 @@ export function MemorySystem() {
   useEffect(() => {
     const tabParam = searchParams.get('tab') as TabId;
     if (tabParam && tabs.some((t) => t.id === tabParam)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- URL ?tab= param seeds local tab state, which the tab buttons also set
       setActiveTab(tabParam);
     }
   }, [searchParams]);
@@ -106,7 +107,13 @@ export function MemorySystem() {
 }
 
 // Stats tab component (new functionality)
-function MemoryStatsTab({ statsData }: { statsData: any }) {
+interface MemoryStats {
+  total_memories?: number;
+  type_counts?: Record<string, number>;
+  collection_info?: Record<string, unknown>;
+}
+
+function MemoryStatsTab({ statsData }: { statsData: MemoryStats | undefined }) {
   if (!statsData) {
     return <div className="loading-state">Loading stats...</div>;
   }

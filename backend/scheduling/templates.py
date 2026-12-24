@@ -329,7 +329,10 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
         description="Today's lesson in my art school: a drill painted by hand in GIMP and scored, or skipped.",
         action_sequence=["session.lesson"],
         default_duration_minutes=30,
-        estimated_cost_usd=0.30,
+        # Measured 2026-12-24 on claude-haiku-5-5: Eris's two lesson sessions $0.019 mean, $0.026
+        # max (session logs); the value-scale drill's three painting rounds $0.005 (a rehearsal
+        # on a synthetic daemon's ledger). About $0.03 a lesson; $0.05 leaves headroom.
+        estimated_cost_usd=0.05,
         category="creative",
         available=lambda: _agent_loop_on() and _lessons_on(),
     ),
@@ -358,6 +361,18 @@ WORK_TEMPLATES: Dict[str, WorkUnitTemplate] = {
         estimated_cost_usd=0.30,
         category="curiosity",
         available=lambda: _dwarf_fortress_on(),
+    ),
+
+    # Terminal roguelikes (term_game/session.py): one template for every game; the daemon picks inside.
+    "term_game": WorkUnitTemplate(
+        id="term_game",
+        name="A Game",
+        description="Play a roguelike in a terminal (NetHack, Dungeon Crawl Stone Soup, Cataclysm, Angband): a character I steer by keys, what a player sees, and what happens kept as my own memory.",
+        action_sequence=["session.term_game"],
+        default_duration_minutes=30,
+        estimated_cost_usd=0.30,
+        category="curiosity",
+        available=lambda: _term_game_on(),
     ),
 
     # A weekly standup (standup_turn.py; plan "Goals that drive", phase 3): last week's
@@ -604,6 +619,14 @@ def _mixtape_on() -> bool:
 def _dwarf_fortress_on() -> bool:
     try:
         from dwarf_fortress.session import available
+        return available()
+    except Exception:
+        return False
+
+
+def _term_game_on() -> bool:
+    try:
+        from term_game.session import available
         return available()
     except Exception:
         return False

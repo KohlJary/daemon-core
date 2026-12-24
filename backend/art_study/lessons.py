@@ -119,6 +119,10 @@ def done_today(day: str, data_dir=None) -> bool:
     return any(r.get("day") == day for r in records(data_dir))
 
 
+def painted_on(day: str, data_dir=None) -> bool:
+    return any(r.get("day") == day and r.get("status") == "painted" for r in records(data_dir))
+
+
 def today_lesson(data_dir=None) -> Optional[str]:
     have = available()
     if not have:
@@ -218,7 +222,7 @@ def _settle_unanswered(book, now: datetime, data_dir=None) -> int:
 
 def offer(now: Optional[datetime] = None, book=None, data_dir=None) -> Dict[str, Any]:
     """Today's lesson as a wake, once, at or after her hour. Never more than one a day."""
-    from agent_loop.wakes import PENDING, STARTED, WakeBook, budget_refusal
+    from agent_loop.wakes import PENDING, STARTED, WakeBook, budget_refusal, mark_allowance
     now = now or datetime.now()
     day = now.strftime("%Y-%m-%d")
     if not enabled(day):
@@ -230,18 +234,19 @@ def offer(now: Optional[datetime] = None, book=None, data_dir=None) -> Dict[str,
     if done_today(day, data_dir):
         return {"done": day}
     items = book._load()
-    if any(w.get("started_from") == "lesson" and str(w.get("at", "")).startswith(day) for w in items):
-        return {"offered": day}
+    if any(w.get("started_from") == "lesson" and str(w.get("at", "")).startswith(day)
+           and not w.get("allowance_returned") for w in items):
+        return {"offered": day}   # a wake whose allowance came back (wakes.return_unused_allowance) doesn't count
     lesson = today_lesson(data_dir)
     if lesson is None:
         return {"skipped": "no lesson in the syllabus has a drill yet"}
-    refused = budget_refusal(ACTIVITY)
+    refused = budget_refusal(ACTIVITY, book=book, now=now)
     if refused:
         return {"skipped": refused}
-    items.append({"id": uuid.uuid4().hex[:8], "at": now.isoformat(timespec="seconds"),
+    items.append(mark_allowance({"id": uuid.uuid4().hex[:8], "at": now.isoformat(timespec="seconds"),
                   "why": "today's lesson is ready, from the art school I said yes to",
                   "activity": ACTIVITY, "focus": lesson, "minutes": LESSON_MINUTES, "asked_in": "lesson_runner",
-                  "asked_at": now.isoformat(timespec="seconds"), "status": PENDING, "started_from": "lesson"})
+                  "asked_at": now.isoformat(timespec="seconds"), "status": PENDING, "started_from": "lesson"}))
     book._save(items)
     return {"offered": day, "lesson": lesson}
 

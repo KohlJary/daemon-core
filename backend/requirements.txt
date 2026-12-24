@@ -51,6 +51,9 @@ resend>=2.0.0
 # Rate limiting
 slowapi>=0.1.9
 
+# Terminal games
+pyte>=0.8.0  # term_game reads a game's screen with it
+
 # For watch/sensor integration (later)
 # bleak==0.21.1  # Bluetooth LE
 

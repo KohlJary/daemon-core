@@ -375,6 +375,44 @@ class TestReviewFixes:
             await settle(hb)
         assert order == ["p1", "p2", "p3"]
 
+    async def test_a_game_from_the_day_plan_runs_on_its_own_allowance(
+            self, levers, clean_wiring, monkeypatch, tmp_path):
+        """2026-12-24: dwarf_fortress's estimate was the whole curiosity share, so with any
+        other curiosity spend the gate refused it. Now it runs on its own allowance (once a
+        day), and its spend is still charged to curiosity as it runs."""
+        from agent_loop import wakes as WK
+        from scheduling.day_phase import DayPhase
+        from scheduling.phase_queue import PhaseQueueManager, QueuedWorkUnit
+        from scheduling.templates import WORK_TEMPLATES
+        from scheduler.actions import ActionRegistry
+
+        monkeypatch.setattr(WK, "default_path", lambda: tmp_path / "wakes.json")
+        spent = BudgetManager(BudgetConfig(daily_budget_usd=2.0))
+        spent.record_spend(TaskCategory.CURIOSITY, 0.01)          # one cent of other curiosity
+        assert not spent.can_spend(TaskCategory.CURIOSITY, 0.30)  # the old refusal
+        hb = Heartbeat(budget_manager=spent, clock=FakeClock())
+        install(hb)
+        wiring.adopt("phase_queue")
+        monkeypatch.setattr(WK, "_the_budget", lambda b=None: spent)
+        registry = ActionRegistry()
+        registry.load_definitions()
+        played = []
+
+        async def play(context):
+            played.append(1)
+            return {"success": True}
+
+        registry.register_handler("session.dwarf_fortress", play)
+        pq = PhaseQueueManager(synkratos=None, action_registry=registry)
+        for _ in range(2):  # a second the same day is dropped: the allowance is one a day
+            unit = WORK_TEMPLATES["dwarf_fortress"].instantiate()
+            assert await pq._dispatch_work(QueuedWorkUnit(
+                work_unit=unit, target_phase=DayPhase.AFTERNOON, priority=1))
+        with levers(scheduler=True):
+            await settle(hb)
+        assert played == [1]
+        assert "allowance" in (WK.budget_refusal("dwarf_fortress", budget=spent) or "")
+
     async def test_adopt_thymos_leaves_the_old_loop_if_registering_fails(
             self, levers, clean_wiring, monkeypatch):
         from thymos.shadow_runner import ThymosRunner

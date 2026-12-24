@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { geocassApi, homepageApi } from '../../api/client';
-import { useDaemon } from '../../context/DaemonContext';
+import { useDaemon } from '../../context/daemonContextValue';
 import './GeoCassTab.css';
 
 interface GeoCassConnection {
