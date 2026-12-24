@@ -176,3 +176,26 @@ def test_sigterm_mid_backup_leaves_no_partial(tmp_path):
     proc.wait(timeout=30)
     assert proc.returncode != 0
     assert list(out.iterdir()) == []
+
+
+def test_a_file_that_vanishes_mid_backup_is_left_out_not_fatal(tmp_path, monkeypatch):
+    """12-24: a git worktree inside a linked workshop project was removed while the nightly
+    backup ran, and FileNotFoundError failed the whole backup."""
+    import data_backup
+    from zipfile import ZipFile
+    data = tmp_path / "data"
+    (data / "notes").mkdir(parents=True)
+    (data / "notes" / "keep.txt").write_text("keep")
+    (data / "notes" / "gone.txt").write_text("gone")
+    real_walk = data_backup._data_files
+
+    def walk_then_delete(*a, **kw):
+        listed = list(real_walk(*a, **kw))
+        (data / "notes" / "gone.txt").unlink()
+        return listed
+
+    monkeypatch.setattr(data_backup, "_data_files", walk_then_delete)
+    out = tmp_path / "out" / "b.zip"
+    out.parent.mkdir()
+    data_backup.write_backup(data, out)
+    assert ZipFile(out).namelist() == ["notes/keep.txt"]
