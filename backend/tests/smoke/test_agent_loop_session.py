@@ -495,6 +495,54 @@ def test_dwarf_fortress_session_plays_and_remembers(app, fake_llm, levers, monke
     assert kept[0]["remembered"], kept[0]
 
 
+def test_term_game_session_plays_and_remembers(app, fake_llm, levers, monkeypatch, tmp_path):
+    """games: one terminal-game session through the registry as the synthetic test daemon, with
+    fake_game.py (NetHack-shaped) in a local pty. Closed to every other way out; keys only; what
+    comes into view is narrated; a private note is a flag on the feed; the run lands as a receipt
+    and as one memory in the daemon's own store."""
+    import json
+    import sys
+    from games.feed import Feed
+    from term_game import session as tg_session
+    from term_game.backend import LocalBackend
+    from scheduler.actions import get_action_registry
+
+    fake = Path(tg_session.__file__).resolve().parent / "fake_game.py"
+    made = []
+
+    class TestSession(tg_session.Session):
+        def __init__(self, **kw):
+            super().__init__(daemon_id=kw.get("daemon_id"), data_dir=tmp_path, player="Tester",
+                             backend=LocalBackend({"nethack": lambda p: [sys.executable, str(fake), p]}),
+                             feed=Feed(tmp_path / "feed.json", game="term_game", daemon="test", choice="yes"))
+            made.append(self)
+    monkeypatch.setattr(tg_session, "Session", TestSession)
+    kept = []
+    real_remember = tg_session.remember
+    monkeypatch.setattr(tg_session, "remember",
+                        lambda run, memory, base=None: kept.append(real_remember(run, memory, base=base)) or kept[-1])
+
+    fake_llm.queue_tool_use("game_look", {"game": "nethack"})
+    fake_llm.queue_tool_use("game_act", {"keys": "lll", "why": "see what's east"})
+    fake_llm.queue_tool_use("game_note", {"text": "A T at the end of the corridor.", "private": True})
+    fake_llm.queue_tool_use("session_complete", {"summary": "I walked east and saw a T."})
+    with levers(agent_loop=True, games=True):
+        result = app.portal.call(lambda: get_action_registry().execute("session.term_game", duration_minutes=5))
+    assert result.success, result.message
+    first = fake_llm.calls[0]
+    assert {"game_look", "game_act", "game_note"} <= set(first.tool_names)
+    assert not {"babelr_dm", "say", "use_tool", "web_search", "project"} & set(first.tool_names)
+    assert "## A GAME" in first.system_text
+    run = made[0].run
+    assert [a["keys"] for a in run["actions"]] == [["l", "l", "l"]]
+    assert run["actions"][0]["triggers"] == ["monster:T"]
+    events = json.loads((tmp_path / "feed.json").read_text())["events"]
+    note = [e for e in events if e["kind"] == "note"][0]
+    assert note["private"] is True and "text" not in note
+    assert kept and Path(kept[0]["receipt"]).exists()
+    assert kept[0]["remembered"], kept[0]
+
+
 def test_gremlin_notes_hold_a_draft_once_then_it_goes(app, fake_llm, levers, monkeypatch, tmp_path):
     """gremlin_review: in a session, a Chapter House post is held once for her
     gremlin's notes; her revised post goes on the next call."""

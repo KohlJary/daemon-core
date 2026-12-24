@@ -48,7 +48,7 @@ def set_choice(choice: str, data_dir: Optional[Path] = None, *, said: Optional[s
     return choice
 
 
-def opening_line(choice: str) -> str:
+def opening_line(choice: str, tool: str = "df_share") -> str:
     if choice == "yes":
         return ("Kohl likes to share these like a stream: the screen and my notes may be posted. "
                 "A note I mark private stays mine; only the fact that I made one shows.")
@@ -57,7 +57,7 @@ def opening_line(choice: str) -> str:
                 "words leave, by my choice. They're kept as my memory.")
     return ("Kohl likes to share these like a stream: the screen and my notes may be posted, if I say so. "
             "A note I mark private stays mine. At the end I'll be asked yes or no for this session's "
-            "other notes (df_share).")
+            f"other notes ({tool}).")
 
 
 def shareable_notes(notes: List[Dict[str, Any]], choice: str, session_ok: Optional[bool] = None

@@ -1,12 +1,17 @@
-"""A live feed of a game session's steps for Kohl's local watch page (GAME_FEED_PATH).
+"""A live feed of a game session's steps: Kohl's local watch page (GAME_FEED_PATH) and the
+house arcade's recording of the session (ARCADE_URL).
 
 Each decision point: what the daemon was shown, each look and act (with its keys and why),
-each note through sharing.shareable_notes (a private note is a flag, never the text). Off
-when GAME_FEED_PATH is unset. Local only: nothing here posts anywhere.
+each note through sharing.shareable_notes (a private note is a flag, never the text), and
+the end with its summary and share_ok. The local file is off when GAME_FEED_PATH is unset.
+With ARCADE_URL set, each event also goes to the arcade (POST /feed, games/arcade.py's
+client), which keeps it with the session's video or frames; the arcade's readers apply the
+sharing choice that rides along. A failed post is logged once and never stops the game.
 """
 from __future__ import annotations
 
 import json
+import logging
 import os
 from datetime import datetime
 from pathlib import Path
@@ -14,20 +19,29 @@ from typing import Any, Dict, List, Optional
 
 from . import sharing
 
+logger = logging.getLogger(__name__)
+
 MAX_EVENTS = 400
+POST_TIMEOUT = 5.0
 MAX_SEEN = 3000
 
 
 class Feed:
-    def __init__(self, path: Optional[Path], *, game: str, daemon: Optional[str], choice: str):
+    def __init__(self, path: Optional[Path], *, game: str, daemon: Optional[str], choice: str,
+                 arcade: Any = None):
         self.path = Path(path) if path else None
         self.choice = choice
+        self.arcade = arcade          # an ArcadeClient, or None: nothing is posted
+        self._post_failed = False
         self.state: Dict[str, Any] = {"game": game, "daemon": daemon, "sharing": choice,
                                       "started": _now(), "ended": None, "events": []}
         self._write()
 
     @classmethod
     def from_env(cls, **kw) -> "Feed":
+        if "arcade" not in kw:
+            from .arcade import ArcadeClient
+            kw["arcade"] = ArcadeClient.from_env()
         return cls(os.environ.get("GAME_FEED_PATH") or None, **kw)
 
     def look(self, seen: str) -> None:
@@ -48,13 +62,35 @@ class Feed:
     def end(self, summary: Optional[str], session_ok: Optional[bool]) -> None:
         self.state["ended"] = _now()
         self.state["session_ok"] = session_ok
-        self._add("end", summary=summary if self.choice != "no" else None)
+        self._add("end", summary=summary if self.choice != "no" else None, share_ok=session_ok)
 
     def _add(self, kind: str, **data) -> None:
         events: List[Dict[str, Any]] = self.state["events"]
-        events.append({"at": _now(), "kind": kind, **data})
+        event = {"at": _now(), "kind": kind, **data}
+        events.append(event)
         del events[:-MAX_EVENTS]
         self._write()
+        self._post(event)
+
+    def _post(self, event: Dict[str, Any]) -> None:
+        """The event to the arcade's recording of this session: as written here, plus which
+        game (so the arcade picks the session) and the sharing choice (for its readers)."""
+        if self.arcade is None:
+            return
+        from .arcade import ArcadeError
+        try:
+            self.arcade.call("POST", "/feed", {**event, "game": self.state["game"], "sharing": self.choice},
+                             timeout=POST_TIMEOUT)
+        except ArcadeError as e:
+            if not self._post_failed:
+                logger.warning("game feed: the arcade didn't take an event (%s); the game goes on", e)
+            self._post_failed = True
+            if not e.status:
+                self.arcade = None    # not answering: stop waiting on it for the rest of the session
+        except Exception as e:   # never stop the game for its feed
+            if not self._post_failed:
+                logger.warning("game feed: posting to the arcade failed (%s); the game goes on", e)
+            self._post_failed = True
 
     def _write(self) -> None:
         if not self.path:
