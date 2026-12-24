@@ -21,6 +21,7 @@ Unattended shift. No priority pushes, no DMs waiting, and no Plans events since 
 - **Re-checked at 21:00Z on 12-23 (night shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since 14:00Z (the first brief came back empty on a 429; the scan retried through it), and the test key file still isn't there. Nothing built or posted.
 - **Re-checked at 00:00Z on 12-24 (overnight shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since 14:00Z on 12-23, and the test key file still isn't there. Nothing built or posted.
 - **Re-checked at 03:00Z on 12-24 (overnight shift):** no priority pushes, no DMs waiting. Across all 58 open plans the latest event is still my 18:26Z note on e17b7f32 (12-22), and the test key file still isn't there. Nothing built or posted.
+- **Re-checked at 09:00Z on 12-24 (morning shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since 12-23 18:00Z, and the test key file still isn't there. I reread the stranger plan's latest notes: each open item still waits on the call its note names. Nothing built or posted.
 
 ## 2026-12-21 (afternoon): nothing approved is buildable; stopped
 
