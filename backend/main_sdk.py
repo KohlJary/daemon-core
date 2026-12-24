@@ -914,12 +914,22 @@ async def health_check():
     Health check endpoint for monitoring and load balancers.
     Returns server status and version info.
     """
-    return {
-        "status": "ok",
-        "version": "0.2.0",
-        "llm_provider": current_llm_provider,
-        "memory_entries": memory.count() if memory else 0
-    }
+    # "ok" only when memory answers (outside audit, 2026-12-24: it said ok with memory down).
+    # 503 while memory is still loading ("starting") or when it's missing or failing
+    # ("degraded"), so the compose healthcheck and house-up see the truth.
+    body = {"status": "ok", "version": "0.2.0", "llm_provider": current_llm_provider}
+    if not _heavy_components_ready:
+        body.update(status="starting", memory="loading")
+    elif memory is None:
+        body.update(status="degraded", memory="unavailable")
+    else:
+        try:
+            body["memory_entries"] = memory.count()
+        except Exception as e:
+            body.update(status="degraded", memory=f"failing: {type(e).__name__}")
+    if body["status"] != "ok":
+        return JSONResponse(body, status_code=503)
+    return body
 
 
 # === Home Assistant Conversation Endpoint ===
@@ -1311,6 +1321,14 @@ async def process_relay_chat_message(
     if message_type == "location_update":
         # Handle location update from mobile app
         return await _handle_location_update(user_id, payload)
+
+    if message_type == "onboarding_demo":
+        # The mobile onboarding demo, through the relay as through the direct WebSocket.
+        # The person is the relay's authenticated user, never a user_id in the payload.
+        from websocket_handlers import onboarding_demo_reply
+        if not user_id:
+            return {"type": "error", "message": "Not authenticated"}
+        return await onboarding_demo_reply(user_id, payload.get("profile") or {}, payload.get("message"))
 
     if message_type != "chat":
         return {"type": "error", "message": f"Unknown message type: {message_type}"}
@@ -3911,8 +3929,10 @@ if os.path.exists(FRONTEND_DIR):
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
         """Serve the SPA for any non-API routes"""
-        # Don't intercept API routes
-        if full_path.startswith(("admin/", "ws", "api/", "health", "settings/", "export/", "wiki/", "projects", "roadmap/", "conversations/", "research/")):
+        # Don't intercept API routes. Prefixes, not first segments: the SPA has its own pages at
+        # /chat, /memory, /settings... "testing/" was missing, so with a built dist the retired
+        # /testing/* routes answered 200 with index.html (outside audit, 2026-12-24).
+        if full_path.startswith(("admin/", "ws", "api/", "health", "settings/", "export/", "wiki/", "projects", "roadmap/", "conversations/", "research/", "testing/")):
             raise HTTPException(status_code=404, detail="Not found")
 
         index_path = os.path.join(FRONTEND_DIR, "index.html")

@@ -81,11 +81,9 @@ def overlap(a: str, b: str) -> float:
 def default_path() -> Path:
     if os.getenv("HOUSE_FLARES"):
         return Path(os.environ["HOUSE_FLARES"])
-    if os.getenv("HOUSE_SHARED_DIR"):
-        return Path(os.environ["HOUSE_SHARED_DIR"]) / "flares.json"
-    if Path("/shared").is_dir():
-        return Path("/shared/flares.json")
-    return Path.home() / "house" / "shared" / "flares.json"
+    from house_people import shared_dirs
+    dirs = shared_dirs()
+    return next((d / "flares.json" for d in dirs if d.is_dir()), dirs[-1] / "flares.json")
 
 
 class Flares:

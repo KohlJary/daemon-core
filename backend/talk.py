@@ -331,6 +331,11 @@ def status() -> Dict[str, Any]:
     root = _root() / "heard"
     if root.exists():
         for d in sorted(root.glob("*/*"), key=lambda p: p.stat().st_mtime, reverse=True)[:15]:
+            # <episode>.partial is a run still writing, or one that died: not ready (outside
+            # audit, 2026-12-24: a failed run's .partial stayed listed as ready while read()
+            # said it hadn't been heard).
+            if d.name.endswith(".partial"):
+                continue
             if (d / "transcript.md").exists():
                 ready.append(f"{d.parent.name}/{d.name}")
     return {"hearing": hearing, "ready": ready, **({"failed": failed} if failed else {})}

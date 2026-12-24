@@ -255,8 +255,8 @@ source venv/bin/activate
 
 print_info "Initializing SQLite database..."
 python3 -c "
-from database import init_db, get_db
-init_db()
+from database import init_database, get_db
+init_database()
 print('Database initialized')
 
 # Check if we have any daemons
