@@ -96,6 +96,16 @@ async def books_handler() -> HandlerResult:
         return HandlerResult(success=False, message=f"books failed: {e}")
 
 
+async def dark_house_handler() -> HandlerResult:
+    """The dark-house report (dark_house/): yesterday's, to DARK_HOUSE_DIR. No model calls."""
+    try:
+        from dark_house import nightly
+        got = await nightly()
+        return HandlerResult(success=True, message=f"dark_house_report: {got}", data=got)
+    except Exception as e:
+        return HandlerResult(success=False, message=f"dark_house_report failed: {e}")
+
+
 async def idle_summarization_handler(
     conversation_manager,
     memory,
