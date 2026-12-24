@@ -31,7 +31,10 @@ local o={unit_id=u.id, hf_id=hf and hf.id or -1, name=hname(u), race=dfhack.unit
   visitor=adv and hname(adv) or nil, positions={}, facets={}, values={}, dreams={}, gods={},
   family={}, feelings={}, knows_visitor=nil}
 pcall(function() for _,p in ipairs(dfhack.units.getNoblePositions(u) or {}) do
-  table.insert(o.positions, U(p.position.name[0] or '')) end end)
+  local nm=p.position.name[0] or ''
+  if o.sex=='female' and (p.position.name_female[0] or '')~='' then nm=p.position.name_female[0] end
+  if o.sex=='male' and (p.position.name_male[0] or '')~='' then nm=p.position.name_male[0] end
+  table.insert(o.positions, U(nm)) end end)
 local soul=u.status.current_soul
 if soul then
   local per=soul.personality
