@@ -2048,7 +2048,7 @@
   },
   {
    "what": "StateDelta(emotional_delta=...) built elsewhere",
-   "where": "websocket_handlers.py:515"
+   "where": "websocket_handlers.py:554"
   },
   {
    "what": "_emit_event() with a computed event name",
