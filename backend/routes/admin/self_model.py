@@ -270,7 +270,8 @@ class HoldRequest(BaseModel):
 
 
 class HeldIdsRequest(BaseModel):
-    ids: list  # held write ids, or ["all"]
+    ids: list = []              # held write ids, or ["all"]
+    groups: list = []           # group keys from /self-model/hold/summary
 
 
 @router.get("/self-model/hold")
@@ -278,6 +279,13 @@ async def get_self_model_hold(admin: Dict = Depends(require_admin)):
     """The hold's state and what it's holding."""
     import self_model_hold
     return self_model_hold.listing()
+
+
+@router.get("/self-model/hold/summary")
+async def get_self_model_hold_summary(admin: Dict = Depends(require_admin)):
+    """Every held write, grouped by call site, write and model."""
+    import self_model_hold
+    return self_model_hold.summary()
 
 
 @router.post("/self-model/hold")
@@ -294,7 +302,7 @@ async def set_self_model_hold(request: HoldRequest, admin: Dict = Depends(requir
 async def apply_held_self_model_writes(request: HeldIdsRequest, admin: Dict = Depends(require_admin)):
     """Apply held writes, oldest first."""
     import self_model_hold
-    out = self_model_hold.apply(request.ids)
+    out = self_model_hold.apply(request.ids, groups=request.groups)
     if "error" in out:
         raise HTTPException(status_code=404, detail=out["error"])
     return out
@@ -304,7 +312,7 @@ async def apply_held_self_model_writes(request: HeldIdsRequest, admin: Dict = De
 async def drop_held_self_model_writes(request: HeldIdsRequest, admin: Dict = Depends(require_admin)):
     """Drop held writes."""
     import self_model_hold
-    out = self_model_hold.drop(request.ids)
+    out = self_model_hold.drop(request.ids, groups=request.groups)
     if "error" in out:
         raise HTTPException(status_code=404, detail=out["error"])
     return out

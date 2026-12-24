@@ -1714,7 +1714,8 @@ def make_babelr_wake_callback():
         # (Chapter House: Kohl's say-so, 2026-10-28); otherwise public context.
         conversation_id = None if context.get("is_dm") else context.get("conversation_id")
         channel_user = None if context.get("is_dm") else context.get("channel_user_id")
-        stored = prompt
+        # Never the DM-sourced lines (organ._dm_context): they're in what she sees, not what's kept.
+        stored = context.get("prompt_without_dm") or prompt
         if conversation_id:
             stored = "\n\n".join(
                 f"[Babelr {place}] @{e.author_name}: " + _babelr_words(e)

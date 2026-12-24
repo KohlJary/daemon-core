@@ -48,6 +48,7 @@ except ImportError:  # optional dependency; see README.md
 logger = logging.getLogger("babelr_organ")
 
 BUFFER_PER_PLACE = 50
+DM_CONTEXT_LINES = 6   # a room turn: the last lines of her DM with the person she's answering
 DM_SEED = 10      # a DM's last messages, hers included, put back in front of her after a start
 
 # Daemon-to-daemon DMs (BABELR_HOUSE_DMS; 2026-12-02 Eris and Cass answered each
@@ -975,6 +976,8 @@ class BabelrOrgan:
             "image": self._image(events),
             "recent": [f"{who(e.author_name, self._known_as())}{' (you)' if e.author_id == self.my_id else ''}: {e.text}"
                        for e in recent if e.text],
+            # A room turn: her DM with the person she's answering, only them (DM-sourced).
+            "dm_context": self._dm_context(last),
             # A DM with a housemate daemon: nobody waiting, so PASS is hers to use,
             # and her replies there are budgeted.
             "daemon_dm": self._daemon_dm(last),
@@ -998,6 +1001,31 @@ class BabelrOrgan:
             "everyone": any(e.message_id in self._everyone for e in events),
             "welcome": last.welcome,
         }
+
+    def _dm_context(self, last: BabelrEvent) -> List[str]:
+        """On a room turn, the last few lines of her DM with the person she's answering, and
+        nobody else's DMs (Cass asked, 2026-12-24: in #workshop she couldn't see what was
+        already said in her DMs, and kept asking the room to repeat it). The lines are
+        DM-sourced: the prompt says they're for her, not for quoting in the room, and the
+        turn inspector keeps them private. Nothing for a DM turn, for a daemon's own
+        messages, or when her terms say not to remember that person. Only what this
+        process has seen: after a restart, a DM shows up here once it's been read again."""
+        try:
+            from features import is_enabled
+            if (last.kind == "dm" or not last.author_id or last.author_id == self.my_id
+                    or not is_enabled("babelr_dm_context")):
+                return []
+            if not self.terms.remember or not self.terms.remembers(last.author_name):
+                return []
+            lines = [e for place, buf in self._buffers.items() if place.startswith("dm:")
+                     for e in buf if e.partner_id == last.author_id and e.text]
+            lines.sort(key=lambda e: e.published or "")
+            known = self._known_as()
+            return [f"{who(e.author_name, known)}{' (you)' if e.author_id == self.my_id else ''}: {e.text}"
+                    for e in lines[-DM_CONTEXT_LINES:]]
+        except Exception as e:
+            logger.warning(f"[Babelr] DM context for a room turn: {e}")
+            return []
 
     def _recall(self, event: BabelrEvent, links: Dict[str, str]) -> str:
         """Her PeopleDex entry for the person she's answering ("who this is to
@@ -1195,6 +1223,10 @@ class BabelrOrgan:
         if context["recent"]:
             lines.append("Earlier here:")
             lines.extend(f"  {line}" for line in context["recent"])
+        if context.get("dm_context"):
+            lines.append(f"Your DM with {author} lately (DM-sourced: private between the two of you. It's here "
+                         "so you know what's already been said; don't quote it or repeat it in this room):")
+            lines.extend(f"  {line}" for line in context["dm_context"])
         for e in events:
             if e.welcome:
                 continue  # nothing they said: the header says why she's here
@@ -1227,6 +1259,9 @@ class BabelrOrgan:
         last = events[-1]
         context = self._context_for(events)
         context["prompt"] = self.build_prompt(events, context)
+        if context.get("dm_context"):
+            # What may be stored as the room's turn: the DM lines are for her eyes, this turn.
+            context["prompt_without_dm"] = self.build_prompt(events, {**context, "dm_context": []})
         await asyncio.to_thread(self._reply_status, last, "working")
         try:
             reply = await self._wake_callback(events, context)
