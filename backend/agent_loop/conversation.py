@@ -310,6 +310,11 @@ async def run_conversation(
         turn_id, origin_of(channel, CHANNEL_WORDS.get(channel or "", channel or "a conversation"), person))
     if starter:
         tool_names.append("start_session")
+    # The flare (flare.py): in every chat turn while its lever is on. The packs name tools
+    # explicitly, so a tool only in BABELR_TOOLS was never offered (reference daemon, 12-24).
+    import features as _features
+    if _features.is_enabled("flare") and "flare" in catalog:
+        tool_names.append("flare")
     blog = blog_tools()    # Kohl's blog, here too (Kohl, 2026-11-18: she said she couldn't see it)
     tool_names.extend(blog)
     from house_wiki import wiki_tools   # what we're building (plan the-house-wiki, phase 2)
