@@ -91,20 +91,19 @@ def current() -> Optional[str]:
 # ---- the kill switch ---------------------------------------------------------
 
 def stopped_names() -> frozenset:
+    # Read afresh on every check. The names were cached by the file's mtime, and
+    # two writes within one timestamp tick (a coarse filesystem clock, or fast
+    # successive commands) share an mtime, so `stop` after `stop journal` kept
+    # serving ["journal"] and `all` didn't stop everything. The file is a few lines.
     path = stop_path()
     try:
-        mtime = path.stat().st_mtime
+        text = path.read_text()
     except FileNotFoundError:
         return frozenset()
-    with _lock:
-        if _stop_cache["path"] == path and _stop_cache["mtime"] == mtime:
-            return _stop_cache["names"]  # type: ignore[return-value]
-        names = frozenset(
-            line.split("#", 1)[0].strip() for line in path.read_text().splitlines()
-            if line.split("#", 1)[0].strip()
-        )
-        _stop_cache.update(mtime=mtime, path=path, names=names)
-        return names
+    return frozenset(
+        line.split("#", 1)[0].strip() for line in text.splitlines()
+        if line.split("#", 1)[0].strip()
+    )
 
 
 def _matches(name: str, stopped: frozenset) -> Optional[str]:
