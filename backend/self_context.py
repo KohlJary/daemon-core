@@ -351,6 +351,11 @@ def _lately_with_partner(daemon_id: str):
     with get_db() as conn:
         threads = _partner_threads(conn, partner)
     from prompt_provenance import note
+    try:
+        import known_names
+        named = known_names.annotate if known_names.enabled() else None
+    except Exception:
+        named = None
     parts = []
     for t in threads:
         summary = " ".join(t["summary"].split())
@@ -363,6 +368,8 @@ def _lately_with_partner(daemon_id: str):
             for role, content, at in t["tail"]:
                 note("message", f"conversations:{t['id']}@{at}", str(content), role=role)
                 text = " ".join(str(content).split())
+                if named:
+                    text = named(text)
                 text = text[:TAIL_CHARS] + ("…" if len(text) > TAIL_CHARS else "")
                 if role == "assistant":
                     lines.append(f"- me: {text}")
