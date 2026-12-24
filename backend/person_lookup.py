@@ -701,25 +701,63 @@ def _peopledex_handles(name: str, daemon_id: Optional[str]) -> List[str]:
         return []
 
 
+_babelr_answer_status: Dict[str, str] = {}  # handle -> how the last read went
+
+
+def babelr_answer_status(handle: str) -> Optional[str]:
+    """How the last babelr_answer for `handle` went: "read", "not answered",
+    "not permitted" (Babelr refused the call, a 403), "unreadable", or None if
+    it hasn't been asked."""
+    return _babelr_answer_status.get(_norm_handle(handle))
+
+
+def _known_babelr_id(organ, handle: str) -> Optional[str]:
+    """The Babelr id of someone the organ has already seen (its people map),
+    so no lookup call is needed for them."""
+    try:
+        state = getattr(organ, "state", None)
+        people = (getattr(state, "data", None) or {}).get("people") or {}
+        return people.get(handle.lstrip("@").lower())
+    except Exception:
+        return None
+
+
 def babelr_answer(handle: str) -> Tuple[Optional[bool], bool]:
     """Their own answer to Babelr's "let the house get to know you" (Plans d3db11de):
     (True, False or None, whether it could be read). None is "not answered", which
-    is off: a light look only. Unreadable counts as not answered."""
+    is off: a light look only. Unreadable counts as not answered. A call Babelr
+    refuses (403) is logged as not permitted, not as not answered.
+
+    Someone the organ has already seen is found by the id it keeps, because
+    POST /users/lookup isn't open to agent tokens on Babelr."""
     if not handle:
         return None, False
+    key = handle.lstrip("@").lower()
     try:
         from babelr_organ.organ import get_babelr_organ
         organ = get_babelr_organ()
         client = getattr(organ, "client", None) if organ is not None else None
         if client is None:
+            _babelr_answer_status[key] = "unreadable"
             return None, False
-        user = client._req("POST", "/users/lookup", {"handle": "@" + handle.lstrip("@")}) or {}
-        if not user.get("id"):
+        user_id = _known_babelr_id(organ, handle)
+        if not user_id:
+            user = client._req("POST", "/users/lookup", {"handle": "@" + handle.lstrip("@")}) or {}
+            user_id = user.get("id")
+        if not user_id:
+            _babelr_answer_status[key] = "not answered"
             return None, False
-        on = (client._req("GET", f"/users/{user['id']}/get-to-know") or {}).get("on")
+        on = (client._req("GET", f"/users/{user_id}/get-to-know") or {}).get("on")
+        _babelr_answer_status[key] = "read" if isinstance(on, bool) else "not answered"
         return (on if isinstance(on, bool) else None), True
     except Exception as e:
-        logger.info(f"[person_lookup] their get-to-know answer is unreadable ({e}); treated as not answered")
+        if getattr(e, "status", None) == 403:
+            _babelr_answer_status[key] = "not permitted"
+            logger.info(f"[person_lookup] Babelr did not permit reading their get-to-know answer ({e}); "
+                        "not permitted (Babelr refused the call)")
+        else:
+            _babelr_answer_status[key] = "unreadable"
+            logger.info(f"[person_lookup] their get-to-know answer is unreadable ({e}); treated as not answered")
         return None, False
 
 

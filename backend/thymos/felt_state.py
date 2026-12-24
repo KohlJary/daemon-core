@@ -7,7 +7,7 @@ Combines affect and needs into a coherent felt sense.
 
 from datetime import datetime
 
-from .models import FeltState, AffectDimension
+from .models import FeltState, AffectDimension, AffectState
 from .affect_vector import AffectVector
 from .needs_register import NeedsRegister
 
@@ -30,9 +30,13 @@ class FeltStateSummarizer:
 
         Uses template-based generation (not LLM) for speed and determinism.
         """
-        # Get dominant affect
+        # The most salient dimension (furthest from 0.5, high or low) shapes the summary.
         dominant_dim, dominant_val = affect.dominant_dimension()
-        dominant_affect = dominant_dim.value
+
+        # The label names the affect raised furthest above its own baseline,
+        # never one that is low: grief resting at 0.1 is far from 0.5, which
+        # made it "dominant" beside "No particular sense of loss".
+        dominant_affect = self._dominant_label(affect)
 
         # Get pressing/urgent needs
         pressing = [n.name for n in needs.pressing_needs()]
@@ -52,6 +56,21 @@ class FeltStateSummarizer:
             overall_tone=tone,
             generated_at=datetime.now(),
         )
+
+    @staticmethod
+    def _dominant_label(affect: AffectVector) -> str:
+        """The affect raised furthest above its baseline, or "none" if none is."""
+        from .config import get_config
+
+        config = get_config()
+        best_name, best_rise = "none", 0.0
+        for dim in AffectDimension:
+            dim_config = config.get_affect(dim.value)
+            baseline = dim_config.baseline if dim_config else getattr(AffectState(), dim.value)
+            rise = affect.get(dim) - baseline
+            if rise > best_rise + 1e-9:
+                best_name, best_rise = dim.value, rise
+        return best_name
 
     def _calculate_tone(self, affect: AffectVector, needs: NeedsRegister) -> str:
         """
