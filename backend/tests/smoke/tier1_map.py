@@ -369,6 +369,12 @@ LEVER_COVERAGE = {
         "note": "A prompt block and a lookup tool in private chat turns; nothing starts. "
                 "Fast-suite: tests/test_my_day.py.",
     },
+    "contact_history": {
+        "depth": "none",
+        "tests": [],
+        "note": "Two read-only lookup tools and a standing prompt line; nothing starts (the line's "
+                "refresh is a one-shot thread per stale read). Fast-suite: tests/test_contact_history.py.",
+    },
     "babelr_dm_context": {
         "depth": "none",
         "tests": [],

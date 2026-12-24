@@ -1923,6 +1923,10 @@ class CassAgentClient:
             # Cross-session insight tools - continuity across sessions
             tools.extend(CROSS_SESSION_INSIGHT_TOOLS)
 
+            # Look-it-up tools, every turn (contact_history.everywhere_tools; Kohl, 2026-12-24)
+            from contact_history import old_path_tools
+            tools.extend(old_path_tools())
+
             # Janet tools - research/retrieval assistant
             tools.extend(JANET_TOOLS)
 

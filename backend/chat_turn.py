@@ -333,6 +333,11 @@ async def _run_chat_turn(
         # which client the turn really runs on.
         from model_line import turn_lines
         status = turn_lines(response_provider, response_model, sites=("chat",))
+        # TODAY SO FAR and the contact line, on this path too (contact_history.standing_blocks).
+        from contact_history import standing_blocks
+        standing = "\n\n".join(standing_blocks(context_scope or "private"))
+        if standing:
+            status = f"{standing}\n\n{status}" if status else standing   # the model line stays last
         if status:
             send_kwargs["continuous_system_prompt"] = (
                 f"{send_kwargs['continuous_system_prompt']}\n\n{status}"
