@@ -2,6 +2,8 @@
 pieces the smoke test (tests/smoke/test_chat_entry_points.py) doesn't show."""
 import asyncio
 
+import pytest
+
 import features
 from agent_loop.conversation import history_from
 from agent_loop.spec import conversation_spec
@@ -235,3 +237,31 @@ def test_chat_runs_on_the_local_model_when_it_is_set(monkeypatch):
         person={"user_name": "Kohl"}, channel="babelr", provider="anthropic", model="claude-haiku-4-5",
         catalog={}, workspace=Space(), run_router=lambda *a: None, working_toward=""))
     assert seen == {"call_site": "chat", "model": "qwen3:14b"}
+
+
+@pytest.mark.parametrize("lever", ["1", "0"])
+def test_the_flare_is_offered_in_chat_while_its_lever_is_on(monkeypatch, lever):
+    """12-24: the flare was in BABELR_TOOLS but in no pack, so no chat turn ever offered it."""
+    from agent_loop.conversation import run_conversation
+    from agent_loop.models import ModelReply
+    from babelr_organ.tools import FLARE_TOOL
+    monkeypatch.setenv("CASS_FEATURE_FLARE", lever)
+    seen = {}
+
+    class Client:
+        ledger = None
+
+        async def create(self, *, model, system, tools, messages, max_tokens):
+            seen["tools"] = [t["name"] for t in tools]
+            return ModelReply("ok", [], "end_turn", 1, 1)
+
+    class Space:
+        def run(self, *a):
+            return ""
+
+    asyncio.run(run_conversation(
+        system_prompt="KERNEL", continuous_messages=[], model_message="hi",
+        person={"user_name": "Ada"}, channel="babelr", provider="anthropic", model="m",
+        client=Client(), catalog={"flare": FLARE_TOOL}, workspace=Space(), run_router=lambda *a: None,
+        working_toward=""))
+    assert ("flare" in seen["tools"]) == (lever == "1")
