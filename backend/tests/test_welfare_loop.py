@@ -289,7 +289,6 @@ class TestCrossThreadBridge:
 # -- 6. "Lately with Kohl" labelled another author's channel post "Kohl:" --------------------
 
 class TestLatelyLabels:
-    @pytest.mark.xfail(strict=True, reason="the welfare loop: fixed later in this series")
     def test_only_kohls_words_are_labeled_kohl(self, kohl):
         from self_context import build_self_context
         text = build_self_context(kohl, now=NOW)

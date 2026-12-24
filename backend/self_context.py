@@ -364,7 +364,15 @@ def _lately_with_partner(daemon_id: str):
                 note("message", f"conversations:{t['id']}@{at}", str(content), role=role)
                 text = " ".join(str(content).split())
                 text = text[:TAIL_CHARS] + ("…" if len(text) > TAIL_CHARS else "")
-                lines.append(f"- {'me' if role == 'assistant' else name}: {text}")
+                if role == "assistant":
+                    lines.append(f"- me: {text}")
+                elif text.startswith("[Babelr"):
+                    # A channel post is stored as "[Babelr #place] @author: ...", and its
+                    # author is in it; it isn't the partner's just because it's in a
+                    # thread with them (before, it was listed as "Kohl: ...").
+                    lines.append(f"- {text}")
+                else:
+                    lines.append(f"- {name}: {text}")
         if len(lines) > 1:
             parts.append("\n".join(lines))
     text = "\n\n".join(parts)
