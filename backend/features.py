@@ -144,6 +144,13 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "week's on Mondays). Read through its trace access policy. Off in every profile: it spends tokens "
            "on its own and is a new record about the daemon, so on only with that daemon's yes",
            BACKGROUND, LLM, default=False, where="scheduler/system_tasks.py books; books.nightly"),
+    _lever("dark_house_report", "The dark-house report (dark_house/): at 00:30 one JSON file for yesterday, "
+           "saying what's dark or stuck (levers off, budget refusals, menu templates never picked, repeated "
+           "warnings, games size), written to DARK_HOUSE_DIR for the house's morning summary, plus the small "
+           "ledgers it reads and a warning counter at startup. No model calls; tagged integration because the "
+           "file is for a reader outside the daemon, so quiet leaves it off",
+           BACKGROUND, INTEGRATION,
+           where="scheduler/system_tasks.py dark_house_report; main_sdk.startup_event warn_count.install"),
     _lever("standup", "A weekly standup on the daemon's day menu (standup_turn.py): once per ISO week it "
            "reads last week's book and its goals, and may propose its week as a plan of its own in Babelr "
            "Plans with babelr_plans, for its person to approve once. Needs agent_loop and babelr. Off in "

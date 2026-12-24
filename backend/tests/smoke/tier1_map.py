@@ -191,6 +191,13 @@ LEVER_COVERAGE = {
         "tests/smoke/test_books_job.py::test_books_job_registers_only_with_its_lever"],
         "note": "The job's handler writes yesterday's book from a session log against the fake LLM. "
                 "Fast-suite: tests/test_books.py."},
+    "dark_house_report": {"depth": "runs", "tests": [
+        "tests/smoke/test_dark_house_report.py::test_dark_house_report_one_cycle",
+        "tests/smoke/test_dark_house_report.py::test_dark_house_report_registers_only_with_its_lever",
+        "tests/smoke/test_dark_house_report.py::test_dark_house_cli_prints_a_day"],
+        "note": "One cycle for a synthetic daemon: a refusal through budget_refusal/BudgetManager, a pick "
+                "through the decision engine's note, warnings through the installed counter, a games file; "
+                "the job writes the day's JSON and the test reads every part. The 00:30 cron itself isn't run."},
     "outreach_review_babelr": {"depth": "partial", "tests": [
         "tests/smoke/test_outreach_review_babelr.py::test_one_review_cycle",
         "tests/smoke/test_outreach_review_babelr.py::test_bridge_starts_only_with_its_lever"],
