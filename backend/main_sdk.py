@@ -3929,8 +3929,10 @@ if os.path.exists(FRONTEND_DIR):
     @app.get("/{full_path:path}")
     async def serve_spa(full_path: str):
         """Serve the SPA for any non-API routes"""
-        # Don't intercept API routes
-        if full_path.startswith(("admin/", "ws", "api/", "health", "settings/", "export/", "wiki/", "projects", "roadmap/", "conversations/", "research/")):
+        # Don't intercept API routes. Prefixes, not first segments: the SPA has its own pages at
+        # /chat, /memory, /settings... "testing/" was missing, so with a built dist the retired
+        # /testing/* routes answered 200 with index.html (outside audit, 2026-12-24).
+        if full_path.startswith(("admin/", "ws", "api/", "health", "settings/", "export/", "wiki/", "projects", "roadmap/", "conversations/", "research/", "testing/")):
             raise HTTPException(status_code=404, detail="Not found")
 
         index_path = os.path.join(FRONTEND_DIR, "index.html")
