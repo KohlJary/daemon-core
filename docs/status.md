@@ -10,6 +10,7 @@ Unattended shift. No priority pushes, no DMs waiting. Since 12:00Z the only Plan
 - **Re-checked at 03:15Z on 12-25 (overnight shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since the 00:10Z check. The brief came back empty on a 429 at first; the retried list shows the same 85 items, and a scan from 18:00Z finds RoboKohl's outreach drafts, so the scan itself works. The test key file still isn't there. e8f80288 (concern_settle, off) landed after the night note, from a session with Kohl, not from Plans. Nothing built or posted.
 - **Re-checked at 06:15Z on 12-25 (early-morning shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since the 03:15Z check, the test key file still isn't there, and main has nothing new upstream. Nothing built or posted.
 - **Re-checked at 09:15Z on 12-25 (morning shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since 06:00Z (an 18:00Z cutoff still finds RoboKohl's outreach drafts, so the scan works). The test key file still isn't there, and main has nothing new upstream. Nothing built or posted.
+- **Re-checked at 12:15Z on 12-25 (midday shift):** no priority pushes, no DMs waiting. Across all 58 open plans there are no events since 09:00Z (an 18:00Z cutoff on 12-24 still finds RoboKohl's outreach drafts, so the scan works). The test key file still isn't there, and main has nothing new upstream. Nothing built or posted.
 
 ## 2026-12-24 (afternoon): wiring-pass fixes, Eris's cap, receipts
 
