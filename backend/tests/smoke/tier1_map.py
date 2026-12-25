@@ -715,6 +715,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A tool and a chat context section, no call of its own. Fast-suite: tests/test_concerns.py.",
     },
+    "concern_settle": {
+        "depth": "none",
+        "tests": [],
+        "note": "A chat context section and a check at the organ's room send, no call of its own. Fast-suite: tests/test_concern_settle.py.",
+    },
     "goals_in_conversation": {
         "depth": "none",
         "tests": [],
