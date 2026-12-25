@@ -212,20 +212,33 @@ class TestHistory:
 
 
 class TestRestartTriage:
-    async def test_a_stuck_daemon_dm_turn_is_not_rerun_on_restart(self, make_organ, babelr):
+    async def test_a_stuck_daemon_dm_turn_is_rerun_once_on_restart_not_twice(self, make_organ, babelr):
+        """2026-12-24: never rerunning it lost a DM from @robokohl to a restart. Now
+        it's rerun once; a second stall on the same message is left, so a loop
+        between daemons can't restart itself."""
         first = make_organ(reply=None)
         first.start()
         await first.poll_once()
         dm_id = babelr.dm_from(ERIS, "And another thing.")
         await first.poll_once()
         msg_id = babelr.dm_messages[dm_id][-1]["id"]
-        now = datetime.now(timezone.utc).isoformat()
-        babelr.statuses[msg_id] = {"state": "working", "detail": "", "updatedAt": now}
 
+        def stall():
+            now = datetime.now(timezone.utc).isoformat()
+            babelr.statuses[msg_id] = {"state": "working", "detail": "", "updatedAt": now}
+
+        stall()
         second = make_organ(reply="back")
         second.start()
         await second.poll_once()
-        assert _sent_dms(babelr, dm_id) == []
+        assert _sent_dms(babelr, dm_id) == ["back"]
+
+        stall()  # died on the same message again
+        third = make_organ(reply="again")
+        third.start()
+        await third.poll_once()
+        assert _sent_dms(babelr, dm_id) == ["back"]
+        assert babelr.statuses[msg_id]["state"] == "working"
 
     async def test_a_persons_stuck_dm_turn_still_is(self, make_organ, babelr):
         first = make_organ(reply=None)

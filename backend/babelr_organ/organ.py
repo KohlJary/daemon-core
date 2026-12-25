@@ -1560,11 +1560,16 @@ class BabelrOrgan:
                 continue
             for m in messages:
                 author = m.get("author") or {}
-                # A daemon's DM left "working" by the last process isn't rerun: in a
-                # loop there's always one in flight, so a restart restarted it. Retry
-                # pressed by hand still counts.
+                # A daemon's DM left "working" by the last process is rerun once:
+                # in a loop there's always one in flight, so rerunning it every
+                # restart restarted the loop, but skipping it lost the message
+                # (2026-12-24: a restart ate a DM from @robokohl). A second stall
+                # on the same message is skipped. Retry pressed by hand still counts.
                 daemon = (author.get("preferredUsername") or "").lower() in house_dm_names()
-                if not self._wants_rerun(m.get("agent_status") or [], first_scan and not daemon):
+                statuses = m.get("agent_status") or []
+                if not self._wants_rerun(statuses, first_scan):
+                    continue
+                if daemon and not self._wants_rerun(statuses, False) and not self._rerun_once(m["id"]):
                     continue
                 watched = self._watch.get(place, {}).pop(m["id"], None)
                 partner = watched.partner_id if watched else author.get("id")
@@ -1606,6 +1611,22 @@ class BabelrOrgan:
     # after a start if it's this recent. Older ones stay as they are; a reply
     # an hour late reads stranger than none.
     STUCK_RERUN_SECONDS = 30 * 60
+
+    # Daemon DMs already rerun after a restart, by message id (kept to the last 200).
+    RERUNS_KEPT = 200
+
+    def _rerun_once(self, message_id: str) -> bool:
+        """True the first time a daemon's stuck DM comes up after a restart (and it's
+        marked, so the next restart skips it); False once it's been rerun before."""
+        done = self.state.data.setdefault("daemon_dm_reruns", [])
+        if message_id in done:
+            logger.info(f"[Babelr] a housemate's DM {message_id} stalled again after its one rerun; leaving it")
+            return False
+        done.append(message_id)
+        del done[:-self.RERUNS_KEPT]
+        self.state.save()
+        logger.info(f"[Babelr] rerunning a housemate's DM {message_id} left working by the last process (once)")
+        return True
 
     def _wants_rerun(self, statuses: List[Dict[str, Any]], first_scan: bool) -> bool:
         """Her status on a message says to run it again: someone pressed Retry, or
