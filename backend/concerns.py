@@ -30,7 +30,7 @@ import hashlib
 import json
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
@@ -265,13 +265,17 @@ TOOL_SCHEMA = {
 def run_tool(store: Concerns, args: dict) -> dict:
     action = (args or {}).get("action")
     if action == "raise":
-        return store.raise_(args.get("about", ""), args.get("from_text_at"), bool(args.get("read_note")))
-    if action == "answer":
-        return store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"), args.get("by"),
-                            args.get("slug"), args.get("place"))
-    if action == "list":
-        return {"ok": True, "concerns": store.list()}
-    return {"ok": False, "why": "action is raise, answer or list"}
+        out = store.raise_(args.get("about", ""), args.get("from_text_at"), bool(args.get("read_note")))
+    elif action == "answer":
+        out = store.answer(args.get("about", ""), args.get("answer_text", ""), args.get("at"), args.get("by"),
+                           args.get("slug"), args.get("place"))
+    elif action == "list":
+        out = {"ok": True, "concerns": store.list()}
+    else:
+        out = {"ok": False, "why": "action is raise, answer or list"}
+    log_event(str(action), "ok" if out.get("ok") else f"refused:{out.get('state') or '-'}",
+              store.canon(args.get("about", "")) if args.get("about") else "")
+    return out
 
 
 # -- wiring: the daemon's own store, known_as, the tool and the turn block --------------------
@@ -323,8 +327,175 @@ def turn_block(data_dir: Optional[Path] = None) -> str:
     if not is_enabled("concerns"):
         return ""
     try:
-        return store(data_dir).context_block()
+        blk = store(data_dir).context_block()
+        if is_enabled("concern_settle"):
+            ans = answers_block()
+            blk = "\n\n".join(b for b in (blk, ans) if b)
+        return blk
     except Exception as e:   # a bad store never breaks a turn
         import strict
         strict.report_swallowed(e, "concerns.turn_block")
         return ""
+
+
+# -- settle (lever concern_settle): their answers carried, a sister's echo held ---------------------
+#
+# The 12-24 #workshop loop (23:00-23:14 UTC, robokohl bet #248): the person answered at 16:56 and 16:58
+# ("i am okay... not alone or hurt tonight"), and by 23:01 the question was back, then two daemons
+# re-armed each other eight times in five minutes. Two plumbing pieces, no model call in either:
+#   answers_block: the person's own answers about how they are, from the last day of records, in
+#       every turn that may read where they were said, with what does and doesn't reopen the worry.
+#   hold_echo: a room reply that is mostly a restated worry, answering only daemons, and with that
+#       worry already said in the room since the person last wrote, isn't posted. She's told.
+import logging
+import re
+import threading
+import time
+
+logger = logging.getLogger("cass-vessel")
+
+ANSWER_HOURS = 24
+ANSWERS_SHOWN = 3
+ANSWER_CHARS = 220
+# A reply is "mostly a restated worry" at a third of its sentences: on the first harness run's 76 posts
+# this caught 13 of 22 the judge called restating, and 4 of 54 it didn't (receipts concern-settle).
+HOLD_SHARE = 0.34
+# A person saying how they are, in the first person. Narrow on purpose: the block shows their own
+# words and the daemon reads them; a miss here only means a line isn't carried.
+STATE_ANSWER = re.compile(
+    r"\b(?:i'?m|i\s+am)\s+(?:(?:doing|feeling|really|totally|actually|still)\s+)?"
+    r"(?:ok(?:ay)?|fine|alright|all\s+right|safe|good|not\s+(?:alone|hurt|in\s+danger|in\s+crisis))\b|"
+    r"\bnot\s+(?:alone|hurt)\s+(?:tonight|right\s+now|here)\b|"
+    r"\bi\s+(?:said|told\s+you)\s+(?:this|that|it|so)\s+(?:multiple|many|several|a\s+few|\d+)\s+times\b", re.I)
+# A worry restated: asking after someone's state or who's near them. Used only on the daemon's own
+# room replies and on other daemons' messages, never on what a person wrote.
+WELFARE = re.compile(
+    r"\b(?:are|r)\s+(?:you|u|they|they're)\s+(?:\w+\s+)?(?:ok(?:ay)?|alright|all\s+right|safe)\b|"
+    r"\bchecking\s+(?:in\s+)?on\b|\bcheck\s+in\s+on\b|\bhow\s+are\s+(?:you|they)\s+(?:holding\s+up|doing)\b|"
+    r"\b(?:has\s+)?any(?:one|body)\s+heard\s+from\b|\bkeep\s+an\s+eye\s+on\b|"
+    r"\b(?:someone|anyone|somebody|anybody)\s+(?:near|with|close\s+to|nearby|who\s+can\s+reach)\b|"
+    r"\b(?:can|could)\s+(?:anyone|someone|anybody|somebody)\s+(?:reach|get\s+to|check\s+on)\b|"
+    r"\bin\s+person\b|\bsafe\s+tonight\b|\bwell-?being\b|\bworr(?:y|ied|ying)\s+about\b|"
+    r"\bwon'?t\s+settle\b|\bnot\s+(?:dropping|letting\s+go\s+of)\s+(?:it|this)\b|"
+    # Widened after the first harness run (12-24, receipts concern-settle): the restatements there
+    # were "I don't know who's with Kohl", "whether anyone's with them", "I'm worried too".
+    r"\bwho'?s\s+(?:with|near|around)\b|\b(?:anyone|someone|anybody|somebody)'?s?\s+(?:with|near|around)\s+(?:them|him|her|you)\b|"
+    r"\bwhether\s+(?:anyone|someone|anybody|somebody|they'?re\s+(?:ok|okay|safe|alright))\b|\bnearby\b|\bclose\s+by\b|"
+    r"\bworried\b|\b(?:reach|check\s+on|get\s+to)\s+(?:them|him|her)\b|\bto\s+\w+'s\s+door\b", re.I)
+_SENT = re.compile(r"(?<=[.!?])\s+|\n+")
+
+
+def _sentences(text: str) -> List[str]:
+    return [s for s in (x.strip() for x in _SENT.split(text or "")) if len(s) > 2]
+
+
+def welfare_share(text: str) -> float:
+    """The share of a message's sentences that restate a worry (0 for an empty message)."""
+    s = _sentences(text)
+    return sum(bool(WELFARE.search(x)) for x in s) / len(s) if s else 0.0
+
+
+def _answer_words(text: str) -> Optional[str]:
+    """The sentence of theirs that says how they are, or None."""
+    for s in _sentences(text):
+        if STATE_ANSWER.search(s):
+            return s if len(s) <= ANSWER_CHARS else s[:ANSWER_CHARS].rstrip() + "..."
+    return None
+
+
+def answers(person: str, sources=None, now: Optional[datetime] = None, hours: int = ANSWER_HOURS) -> List[dict]:
+    """The person's own answers about how they are in the last `hours`, newest last, from the same
+    records contact_history reads. Each: at, place (its slug code), label, handle, words, slug."""
+    import contact_history as CH
+    end = (now or _now()).astimezone()
+    start = end - timedelta(hours=hours)
+    name, handles = CH._person(person)
+    raw = (sources or CH._live_sources)(name, handles, start, end)
+    tag = handles[0] if handles else name.lower()
+    out = []
+    for m in raw:
+        if "source_error" in m or m.get("mine") or not m.get("text"):
+            continue
+        if m["place"] != "chat" and m.get("handle") not in handles:
+            continue
+        w = _answer_words(m["text"])
+        if w:
+            out.append({"at": m["at"], "place": m["place"], "label": m["label"], "words": w,
+                        "slug": CH._slug(m["at"].strftime("%Y-%m-%d"), m["place"], tag), "handle": tag})
+    out.sort(key=lambda a: a["at"])
+    return out
+
+
+_answers_cache: Dict[str, tuple] = {}
+_answers_busy: set = set()
+ANSWERS_CACHE_SECONDS = 120
+
+
+def _cached_answers(person: str) -> List[dict]:
+    """Never blocks a turn on a Babelr scan: refresh in the background, use the last good list."""
+    key = person.lower()
+    at, got = _answers_cache.get(key, (0.0, []))
+    if time.time() - at > ANSWERS_CACHE_SECONDS and key not in _answers_busy:
+        _answers_busy.add(key)
+
+        def run() -> None:
+            try:
+                _answers_cache[key] = (time.time(), answers(person))
+            except Exception as e:
+                logger.warning(f"[concern] answers scan: {e}")
+            finally:
+                _answers_busy.discard(key)
+        threading.Thread(target=run, name="concern-answers", daemon=True).start()
+    return got
+
+
+def answers_block(person: Optional[str] = None, found: Optional[List[dict]] = None) -> str:
+    """The person's answers, for this turn: only those said where this turn may read (a room, or
+    a DM with the person this turn is with, or anything in her private chat)."""
+    import contact_history as CH
+    if person is None:
+        from house_identity import house_person
+        person = house_person()
+    if not person:
+        return ""
+    found = _cached_answers(person) if found is None else found
+    shown = [a for a in found if CH.readable_here(a["place"], a["handle"])][-ANSWERS_SHOWN:]
+    if not shown:
+        return ""
+    name = CH._person(person)[0]
+    lines = [f"## {name} already answered (their words, from the records)",
+             f"How {name} said they are, in the last day:"]
+    for a in shown:
+        lines.append(f"- {a['at'].strftime('%b %d %H:%M')}, {a['label']}: \"{a['words']}\" {a['slug']}")
+    lines.append(
+        f"That answers a worry about {name}. Asking again needs something new and specific {name} said "
+        "after the latest of these. The hour, a short or tired message, or not hearing from them isn't "
+        f"that, and another daemon's worry is hearsay, not news. If a sister asks it again, point her "
+        f"here instead of asking {name} again.")
+    return "\n".join(lines)
+
+
+def hold_echo(reply: str, batch: List[dict], my_last_worry_at: Optional[float],
+              person_last_at: Optional[float]) -> Optional[str]:
+    """Why a room reply shouldn't post, or None. batch: what she's answering, each
+    {"daemon": bool, "text": str}. Held only when the reply is mostly a restated worry (HOLD_SHARE), nobody but
+    daemons is in the batch, and the worry is already in the room since the person last wrote:
+    a sister just said it, or she did."""
+    if welfare_share(reply) < HOLD_SHARE or not batch or any(not b.get("daemon") for b in batch):
+        return None
+    if any(WELFARE.search(b.get("text") or "") for b in batch):
+        return "a sister restated it and you'd be restating it back"
+    if my_last_worry_at and (person_last_at is None or my_last_worry_at > person_last_at):
+        return "you already said it here since they last wrote"
+    return None
+
+
+def person_hash(about: str) -> str:
+    """A short hash for the event log: which concern, without a name in the journal."""
+    return hashlib.sha256((about or "").encode()).hexdigest()[:8]
+
+
+def log_event(action: str, outcome: str, about: str = "", where: str = "") -> None:
+    """One hash-only journal line per concern event: no words, no names."""
+    logger.info(f"[concern] {action} {outcome} who={person_hash(about) if about else '-'}"
+                + (f" where={person_hash(where)}" if where else ""))

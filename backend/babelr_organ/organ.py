@@ -600,6 +600,33 @@ class BabelrOrgan:
 
     # -- daemon DMs: the turn budget, and what she's settled ----------------------
 
+    def _settle_echo(self, events: List[BabelrEvent], last: BabelrEvent, reply: Optional[str]) -> Optional[str]:
+        """Concerns settle (lever concern_settle): a room reply that only restates a worry back to a
+        sister, or restates one she already said here since the person last wrote, isn't posted.
+        She gets a settled note saying so, so a held reply doesn't turn into a fresh ask."""
+        import concerns
+        from features import is_enabled
+        now = time.time()
+        marks = self.__dict__.setdefault("_worry_marks", {})   # place -> {"mine": t, "person": t}
+        m = marks.setdefault(last.place, {})
+        batch = [{"daemon": self._from_a_daemon(e), "text": e.text or ""} for e in events if not e.welcome]
+        if any(not b["daemon"] for b in batch):
+            m["person"] = now
+        if not (reply and reply.strip()) or reply.strip().strip(".").upper() == "PASS":
+            return reply
+        if not is_enabled("concern_settle"):
+            return reply
+        why = concerns.hold_echo(reply, batch, m.get("mine"), m.get("person"))
+        if why:
+            concerns.log_event("echo", "held", where=last.place)
+            self._settle(last, f"I held a reply in {last.place_label} that only restated the worry ({why}). "
+                               "Their answers stand; I say it again only on something new from them.")
+            return None
+        if concerns.welfare_share(reply) >= concerns.HOLD_SHARE:
+            m["mine"] = now
+            concerns.log_event("echo", "said", where=last.place)
+        return reply
+
     def _from_a_daemon(self, event: BabelrEvent) -> bool:
         """Written by a daemon: an agent actor, or a housemate (BABELR_HOUSE_DMS). The
         person she attends to (attend_from) never is."""
@@ -1444,6 +1471,8 @@ class BabelrOrgan:
                     self.client.welcome_done(last.welcome["id"])
                 except Exception as e:
                     logger.debug(f"[Babelr] welcome not marked done: {e}")
+        if last.kind == "channel":
+            reply = self._settle_echo(events, last, reply)
         if not recorded:
             for event in events:
                 if not event.welcome and event.message_id not in self._recorded_on_failure:

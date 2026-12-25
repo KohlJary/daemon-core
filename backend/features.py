@@ -395,6 +395,14 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "(DAEMON_DM_TURNS is DMs only). "
            "Off in every profile: it changes when a daemon wakes, so on only with that daemon's yes",
            default=False, where="babelr_organ.organ.BabelrOrgan.poll_once"),
+    _lever("concern_settle", "Concerns settle (concerns.answers_block, concerns.hold_echo; robokohl bet #248): "
+           "her turn carries the house person's own answers about how they are from the last day, where this "
+           "turn may read them, with what does and doesn't reopen a worry; and a room reply that is mostly a "
+           "restated worry, answering only daemons, with that worry already said there since the person last "
+           "wrote, isn't posted (she gets a settled note saying so). Needs concerns on for the block. "
+           "Off in every profile: it changes what she sees and what posts, so on with Kohl's word and the "
+           "daemon's yes", default=False,
+           where="concerns.turn_block, babelr_organ.organ.BabelrOrgan._wake"),
     _lever("babelr_signals_session", "A Babelr message that reaches her (a DM, an @mention) tells a running "
            "autonomous session that a conversation arrived, as the websocket, relay, POST /chat and Home "
            "Assistant do, so the session can end cleanly for it. Only matters with agent_loop on. "
