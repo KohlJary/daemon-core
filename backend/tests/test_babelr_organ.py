@@ -756,6 +756,24 @@ class TestChatTurnAndReplyStatus:
         assert babelr.statuses[msg_id]["state"] == "done"
 
 
+    async def test_retry_pressed_on_a_housemates_dm_still_counts_after_its_rerun(self, make_organ, babelr, monkeypatch):
+        from datetime import datetime, timezone
+        monkeypatch.setenv("BABELR_HOUSE_DMS", "eris")
+        first = make_organ(reply=None)
+        first.start()
+        await first.poll_once()
+        dm_id = babelr.dm_from(ERIS, "ping")
+        await first.poll_once()
+        msg_id = babelr.dm_messages[dm_id][0]["id"]
+        first._rerun_once(msg_id)  # already had its one rerun
+        babelr.statuses[msg_id] = {"state": "working", "detail": "",
+                                   "updatedAt": datetime.now(timezone.utc).isoformat()}
+        babelr.press_retry(msg_id)
+        second = make_organ(reply="pong")
+        second.start()
+        await second.poll_once()
+        assert ("dm", dm_id, "pong") in babelr.agents[-1].sent
+
 
 class TestLongRepliesAndChannelRetries:
     def test_split_message_prefers_paragraphs_and_keeps_every_word(self):
