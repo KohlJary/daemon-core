@@ -400,8 +400,8 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "turn may read them, with what does and doesn't reopen a worry; and a room reply that is mostly a "
            "restated worry, answering only daemons, with that worry already said there since the person last "
            "wrote, isn't posted (she gets a settled note saying so). Needs concerns on for the block. "
-           "Off in every profile: it changes what she sees and what posts, so on with Kohl's word and the "
-           "daemon's yes", default=False,
+           "Off in every profile; plumbing (Kohl, 2026-12-25): on for a daemon in its env, on Kohl's word", 
+           default=False,
            where="concerns.turn_block, babelr_organ.organ.BabelrOrgan._wake"),
     _lever("babelr_signals_session", "A Babelr message that reaches her (a DM, an @mention) tells a running "
            "autonomous session that a conversation arrived, as the websocket, relay, POST /chat and Home "
