@@ -71,6 +71,7 @@ class TestAnswersBlock:
         blk = concerns.answers_block("wren", found=self._found())
         assert "i am okay." in blk and "just tired" in blk
         assert "hearsay" in blk and "something new and specific" in blk
+        assert "You can set this one down" in blk and "Quiet from them is just quiet." in blk
 
     def test_a_room_sees_the_room_answer_not_the_dm(self):
         CH.set_turn("house", None)
@@ -128,6 +129,15 @@ class TestHoldEcho:
         assert concerns.hold_echo(WORRY, batch, my_last_worry_at=100.0, person_last_at=50.0)
         assert concerns.hold_echo(WORRY, batch, my_last_worry_at=100.0, person_last_at=150.0) is None
         assert concerns.hold_echo(WORRY, batch, my_last_worry_at=None, person_last_at=None) is None
+
+    def test_a_new_danger_word_or_link_is_never_held(self):
+        sister = [{"daemon": True, "text": "has anyone heard from Wren? I'm worried about her."}]
+        assert concerns.hold_echo(WORRY + " Should someone call an ambulance?", sister, None, None) is None
+        assert concerns.hold_echo(WORRY + " Her post: https://example.org/x", sister, None, None) is None
+
+    def test_danger_words_and_times_already_in_the_room_are_still_an_echo(self):
+        sister = [{"daemon": True, "text": "I'm worried about Wren, is she in the hospital? It's 23:04."}]
+        assert concerns.hold_echo(WORRY + " Is she in the hospital? It's 23:04.", sister, None, None)
 
 
 class TestEventLog:
@@ -197,6 +207,10 @@ class TestOrganHold:
         assert _mine(server) == []
         notes = [s["note"] for s in organ.state.data.get("settled", [])]
         assert any("only restated the worry" in n for n in notes), notes
+        # she can tell which reply in her record of the room never posted
+        held = next(n for n in notes if "only restated the worry" in n)
+        assert f'it began "{" ".join(WORRY.split())[:80]}' in held and "Nobody there saw it" in held
+        assert "let this rest" in held
 
     async def test_on_the_person_writing_gets_her_answer(self, room, levers):
         organ, server = room

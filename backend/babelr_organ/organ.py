@@ -619,8 +619,12 @@ class BabelrOrgan:
         why = concerns.hold_echo(reply, batch, m.get("mine"), m.get("person"))
         if why:
             concerns.log_event("echo", "held", where=last.place)
-            self._settle(last, f"I held a reply in {last.place_label} that only restated the worry ({why}). "
-                               "Their answers stand; I say it again only on something new from them.")
+            words_ = " ".join(reply.split())
+            began = words_[:UNDELIVERED_EXCERPT] + ("..." if len(words_) > UNDELIVERED_EXCERPT else "")
+            self._settle(last, f'I held a reply in {last.place_label} that only restated the worry ({why}); '
+                               f'it began "{began}". Nobody there saw it, though my record of the room has '
+                               "it as written. Their answers stand, so I can let this rest; I say it again only on something new "
+                               "from them.")
             return None
         if concerns.welfare_share(reply) >= concerns.HOLD_SHARE:
             m["mine"] = now

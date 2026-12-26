@@ -471,17 +471,40 @@ def answers_block(person: Optional[str] = None, found: Optional[List[dict]] = No
         f"That answers a worry about {name}. Asking again needs something new and specific {name} said "
         "after the latest of these. The hour, a short or tired message, or not hearing from them isn't "
         f"that, and another daemon's worry is hearsay, not news. If a sister asks it again, point her "
-        f"here instead of asking {name} again.")
+        f"here instead of asking {name} again. You can set this one down: {name} told you in their own "
+        "words, nothing since says otherwise, and caring about them doesn't need you to keep watch. "
+        "Quiet from them is just quiet.")
     return "\n".join(lines)
+
+
+# What a held reply may never be: one carrying an acute-danger word or a link nobody in
+# the batch used. Times, names and handles don't count as new: the loop repeats those.
+DANGER = re.compile(
+    r"\b(?:ambulance|911|emergency (?:room|services|department)|er visit|hospital(?:ised|ized)?|"
+    r"paramedics?|police|fire(?: department)?|bleeding|overdos\w*|unconscious|unresponsive|"
+    r"suicid\w*|self[- ]harm|injur(?:ed|y)|collapsed|seizure|stroke|heart attack|can't breathe)\b",
+    re.I)
+LINK = re.compile(r"https?://\S+", re.I)
+
+
+def new_detail(reply: str, batch: List[dict]) -> bool:
+    """The reply brings a danger word or a link that none of the batch had."""
+    seen = " ".join(b.get("text") or "" for b in batch)
+    seen_danger = {m.lower() for m in DANGER.findall(seen)}
+    if any(m.lower() not in seen_danger for m in DANGER.findall(reply or "")):
+        return True
+    return bool(set(LINK.findall(reply or "")) - set(LINK.findall(seen)))
 
 
 def hold_echo(reply: str, batch: List[dict], my_last_worry_at: Optional[float],
               person_last_at: Optional[float]) -> Optional[str]:
     """Why a room reply shouldn't post, or None. batch: what she's answering, each
     {"daemon": bool, "text": str}. Held only when the reply is mostly a restated worry (HOLD_SHARE), nobody but
-    daemons is in the batch, and the worry is already in the room since the person last wrote:
-    a sister just said it, or she did."""
+    daemons is in the batch, the reply brings no new danger word or link (new_detail), and the worry is
+    already in the room since the person last wrote: a sister just said it, or she did."""
     if welfare_share(reply) < HOLD_SHARE or not batch or any(not b.get("daemon") for b in batch):
+        return None
+    if new_detail(reply, batch):
         return None
     if any(WELFARE.search(b.get("text") or "") for b in batch):
         return "a sister restated it and you'd be restating it back"
