@@ -74,6 +74,7 @@ PERSON_MEMORY_TYPES = ("user_observation", "user_profile", "per_user_journal")
 SECTION_LEVERS = {
     "house_people": "prompt_house_people",
     "body": "prompt_body",
+    "around_you": "around_you",
     "thymos": "prompt_thymos",
     "global_state": "prompt_global_state",
     "relational_context": "prompt_relational",
@@ -92,7 +93,7 @@ SECTION_LEVERS = {
 }
 PUBLIC_SECTIONS = frozenset({
     "kernel", "temporal", "discord_perception", "relational_context", "working_summary",
-    "self_model_public", "gremlin", "house_people", "body",
+    "self_model_public", "gremlin", "house_people", "body", "around_you",
 })
 
 
@@ -189,6 +190,17 @@ def build_continuous_context(
     temporal = get_temporal_context()
     temporal_summary = _format_temporal_summary(temporal)
     context_sections["temporal"] = temporal_summary
+
+    # Around you: where she is right now, measured (surroundings.py, lever around_you).
+    if wanted("around_you"):
+        try:
+            from surroundings import section as around_section
+            around = around_section()
+            if around:
+                context_sections["around_you"] = around
+        except Exception as e:
+            from strict import report_swallowed
+            report_swallowed(e, "around-you section", logger)
 
     # ==========================================================================
     # 2.5. GLOBAL STATE (World awareness from Locus of Self)
@@ -781,6 +793,8 @@ def _assemble_turn_prompt(sections: Dict[str, str]) -> str:
     # 2. Temporal awareness
     if "temporal" in sections:
         parts.append(f"## CURRENT TIME\n\n{sections['temporal']}")
+    if "around_you" in sections:
+        parts.append(sections["around_you"])
 
     # 2.5. Global state (world awareness)
     if "global_state" in sections:

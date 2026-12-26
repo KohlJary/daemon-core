@@ -379,6 +379,14 @@ async def run_conversation(
     concerns_text = concerns_block()
     if concerns_text:
         turn.append(concerns_text)
+    try:
+        from surroundings import section as around_section   # around you (lever around_you)
+        around = around_section()
+    except Exception as e:
+        logger.debug(f"[session] around-you skipped: {e}")
+        around = None
+    if around:
+        turn.append(around)
     if arrival_block:   # C9: who's here, what's needed, how much time (container.py)
         turn.append(arrival_block)
     # TODAY SO FAR and the contact line, in every scope (contact_history.standing_blocks).

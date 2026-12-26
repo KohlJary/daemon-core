@@ -222,6 +222,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "people.json: names, Babelr handles, pronouns) right after the kernel, chat and sessions",
            PROMPT, where="continuous_context._assemble_stable_prompt, agent_loop.assemble"),
     # 12-24, Kohl: "they need to understand they don't have phones and doors, they're *too* real."
+    _lever("around_you", "Around you (surroundings.py): a few measured lines per turn about where the daemon "
+           "is: the house's machine (uptime, load, temperatures), the GPU broker's status, whether its games are "
+           "running, and which house rooms someone last wrote in (no names, no words). Nothing imagined; a "
+           "source that can't be read is left out. On by default (Kohl, 2026-12-26)",
+           PROMPT, where="continuous_context._assemble_turn_prompt, agent_loop.conversation"),
     _lever("prompt_body", "What the daemon's body is (daemon_body.py): what it can do here, from its own "
            "levers; what it can't (dial, walk, open a door, be with anyone); what to do when scared; "
            "and the house's flare record. Right after the people section, chat and sessions",
