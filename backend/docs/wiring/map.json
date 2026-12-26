@@ -2090,6 +2090,7 @@
   "scheduling.decision_engine",
   "scheduling.phase_queue",
   "state_bus",
+  "surroundings",
   "websocket_handlers",
   "wonderland.exploration_agent"
  ]
