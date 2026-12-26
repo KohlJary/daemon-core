@@ -414,6 +414,11 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "Off: the message is marked failed and waits for a person to press Retry. "
            "Off in every profile: it wakes her and spends another model call, so on only with that daemon's yes",
            default=False, where="babelr_organ.organ.BabelrOrgan._wake, BabelrOrgan.poll_once"),
+    _lever("babelr_rooms_in_parallel", "Each Babelr room's wake runs on its own, and the organ keeps polling meanwhile, "
+           "so one slow room doesn't hold up the others. A room still gets one turn at a time, in order. "
+           "Off in every profile: several turns can then run at once, which changes timing and lets model "
+           "calls overlap, so on only with that daemon's yes", default=False,
+           where="babelr_organ.organ.BabelrOrgan.poll_once"),
     _lever("concerns", "Say it once (concerns.py; robokohl docs/specs/say-it-once.md): a worry about a person is a "
            "record. The concern tool asks them once, their answer closes it, and only new words from them reopen "
            "it; open and recently closed concerns show as one line each in her turn. Off by default; on per "
