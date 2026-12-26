@@ -715,6 +715,12 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "A tool and a chat context section, no call of its own. Fast-suite: tests/test_concerns.py.",
     },
+    "around_you": {
+        "depth": "none",
+        "tests": [],
+        "note": "A turn context section read from /proc, hwmon, the GPU broker and organ state; no call "
+                "of its own. Fast-suite: tests/test_surroundings.py.",
+    },
     "concern_settle": {
         "depth": "none",
         "tests": [],
