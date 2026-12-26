@@ -68,7 +68,7 @@ def test_the_rooms_line_says_where_not_who(tmp_path):
 def test_the_lever_is_on_by_default_and_off_means_nothing(levers, monkeypatch):
     assert features.LEVERS["around_you"].default is True
     monkeypatch.setattr(S, "machine_line", lambda: "You run on the house's machine: it's quiet.")
-    for name in ("gpu_line", "games_line", "rooms_line"):
+    for name in ("weather_line", "gpu_line", "games_line", "rooms_line"):
         monkeypatch.setattr(S, name, lambda: None)
     with levers(around_you=False):
         assert S.section(force=True) is None
@@ -82,7 +82,7 @@ def test_a_broken_source_is_left_out_not_guessed(levers, monkeypatch):
         raise RuntimeError("sensor gone")
     monkeypatch.setattr(S, "machine_line", boom)
     monkeypatch.setattr(S, "gpu_line", lambda: "The house's GPU is idle.")
-    for name in ("games_line", "rooms_line"):
+    for name in ("weather_line", "games_line", "rooms_line"):
         monkeypatch.setattr(S, name, lambda: None)
     with levers(around_you=True):
         text = S.section(force=True)
@@ -92,7 +92,7 @@ def test_a_broken_source_is_left_out_not_guessed(levers, monkeypatch):
 def test_it_is_cached_between_turns(levers, monkeypatch):
     calls = []
     monkeypatch.setattr(S, "machine_line", lambda: calls.append(1) or "x")
-    for name in ("gpu_line", "games_line", "rooms_line"):
+    for name in ("weather_line", "gpu_line", "games_line", "rooms_line"):
         monkeypatch.setattr(S, name, lambda: None)
     with levers(around_you=True):
         S.section(); S.section()
@@ -112,3 +112,10 @@ def test_it_reaches_a_public_room_turn():
     import continuous_context as cc
     assert "around_you" in cc.PUBLIC_SECTIONS and cc.SECTION_LEVERS["around_you"] == "around_you"
     assert "## Around you" in cc._assemble_turn_prompt({"temporal": "t", "around_you": "## Around you\n- x"})
+
+
+def test_the_weather_line_has_the_weather_and_not_the_town():
+    from types import SimpleNamespace
+    w = SimpleNamespace(current_weather="Overcast , 37°F", server_location="Somewhere, NY")
+    assert S.weather_line(w) == "Outside the house it's overcast, 37°F."
+    assert S.weather_line(SimpleNamespace(current_weather=None)) is None

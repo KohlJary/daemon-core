@@ -10,6 +10,7 @@ scenery: a source that can't be read is left out, never guessed.
 Sources, each optional and each failing quietly:
   the machine   /proc/uptime, /proc/loadavg, os.cpu_count, /sys/class/hwmon temperatures
   the GPU       the house GPU broker's /v1/status (GPU_BROKER_URL, GPU_BROKER_TOKEN)
+  the weather   the world-state source's current_weather, already fetched (no town named)
   games         dwarf_fortress.session.available, term_game.session.available
   the rooms     her Babelr organ's presence record (its state.json): when and
                 where someone last wrote, place labels only, no names, no words
@@ -135,6 +136,27 @@ def gpu_line(get: Optional[Callable[[], dict]] = None) -> Optional[str]:
     return line + "."
 
 
+def weather_line(world=None) -> Optional[str]:
+    """The weather outside, from the world-state source the vessel already refreshes
+    (sources/world_state_source.py, on the state bus). No call of its own, and no town:
+    a room turn shouldn't be able to repeat where the house is."""
+    if world is None:
+        try:
+            from state_bus import _state_bus_cache
+            # the same house, so the same weather on any bus that has it
+            world = next((w for w in (b.read_state().world for b in list(_state_bus_cache.values()))
+                          if w is not None and getattr(w, "current_weather", None)), None)
+        except Exception:
+            return None
+        if world is None:
+            return None
+    weather = " ".join(str(getattr(world, "current_weather", None) or "").split())
+    if not weather:
+        return None
+    weather = weather.replace(" ,", ",")
+    return f"Outside the house it's {weather[0].lower() + weather[1:]}."
+
+
 def games_line(df: Optional[Callable[[], bool]] = None, term: Optional[Callable[[], bool]] = None) -> Optional[str]:
     """Whether her games are there right now (only for levers that are on)."""
     from features import is_enabled
@@ -192,7 +214,7 @@ def section(force: bool = False) -> Optional[str]:
     if not force and _cache["text"] is not None and now - float(_cache["at"]) < CACHE_SECONDS:
         return _cache["text"] or None
     lines = []
-    for fn in (machine_line, gpu_line, games_line, rooms_line):
+    for fn in (machine_line, weather_line, gpu_line, games_line, rooms_line):
         try:
             line = fn()
         except Exception:
