@@ -519,6 +519,17 @@ def standing_blocks(scope: str = "private") -> List[str]:
             out.append(c)
     except Exception as e:
         logger.warning(f"[contact_history] contact line: {e}")
+    if (scope or "private") == "private":
+        # "Right now": one of her own sessions running (agent_loop/felt.py, lever
+        # prompt_running_session, off by default). Private turns only.
+        try:
+            from agent_loop import felt
+            from database import get_daemon_id
+            line = felt.running_line(get_daemon_id())
+            if line:
+                out.append(line)
+        except Exception as e:
+            logger.warning(f"[contact_history] right now: {e}")
     if out and (scope or "private") != "private":
         out.append(ROOM_NOTE)
     return out
