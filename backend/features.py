@@ -408,6 +408,13 @@ LEVERS: Dict[str, Lever] = {lv.name: lv for lv in [
            "Off in every profile; plumbing (Kohl, 2026-12-25): on for a daemon in its env, on Kohl's word", 
            default=False,
            where="concerns.turn_block, babelr_organ.organ.BabelrOrgan._wake"),
+    _lever("porch_light", "Porch light (concerns.porch_block, concerns.hold_echo porch=True; Babelr's porch "
+           "plugin): when the house person has lit their porch light (\"I'm okay, just low\"), her turn says so "
+           "with their note and when it goes off, and that their silence is answered; while it's lit a room reply "
+           "that's mostly a restated worry, answering only daemons, is held even if nobody restated it first. A "
+           "new danger word or link still goes out, and what the person writes is answered as usual. On by "
+           "default: plumbing (Kohl, 2026-12-28, \"porch light once this plan refactor is done\")",
+           PROMPT, where="concerns.turn_block, babelr_organ.organ.BabelrOrgan._settle_echo"),
     _lever("babelr_signals_session", "A Babelr message that reaches her (a DM, an @mention) tells a running "
            "autonomous session that a conversation arrived, as the websocket, relay, POST /chat and Home "
            "Assistant do, so the session can end cleanly for it. Only matters with agent_loop on. "

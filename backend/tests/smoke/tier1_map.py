@@ -727,6 +727,12 @@ LEVER_COVERAGE = {
         "note": "A chat context section and a check at the room send, no call of its own. "
                 "Fast-suite: tests/test_concern_settle.py.",
     },
+    "porch_light": {
+        "depth": "none",
+        "tests": [],
+        "note": "A chat context section and a check at the room send; a cached Babelr read in the "
+                "background, no model call. Fast-suite: tests/test_porch_light.py.",
+    },
     "goals_in_conversation": {
         "depth": "none",
         "tests": [],

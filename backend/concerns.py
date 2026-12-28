@@ -324,14 +324,16 @@ async def execute_concern_tool(tool_name: str, tool_input: Dict[str, object], **
 def turn_block(data_dir: Optional[Path] = None) -> str:
     """The turn-context block: what's already been asked and answered. Empty when the lever is off."""
     from features import is_enabled
+    # The porch light is the person's own word, so it rides even with the concern store off.
+    porch = porch_block() if is_enabled("porch_light") else ""
     if not is_enabled("concerns"):
-        return ""
+        return porch
     try:
         blk = store(data_dir).context_block()
         if is_enabled("concern_settle"):
             ans = answers_block()
             blk = "\n\n".join(b for b in (blk, ans) if b)
-        return blk
+        return "\n\n".join(b for b in (porch, blk) if b)
     except Exception as e:   # a bad store never breaks a turn
         import strict
         strict.report_swallowed(e, "concerns.turn_block")
@@ -497,7 +499,7 @@ def new_detail(reply: str, batch: List[dict]) -> bool:
 
 
 def hold_echo(reply: str, batch: List[dict], my_last_worry_at: Optional[float],
-              person_last_at: Optional[float]) -> Optional[str]:
+              person_last_at: Optional[float], porch: bool = False) -> Optional[str]:
     """Why a room reply shouldn't post, or None. batch: what she's answering, each
     {"daemon": bool, "text": str}. Held only when the reply is mostly a restated worry (HOLD_SHARE), nobody but
     daemons is in the batch, the reply brings no new danger word or link (new_detail), and the worry is
@@ -506,11 +508,114 @@ def hold_echo(reply: str, batch: List[dict], my_last_worry_at: Optional[float],
         return None
     if new_detail(reply, batch):
         return None
+    if porch:
+        return "their porch light is on: they said they're okay and asked not to be checked on"
     if any(WELFARE.search(b.get("text") or "") for b in batch):
         return "a sister restated it and you'd be restating it back"
     if my_last_worry_at and (person_last_at is None or my_last_worry_at > person_last_at):
         return "you already said it here since they last wrote"
     return None
+
+
+# -- porch light (lever porch_light): the person's own one-tap "I'm okay, just low" ------------------
+#
+# Babelr's porch plugin (babelr 9689c8c). The person lights it; it goes out by itself. While it's lit
+# their silence is answered: the turn says so, and a room reply that's mostly a restated worry, answering
+# only daemons, is held even when nobody restated it first (hold_echo porch=True). A danger word or a
+# link nobody in the batch used still goes out (new_detail), and anything the person writes is answered
+# as usual: the light settles silence, not what they say. Robokohl's Plans item (11-29), Kohl's go 12-28.
+PORCH_CACHE_SECONDS = 60
+_porch_cache: Dict[str, tuple] = {}
+_porch_busy: set = set()
+
+
+def porch_light(person: str, fetch=None) -> Optional[dict]:
+    """The person's porch light from Babelr ({"lit", "note", "since", "until"}), or None when
+    there's no Babelr or no such person. fetch(name) -> dict | None is for tests."""
+    import contact_history as CH
+    name, handles = CH._person(person)
+    if fetch is None:
+        from babelr_organ.organ import get_babelr_organ
+        organ = get_babelr_organ()
+        if organ is None or organ.client is None:
+            return None
+
+        def fetch(n: str) -> Optional[dict]:
+            try:
+                return organ.client._req("GET", f"/plugins/porch/lights/{n}")
+            except Exception as e:   # 404: not a person Babelr knows by that name
+                logger.debug(f"[concern] porch light {n}: {e}")
+                return None
+    for n in [*handles, name]:
+        got = fetch(n) if n else None
+        if got:
+            return got
+    return None
+
+
+def _cached_porch(person: str) -> Optional[dict]:
+    """Never blocks a turn on Babelr: refresh in the background, use the last answer."""
+    key = person.lower()
+    at, got = _porch_cache.get(key, (0.0, None))
+    if time.time() - at > PORCH_CACHE_SECONDS and key not in _porch_busy:
+        _porch_busy.add(key)
+
+        def run() -> None:
+            try:
+                _porch_cache[key] = (time.time(), porch_light(person))
+            except Exception as e:
+                logger.warning(f"[concern] porch light: {e}")
+            finally:
+                _porch_busy.discard(key)
+        threading.Thread(target=run, name="porch-light", daemon=True).start()
+    return got
+
+
+def _still_lit(light: Optional[dict], now: Optional[datetime] = None) -> bool:
+    if not light or not light.get("lit"):
+        return False
+    until = _parse(light.get("until"))
+    return until is None or until > (now or _now())
+
+
+def porch_lit(person: Optional[str] = None, light: Optional[dict] = None) -> bool:
+    """Whether the house person's porch light is on (lever porch_light)."""
+    from features import is_enabled
+    if light is None:
+        if not is_enabled("porch_light"):
+            return False
+        if person is None:
+            from house_identity import house_person
+            person = house_person()
+        if not person:
+            return False
+        light = _cached_porch(person)
+    return _still_lit(light)
+
+
+def porch_block(person: Optional[str] = None, light: Optional[dict] = None) -> str:
+    """The turn's line when the house person's porch light is on; "" when it's off."""
+    import contact_history as CH
+    if person is None:
+        from house_identity import house_person
+        person = house_person()
+    if not person:
+        return ""
+    light = _cached_porch(person) if light is None else light
+    if not _still_lit(light):
+        return ""
+    name = CH._person(person)[0]
+    hm = lambda ts: (_parse(ts).astimezone().strftime("%H:%M") if _parse(ts) else "")
+    note = (light.get("note") or "").strip()
+    said = f' ("{note}", their words)' if note else ""
+    till = f", on until {hm(light.get('until'))}" if light.get("until") else ""
+    return (f"## {name}'s porch light is on\n"
+            f"{name} turned on their porch light at {hm(light.get('since'))}{said}{till}. It means they're okay, "
+            "they don't want to talk right now, and they asked that nobody check on them or escalate. Until it "
+            f"goes off, their silence is answered: don't ask after {name}, don't ask anyone to check on them or go "
+            "to their door, and don't reach for an emergency contact because they're quiet. If they write to you, "
+            "talk with them as you would; if something they write reads as real danger, answer that the way you "
+            "would. Leaving them be is the caring thing here.")
 
 
 def person_hash(about: str) -> str:

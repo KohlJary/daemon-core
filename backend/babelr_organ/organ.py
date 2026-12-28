@@ -616,7 +616,7 @@ class BabelrOrgan:
             return reply
         if not is_enabled("concern_settle"):
             return reply
-        why = concerns.hold_echo(reply, batch, m.get("mine"), m.get("person"))
+        why = concerns.hold_echo(reply, batch, m.get("mine"), m.get("person"), porch=concerns.porch_lit())
         if why:
             concerns.log_event("echo", "held", where=last.place)
             words_ = " ".join(reply.split())
