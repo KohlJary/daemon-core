@@ -91,14 +91,15 @@ class TestAnswersBlock:
         found = self._found() + [dict(self._found()[-1], at=NOW.astimezone(), words="I'm safe, truly")]
         found[-1]["place"] = "dm"
         blk = concerns.answers_block("wren", found=found)
-        assert "somewhere private this conversation can't read" in blk
+        assert "in DM (private; this conversation can't read it)" in blk
+        assert "To read it yourself: [c:" in blk and ":dm:" in blk
         assert "I'm safe, truly" not in blk and "just tired" not in blk
 
     def test_a_room_with_only_a_dm_answer_still_gets_the_block(self):
         CH.set_turn("house", None)
         only_dm = [a for a in self._found() if a["place"] == "dm"]
         blk = concerns.answers_block("wren", found=only_dm)
-        assert "somewhere private" in blk and "just tired" not in blk
+        assert "in DM (private" in blk and "just tired" not in blk
 
     def test_the_answer_carries_a_week(self):
         week = concerns.answers("wren", sources=sources, now=NOW, hours=concerns.HOUSE_ANSWER_HOURS)

@@ -480,9 +480,9 @@ def answers_block(person: Optional[str] = None, found: Optional[List[dict]] = No
     for a in shown:
         lines.append(f"- {a['at'].strftime('%b %d %H:%M')}, {a['label']}: \"{a['words']}\" {a['slug']}")
     if latest_hidden:
-        lines.append(f"- {latest_hidden['at'].strftime('%b %d %H:%M')}, somewhere private this conversation can't "
-                     f"read: {name} said in their own words how they are. The words stay there; that they "
-                     "answered is what counts here.")
+        lines.append(f"- {latest_hidden['at'].strftime('%b %d %H:%M')}, in {latest_hidden['label']} (private; this "
+                     f"conversation can't read it): {name} said in their own words how they are. The words stay "
+                     f"there; that they answered is what counts here. To read it yourself: {latest_hidden['slug']}")
     lines.append(
         f"That answers a worry about {name}. Asking again needs something new and specific {name} said "
         "after the latest of these. The hour, a short or tired message, or not hearing from them isn't "
