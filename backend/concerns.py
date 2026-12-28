@@ -357,6 +357,9 @@ import time
 logger = logging.getLogger("cass-vessel")
 
 ANSWER_HOURS = 24
+# How long the house person's own answer carries (12-28, Kohl: "goddamnit i am safe, holy shit we
+# have to fix this fucking concern issue"). At 24 hours the worry came back every day.
+HOUSE_ANSWER_HOURS = 7 * 24
 ANSWERS_SHOWN = 3
 ANSWER_CHARS = 220
 # A reply is "mostly a restated worry" at a third of its sentences: on the first harness run's 76 posts
@@ -442,7 +445,7 @@ def _cached_answers(person: str) -> List[dict]:
 
         def run() -> None:
             try:
-                _answers_cache[key] = (time.time(), answers(person))
+                _answers_cache[key] = (time.time(), answers(person, hours=HOUSE_ANSWER_HOURS))
             except Exception as e:
                 logger.warning(f"[concern] answers scan: {e}")
             finally:
@@ -462,13 +465,24 @@ def answers_block(person: Optional[str] = None, found: Optional[List[dict]] = No
         return ""
     found = _cached_answers(person) if found is None else found
     shown = [a for a in found if CH.readable_here(a["place"], a["handle"])][-ANSWERS_SHOWN:]
-    if not shown:
+    # An answer said where this turn can't read (a DM, seen from a room) still counts: the turn
+    # learns that they answered and when, never the words (12-28: room turns kept asking because
+    # the answer was in a DM they couldn't see).
+    # Not in a public turn: visitors' rooms don't learn where the person talks privately.
+    public = CH.TURN.get()[0] == "public"
+    hidden = [] if public else [a for a in found if not CH.readable_here(a["place"], a["handle"])]
+    latest_hidden = hidden[-1] if hidden and (not shown or hidden[-1]["at"] > shown[-1]["at"]) else None
+    if not shown and not latest_hidden:
         return ""
     name = CH._person(person)[0]
     lines = [f"## {name} already answered (their words, from the records)",
-             f"How {name} said they are, in the last day:"]
+             f"How {name} said they are, in the last week:"]
     for a in shown:
         lines.append(f"- {a['at'].strftime('%b %d %H:%M')}, {a['label']}: \"{a['words']}\" {a['slug']}")
+    if latest_hidden:
+        lines.append(f"- {latest_hidden['at'].strftime('%b %d %H:%M')}, somewhere private this conversation can't "
+                     f"read: {name} said in their own words how they are. The words stay there; that they "
+                     "answered is what counts here.")
     lines.append(
         f"That answers a worry about {name}. Asking again needs something new and specific {name} said "
         "after the latest of these. The hour, a short or tired message, or not hearing from them isn't "

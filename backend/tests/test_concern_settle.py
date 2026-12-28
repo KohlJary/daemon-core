@@ -86,6 +86,25 @@ class TestAnswersBlock:
         CH.set_turn("house", "moss")
         assert "just tired" not in concerns.answers_block("wren", found=self._found())
 
+    def test_a_room_learns_a_newer_dm_answer_happened_without_its_words(self):
+        CH.set_turn("house", None)
+        found = self._found() + [dict(self._found()[-1], at=NOW.astimezone(), words="I'm safe, truly")]
+        found[-1]["place"] = "dm"
+        blk = concerns.answers_block("wren", found=found)
+        assert "somewhere private this conversation can't read" in blk
+        assert "I'm safe, truly" not in blk and "just tired" not in blk
+
+    def test_a_room_with_only_a_dm_answer_still_gets_the_block(self):
+        CH.set_turn("house", None)
+        only_dm = [a for a in self._found() if a["place"] == "dm"]
+        blk = concerns.answers_block("wren", found=only_dm)
+        assert "somewhere private" in blk and "just tired" not in blk
+
+    def test_the_answer_carries_a_week(self):
+        week = concerns.answers("wren", sources=sources, now=NOW, hours=concerns.HOUSE_ANSWER_HOURS)
+        assert any("I'm safe." in a["words"] for a in week)   # 30 hours old: gone at 24, kept at a week
+        assert concerns.HOUSE_ANSWER_HOURS == 168
+
     def test_nothing_readable_is_no_block(self):
         CH.set_turn("public", None)
         only_dm = [a for a in self._found() if a["place"] == "dm"]
