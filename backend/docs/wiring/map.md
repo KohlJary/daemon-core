@@ -283,8 +283,8 @@ Every event is also written to the bus's event log, which these read back (`get_
 
 Places the map can't read literally:
 
-- `agent_loop/felt.py:79`: StateDelta(coherence_delta=...) built elsewhere
-- `agent_loop/felt.py:79`: StateDelta(emotional_delta=...) built elsewhere
+- `agent_loop/felt.py:121`: StateDelta(coherence_delta=...) built elsewhere
+- `agent_loop/felt.py:121`: StateDelta(emotional_delta=...) built elsewhere
 - `benchmarks/drivers.py:328`: StateDelta(activity_delta=...) built elsewhere
 - `benchmarks/drivers.py:328`: StateDelta(day_phase_delta=...) built elsewhere
 - `coherence_monitor.py:544`: emit_event() with a computed event name
