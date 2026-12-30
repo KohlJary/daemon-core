@@ -710,6 +710,11 @@ LEVER_COVERAGE = {
         "tests": [],
         "note": "One automatic rerun of a failed Babelr turn, no call of its own. Fast-suite: tests/test_babelr_failed_reply_retry.py.",
     },
+    "babelr_rooms_in_parallel": {
+        "depth": "none",
+        "tests": [],
+        "note": "Runs each Babelr room's wake on its own, no call of its own. Fast-suite: tests/test_babelr_rooms_without_waiting.py.",
+    },
     "concerns": {
         "depth": "none",
         "tests": [],
