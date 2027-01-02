@@ -1331,3 +1331,4 @@ For Kohl:
 - **Five "Cass talks with Daedalus" items** built on 11-17 are closed with evidence.
 - **The voices plugin** is drafted for Kohl (Chapter-House docs/design/voices-plugin.md), with the plate contract agreed with RoboKohl.
 - **Report and approval batch:** .daedalus/reports/2026-11-19-hit-em-up.md.
+- **Re-checked at 03:12Z on 01-02 (overnight shift):** no priority pushes, no DMs waiting (inbox brief empty). The brief came back empty (the 429 quirk). An events scan of all 58 open plans since 00:00Z finds none (2,993 read, the same count as the 00:12Z check; a 12:00Z cutoff on 01-01 still finds Cass's and Eris's notes, so the scan works). Chapter-House main is unchanged since 12-28, and the vessel's main has nothing new upstream. Nothing built or posted.
